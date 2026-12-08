@@ -19,7 +19,7 @@
 | 8. Vistorias de entrada y salida | ✅ Completada | Migración 008, feature vistorias completa, 34/34 tests, PGlite 001–008 en verde. |
 | 9. Reparaciones, inversiones y reembolsos | ✅ Completada | Migración 009, feature reparaciones completa, 42/42 tests, verify en verde. |
 | 10. Evaluaciones inmobiliarias y PTAM | ⏳ En curso (ola 5) | |
-| 11. Pericias judiciales | ⏳ En curso (ola 5) | |
+| 11. Pericias judiciales | ✅ Completada | Migración 011, feature pericias completa, 41/41 tests, PGlite 001–009+011 en verde. |
 | 12. Finanzas y administración | ⬜ Pendiente | |
 | 13. Portal público | ⬜ Pendiente | |
 | 14. Inteligencia artificial y WhatsApp | ⬜ Pendiente | |
@@ -126,3 +126,9 @@
 - `npm run typecheck`: limpio. `npm run lint`: 2 errores en `src/features/vistorias/pages/ReportPage.tsx` (comentarios `eslint-disable-next-line react-hooks/exhaustive-deps` sin el plugin instalado) — corregido por el coordinador quitando los comentarios y documentando por qué las dependencias son un subconjunto intencional; lint limpio tras la corrección.
 - `npm test`: 41 archivos, 324/324 tests en verde. `npm run build`: OK (aviso cosmético de chunk).
 - Limpieza: se eliminó `check009.tmp.mjs` (script efímero de la Etapa 9 dejado en la raíz).
+
+### Etapa 11 — Pericias judiciales (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/011_pericias.sql` (judicial_cases, case_questions, case_proceedings, case_diligences según §13 + 7 enums; RLS por empresa, triggers, índices §21, UNIQUE (company_id, case_number)); `src/features/pericias/` (14 archivos: expediente con plazos y alertas, quesitos, diligencias, documentos con degradación a `pendiente/…`, laudo BORRADOR en PDF con aprobación explícita, honorarios solo con valores introducidos por el usuario); `supabase/seed/seed_011_pericias.sql` (1 caso con 2 quesitos, 3 actuaciones — 1 plazo próximo, 1 vencido — y 2 diligencias); `tests/features/pericias/` (5 archivos + mockClient).
+- Verificación: `npx vitest run tests/features/pericias` 41/41; `npx tsc --noEmit` 0 errores en archivos propios; eslint limpio; PGlite 001–009+011 + seeds TODO EN VERDE (aislamiento RLS verificado en vivo, UNIQUE aplicado).
+- Decisiones/pendientes: extensiones documentadas (`laudo_status`, `laudo_approved_by/at`, `laudo_draft` jsonb; `deadline_resolved_at/by`; enum `financial_status` creado aquí — la Etapa 12 debe reutilizarlo, no recrearlo); bucket `case-documents` por crear en Supabase; no hay tabla de gastos por caso en §13 (solo honorarios); laudo siempre BORRADOR hasta aprobación del perito, sin conclusiones inventadas; PDF en cliente con pdf-lib (Edge Function en Etapa 15).
