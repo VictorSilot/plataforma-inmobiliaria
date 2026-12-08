@@ -16,7 +16,7 @@
 | 5. Corredores y visitas | ✅ Completada | Migración 005, features corredores+visitas, 58/58 tests, verify en PGlite en verde. |
 | 6. Contratos y documentos automáticos | ✅ Completada | Migración 006, feature contratos completa, 28/28 tests, PGlite 001–006 en verde. |
 | 7. Alquileres, cobros, recibos y liquidaciones | ✅ Completada | Migración 007, feature alquileres completa, 75/75 tests, matemática verificada a mano. |
-| 8. Vistorias de entrada y salida | ⏳ En curso (ola 4) | |
+| 8. Vistorias de entrada y salida | ✅ Completada | Migración 008, feature vistorias completa, 34/34 tests, PGlite 001–008 en verde. |
 | 9. Reparaciones, inversiones y reembolsos | ⏳ En curso (ola 4) | |
 | 10. Evaluaciones inmobiliarias y PTAM | ⬜ Pendiente | |
 | 11. Pericias judiciales | ⬜ Pendiente | |
@@ -107,3 +107,9 @@
 - `npm run typecheck`: limpio. `npm run lint`: limpio. `npm test`: 30 archivos, 248/248 tests en verde. `npm run build`: OK (aviso cosmético de chunk).
 - **Corrección del coordinador a la cadena de seeds:** seed_004 fallaba porque su captación usaba un profile id como `broker_id`, violando la FK de la 005. Solución sin tocar el modelo (`captures.broker_id` sigue NOT NULL según §5.4): seed_004 inserta primero la fila del corredor de prueba (mismos valores que seed_005, que hace ON CONFLICT DO NOTHING) y la captación ya referencia `brokers.id`; seed_005 ya no reasigna. El harness `verify-migrations.mjs` ahora aplica seed_003–007 en orden con conteos.
 - Nota: el UUID `66666666-6666-6666-6666-666666666666` se usa a la vez como id del inmueble APT-0001 (seed_004) y del corredor Carlos (seed_005); son tablas distintas, no hay conflicto, pero es confuso — no se refactoriza ahora para no tocar 3 seeds.
+
+### Etapa 8 — Vistorias de entrada y salida (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/008_vistorias.sql` (inspections + inspection_items según §9; FK a rental_contracts; RLS por empresa, triggers, índices §21); `src/features/vistorias/` (14 archivos: entrada/salida por alquiler, checklist editable, fotos con degradación a `pendiente/…`, comparador entrada/salida, informe PDF, confirmaciones por parte); `supabase/seed/seed_008_vistorias.sql` (entrada + salida del mismo alquiler con 5 diferencias); `tests/features/vistorias/` (5 archivos + mockClient).
+- Verificación: `npx vitest run tests/features/vistorias` 34/34; `npx tsc --noEmit` limpio; PGlite efímero 001–008 + seeds en verde (comparación SQL independiente confirma 5 diferencias).
+- Decisiones/pendientes: extensiones documentadas (confirmaciones `confirmed_by_{owner,tenant,inspector}_{name,at}` y `comparison_note` en items — la ficha las exige y §9 no tenía columnas; solo las rellena un humano, nunca se valora daño en dinero); bucket `inspection-photos` por crear en Supabase; checklist base genérica editable — Victor debe confirmar su checklist real; PDF en cliente con pdf-lib (Edge Function en Etapa 15).
