@@ -1,0 +1,284 @@
+import { useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCurrentCompany } from '@/hooks/useCurrentCompany';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  Select,
+  Table,
+  TableCell,
+  TableRow,
+} from '@/components/ui';
+import { errorMessage, formatBRL, formatDate, formatDateTime } from '@/lib/utils';
+import {
+  PROPERTY_CONDITION_LABELS,
+  PROPERTY_FEATURE_LABELS,
+  PROPERTY_PURPOSE_LABELS,
+  PROPERTY_STATUS_BADGE,
+  PROPERTY_STATUS_LABELS,
+  PROPERTY_TYPE_LABELS,
+  type PropertyFeatures,
+  type PropertyStatus,
+} from '../types';
+import {
+  changePropertyStatus,
+  getProperty,
+  listPropertyHistory,
+} from '../services/properties';
+import { listCapturesForProperty } from '../services/captures';
+import { PhotoGallery } from '../components/PhotoGallery';
+
+const HISTORY_EVENT_LABELS: Record<string, string> = {
+  price_change: 'Cambio de precio',
+  status_change: 'Cambio de estado',
+  owner_change: 'Cambio de propietario',
+  note: 'Nota',
+  other: 'Otro',
+};
+
+/** Ficha del inmueble: datos, galería de fotos, captaciones e historial. */
+export function PropertyDetailPage() {
+  const { id } = useParams<{ id: string }>();
+  const { companyId } = useCurrentCompany();
+  const { user } = useCurrentUser();
+  const queryClient = useQueryClient();
+  const [newStatus, setNewStatus] = useState<PropertyStatus | ''>('');
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  const propertyQuery = useQuery({
+    queryKey: ['properties', companyId, id],
+    queryFn: () => getProperty(companyId as string, id as string),
+    enabled: Boolean(companyId && id),
+  });
+  const historyQuery = useQuery({
+    queryKey: ['properties', companyId, id, 'history'],
+    queryFn: () => listPropertyHistory(companyId as string, id as string),
+    enabled: Boolean(companyId && id),
+  });
+  const capturesQuery = useQuery({
+    queryKey: ['properties', companyId, id, 'captures'],
+    queryFn: () => listCapturesForProperty(companyId as string, id as string),
+    enabled: Boolean(companyId && id),
+  });
+
+  const property = propertyQuery.data ?? null;
+  const history = historyQuery.data ?? [];
+  const captures = capturesQuery.data ?? [];
+
+  const statusMutation = useMutation({
+    mutationFn: (status: PropertyStatus) =>
+      changePropertyStatus(companyId as string, id as string, status, user?.id),
+    onSuccess: () => {
+      setMessage({ type: 'success', text: 'Estado actualizado y registrado en el historial.' });
+      setNewStatus('');
+      void queryClient.invalidateQueries({ queryKey: ['properties', companyId, id] });
+    },
+    onError: (error) => setMessage({ type: 'error', text: errorMessage(error) }),
+  });
+
+  if (propertyQuery.isLoading) {
+    return <p className="text-sm text-slate-500">Cargando inmueble…</p>;
+  }
+  if (propertyQuery.isError || !property) {
+    return <Alert variant="error">No se pudo cargar el inmueble.</Alert>;
+  }
+
+  const activeFeatures = (Object.entries(property.features ?? {}) as Array<
+    [keyof PropertyFeatures, boolean]
+  >)
+    .filter(([, value]) => value === true)
+    .map(([key]) => PROPERTY_FEATURE_LABELS[key]);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm text-slate-500">{property.code}</p>
+          <h1 className="text-2xl font-bold text-slate-900">{property.title}</h1>
+          <p className="text-slate-600">
+            {PROPERTY_TYPE_LABELS[property.type]} · {PROPERTY_PURPOSE_LABELS[property.purpose]} ·{' '}
+            {[property.address_neighborhood, property.address_city, property.address_state]
+              .filter(Boolean)
+              .join(', ') || 'Sin dirección registrada'}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Link to={`/inmuebles/${property.id}/editar`}>
+            <Button variant="secondary">Editar</Button>
+          </Link>
+          <Link to="/inmuebles">
+            <Button variant="secondary">Volver a la lista</Button>
+          </Link>
+        </div>
+      </div>
+
+      {message && (
+        <Alert variant={message.type === 'success' ? 'success' : 'error'}>{message.text}</Alert>
+      )}
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader title="Datos del inmueble" />
+          <CardBody className="space-y-2 text-sm">
+            <p>
+              <strong>Estado:</strong>{' '}
+              <Badge variant={PROPERTY_STATUS_BADGE[property.status]}>
+                {PROPERTY_STATUS_LABELS[property.status]}
+              </Badge>
+            </p>
+            <p>
+              <strong>Condición:</strong>{' '}
+              {property.condition ? PROPERTY_CONDITION_LABELS[property.condition] : '—'}
+            </p>
+            <p>
+              <strong>Venta:</strong> {property.sale_price !== null ? formatBRL(property.sale_price) : '—'}
+              {' · '}
+              <strong>Alquiler:</strong>{' '}
+              {property.rent_price !== null ? formatBRL(property.rent_price) : '—'}
+              {' · '}
+              <strong>Condomínio:</strong>{' '}
+              {property.condo_fee !== null ? formatBRL(property.condo_fee) : '—'}
+            </p>
+            <p>
+              <strong>Área total:</strong>{' '}
+              {property.total_area_m2 !== null ? `${property.total_area_m2} m²` : '—'}
+              {' · '}
+              <strong>Construida:</strong>{' '}
+              {property.built_area_m2 !== null ? `${property.built_area_m2} m²` : '—'}
+            </p>
+            <p>
+              <strong>Dormitorios:</strong> {property.bedrooms} · <strong>Suites:</strong>{' '}
+              {property.suites} · <strong>Baños:</strong> {property.bathrooms} ·{' '}
+              <strong>Vagas:</strong> {property.garages}
+            </p>
+            <p>
+              <strong>Dirección:</strong>{' '}
+              {[
+                property.address_street,
+                property.address_number,
+                property.address_complement,
+                property.address_neighborhood,
+                property.address_city,
+                property.address_state,
+                property.address_zip_code,
+              ]
+                .filter(Boolean)
+                .join(', ') || '—'}
+            </p>
+            <p>
+              <strong>Matrícula:</strong> {property.registration_number ?? '—'}
+              {' · '}
+              <strong>IPTU:</strong> {property.iptu_number ?? '—'}
+              {property.iptu_value !== null && ` (${formatBRL(property.iptu_value)})`}
+            </p>
+            {property.description && (
+              <p>
+                <strong>Descripción:</strong> {property.description}
+              </p>
+            )}
+            <p>
+              <strong>Características:</strong>{' '}
+              {activeFeatures.length > 0 ? activeFeatures.join(', ') : 'Ninguna registrada'}
+            </p>
+            <p className="text-xs text-slate-500">
+              Creado el {formatDateTime(property.created_at)} · Actualizado el{' '}
+              {formatDateTime(property.updated_at)}
+            </p>
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader title="Cambiar estado" subtitle="El cambio queda registrado en el historial del inmueble." />
+          <CardBody className="space-y-3">
+            <div className="flex gap-2">
+              <Select
+                value={newStatus}
+                onChange={(event) => setNewStatus(event.target.value as PropertyStatus | '')}
+                aria-label="Nuevo estado"
+              >
+                <option value="">Selecciona el nuevo estado…</option>
+                {Object.entries(PROPERTY_STATUS_LABELS).map(([value, label]) => (
+                  <option key={value} value={value} disabled={value === property.status}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+              <Button
+                disabled={!newStatus}
+                loading={statusMutation.isPending}
+                onClick={() => newStatus && statusMutation.mutate(newStatus)}
+              >
+                Cambiar estado
+              </Button>
+            </div>
+            <p className="text-xs text-slate-500">
+              Archivar es el borrado lógico del inmueble: no se borra físicamente y se puede
+              recuperar cambiando su estado.
+            </p>
+          </CardBody>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader title="Fotos" subtitle="Sube fotos a Supabase Storage. La primera foto marcada como portada es la principal." />
+        <CardBody>
+          <PhotoGallery companyId={companyId as string} propertyId={property.id} canEdit />
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Captaciones de este inmueble" />
+        <CardBody className="px-0 py-0">
+          <Table
+            headers={['Fecha', 'Estado', 'Exclusividad', 'Comisión %']}
+            emptyMessage={
+              captures.length === 0 ? 'Este inmueble todavía no tiene captaciones.' : undefined
+            }
+          >
+            {captures.map((capture) => (
+              <TableRow key={capture.id}>
+                <TableCell>{formatDate(capture.capture_date)}</TableCell>
+                <TableCell>{capture.status}</TableCell>
+                <TableCell>{capture.exclusivity === 'exclusive' ? 'Exclusiva' : 'No exclusiva'}</TableCell>
+                <TableCell>
+                  {capture.commission_percent !== null ? `${capture.commission_percent} %` : 'No pactada'}
+                </TableCell>
+              </TableRow>
+            ))}
+          </Table>
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Historial de cambios" subtitle="Precio, estado y propietario." />
+        <CardBody className="px-0 py-0">
+          {historyQuery.isLoading ? (
+            <p className="px-5 py-6 text-sm text-slate-500">Cargando historial…</p>
+          ) : history.length === 0 ? (
+            <p className="px-5 py-6 text-sm text-slate-500">
+              Todavía no hay cambios registrados para este inmueble.
+            </p>
+          ) : (
+            <Table headers={['Fecha', 'Evento', 'Descripción', 'Anterior', 'Nuevo']}>
+              {history.map((event) => (
+                <TableRow key={event.id}>
+                  <TableCell>{formatDateTime(event.occurred_at)}</TableCell>
+                  <TableCell>{HISTORY_EVENT_LABELS[event.event_type] ?? event.event_type}</TableCell>
+                  <TableCell>{event.description}</TableCell>
+                  <TableCell>{event.old_value ?? '—'}</TableCell>
+                  <TableCell>{event.new_value ?? '—'}</TableCell>
+                </TableRow>
+              ))}
+            </Table>
+          )}
+        </CardBody>
+      </Card>
+    </div>
+  );
+}

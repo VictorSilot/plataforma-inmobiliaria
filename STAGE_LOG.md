@@ -11,7 +11,7 @@
 |---|---|---|
 | 1. Arquitectura y base de datos | ✅ Completada | Arquitectura, modelo de datos (55 tablas), plan de ejecución, migración 001 (10 tablas, RLS), scaffold README. |
 | 2. Autenticación, usuarios, empresas y seguridad | ✅ Completada | Scaffold Vite+React+TS, Auth Supabase, empresas/roles, migración 002, harness PGlite, 30/30 tests, build y verify:db en verde. |
-| 3. CRM y gestión de clientes | ⏳ En curso (ola 2) | |
+| 3. CRM y gestión de clientes | ✅ Completada | Migración 003, feature clientes completa, 25/25 tests, verify en PGlite en verde. |
 | 4. Inmuebles y captaciones | ⬜ Pendiente | |
 | 5. Corredores y visitas | ⬜ Pendiente | |
 | 6. Contratos y documentos automáticos | ⬜ Pendiente | |
@@ -61,3 +61,9 @@
 - **Corrección del coordinador a la migración 001 (antes de su primera aplicación en ningún sitio):** `current_company_id()` (LANGUAGE sql) se definía antes de la tabla `profiles` y la migración no se podía aplicar en limpio. Se movió la definición a justo antes de la sección RLS. Verificado: `verify:db` sigue en verde. El workaround del harness (pre-crear companies/profiles) queda redundante pero inofensivo.
 - Decisiones registradas: roles en español (`administrador, corredor, asistente, financiero, perito`) con claves de programa (`admin, broker, assistant, financial, appraiser`) en `src/lib/roles.ts`; invitación por enlace OTP + `join_company()` (sin service_role en frontend; un Edge Function con token es mejora futura); Tailwind v4 (sin tailwind.config.js); `pdf-lib`/`date-fns` instalados, sin uso hasta etapas 6/10.
 - Pendiente (bloqueo externo): sin proyecto de Supabase aún — no se ha probado registro/login/recuperación contra un backend real.
+
+### Etapa 3 — CRM y gestión de clientes (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/003_crm_clientes.sql` (contact_documents, contact_interactions, contact_tasks + 4 enums que la 001 no definía; RLS por empresa, triggers, índices §21); `src/features/clientes/` (15 archivos: CRUD, perfiles multi-rol, búsqueda/filtros, historial cronológico, consentimiento LGPD, documentos en Storage privado, tareas de seguimiento 30/60/90 días, anonimización); `supabase/seed/seed_003_crm.sql` (datos de prueba); `tests/features/clientes/` (3 archivos).
+- Verificación: `npx vitest run tests/features/clientes` 25/25; `npx tsc --noEmit` 0 errores en archivos propios; validación PGlite (001+002+003) TODO EN VERDE con aislamiento por empresa verificado en vivo.
+- Decisiones/pendientes: bucket privado `contact-documents` debe crearse en el proyecto Supabase (las migraciones no pueden crearlo); la anonimización no borra archivos ya subidos a Storage; consentimientos registrados como interacciones tipo `note` (no hay tabla de historial de consentimiento en el modelo); texto legal de consentimiento pendiente de Victor o su asesor; FK `contacts.responsible_broker_id` pendiente de la migración 005.
