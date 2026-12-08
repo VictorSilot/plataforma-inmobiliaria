@@ -35,7 +35,7 @@ const statusBadge: Record<BrokerWithProfile['status'], 'success' | 'default' | '
   suspended: 'warning',
 };
 
-const specialtyLabel = new Map(BROKER_SPECIALTIES.map((s) => [s.value, s.label]));
+const specialtyLabel = new Map<string, string>(BROKER_SPECIALTIES.map((s) => [s.value, s.label]));
 
 export function BrokersPage() {
   const { company, companyId } = useCurrentCompany();

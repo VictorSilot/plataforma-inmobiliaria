@@ -124,6 +124,26 @@ describe('createBroker / updateBroker / setBrokerStatus (Etapa 5)', () => {
     });
   });
 
+  it('guarda la UF del CRECI en mayúsculas aunque llegue en minúsculas', async () => {
+    await createBroker('comp-1', {
+      user_id: 'user-carlos',
+      creci: '012345',
+      creci_state: 'ms',
+      specialties: [],
+      status: undefined,
+      hired_at: null,
+      documents: undefined,
+    });
+
+    const insert = calls.find((c) => c.table === 'brokers' && c.method === 'insert');
+    expect(insert?.args[0]).toMatchObject({
+      creci_state: 'MS',
+      specialties: [],
+      status: 'active',
+      documents: [],
+    });
+  });
+
   it('propaga el error si el CRECI ya existe en la empresa', async () => {
     results.set('brokers', {
       single: { data: null, error: { message: 'duplicate key value violates unique constraint "uq_brokers_company_creci"' } },

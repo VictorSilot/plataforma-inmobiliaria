@@ -27,6 +27,14 @@ export interface VisitSlot {
   status: string;
 }
 
+/** Visita que se quiere agendar (no necesita estado: aún no existe). */
+export interface VisitCandidate {
+  id?: string;
+  broker_id: string;
+  scheduled_at: string;
+  duration_minutes: number | null;
+}
+
 const NON_BLOCKING_STATUSES = new Set(['cancelled', 'no_show']);
 
 export function visitEndAt(scheduledAt: string, durationMinutes: number | null): Date {
@@ -50,7 +58,7 @@ function intervalsOverlap(
  * que no bloquean la agenda (canceladas, no asistió).
  */
 export function findOverlappingVisits(
-  candidate: VisitSlot,
+  candidate: VisitCandidate,
   existing: VisitSlot[],
 ): VisitSlot[] {
   const candidateStart = new Date(candidate.scheduled_at);

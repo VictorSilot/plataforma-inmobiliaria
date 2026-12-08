@@ -78,11 +78,11 @@ export async function uploadPhoto(
     const { error } = await supabase.storage
       .from(PROPERTY_PHOTOS_BUCKET)
       .upload(storagePath, file, { contentType: file.type || undefined, upsert: false });
-    uploaded = !error;
     if (error) throw error;
+    uploaded = true;
   } catch {
-    // Degradación con gracia: se guarda el metadato con ruta pendiente.
-    uploaded = false;
+    // Degradación con gracia: `uploaded` sigue en false y se guarda
+    // el metadato con ruta pendiente (ver el insert de abajo).
   }
 
   const { data, error: insertError } = await supabase

@@ -13,9 +13,9 @@
 | 2. Autenticación, usuarios, empresas y seguridad | ✅ Completada | Scaffold Vite+React+TS, Auth Supabase, empresas/roles, migración 002, harness PGlite, 30/30 tests, build y verify:db en verde. |
 | 3. CRM y gestión de clientes | ✅ Completada | Migración 003, feature clientes completa, 25/25 tests, verify en PGlite en verde. |
 | 4. Inmuebles y captaciones | ✅ Completada | Migración 004, feature inmuebles completa, 32/32 tests, PGlite en verde. |
-| 5. Corredores y visitas | ⬜ Pendiente | |
-| 6. Contratos y documentos automáticos | ⬜ Pendiente | |
-| 7. Alquileres, cobros, recibos y liquidaciones | ⬜ Pendiente | |
+| 5. Corredores y visitas | ✅ Completada | Migración 005, features corredores+visitas, 58/58 tests, verify en PGlite en verde. |
+| 6. Contratos y documentos automáticos | ⏳ En curso (ola 3) | |
+| 7. Alquileres, cobros, recibos y liquidaciones | ⏳ En curso (ola 3) | |
 | 8. Vistorias de entrada y salida | ⬜ Pendiente | |
 | 9. Reparaciones, inversiones y reembolsos | ⬜ Pendiente | |
 | 10. Evaluaciones inmobiliarias y PTAM | ⬜ Pendiente | |
@@ -73,3 +73,17 @@
 - Archivos: `db/migrations/004_inmuebles_captaciones.sql` (solo `property_history` según §5.3; RLS por empresa, trigger, índices §21); `src/features/inmuebles/` (13 archivos: CRUD, filtros avanzados, galería de fotos con degradación a `pendiente/…` sin Supabase, captaciones con validaciones, historial completo de cambios); `supabase/seed/seed_004_inmuebles.sql` (datos de prueba); `tests/features/inmuebles/` (6 archivos).
 - Verificación: `npx vitest run tests/features/inmuebles` 32/32; `npx tsc --noEmit` 0 errores en archivos propios; migración 004 aplicada en PGlite efímero (tabla + índices + RLS, CHECK de event_type).
 - Decisiones/pendientes: el selector de corredor en captaciones lista usuarios con rol corredor de `profiles` (la tabla `brokers` no existe hasta la 005); la Etapa 5 debe migrar esos valores a `brokers.id` y añadir la FK; bucket `property-photos` debe crearse en el proyecto Supabase; el seed de captación usa el usuario de prueba 33333333-… de `seed.local.sql`.
+
+### Etapa 5 — Corredores y visitas (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/005_corredores_visitas.sql` (brokers según §11.1 + `brokers.documents` jsonb de metadatos; visits según §7.1; RLS por empresa, triggers, índices §21; FK diferidas `contacts.responsible_broker_id` y `captures.broker_id` con guarda anti-huérfanos); `src/features/corredores/` y `src/features/visitas/` (CRUD corredores con CRECI, ficha con agregados, agenda por día, recordatorios 7 días, registro de resultado con motivo de descarte obligatorio, aviso de solape — no bloqueo); `supabase/seed/seed_005_corredores_visitas.sql` (datos de prueba); `tests/features/corredores/` + `tests/features/visitas/` + `tests/features/mockSupabase.ts`.
+- Verificación: `npx vitest run tests/features/corredores tests/features/visitas` 58/58; `npx tsc --noEmit` 0 errores; `npm run verify:db` TODO EN VERDE (incluye 005) + script PGlite del camino de guarda de FK (ambos escenarios en verde).
+- Decisiones/pendientes: estado de visita `scheduled` (el modelo no tiene `requested`); solape = aviso, no bloqueo; visitas canceladas/no-show y citas seguidas no avisan; hace falta una migración de datos antes de que las FK existan en una BD con datos de la Etapa 4 (mapear `captures.broker_id`/`contacts.responsible_broker_id` de profile id a `brokers.id`); documentos de corredor son solo metadatos (sin subida de archivos aún); recordatorios solo in-app (WhatsApp en Etapa 14).
+- Nota de git: los commits de las etapas 3 y 4 barrieron archivos de la Etapa 5 en curso; se corrige con commit dedicado de la Etapa 5 con `git add` por rutas. En adelante, commits siempre con rutas explícitas.
+
+### Puerta de etapa — Ola 2 (etapas 3, 4 y 5) — VERIFICADA por el coordinador 2026-12-08
+
+- `npm run verify:db` (migraciones 001–005): TODO EN VERDE.
+- `npm run typecheck`: limpio. `npm run lint`: 1 error en `src/features/inmuebles/services/photos.ts` (`no-useless-assignment` en `uploaded`) — corregido por el coordinador (reasignación innecesaria en el catch); lint limpio tras la corrección y tests de inmuebles 32/32.
+- `npm test`: 20 archivos, 145/145 tests en verde. `npm run build`: OK (aviso cosmético de chunk 540 kB).
+- Pendientes que pasan a la siguiente ola: buckets de Storage `contact-documents` y `property-photos` por crear en Supabase; migración de datos profile→broker antes de las FK; texto legal de consentimiento LGPD pendiente de Victor.

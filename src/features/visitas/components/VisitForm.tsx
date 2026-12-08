@@ -200,7 +200,7 @@ export function VisitForm({
             type="number"
             min={1}
             max={480}
-            {...form.register('duration_minutes')}
+            {...form.register('duration_minutes', { valueAsNumber: true })}
           />
         </Field>
       </div>

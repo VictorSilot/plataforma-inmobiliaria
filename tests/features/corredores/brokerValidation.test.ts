@@ -30,11 +30,11 @@ describe('brokerSchema (ficha de corredor, Etapa 5)', () => {
     expect(parsed.success).toBe(false);
   });
 
-  it('normaliza la UF del CRECI a mayúsculas', () => {
+  it('acepta la UF en minúsculas (el servicio la guarda en mayúsculas)', () => {
     const parsed = brokerSchema.safeParse({ ...valid, creci_state: 'ms' });
     expect(parsed.success).toBe(true);
     if (parsed.success) {
-      expect(parsed.data.creci_state).toBe('MS');
+      expect(parsed.data.creci_state).toBe('ms');
     }
   });
 
@@ -48,7 +48,7 @@ describe('brokerSchema (ficha de corredor, Etapa 5)', () => {
     expect(parsed.success).toBe(false);
   });
 
-  it('acepta una ficha sin especialidades ni documentos', () => {
+  it('acepta una ficha sin especialidades ni documentos (el formulario y el servicio rellenan los valores por defecto)', () => {
     const parsed = brokerSchema.safeParse({
       user_id: valid.user_id,
       creci: '065432',
@@ -56,9 +56,9 @@ describe('brokerSchema (ficha de corredor, Etapa 5)', () => {
     });
     expect(parsed.success).toBe(true);
     if (parsed.success) {
-      expect(parsed.data.specialties).toEqual([]);
-      expect(parsed.data.documents).toEqual([]);
-      expect(parsed.data.status).toBe('active');
+      expect(parsed.data.specialties).toBeUndefined();
+      expect(parsed.data.documents).toBeUndefined();
+      expect(parsed.data.status).toBeUndefined();
     }
   });
 

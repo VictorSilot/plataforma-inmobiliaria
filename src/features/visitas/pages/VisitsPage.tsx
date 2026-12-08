@@ -31,10 +31,10 @@ const statusBadge: Record<VisitStatus, 'success' | 'info' | 'default' | 'warning
 };
 
 /** Agrupa visitas por fecha (yyyy-MM-dd) para la vista de agenda. */
-function groupByDay(
-  visits: Array<{ scheduled_at: string }>,
-): Array<{ day: string; items: typeof visits }> {
-  const groups = new Map<string, typeof visits>();
+function groupByDay<T extends { scheduled_at: string }>(
+  visits: T[],
+): Array<{ day: string; items: T[] }> {
+  const groups = new Map<string, T[]>();
   for (const visit of visits) {
     const day = visit.scheduled_at.slice(0, 10);
     const list = groups.get(day) ?? [];

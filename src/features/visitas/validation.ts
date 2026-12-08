@@ -7,6 +7,12 @@ import { z } from 'zod';
  * y duración prevista; el servicio los combina en scheduled_at. El
  * resultado se registra en un formulario aparte: si el resultado es
  * "sin interés" (descarte), el motivo es obligatorio.
+ *
+ * Nota de tipos: el esquema no usa .default() ni z.coerce para que el
+ * tipo de entrada y el de salida coincidan (React Hook Form valida con
+ * el tipo de entrada). La duración por defecto (60 minutos) vive en el
+ * formulario y los campos numéricos se convierten con valueAsNumber /
+ * setValueAs al registrarlos.
  */
 
 export const visitScheduleSchema = z.object({
@@ -15,15 +21,12 @@ export const visitScheduleSchema = z.object({
   broker_id: z.string().uuid('Selecciona el corredor.'),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha es obligatoria.'),
   time: z.string().regex(/^\d{2}:\d{2}$/, 'La hora es obligatoria.'),
-  duration_minutes: z.coerce
+  duration_minutes: z
     .number()
     .int('La duración debe ser un número entero de minutos.')
     .min(1, 'La duración debe ser mayor que 0.')
-    .max(480, 'La duración no puede superar 480 minutos (8 horas).')
-    .default(60),
-  status: z
-    .enum(['scheduled', 'confirmed', 'done', 'cancelled', 'no_show', 'rescheduled'])
-    .default('scheduled'),
+    .max(480, 'La duración no puede superar 480 minutos (8 horas).'),
+  status: z.enum(['scheduled', 'confirmed', 'done', 'cancelled', 'no_show', 'rescheduled']),
 });
 
 export type VisitScheduleFormValues = z.infer<typeof visitScheduleSchema>;
@@ -54,7 +57,7 @@ export const visitResultSchema = z
   .object({
     outcome: z.enum(['interested', 'not_interested', 'proposal', 'undecided', 'no_answer']),
     interest_level: z.enum(['low', 'medium', 'high']).optional().nullable(),
-    proposal_value: z.coerce
+    proposal_value: z
       .number()
       .nonnegative('La propuesta no puede ser negativa.')
       .optional()

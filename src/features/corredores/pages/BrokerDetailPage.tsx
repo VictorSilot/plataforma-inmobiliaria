@@ -27,7 +27,7 @@ import {
 } from '../types';
 import type { BrokerFormValues } from '../validation';
 
-const specialtyLabel = new Map(BROKER_SPECIALTIES.map((s) => [s.value, s.label]));
+const specialtyLabel = new Map<string, string>(BROKER_SPECIALTIES.map((s) => [s.value, s.label]));
 const documentTypeLabel = new Map(BROKER_DOCUMENT_TYPES.map((t) => [t.value, t.label]));
 
 const visitStatusBadge: Record<string, 'success' | 'info' | 'default' | 'warning' | 'danger'> = {

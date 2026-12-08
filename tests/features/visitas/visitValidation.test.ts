@@ -40,19 +40,26 @@ describe('visitScheduleSchema (agendamiento, Etapa 5)', () => {
     expect(visitScheduleSchema.safeParse({ ...valid, duration_minutes: 480 }).success).toBe(true);
   });
 
-  it('usa 60 minutos y estado agendada por defecto', () => {
-    const parsed = visitScheduleSchema.safeParse({
+  it('exige la duración y el estado (el formulario aporta 60 minutos y «agendada» por defecto)', () => {
+    const withoutDuration = visitScheduleSchema.safeParse({
       property_id: valid.property_id,
       client_id: valid.client_id,
       broker_id: valid.broker_id,
       date: valid.date,
       time: valid.time,
+      status: 'scheduled',
     });
-    expect(parsed.success).toBe(true);
-    if (parsed.success) {
-      expect(parsed.data.duration_minutes).toBe(60);
-      expect(parsed.data.status).toBe('scheduled');
-    }
+    expect(withoutDuration.success).toBe(false);
+
+    const withoutStatus = visitScheduleSchema.safeParse({
+      property_id: valid.property_id,
+      client_id: valid.client_id,
+      broker_id: valid.broker_id,
+      date: valid.date,
+      time: valid.time,
+      duration_minutes: 60,
+    });
+    expect(withoutStatus.success).toBe(false);
   });
 });
 

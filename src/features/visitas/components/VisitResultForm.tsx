@@ -81,7 +81,11 @@ export function VisitResultForm({
           </Select>
         </Field>
         <Field label="Nivel de interés" error={form.formState.errors.interest_level?.message}>
-          <Select {...form.register('interest_level')}>
+          <Select
+            {...form.register('interest_level', {
+              setValueAs: (value) => (value === '' ? null : value),
+            })}
+          >
             <option value="">Sin definir</option>
             {(Object.keys(VISIT_INTEREST_LABELS) as Array<keyof typeof VISIT_INTEREST_LABELS>).map(
               (key) => (
@@ -105,7 +109,13 @@ export function VisitResultForm({
             min={0}
             step="0.01"
             placeholder="0,00"
-            {...form.register('proposal_value')}
+            {...form.register('proposal_value', {
+              setValueAs: (value) => {
+                if (value === '' || value === null || value === undefined) return null;
+                const n = Number(value);
+                return Number.isNaN(n) ? null : n;
+              },
+            })}
           />
         </Field>
       )}

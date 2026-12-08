@@ -1,8 +1,8 @@
 import { requireSupabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/utils';
-import { findOverlappingVisits, type VisitSlot } from './overlap';
-import type { Visit, VisitOptions, VisitStatus, VisitWithRelations } from './types';
-import type { VisitResultFormValues, VisitScheduleFormValues } from './validation';
+import { findOverlappingVisits, type VisitCandidate, type VisitSlot } from './overlap';
+import type { Visit, VisitOptions, VisitStatus, VisitWithRelations } from '../types';
+import type { VisitResultFormValues, VisitScheduleFormValues } from '../validation';
 
 /**
  * Servicio de visitas (Etapa 5).
@@ -303,7 +303,7 @@ export async function listVisitsByClient(
  */
 export async function findOverlappingVisitsForScheduling(
   companyId: string,
-  candidate: VisitSlot & { id?: string },
+  candidate: VisitCandidate,
 ): Promise<VisitWithRelations[]> {
   const supabase = requireSupabase();
   const start = new Date(candidate.scheduled_at);

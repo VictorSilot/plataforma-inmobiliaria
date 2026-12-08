@@ -1,8 +1,8 @@
 import { requireSupabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/utils';
 import type { Profile } from '@/types/database';
-import type { Broker, BrokerDashboard, BrokerStatus, BrokerWithProfile } from './types';
-import type { BrokerFormValues } from './validation';
+import type { Broker, BrokerDashboard, BrokerStatus, BrokerWithProfile } from '../types';
+import type { BrokerFormValues } from '../validation';
 
 /**
  * Servicio de corredores (Etapa 5).
@@ -84,11 +84,12 @@ export async function createBroker(
       company_id: companyId,
       user_id: input.user_id,
       creci: input.creci,
-      creci_state: input.creci_state,
-      specialties: input.specialties,
-      status: input.status,
+      // La UF se guarda en mayúsculas (el esquema acepta minúsculas).
+      creci_state: input.creci_state.toUpperCase(),
+      specialties: input.specialties ?? [],
+      status: input.status ?? 'active',
       hired_at: input.hired_at || null,
-      documents: input.documents,
+      documents: input.documents ?? [],
     })
     .select()
     .single();
@@ -106,11 +107,11 @@ export async function updateBroker(
     .from('brokers')
     .update({
       creci: input.creci,
-      creci_state: input.creci_state,
-      specialties: input.specialties,
-      status: input.status,
+      creci_state: input.creci_state.toUpperCase(),
+      specialties: input.specialties ?? [],
+      status: input.status ?? 'active',
       hired_at: input.hired_at || null,
-      documents: input.documents,
+      documents: input.documents ?? [],
     })
     .eq('id', brokerId);
   if (error) throw new Error(errorMessage(error));
