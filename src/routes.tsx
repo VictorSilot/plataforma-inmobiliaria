@@ -28,6 +28,7 @@ const AUTH_PATHS = new Set([
   '/auth/callback',
   '/portal',
   '/portal/:listingId',
+  '/formularios/:token',
 ]);
 
 const publicRoutes: RouteObject[] = [];

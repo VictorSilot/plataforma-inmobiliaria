@@ -18,12 +18,12 @@
 //      para authenticated) y backups/notifications respetan sus
 //      políticas por rol y por usuario.
 //
-// GAP DOCUMENTADO (no es un fallo del script): las 3 tablas de
-// formularios del inventario del modelo §19 (public_forms,
-// form_submissions, form_documents) NO existen en ninguna migración
-// 001–015 — el módulo de formularios nunca se construyó. Se listan
-// como "esperadas y ausentes" y NO se crean aquí (fuera del alcance
-// de la Etapa 15, que cubre §18).
+// GAP CERRADO en la Etapa 16: las 3 tablas de formularios del inventario
+// del modelo §19 (public_forms, form_submissions, form_documents) ahora
+// existen (migración 016) y se revisan como cualquier otra tabla pública.
+// La allow-list de anon creció en la 016: SELECT sobre public_forms e
+// INSERT sobre form_submissions / form_documents (solo formularios
+// activos, envío con status 'received').
 //
 // El arranque de PGlite (extensiones, stub de auth, pre-paso de la
 // migración 001) sigue el mismo patrón documentado en
@@ -42,13 +42,13 @@ const MIGRATIONS_DIR = path.join(ROOT, 'db', 'migrations');
 const SEED_015 = path.join(ROOT, 'supabase', 'seed', 'seed_015_auditoria.sql');
 const SEED_LOCAL = path.join(ROOT, 'supabase', 'seed', 'seed.local.sql');
 
-// Tablas del inventario del modelo §19 que NUNCA se crearon en ninguna
-// migración (módulo de formularios no construido). Documentado, no fallo.
-const EXPECTED_MISSING_TABLES = ['public_forms', 'form_submissions', 'form_documents'];
+// Tablas del inventario del modelo §19 creadas por la migración 016
+// (Etapa 16). Se verifican como el resto: RLS activado y ≥ 1 política.
+const FORM_TABLES = ['public_forms', 'form_submissions', 'form_documents'];
 
-// Allow-list del portal para `anon` (migración 013): nada más.
-const ANON_SELECT = ['listings', 'properties', 'property_media'];
-const ANON_INSERT = ['contacts', 'contact_interactions', 'visits', 'listing_inquiries'];
+// Allow-list del portal para `anon` (migración 013) + formularios (016).
+const ANON_SELECT = ['listings', 'properties', 'property_media', 'public_forms'];
+const ANON_INSERT = ['contacts', 'contact_interactions', 'visits', 'listing_inquiries', 'form_submissions', 'form_documents'];
 // Tablas sensibles sobre las que `anon` NO debe tener ningún privilegio.
 const ANON_DENIED = [
   'audit_log',
@@ -214,10 +214,10 @@ async function main() {
     );
   }
   console.log(`  info  ${tableNames.length} tablas públicas revisadas`);
-  for (const missing of EXPECTED_MISSING_TABLES) {
+  for (const formTable of FORM_TABLES) {
     check(
-      `tabla ${missing} ausente (gap documentado del modelo §19, módulo de formularios no construido)`,
-      !tableNames.includes(missing),
+      `tabla ${formTable} existe (migración 016, Etapa 16)`,
+      tableNames.includes(formTable),
     );
   }
 
@@ -265,8 +265,8 @@ async function main() {
     JSON.stringify(notifPrivs),
   );
 
-  // -- 5. GRANTs de anon: EXACTAMENTE la allow-list del portal. ----------
-  console.log('== GRANTs anon (allow-list del portal, migración 013) ==');
+  // -- 5. GRANTs de anon: EXACTAMENTE la allow-list del portal (013) + formularios (016). ----------
+  console.log('== GRANTs anon (allow-list del portal, migraciones 013 + 016) ==');
   for (const table of ANON_SELECT) {
     const r = await db.query(
       `SELECT has_table_privilege('anon', 'public.${table}', 'SELECT') AS p`,

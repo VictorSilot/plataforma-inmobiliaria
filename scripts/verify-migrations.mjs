@@ -701,6 +701,16 @@ async function main() {
     `SELECT count(*)::int AS n FROM public.judicial_cases WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
     1,
   );
+  await countCheck(
+    'seed 016: formularios públicos de prueba',
+    `SELECT count(*)::int AS n FROM public.public_forms WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    2,
+  );
+  await countCheck(
+    'seed 016: envíos de formulario de prueba',
+    `SELECT count(*)::int AS n FROM public.form_submissions WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    1,
+  );
   rows = await db.query(
     `SELECT broker_id FROM public.captures WHERE id = 'cccccccc-cccc-cccc-cccc-cccccccccccc'`,
   );
