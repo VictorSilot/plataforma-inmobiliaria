@@ -23,7 +23,8 @@
 | 12. Finanzas y administración | ✅ Completada | Migración 012, feature finanzas completa, 58/58 tests, matemática verificada a mano. |
 | 13. Portal público | ✅ Completada | Migración 013, feature portal completa, 33/33 tests, rutas públicas habilitadas. |
 | 14. Inteligencia artificial y WhatsApp | ✅ Completada | Migración 014, asistente local + capa LLM + WhatsApp en simulación, 68/68 tests. |
-| 15. Seguridad avanzada, auditoría, backups y pruebas finales | ⏳ En curso | |
+| 16. Formularios públicos (cierre de brecha) | ⏳ En curso | Módulo de formularios del prompt original (§6) y del modelo (§16) que ninguna etapa 1–15 construyó. |
+| 15. Seguridad avanzada, auditoría, backups y pruebas finales | ✅ Completada | Migración 015, auditoría/RLS/LGPD/E2E, 588/588 tests, rls-review en verde. |
 
 ## Reglas que aplican a todas las etapas
 
@@ -176,3 +177,13 @@
 
 - `npm run verify:db` (migraciones 001–014 + todos los seeds): TODO EN VERDE.
 - `npm run typecheck`: limpio. `npm run lint`: limpio. `npm test`: 68 archivos, 573/573 tests en verde. `npm run build`: OK (aviso cosmético de chunk).
+
+### Etapa 15 — Seguridad avanzada, auditoría, backups y pruebas finales (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/015_auditoria.sql` (backups y notifications según §18 + enums; trigger genérico `audit_record_change()` en 9 tablas de negocio; endurecimiento RLS documentado); `scripts/rls-review.mjs` (revisión RLS independiente); `src/features/auditoria/` (visor de auditoría con filtros, panel de respaldos con verificación honesta, herramientas LGPD: exportar datos personales como JSON + anonimización verificada); `tests/features/auditoria/` + `tests/e2e/` (3 flujos principales con cliente falso en memoria); `supabase/seed/seed_015_auditoria.sql`; `docs/operacion.md`; `supabase/functions/` (esqueletos whatsapp-send, whatsapp-webhook, ai-assistant, marcados SKELETON, 503/501 sin secretos).
+- Verificación: `npm run build` OK; `npm test` 588/588; `npm run verify:db` TODO EN VERDE (001–015 + todos los seeds); `npm run typecheck` limpio; `npm run lint` limpio; `node scripts/rls-review.mjs` TODO EN VERDE (52 tablas con RLS + ≥1 política); `npm audit` NO obtenible aquí (registro interno devuelve 403 policy_denied — registrado en operacion.md §9; debe correrse con acceso al registro público antes del primer despliegue).
+- Decisiones/pendientes: la migración 002 concedía INSERT/UPDATE/DELETE por defecto a `authenticated` en tablas futuras — revocado explícitamente para `backups` (solo SELECT) y `notifications` (SELECT + UPDATE); las rutas de auditoría SÍ se descubren por glob en `src/routes.tsx` (el comentario del módulo decía lo contrario — verificado por el coordinador); las 3 tablas de formularios (§16) no existían en ninguna migración — se construyen como Etapa 16 de cierre (ver abajo); el trabajo de restauración de respaldo real sigue bloqueado sin proyecto Supabase.
+
+### Etapa 16 — Formularios públicos (cierre de brecha, en curso)
+
+- Hallazgo de la revisión final: el prompt original (§6) y el modelo de datos (§16) exigen formularios públicos para clientes (candidato a alquiler, comprador, propietario, captación, solicitud de evaluación), pero ninguna ficha de etapa 1–15 los construyó. Se añade como etapa 16 con la autorización general de Victor: migración 016 (public_forms, form_submissions, form_documents), feature `formularios/` (constructor admin + página pública sin login + revisión con decisión humana), seed 016 y tests.
