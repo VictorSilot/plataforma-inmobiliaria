@@ -22,8 +22,8 @@
 | 11. Pericias judiciales | ✅ Completada | Migración 011, feature pericias completa, 41/41 tests, PGlite 001–009+011 en verde. |
 | 12. Finanzas y administración | ✅ Completada | Migración 012, feature finanzas completa, 58/58 tests, matemática verificada a mano. |
 | 13. Portal público | ✅ Completada | Migración 013, feature portal completa, 33/33 tests, rutas públicas habilitadas. |
-| 14. Inteligencia artificial y WhatsApp | ⏳ En curso | |
-| 15. Seguridad avanzada, auditoría, backups y pruebas finales | ⬜ Pendiente | |
+| 14. Inteligencia artificial y WhatsApp | ✅ Completada | Migración 014, asistente local + capa LLM + WhatsApp en simulación, 68/68 tests. |
+| 15. Seguridad avanzada, auditoría, backups y pruebas finales | ⏳ En curso | |
 
 ## Reglas que aplican a todas las etapas
 
@@ -165,3 +165,9 @@
 - `npm run typecheck`: limpio. `npm run lint`: limpio. `npm test`: 60 archivos, 505/505 tests en verde. `npm run build`: OK (aviso cosmético de chunk).
 - **Corrección del coordinador — GRANTs faltantes (defecto real):** ninguna migración concedía permisos de tabla, así que en un Supabase real PostgREST fallaría con "permission denied" pese a las políticas RLS. Añadidos: (a) en la migración 002, GRANTs a `authenticated` sobre las tablas existentes + `ALTER DEFAULT PRIVILEGES` para las futuras; (b) en la migración 013, GRANTs a `anon` solo para lo que el portal necesita (SELECT en listings/properties/property_media; INSERT en listing_inquiries/contacts/contact_interactions/visits); (c) en el harness, creación de los roles `anon` y `service_role` (antes solo existía `authenticated`, por eso la 013 fallaba en PGlite) + sección de acceso `anon` con comprobaciones (2 publicados visibles, contactos ilegibles, lead con origen distinto bloqueado, lead portal permitido).
 - **Corrección del coordinador — RETURNING como `anon`:** el INSERT de lead del portal fallaba porque `.select('id')` tras el insert exige además SELECT, que `anon` no tiene sobre contacts. El servicio `publicPortal.ts` ahora genera los ids en el cliente (`crypto.randomUUID()`) y los tests se actualizaron (3 tests). Ningún dato de contacto queda expuesto.
+
+### Etapa 14 — Inteligencia artificial y WhatsApp (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/014_ia_whatsapp.sql` (messages, message_templates, reminders según §17 + 4 enums; RLS por empresa, triggers, índices §21; GRANTs a authenticated; extensión documentada `message_status='simulated'`); `src/features/ia/` (asistente local determinista que responde solo desde datos reales y dice "No tengo ese dato" cuando falta; capa LLM agnóstica por fetch, deshabilitada sin configuración, sin claves en ningún sitio); `src/features/whatsapp/` (cliente Meta Cloud API solo con env, plantillas con variables, motor de recordatorios, bandeja con SIMULADO, puerta de consentimiento, límite 3 mensajes/día por contacto, stub de webhook); `supabase/seed/seed_014_ia_whatsapp.sql` (2 plantillas, 2 mensajes — 1 simulado + 1 recibido —, 2 recordatorios); `tests/features/ia/` + `tests/features/whatsapp/` (8 archivos).
+- Verificación: `npx vitest run tests/features/ia tests/features/whatsapp` 68/68; `npx tsc --noEmit` limpio; eslint limpio; `npm run verify:db` TODO EN VERDE (001–014 + todos los seeds); PGlite extra 19/19 (RLS, seeds, aislamiento por empresa).
+- Decisiones/pendientes: sin `ai_interactions` en el modelo — el uso de IA se registra en `audit_log` (best-effort: el INSERT desde frontend lo rechaza RLS, solo service_role escribe — queda para el Edge Function `ai-assistant` de la Etapa 15); proveedor LLM sin elegir (decisión 6); sin cuenta WhatsApp Business ni verificación Meta (decisión 4); ningún envío real sin credenciales (modo simulación por defecto); las llamadas reales pertenecen a Edge Functions, nunca al frontend; texto de opt-in de WhatsApp pendiente del asesor.
