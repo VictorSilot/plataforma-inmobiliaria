@@ -3,7 +3,7 @@ import { brokerSchema } from '@/features/corredores/validation';
 
 describe('brokerSchema (ficha de corredor, Etapa 5)', () => {
   const valid = {
-    user_id: '33333333-3333-3333-3333-333333333333',
+    user_id: '33333333-3333-4333-8333-333333333333',
     creci: '012345',
     creci_state: 'MS',
     specialties: ['sale', 'rent'],

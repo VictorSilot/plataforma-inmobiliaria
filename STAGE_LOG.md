@@ -12,7 +12,7 @@
 | 1. Arquitectura y base de datos | ✅ Completada | Arquitectura, modelo de datos (55 tablas), plan de ejecución, migración 001 (10 tablas, RLS), scaffold README. |
 | 2. Autenticación, usuarios, empresas y seguridad | ✅ Completada | Scaffold Vite+React+TS, Auth Supabase, empresas/roles, migración 002, harness PGlite, 30/30 tests, build y verify:db en verde. |
 | 3. CRM y gestión de clientes | ✅ Completada | Migración 003, feature clientes completa, 25/25 tests, verify en PGlite en verde. |
-| 4. Inmuebles y captaciones | ⬜ Pendiente | |
+| 4. Inmuebles y captaciones | ✅ Completada | Migración 004, feature inmuebles completa, 32/32 tests, PGlite en verde. |
 | 5. Corredores y visitas | ⬜ Pendiente | |
 | 6. Contratos y documentos automáticos | ⬜ Pendiente | |
 | 7. Alquileres, cobros, recibos y liquidaciones | ⬜ Pendiente | |
@@ -67,3 +67,9 @@
 - Archivos: `db/migrations/003_crm_clientes.sql` (contact_documents, contact_interactions, contact_tasks + 4 enums que la 001 no definía; RLS por empresa, triggers, índices §21); `src/features/clientes/` (15 archivos: CRUD, perfiles multi-rol, búsqueda/filtros, historial cronológico, consentimiento LGPD, documentos en Storage privado, tareas de seguimiento 30/60/90 días, anonimización); `supabase/seed/seed_003_crm.sql` (datos de prueba); `tests/features/clientes/` (3 archivos).
 - Verificación: `npx vitest run tests/features/clientes` 25/25; `npx tsc --noEmit` 0 errores en archivos propios; validación PGlite (001+002+003) TODO EN VERDE con aislamiento por empresa verificado en vivo.
 - Decisiones/pendientes: bucket privado `contact-documents` debe crearse en el proyecto Supabase (las migraciones no pueden crearlo); la anonimización no borra archivos ya subidos a Storage; consentimientos registrados como interacciones tipo `note` (no hay tabla de historial de consentimiento en el modelo); texto legal de consentimiento pendiente de Victor o su asesor; FK `contacts.responsible_broker_id` pendiente de la migración 005.
+
+### Etapa 4 — Inmuebles y captaciones (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/004_inmuebles_captaciones.sql` (solo `property_history` según §5.3; RLS por empresa, trigger, índices §21); `src/features/inmuebles/` (13 archivos: CRUD, filtros avanzados, galería de fotos con degradación a `pendiente/…` sin Supabase, captaciones con validaciones, historial completo de cambios); `supabase/seed/seed_004_inmuebles.sql` (datos de prueba); `tests/features/inmuebles/` (6 archivos).
+- Verificación: `npx vitest run tests/features/inmuebles` 32/32; `npx tsc --noEmit` 0 errores en archivos propios; migración 004 aplicada en PGlite efímero (tabla + índices + RLS, CHECK de event_type).
+- Decisiones/pendientes: el selector de corredor en captaciones lista usuarios con rol corredor de `profiles` (la tabla `brokers` no existe hasta la 005); la Etapa 5 debe migrar esos valores a `brokers.id` y añadir la FK; bucket `property-photos` debe crearse en el proyecto Supabase; el seed de captación usa el usuario de prueba 33333333-… de `seed.local.sql`.

@@ -9,9 +9,9 @@ import {
 
 describe('visitScheduleSchema (agendamiento, Etapa 5)', () => {
   const valid = {
-    property_id: '55555555-5555-5555-5555-555555555555',
-    client_id: '44444444-4444-4444-4444-444444444444',
-    broker_id: '66666666-6666-6666-6666-666666666666',
+    property_id: '55555555-5555-4555-8555-555555555555',
+    client_id: '44444444-4444-4555-8444-444444444444',
+    broker_id: '66666666-6666-4666-8666-666666666666',
     date: '2026-12-10',
     time: '10:00',
     duration_minutes: 60,

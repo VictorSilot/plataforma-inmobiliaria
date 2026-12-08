@@ -5,17 +5,17 @@ import { VisitForm } from '@/features/visitas/components/VisitForm';
 import type { VisitOptions, VisitWithRelations } from '@/features/visitas/types';
 
 const OPTIONS: VisitOptions = {
-  properties: [{ id: 'prop-1', code: 'APT-0001', title: 'Apartamento centro', status: 'available' }],
-  clients: [{ id: 'contact-1', full_name: 'María Compradora', phone: '+55 67 99999-0001' }],
-  brokers: [{ id: 'broker-1', full_name: 'Carlos Corretor', creci: '012345', creci_state: 'MS' }],
+  properties: [{ id: '55555555-5555-4555-8555-555555555555', code: 'APT-0001', title: 'Apartamento centro', status: 'available' }],
+  clients: [{ id: '44444444-4444-4555-8444-444444444444', full_name: 'María Compradora', phone: '+55 67 99999-0001' }],
+  brokers: [{ id: '66666666-6666-4666-8666-666666666666', full_name: 'Carlos Corretor', creci: '012345', creci_state: 'MS' }],
 };
 
 const CONFLICTING_VISIT = {
   id: 'visit-overlap',
   company_id: 'comp-1',
-  property_id: 'prop-1',
-  client_id: 'contact-1',
-  broker_id: 'broker-1',
+  property_id: '55555555-5555-4555-8555-555555555555',
+  client_id: '44444444-4444-4555-8444-444444444444',
+  broker_id: '66666666-6666-4666-8666-666666666666',
   scheduled_at: '2026-12-10T10:00:00.000Z',
   duration_minutes: 60,
   status: 'scheduled',
@@ -72,7 +72,7 @@ describe('VisitForm (advertencia de solapamiento, Etapa 5)', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('María Compradora');
     expect(onSubmit).not.toHaveBeenCalled();
     expect(checkOverlap).toHaveBeenCalledWith(
-      expect.objectContaining({ broker_id: 'broker-1', duration_minutes: 60 }),
+      expect.objectContaining({ broker_id: '66666666-6666-4666-8666-666666666666', duration_minutes: 60 }),
     );
   });
 
