@@ -121,21 +121,6 @@ BEGIN
 END;
 $$;
 
--- Empresa del usuario autenticado, leída desde profiles.
--- Devuelve NULL si no hay sesión o el usuario no tiene perfil todavía
--- (caso del primer registro / invitación). Las políticas RLS usan esta
--- función para el aislamiento por tenant.
--- SECURITY DEFINER para poder leer profiles aunque RLS esté activo;
--- solo devuelve el company_id del llamante, nunca datos de otros.
-CREATE OR REPLACE FUNCTION public.current_company_id()
-RETURNS uuid
-LANGUAGE sql
-SECURITY DEFINER
-STABLE
-AS $$
-  SELECT company_id FROM public.profiles WHERE id = auth.uid() LIMIT 1;
-$$;
-
 -- ----------------------------------------------------------------------------
 -- 1. Tenencia: companies
 -- ----------------------------------------------------------------------------
@@ -469,6 +454,23 @@ CREATE TABLE IF NOT EXISTS public.audit_log (
 CREATE INDEX IF NOT EXISTS idx_audit_log_company_created ON public.audit_log (company_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_log_table_record ON public.audit_log (table_name, record_id);
 CREATE INDEX IF NOT EXISTS idx_audit_log_actor ON public.audit_log (actor_id) WHERE actor_id IS NOT NULL;
+
+-- Empresa del usuario autenticado, leída desde profiles.
+-- Devuelve NULL si no hay sesión o el usuario no tiene perfil todavía
+-- (caso del primer registro / invitación). Las políticas RLS usan esta
+-- función para el aislamiento por tenant.
+-- SECURITY DEFINER para poder leer profiles aunque RLS esté activo;
+-- solo devuelve el company_id del llamante, nunca datos de otros.
+-- NOTA: se define aquí, DESPUÉS de la tabla profiles, porque una función
+-- LANGUAGE sql se valida al crearla y referencia public.profiles.
+CREATE OR REPLACE FUNCTION public.current_company_id()
+RETURNS uuid
+LANGUAGE sql
+SECURITY DEFINER
+STABLE
+AS $$
+  SELECT company_id FROM public.profiles WHERE id = auth.uid() LIMIT 1;
+$$;
 
 -- ============================================================================
 -- Row Level Security (RLS) — políticas INICIALES, a endurecer en la Etapa 2

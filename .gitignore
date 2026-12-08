@@ -1,0 +1,24 @@
+# Dependencias
+node_modules/
+
+# Compilacion y salida
+dist/
+dist-ssr/
+coverage/
+tsconfig.tsbuildinfo
+
+# Variables de entorno (nunca se versionan valores reales)
+.env
+.env.*
+!.env.example
+
+# Registros y caches
+*.log
+npm-debug.log*
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Supabase local (si se usa Supabase CLI en el futuro)
+.supabase/

@@ -10,8 +10,8 @@
 | Etapa | Estado | Resultado |
 |---|---|---|
 | 1. Arquitectura y base de datos | ✅ Completada | Arquitectura, modelo de datos (55 tablas), plan de ejecución, migración 001 (10 tablas, RLS), scaffold README. |
-| 2. Autenticación, usuarios, empresas y seguridad | ⏳ En curso | |
-| 3. CRM y gestión de clientes | ⬜ Pendiente | |
+| 2. Autenticación, usuarios, empresas y seguridad | ✅ Completada | Scaffold Vite+React+TS, Auth Supabase, empresas/roles, migración 002, harness PGlite, 30/30 tests, build y verify:db en verde. |
+| 3. CRM y gestión de clientes | ⏳ En curso (ola 2) | |
 | 4. Inmuebles y captaciones | ⬜ Pendiente | |
 | 5. Corredores y visitas | ⬜ Pendiente | |
 | 6. Contratos y documentos automáticos | ⬜ Pendiente | |
@@ -53,3 +53,11 @@
   `scaffold/README.md` (197 líneas).
 - Verificación: archivos existen, SQL con paréntesis balanceados, 10 tablas coinciden con el modelo, migraciones 001–015 referenciadas en el plan.
 - Pendiente para Etapa 2: unificar nombres de roles semilla (`finance` vs `financial`, `viewer` vs `assistant`); `contacts.responsible_broker_id` y `captures.broker_id` son `uuid` sin FK hasta que la tabla `brokers` llegue en la migración 005 (añadir la FK entonces).
+
+### Etapa 2 — Autenticación, usuarios, empresas y seguridad (completada 2026-12-08, verificada por el coordinador)
+
+- Archivos: `db/migrations/002_usuarios_empresas_roles.sql` (trigger `handle_new_user()`, `seed_system_roles()`, helpers RLS `is_company_admin`/`user_has_role`/`company_has_admin`/`join_company`, endurecimiento RLS por operación); `supabase/seed/seed.sql` + `seed.local.sql`; scaffold completo (Vite + React 19 + TS estricto, React Router 7, TanStack Query, RHF+Zod, Tailwind v4, Vitest); `src/lib/` (supabase, queryClient, utils BRL/fechas, roles), `src/components/` (ui, layout, guards), `src/features/auth/` y `src/features/empresas/`; `scripts/verify-migrations.mjs` (`npm run verify:db`); `.env.example`, `README.md`, CI.
+- Verificación del coordinador: `npm run verify:db` TODO EN VERDE (aislamiento por empresa con 2 empresas/usuarios, trigger, bootstrap, join), `npm run typecheck` limpio, `npm test` 30/30, `npm run build` OK (aviso cosmético: chunk 540 kB por supabase-js). Servidor dev probado: muestra "Supabase no configurado" sin proyecto.
+- **Corrección del coordinador a la migración 001 (antes de su primera aplicación en ningún sitio):** `current_company_id()` (LANGUAGE sql) se definía antes de la tabla `profiles` y la migración no se podía aplicar en limpio. Se movió la definición a justo antes de la sección RLS. Verificado: `verify:db` sigue en verde. El workaround del harness (pre-crear companies/profiles) queda redundante pero inofensivo.
+- Decisiones registradas: roles en español (`administrador, corredor, asistente, financiero, perito`) con claves de programa (`admin, broker, assistant, financial, appraiser`) en `src/lib/roles.ts`; invitación por enlace OTP + `join_company()` (sin service_role en frontend; un Edge Function con token es mejora futura); Tailwind v4 (sin tailwind.config.js); `pdf-lib`/`date-fns` instalados, sin uso hasta etapas 6/10.
+- Pendiente (bloqueo externo): sin proyecto de Supabase aún — no se ha probado registro/login/recuperación contra un backend real.
