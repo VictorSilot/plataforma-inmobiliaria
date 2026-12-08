@@ -609,7 +609,7 @@ async function main() {
   console.log('== seeds por etapa ==');
   const SEED_DIR = path.join(ROOT, 'supabase', 'seed');
   const stageSeeds = readdirSync(SEED_DIR)
-    .filter((f) => /^seed_00\d_.*\.sql$/.test(f))
+    .filter((f) => /^seed_\d+_.*\.sql$/.test(f))
     .sort();
   for (const file of stageSeeds) {
     const sql = readFileSync(path.join(SEED_DIR, file), 'utf8');
@@ -648,6 +648,26 @@ async function main() {
   await countCheck(
     'seed 007: alquileres de prueba',
     `SELECT count(*)::int AS n FROM public.rental_contracts WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    1,
+  );
+  await countCheck(
+    'seed 008: vistorias de prueba',
+    `SELECT count(*)::int AS n FROM public.inspections WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    2,
+  );
+  await countCheck(
+    'seed 009: reparaciones de prueba',
+    `SELECT count(*)::int AS n FROM public.repair_projects WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    1,
+  );
+  await countCheck(
+    'seed 010: evaluaciones de prueba',
+    `SELECT count(*)::int AS n FROM public.valuations WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    1,
+  );
+  await countCheck(
+    'seed 011: pericias de prueba',
+    `SELECT count(*)::int AS n FROM public.judicial_cases WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
     1,
   );
   rows = await db.query(

@@ -18,10 +18,10 @@
 | 7. Alquileres, cobros, recibos y liquidaciones | ✅ Completada | Migración 007, feature alquileres completa, 75/75 tests, matemática verificada a mano. |
 | 8. Vistorias de entrada y salida | ✅ Completada | Migración 008, feature vistorias completa, 34/34 tests, PGlite 001–008 en verde. |
 | 9. Reparaciones, inversiones y reembolsos | ✅ Completada | Migración 009, feature reparaciones completa, 42/42 tests, verify en verde. |
-| 10. Evaluaciones inmobiliarias y PTAM | ⏳ En curso (ola 5) | |
+| 10. Evaluaciones inmobiliarias y PTAM | ✅ Completada | Migración 010, feature evaluaciones completa, 49/49 tests, matemática verificada a mano. |
 | 11. Pericias judiciales | ✅ Completada | Migración 011, feature pericias completa, 41/41 tests, PGlite 001–009+011 en verde. |
-| 12. Finanzas y administración | ⬜ Pendiente | |
-| 13. Portal público | ⬜ Pendiente | |
+| 12. Finanzas y administración | ⏳ En curso (ola 6) | |
+| 13. Portal público | ⏳ En curso (ola 6) | |
 | 14. Inteligencia artificial y WhatsApp | ⬜ Pendiente | |
 | 15. Seguridad avanzada, auditoría, backups y pruebas finales | ⬜ Pendiente | |
 
@@ -132,3 +132,16 @@
 - Archivos: `db/migrations/011_pericias.sql` (judicial_cases, case_questions, case_proceedings, case_diligences según §13 + 7 enums; RLS por empresa, triggers, índices §21, UNIQUE (company_id, case_number)); `src/features/pericias/` (14 archivos: expediente con plazos y alertas, quesitos, diligencias, documentos con degradación a `pendiente/…`, laudo BORRADOR en PDF con aprobación explícita, honorarios solo con valores introducidos por el usuario); `supabase/seed/seed_011_pericias.sql` (1 caso con 2 quesitos, 3 actuaciones — 1 plazo próximo, 1 vencido — y 2 diligencias); `tests/features/pericias/` (5 archivos + mockClient).
 - Verificación: `npx vitest run tests/features/pericias` 41/41; `npx tsc --noEmit` 0 errores en archivos propios; eslint limpio; PGlite 001–009+011 + seeds TODO EN VERDE (aislamiento RLS verificado en vivo, UNIQUE aplicado).
 - Decisiones/pendientes: extensiones documentadas (`laudo_status`, `laudo_approved_by/at`, `laudo_draft` jsonb; `deadline_resolved_at/by`; enum `financial_status` creado aquí — la Etapa 12 debe reutilizarlo, no recrearlo); bucket `case-documents` por crear en Supabase; no hay tabla de gastos por caso en §13 (solo honorarios); laudo siempre BORRADOR hasta aprobación del perito, sin conclusiones inventadas; PDF en cliente con pdf-lib (Edge Function en Etapa 15).
+
+### Etapa 10 — Evaluaciones inmobiliarias y PTAM (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/010_evaluaciones_ptam.sql` (valuations, comparables, valuation_items según §12 + 4 enums; RLS por empresa, triggers, índices §21); `src/features/evaluaciones/` (ficha de evaluación, biblioteca de comparables con fuente obligatoria, cálculo transparente = promedio simple de valores ajustados con memoria de cálculo completa, PTAM en PDF con BORRADOR hasta aprobación humana, historial por inmueble); `supabase/seed/seed_010_evaluaciones.sql` (1 evaluación con 3 comparables con fuente); `tests/features/evaluaciones/` (5 archivos + mockClient).
+- Verificación: `npx vitest run tests/features/evaluaciones` 49/49; `npx tsc --noEmit` limpio; eslint limpio; PGlite 001–010 + seeds en verde (comparable sin fuente rechazado por NOT NULL en BD; matemática verificada por SQL independiente).
+- Matemática verificada a mano: C1 430.000 + 10.000 = 440.000,00; C2 470.000 − 15.000 = 455.000,00; C3 460.000 + 5.000 = 465.000,00; promedio 1.360.000 ÷ 3 = R$ 453.333,33.
+- Decisiones/pendientes: método provisional = promedio simple de valores ajustados, aislado en `services/calculation.ts` para sustituirlo cuando Victor confirme su método (decisión 10 pendiente); extensiones documentadas (`approved_by/at` en valuations); bucket `valuation-documents` por crear en Supabase; PTAM en cliente con pdf-lib (Edge Function en Etapa 15); aprobación solo por humano (cambiar el valor concluido tras aprobar anula la aprobación).
+
+### Puerta de etapa — Ola 5 (etapas 10 y 11) — VERIFICADA por el coordinador 2026-12-08
+
+- `npm run verify:db` (migraciones 001–011 + todos los seeds): TODO EN VERDE.
+- `npm run typecheck`: limpio. `npm run lint`: limpio. `npm test`: 51 archivos, 414/414 tests en verde. `npm run build`: OK (aviso cosmético de chunk).
+- **Corrección del coordinador al harness:** el glob de seeds `/^seed_00\d_.*\.sql$/` no cubría `seed_010` ni `seed_011` (se saltaban en silencio). Ampliado a `/^seed_\d+_.*\.sql$/` y añadidos conteos de seeds 008–011.
