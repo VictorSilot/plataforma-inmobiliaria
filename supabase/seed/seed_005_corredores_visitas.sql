@@ -98,6 +98,10 @@ FROM public.profiles p
 WHERE p.id = '22222222-2222-2222-2222-222222222222'
 ON CONFLICT (company_id, user_id) DO NOTHING;
 
+-- NOTA: la captación de prueba de seed_004 ya referencia a este corredor
+-- (seed_004 inserta la fila del corredor antes de la captación, porque
+-- captures.broker_id es NOT NULL). No hace falta reasignación aquí.
+
 -- ----------------------------------------------------------------------------
 -- Visitas de prueba (solo si existen los corredores de arriba).
 -- Fechas relativas a "ahora" para que la agenda siempre tenga visitas

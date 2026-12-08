@@ -15,9 +15,9 @@
 | 4. Inmuebles y captaciones | ✅ Completada | Migración 004, feature inmuebles completa, 32/32 tests, PGlite en verde. |
 | 5. Corredores y visitas | ✅ Completada | Migración 005, features corredores+visitas, 58/58 tests, verify en PGlite en verde. |
 | 6. Contratos y documentos automáticos | ✅ Completada | Migración 006, feature contratos completa, 28/28 tests, PGlite 001–006 en verde. |
-| 7. Alquileres, cobros, recibos y liquidaciones | ⏳ En curso (ola 3) | |
-| 8. Vistorias de entrada y salida | ⬜ Pendiente | |
-| 9. Reparaciones, inversiones y reembolsos | ⬜ Pendiente | |
+| 7. Alquileres, cobros, recibos y liquidaciones | ✅ Completada | Migración 007, feature alquileres completa, 75/75 tests, matemática verificada a mano. |
+| 8. Vistorias de entrada y salida | ⏳ En curso (ola 4) | |
+| 9. Reparaciones, inversiones y reembolsos | ⏳ En curso (ola 4) | |
 | 10. Evaluaciones inmobiliarias y PTAM | ⬜ Pendiente | |
 | 11. Pericias judiciales | ⬜ Pendiente | |
 | 12. Finanzas y administración | ⬜ Pendiente | |
@@ -93,3 +93,17 @@
 - Archivos: `db/migrations/006_contratos_documentos.sql` (contract_templates, contracts, contract_versions según §6 + enums; RLS por empresa, triggers, índices §21); `src/features/contratos/` (15 archivos: plantillas por variables {{...}}, asistente de contrato en 6 pasos, rellenado solo con datos reales, PDF con pdf-lib en es/pt, versiones, aprobación registrada, máquina de estados borrador→activo solo con confirmación explícita); `supabase/seed/seed_006_contratos.sql` (plantilla ejemplo sin validez legal + contrato de prueba en borrador); `tests/features/contratos/` (4 archivos + mockClient).
 - Verificación: `npx vitest run tests/features/contratos` 28/28; `npx tsc --noEmit` 0 errores en archivos propios; eslint limpio; PGlite 001–006 + seeds TODO EN VERDE (aislamiento por empresa verificado en vivo).
 - Decisiones/pendientes: `contract_templates.language` ('es'|'pt', por defecto 'es') es extensión documentada — Victor debe confirmar el idioma de cada documento (decisión 9 del plan); bucket `contract-documents` por crear en Supabase; `contracts.rental_contract_id` creado SIN FK (la tabla rental_contracts llega en la 007 — la Etapa 7 debe añadir la FK, SQL en el encabezado de la 006); PDF generado en cliente con pdf-lib (la arquitectura prefiere Edge Function — endurecimiento en Etapa 15); sin texto legal inventado; proveedor de firma electrónica pendiente.
+
+### Etapa 7 — Alquileres, cobros, recibos y liquidaciones (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/007_alquileres_cobros.sql` (rental_contracts, rent_charges, rent_payments, rent_receipts, owner_settlements según §8 + commissions y commission_rules según §11.2–11.3; RLS por empresa, triggers, índices §21, CHECK net = pagado − comisión − gastos); `src/features/alquileres/` (18 archivos: alquileres, calendario mensual de vencimientos con 5 estados, registro de pagos, recibos PDF con desglose completo, liquidaciones a propietarios y comisiones de corredores, reglas de comisión configurables sin valores por defecto); `supabase/seed/seed_007_alquileres.sql` (datos de prueba con valores redondos y totales esperados en comentarios); `tests/features/alquileres/` (6 archivos).
+- Verificación: `npx vitest run tests/features/alquileres` 75/75; `npx tsc --noEmit` limpio; eslint limpio; PGlite 001–007 + seeds en verde (aislamiento RLS verificado).
+- Matemática verificada a mano: mora diciembre (10 días sobre R$ 2.000,00): multa 2% R$ 40,00 + interés 1%/mes × 10/30 R$ 6,67 = R$ 2.046,67; liquidación enero: R$ 2.000,00 − comisión 10% R$ 200,00 − gastos R$ 50,00 = neto R$ 1.750,00; comisión corredor R$ 200,00.
+- Decisiones/pendientes: sin regla de mora configurada = nunca se calculan multa ni intereses (UI lo indica); pagos nunca se borran (corrección con trazabilidad); duplicados = aviso + confirmación; `financial_transaction_id` queda NULL hasta la Etapa 12 (evita doble conteo); recibos en español por ahora (decisión 9 pendiente); recibos PDF aún no se suben a Storage (`pdf_storage_path` NULL); FK diferidas a `financial_transactions` documentadas en el encabezado de la 007.
+
+### Puerta de etapa — Ola 3 (etapas 6 y 7) — VERIFICADA por el coordinador 2026-12-08
+
+- `npm run verify:db` (migraciones 001–007): TODO EN VERDE, ahora aplicando también todos los seeds por etapa en orden.
+- `npm run typecheck`: limpio. `npm run lint`: limpio. `npm test`: 30 archivos, 248/248 tests en verde. `npm run build`: OK (aviso cosmético de chunk).
+- **Corrección del coordinador a la cadena de seeds:** seed_004 fallaba porque su captación usaba un profile id como `broker_id`, violando la FK de la 005. Solución sin tocar el modelo (`captures.broker_id` sigue NOT NULL según §5.4): seed_004 inserta primero la fila del corredor de prueba (mismos valores que seed_005, que hace ON CONFLICT DO NOTHING) y la captación ya referencia `brokers.id`; seed_005 ya no reasigna. El harness `verify-migrations.mjs` ahora aplica seed_003–007 en orden con conteos.
+- Nota: el UUID `66666666-6666-6666-6666-666666666666` se usa a la vez como id del inmueble APT-0001 (seed_004) y del corredor Carlos (seed_005); son tablas distintas, no hay conflicto, pero es confuso — no se refactoriza ahora para no tocar 3 seeds.

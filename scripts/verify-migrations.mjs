@@ -601,6 +601,64 @@ async function main() {
   );
   check('seed local: la empresa demo tiene 2 perfiles de prueba', rows.rows[0].n === 2);
 
+  // ------------------------------------------------------------------------
+  // 7. Seeds por etapa (solo datos de prueba), en orden numérico:
+  //    seed_003_crm, seed_004_inmuebles, seed_005_corredores_visitas,
+  //    seed_006_contratos, seed_007_alquileres. Cada uno es idempotente.
+  // ------------------------------------------------------------------------
+  console.log('== seeds por etapa ==');
+  const SEED_DIR = path.join(ROOT, 'supabase', 'seed');
+  const stageSeeds = readdirSync(SEED_DIR)
+    .filter((f) => /^seed_00\d_.*\.sql$/.test(f))
+    .sort();
+  for (const file of stageSeeds) {
+    const sql = readFileSync(path.join(SEED_DIR, file), 'utf8');
+    await db.exec(sql);
+    console.log(`  aplicada ${file}`);
+  }
+  const countCheck = async (label, sql, expected) => {
+    const r = await db.query(sql);
+    check(label, r.rows[0].n >= expected);
+  };
+  await countCheck(
+    'seed 003: contactos de prueba',
+    `SELECT count(*)::int AS n FROM public.contacts WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    3,
+  );
+  await countCheck(
+    'seed 004: inmuebles de prueba',
+    `SELECT count(*)::int AS n FROM public.properties WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    3,
+  );
+  await countCheck(
+    'seed 005: corredores de prueba',
+    `SELECT count(*)::int AS n FROM public.brokers WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    2,
+  );
+  await countCheck(
+    'seed 005: visitas de prueba',
+    `SELECT count(*)::int AS n FROM public.visits WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    5,
+  );
+  await countCheck(
+    'seed 006: contratos de prueba',
+    `SELECT count(*)::int AS n FROM public.contracts WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    1,
+  );
+  await countCheck(
+    'seed 007: alquileres de prueba',
+    `SELECT count(*)::int AS n FROM public.rental_contracts WHERE company_id = '11111111-1111-1111-1111-111111111111'`,
+    1,
+  );
+  rows = await db.query(
+    `SELECT broker_id FROM public.captures WHERE id = 'cccccccc-cccc-cccc-cccc-cccccccccccc'`,
+  );
+  check(
+    'seed 005: captación de prueba vinculada al corredor (brokers.id)',
+    rows.rows.length === 1 &&
+      rows.rows[0].broker_id === '66666666-6666-6666-6666-666666666666',
+  );
+
   await db.close();
 
   console.log(

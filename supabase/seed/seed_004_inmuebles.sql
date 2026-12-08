@@ -16,12 +16,12 @@
 --     reales en Storage; la galería las muestra como pendientes de subir),
 --   * 1 captación de prueba y 2 eventos de property_history.
 --
--- NOTA — corredor captador: `captures.broker_id` es un uuid sin FK hasta
--- la migración 005. El valor usado aquí (33333333-3333-3333-3333-
--- 333333333333, "Carlos Corretor") es el usuario de prueba con rol
--- `corredor` de supabase/seed/seed.local.sql. En un Supabase real ese
--- usuario no existe: sustitúyelo por el profiles.id de un usuario real
--- con rol corredor, o vuelve a crear la captación desde la aplicación.
+-- NOTA — corredor captador: `captures.broker_id` es NOT NULL y referencia
+-- `brokers(id)` (modelo §5.4). La fila del corredor de prueba se inserta
+-- justo antes de la captación (con los mismos valores que usa
+-- seed_005_corredores_visitas.sql, que hace ON CONFLICT DO NOTHING y por
+-- tanto no la duplica). En un Supabase real, crea la captación desde la
+-- aplicación con un corredor existente.
 -- ============================================================================
 
 -- Empresa de demostración (debe existir; la crea seed.sql).
@@ -117,6 +117,21 @@ INSERT INTO public.property_media (
 ON CONFLICT (id) DO NOTHING;
 
 -- ----------------------------------------------------------------------------
+-- Fila del corredor de prueba (necesaria porque la captación exige
+-- broker_id NOT NULL; seed_005 la reutiliza con ON CONFLICT DO NOTHING).
+-- ----------------------------------------------------------------------------
+INSERT INTO public.brokers (
+  id, company_id, user_id, creci, creci_state, specialties, status, hired_at
+)
+SELECT
+  '66666666-6666-6666-6666-666666666666',
+  '11111111-1111-1111-1111-111111111111',
+  p.id, '012345', 'MS', ARRAY['sale', 'rent'], 'active', '2025-01-15'
+FROM public.profiles p
+WHERE p.id = '33333333-3333-3333-3333-333333333333'
+ON CONFLICT (company_id, user_id) DO NOTHING;
+
+-- ----------------------------------------------------------------------------
 -- Captación de prueba (APT-0001, propietaria Uno, corredor Carlos).
 -- ----------------------------------------------------------------------------
 INSERT INTO public.captures (
@@ -127,7 +142,7 @@ INSERT INTO public.captures (
   'cccccccc-cccc-cccc-cccc-cccccccccccc',
   '11111111-1111-1111-1111-111111111111',
   '66666666-6666-6666-6666-666666666666',
-  '33333333-3333-3333-3333-333333333333',
+  '66666666-6666-6666-6666-666666666666',
   '44444444-4444-4444-4444-444444444444',
   '2026-12-01', '2026-12-01', '2027-05-31', 'exclusive',
   NULL,
