@@ -14,7 +14,7 @@
 | 3. CRM y gestión de clientes | ✅ Completada | Migración 003, feature clientes completa, 25/25 tests, verify en PGlite en verde. |
 | 4. Inmuebles y captaciones | ✅ Completada | Migración 004, feature inmuebles completa, 32/32 tests, PGlite en verde. |
 | 5. Corredores y visitas | ✅ Completada | Migración 005, features corredores+visitas, 58/58 tests, verify en PGlite en verde. |
-| 6. Contratos y documentos automáticos | ⏳ En curso (ola 3) | |
+| 6. Contratos y documentos automáticos | ✅ Completada | Migración 006, feature contratos completa, 28/28 tests, PGlite 001–006 en verde. |
 | 7. Alquileres, cobros, recibos y liquidaciones | ⏳ En curso (ola 3) | |
 | 8. Vistorias de entrada y salida | ⬜ Pendiente | |
 | 9. Reparaciones, inversiones y reembolsos | ⬜ Pendiente | |
@@ -87,3 +87,9 @@
 - `npm run typecheck`: limpio. `npm run lint`: 1 error en `src/features/inmuebles/services/photos.ts` (`no-useless-assignment` en `uploaded`) — corregido por el coordinador (reasignación innecesaria en el catch); lint limpio tras la corrección y tests de inmuebles 32/32.
 - `npm test`: 20 archivos, 145/145 tests en verde. `npm run build`: OK (aviso cosmético de chunk 540 kB).
 - Pendientes que pasan a la siguiente ola: buckets de Storage `contact-documents` y `property-photos` por crear en Supabase; migración de datos profile→broker antes de las FK; texto legal de consentimiento LGPD pendiente de Victor.
+
+### Etapa 6 — Contratos y documentos automáticos (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/006_contratos_documentos.sql` (contract_templates, contracts, contract_versions según §6 + enums; RLS por empresa, triggers, índices §21); `src/features/contratos/` (15 archivos: plantillas por variables {{...}}, asistente de contrato en 6 pasos, rellenado solo con datos reales, PDF con pdf-lib en es/pt, versiones, aprobación registrada, máquina de estados borrador→activo solo con confirmación explícita); `supabase/seed/seed_006_contratos.sql` (plantilla ejemplo sin validez legal + contrato de prueba en borrador); `tests/features/contratos/` (4 archivos + mockClient).
+- Verificación: `npx vitest run tests/features/contratos` 28/28; `npx tsc --noEmit` 0 errores en archivos propios; eslint limpio; PGlite 001–006 + seeds TODO EN VERDE (aislamiento por empresa verificado en vivo).
+- Decisiones/pendientes: `contract_templates.language` ('es'|'pt', por defecto 'es') es extensión documentada — Victor debe confirmar el idioma de cada documento (decisión 9 del plan); bucket `contract-documents` por crear en Supabase; `contracts.rental_contract_id` creado SIN FK (la tabla rental_contracts llega en la 007 — la Etapa 7 debe añadir la FK, SQL en el encabezado de la 006); PDF generado en cliente con pdf-lib (la arquitectura prefiere Edge Function — endurecimiento en Etapa 15); sin texto legal inventado; proveedor de firma electrónica pendiente.
