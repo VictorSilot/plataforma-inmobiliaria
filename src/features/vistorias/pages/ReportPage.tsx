@@ -102,7 +102,9 @@ export function ReportPage() {
   }
 
   // Genera el informe al cargar (y de nuevo cuando llegan la
-  // contraparte y los datos enriquecidos).
+  // contraparte y los datos enriquecidos). Las dependencias son
+  // intencionalmente un subconjunto: `generate` se excluye para no
+  // regenerar en cada render (se recrea en cada render).
   useEffect(() => {
     if (
       inspection &&
@@ -112,14 +114,13 @@ export function ReportPage() {
     ) {
       void generate();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inspection?.id, counterpartWithItems?.id, enriched?.id, counterpartQuery.isLoading]);
 
+  // Limpieza al desmontar: libera el object URL del PDF.
   useEffect(
     () => () => {
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
 

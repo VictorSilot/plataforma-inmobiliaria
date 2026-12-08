@@ -17,9 +17,9 @@
 | 6. Contratos y documentos automáticos | ✅ Completada | Migración 006, feature contratos completa, 28/28 tests, PGlite 001–006 en verde. |
 | 7. Alquileres, cobros, recibos y liquidaciones | ✅ Completada | Migración 007, feature alquileres completa, 75/75 tests, matemática verificada a mano. |
 | 8. Vistorias de entrada y salida | ✅ Completada | Migración 008, feature vistorias completa, 34/34 tests, PGlite 001–008 en verde. |
-| 9. Reparaciones, inversiones y reembolsos | ⏳ En curso (ola 4) | |
-| 10. Evaluaciones inmobiliarias y PTAM | ⬜ Pendiente | |
-| 11. Pericias judiciales | ⬜ Pendiente | |
+| 9. Reparaciones, inversiones y reembolsos | ✅ Completada | Migración 009, feature reparaciones completa, 42/42 tests, verify en verde. |
+| 10. Evaluaciones inmobiliarias y PTAM | ⏳ En curso (ola 5) | |
+| 11. Pericias judiciales | ⏳ En curso (ola 5) | |
 | 12. Finanzas y administración | ⬜ Pendiente | |
 | 13. Portal público | ⬜ Pendiente | |
 | 14. Inteligencia artificial y WhatsApp | ⬜ Pendiente | |
@@ -113,3 +113,16 @@
 - Archivos: `db/migrations/008_vistorias.sql` (inspections + inspection_items según §9; FK a rental_contracts; RLS por empresa, triggers, índices §21); `src/features/vistorias/` (14 archivos: entrada/salida por alquiler, checklist editable, fotos con degradación a `pendiente/…`, comparador entrada/salida, informe PDF, confirmaciones por parte); `supabase/seed/seed_008_vistorias.sql` (entrada + salida del mismo alquiler con 5 diferencias); `tests/features/vistorias/` (5 archivos + mockClient).
 - Verificación: `npx vitest run tests/features/vistorias` 34/34; `npx tsc --noEmit` limpio; PGlite efímero 001–008 + seeds en verde (comparación SQL independiente confirma 5 diferencias).
 - Decisiones/pendientes: extensiones documentadas (confirmaciones `confirmed_by_{owner,tenant,inspector}_{name,at}` y `comparison_note` en items — la ficha las exige y §9 no tenía columnas; solo las rellena un humano, nunca se valora daño en dinero); bucket `inspection-photos` por crear en Supabase; checklist base genérica editable — Victor debe confirmar su checklist real; PDF en cliente con pdf-lib (Edge Function en Etapa 15).
+
+### Etapa 9 — Reparaciones, inversiones y reembolsos (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/009_reparaciones.sql` (repair_projects, repair_items, repair_quotes, repair_payments, reimbursement_agreements según §10; RLS por empresa, triggers, índices §21; `repair_payments.financial_transaction_id` sin FK hasta la Etapa 12); `src/features/reparaciones/` (clasificación reparación/inversión, flujo de aprobación con quién/cuándo/cuánto, presupuestos y comprobantes con degradación a `pendiente/…`, reembolsos que nunca superan el gasto aprobado — reforzado en servicio y con CHECKs en BD, totales calculados); `supabase/seed/seed_009_reparaciones.sql` (proyecto de inversión: invertido 1.200, reembolsado 500, pendiente 700); `tests/features/reparaciones/` (6 archivos + mockClient).
+- Verificación: `npx vitest run tests/features/reparaciones` 42/42; `npx tsc --noEmit` limpio; eslint limpio; `npm run verify:db` TODO EN VERDE (incluye 009 y seed_009); PGlite efímero: CHECKs bloquean sobrereembolso y saldos incoherentes; RLS en 5/5 tablas.
+- Decisiones/pendientes: extensiones documentadas (`kind`, `approved_by/at/value`, `receipt_storage_path`, `recipient_id` — la ficha las exige y §10 no tenía columnas); bucket `repair-documents` por crear en Supabase; quién aprueba es solo puerta de UI (admin/financiero) — Victor no ha confirmado quién solicita/aprueba/paga (decisión pendiente); `financial_transaction_id` FK diferida a la Etapa 12.
+
+### Puerta de etapa — Ola 4 (etapas 8 y 9) — VERIFICADA por el coordinador 2026-12-08
+
+- `npm run verify:db` (migraciones 001–009 + todos los seeds): TODO EN VERDE.
+- `npm run typecheck`: limpio. `npm run lint`: 2 errores en `src/features/vistorias/pages/ReportPage.tsx` (comentarios `eslint-disable-next-line react-hooks/exhaustive-deps` sin el plugin instalado) — corregido por el coordinador quitando los comentarios y documentando por qué las dependencias son un subconjunto intencional; lint limpio tras la corrección.
+- `npm test`: 41 archivos, 324/324 tests en verde. `npm run build`: OK (aviso cosmético de chunk).
+- Limpieza: se eliminó `check009.tmp.mjs` (script efímero de la Etapa 9 dejado en la raíz).
