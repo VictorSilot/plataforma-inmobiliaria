@@ -12,14 +12,23 @@ import { HomePage } from '@/features/home/HomePage';
  * una etapa posterior es solo crear su carpeta con su routes.tsx: este
  * archivo NO se edita para enchufarlo.
  *
- * Las rutas de autenticación (/login, /registro, ...) son públicas y
- * viven fuera del layout; el resto va dentro de RequireAuth + AppLayout.
+ * Las rutas de autenticación (/login, /registro, ...) y del portal
+ * público (/portal, /portal/:listingId) son públicas y viven fuera del
+ * layout; el resto va dentro de RequireAuth + AppLayout.
  */
 const featureModules = import.meta.glob<FeatureModule>('./features/*/routes.tsx', {
   eager: true,
 });
 
-const AUTH_PATHS = new Set(['/login', '/registro', '/recuperar', '/restablecer', '/auth/callback']);
+const AUTH_PATHS = new Set([
+  '/login',
+  '/registro',
+  '/recuperar',
+  '/restablecer',
+  '/auth/callback',
+  '/portal',
+  '/portal/:listingId',
+]);
 
 const publicRoutes: RouteObject[] = [];
 const protectedRoutes: RouteObject[] = [];

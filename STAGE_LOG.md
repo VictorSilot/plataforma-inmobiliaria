@@ -21,7 +21,7 @@
 | 10. Evaluaciones inmobiliarias y PTAM | ✅ Completada | Migración 010, feature evaluaciones completa, 49/49 tests, matemática verificada a mano. |
 | 11. Pericias judiciales | ✅ Completada | Migración 011, feature pericias completa, 41/41 tests, PGlite 001–009+011 en verde. |
 | 12. Finanzas y administración | ⏳ En curso (ola 6) | |
-| 13. Portal público | ⏳ En curso (ola 6) | |
+| 13. Portal público | ✅ Completada | Migración 013, feature portal completa, 33/33 tests, rutas públicas habilitadas. |
 | 14. Inteligencia artificial y WhatsApp | ⬜ Pendiente | |
 | 15. Seguridad avanzada, auditoría, backups y pruebas finales | ⬜ Pendiente | |
 
@@ -145,3 +145,9 @@
 - `npm run verify:db` (migraciones 001–011 + todos los seeds): TODO EN VERDE.
 - `npm run typecheck`: limpio. `npm run lint`: limpio. `npm test`: 51 archivos, 414/414 tests en verde. `npm run build`: OK (aviso cosmético de chunk).
 - **Corrección del coordinador al harness:** el glob de seeds `/^seed_00\d_.*\.sql$/` no cubría `seed_010` ni `seed_011` (se saltaban en silencio). Ampliado a `/^seed_\d+_.*\.sql$/` y añadidos conteos de seeds 008–011.
+
+### Etapa 13 — Portal público (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/013_portal.sql` (listings, listing_stats, listing_inquiries según §15; RLS por empresa + políticas anon solo para publicados; 3 funciones SECURITY DEFINER; trigger que mueve a rented/sold la publicación cuando el inmueble se alquila/vende); `src/features/portal/` (búsqueda pública con filtros, ficha pública con fotos, formulario de contacto → lead en CRM con origen 'portal', solicitud de visita con status `scheduled`, botón wa.me, panel de publicación, leads, estadísticas); `supabase/seed/seed_013_portal.sql` (2 publicados, 1 borrador, 1 consulta + lead); `tests/features/portal/` (3 archivos + mockClient).
+- Verificación: `npx vitest run tests/features/portal` 33/33; `npx tsc --noEmit` 0 errores en archivos propios; eslint limpio; paréntesis SQL balanceados.
+- Decisiones/pendientes: **corrección del coordinador:** las rutas públicas `/portal` y `/portal/:listingId` se añadieron a `AUTH_PATHS` en `src/routes.tsx` (sin eso el portal quedaba detrás del login); allow-list de columnas públicas aplicada en el servicio (nunca `select('*')`, nunca datos del propietario, comisiones ni valores internos); extensión documentada `listing_stats.clicks_count` (el panel advierte que los clics solos no miden calidad); visitas desde el portal con status `scheduled` (el modelo no tiene `requested`); sin dominio propio aún (decisión 5); anti-spam/CAPTCHA pendiente para la Etapa 15; fotos públicas con signed URLs del bucket `property-photos` (por crear).
