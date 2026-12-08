@@ -385,6 +385,30 @@ CREATE POLICY user_roles_delete_admin ON public.user_roles
   USING (company_id = public.current_company_id() AND public.is_company_admin());
 
 -- ============================================================================
+-- Permisos (GRANTs) — sin ellos, las políticas RLS no bastan: en
+-- Supabase, PostgREST actúa como `anon`/`authenticated` y necesita
+-- permisos de tabla explícitos. Se conceden aquí para las tablas que
+-- existen en este punto y, con ALTER DEFAULT PRIVILEGES, para todas las
+-- que se creen después (las migraciones se aplican como postgres).
+-- audit_log: solo lectura para authenticated; la escritura es vía
+-- service_role (ver Etapa 7 / Etapa 15).
+-- NOTA DEL COORDINADOR (2026-12-08): añadido al cerrar la Etapa 12,
+-- tras detectar que ninguna migración concedía permisos de tabla.
+-- ============================================================================
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.companies TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.roles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.user_roles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.contacts TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.contact_profiles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.properties TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.property_media TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.captures TO authenticated;
+GRANT SELECT ON public.audit_log TO authenticated;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated;
+
+-- ============================================================================
 -- Fin de la migración 002.
 -- Próxima migración (Etapa 3): CRM — contacts ya existe en 001; la 003
 -- añadirá contact_interactions, contact_tasks, contact_documents y el

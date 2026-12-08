@@ -299,12 +299,6 @@ describe('submitPortalInquiry', () => {
 
   it('crea un lead en el CRM con origin portal + interacción + consulta', async () => {
     mock.results.set('listings', { maybeSingle: { data: baseListing(), error: null } });
-    mock.results.set('contacts', {
-      single: { data: { id: 'contact-1' }, error: null },
-    });
-    mock.results.set('listing_inquiries', {
-      single: { data: { id: 'inquiry-1' }, error: null },
-    });
 
     const result = await submitPortalInquiry('listing-1', {
       visitorName: 'Interesada de Prueba',
@@ -313,11 +307,17 @@ describe('submitPortalInquiry', () => {
       message: 'Me interesa el apartamento.',
     });
 
-    expect(result).toEqual({ contactId: 'contact-1', inquiryId: 'inquiry-1' });
+    // Los ids se generan en el cliente (crypto.randomUUID): `anon` no
+    // tiene SELECT sobre contacts/listing_inquiries y un `.select('id')`
+    // tras el insert fallaría en Supabase real.
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    expect(result.contactId).toMatch(uuidPattern);
+    expect(result.inquiryId).toMatch(uuidPattern);
 
     const contactInserts = callsTo(mock, 'contacts', 'insert');
     expect(contactInserts).toHaveLength(1);
     const contactRow = contactInserts[0].args[0] as Record<string, unknown>;
+    expect(contactRow.id).toBe(result.contactId);
     expect(contactRow.origin).toBe('portal');
     expect(contactRow.status).toBe('prospect');
     expect(contactRow.type).toBe('person');
@@ -327,12 +327,13 @@ describe('submitPortalInquiry', () => {
     expect(interactionInserts).toHaveLength(1);
     const interactionRow = interactionInserts[0].args[0] as Record<string, unknown>;
     expect(interactionRow.channel).toBe('portal');
-    expect(interactionRow.contact_id).toBe('contact-1');
+    expect(interactionRow.contact_id).toBe(result.contactId);
 
     const inquiryInserts = callsTo(mock, 'listing_inquiries', 'insert');
     expect(inquiryInserts).toHaveLength(1);
     const inquiryRow = inquiryInserts[0].args[0] as Record<string, unknown>;
-    expect(inquiryRow.contact_id).toBe('contact-1');
+    expect(inquiryRow.id).toBe(result.inquiryId);
+    expect(inquiryRow.contact_id).toBe(result.contactId);
     expect(inquiryRow.listing_id).toBe('listing-1');
     expect(inquiryRow.status).toBe('new');
 
@@ -364,15 +365,6 @@ describe('requestPortalVisit', () => {
 
   it('crea la visita con estado scheduled y el corredor del portal', async () => {
     mock.results.set('listings', { maybeSingle: { data: baseListing(), error: null } });
-    mock.results.set('contacts', {
-      single: { data: { id: 'contact-1' }, error: null },
-    });
-    mock.results.set('listing_inquiries', {
-      single: { data: { id: 'inquiry-1' }, error: null },
-    });
-    mock.results.set('visits', {
-      single: { data: { id: 'visit-1' }, error: null },
-    });
     mock.rpcResults.set('portal_visit_broker', { data: 'broker-1', error: null });
 
     const result = await requestPortalVisit('listing-1', {
@@ -384,25 +376,21 @@ describe('requestPortalVisit', () => {
       message: '',
     });
 
-    expect(result.visitId).toBe('visit-1');
+    const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    expect(result.visitId).toMatch(uuidPattern);
     const visitInserts = callsTo(mock, 'visits', 'insert');
     expect(visitInserts).toHaveLength(1);
     const visitRow = visitInserts[0].args[0] as Record<string, unknown>;
+    expect(visitRow.id).toBe(result.visitId);
     expect(visitRow.status).toBe('scheduled');
     expect(visitRow.broker_id).toBe('broker-1');
-    expect(visitRow.client_id).toBe('contact-1');
+    expect(visitRow.client_id).toBe(result.contactId);
     expect(visitRow.property_id).toBe('prop-1');
     expect(visitRow.scheduled_at).toBe(new Date('2026-12-20T10:00:00').toISOString());
   });
 
   it('sin corredor asignable guarda la solicitud pero no crea la visita', async () => {
     mock.results.set('listings', { maybeSingle: { data: baseListing(), error: null } });
-    mock.results.set('contacts', {
-      single: { data: { id: 'contact-1' }, error: null },
-    });
-    mock.results.set('listing_inquiries', {
-      single: { data: { id: 'inquiry-1' }, error: null },
-    });
     mock.rpcResults.set('portal_visit_broker', { data: null, error: null });
 
     const result = await requestPortalVisit('listing-1', {
@@ -414,7 +402,11 @@ describe('requestPortalVisit', () => {
     });
 
     expect(result.visitId).toBeNull();
-    expect(result.inquiryId).toBe('inquiry-1');
+    const inquiryInserts = callsTo(mock, 'listing_inquiries', 'insert');
+    expect(inquiryInserts).toHaveLength(1);
+    expect(result.inquiryId).toBe(
+      (inquiryInserts[0].args[0] as Record<string, unknown>).id,
+    );
     expect(callsTo(mock, 'visits', 'insert')).toHaveLength(0);
   });
 });

@@ -436,3 +436,21 @@ CREATE POLICY visits_portal_insert ON public.visits
         AND l.status = 'published'
     )
   );
+
+-- ============================================================================
+-- Permisos (GRANTs) para `anon` — las políticas RLS de arriba no bastan
+-- por sí solas: PostgREST actúa como `anon` y necesita permisos de tabla
+-- explícitos. Solo lo que el portal necesita: lectura de anuncios
+-- publicados (+ inmuebles y fotos vinculadas) e inserción de consultas,
+-- leads, interacciones y solicitudes de visita. Sin GRANTs, el portal
+-- público fallaría con "permission denied" en un Supabase real.
+-- NOTA DEL COORDINADOR (2026-12-08): añadido al cerrar la Etapa 12,
+-- tras detectar que ninguna migración concedía permisos de tabla.
+-- ============================================================================
+GRANT SELECT ON public.listings TO anon;
+GRANT SELECT ON public.properties TO anon;
+GRANT SELECT ON public.property_media TO anon;
+GRANT INSERT ON public.listing_inquiries TO anon;
+GRANT INSERT ON public.contacts TO anon;
+GRANT INSERT ON public.contact_interactions TO anon;
+GRANT INSERT ON public.visits TO anon;

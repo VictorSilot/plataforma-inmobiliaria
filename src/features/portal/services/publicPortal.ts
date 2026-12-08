@@ -313,21 +313,25 @@ async function createPortalLead(
 ): Promise<PortalLeadResult> {
   const supabase = requireSupabase();
 
-  const { data: contactRow, error: contactError } = await supabase
-    .from('contacts')
-    .insert({
-      company_id: listing.company_id,
-      type: 'person',
-      full_name: input.visitorName.trim(),
-      email: input.visitorEmail?.trim() || null,
-      phone: input.visitorPhone?.trim() || null,
-      origin: 'portal',
-      status: 'prospect',
-    })
-    .select('id')
-    .single();
+  // Los ids se generan en el cliente: `anon` no tiene (ni debe tener)
+  // permiso SELECT sobre contacts/listing_inquiries, así que un
+  // `.select('id')` tras el insert fallaría con "permission denied"
+  // aunque el insert en sí esté permitido por las políticas
+  // `*_portal_insert` de la migración 013.
+  const contactId = crypto.randomUUID();
+  const inquiryId = crypto.randomUUID();
+
+  const { error: contactError } = await supabase.from('contacts').insert({
+    id: contactId,
+    company_id: listing.company_id,
+    type: 'person',
+    full_name: input.visitorName.trim(),
+    email: input.visitorEmail?.trim() || null,
+    phone: input.visitorPhone?.trim() || null,
+    origin: 'portal',
+    status: 'prospect',
+  });
   if (contactError) throw new Error(errorMessage(contactError));
-  const contactId = (contactRow as { id: string }).id;
 
   const { error: interactionError } = await supabase.from('contact_interactions').insert({
     company_id: listing.company_id,
@@ -341,23 +345,20 @@ async function createPortalLead(
   });
   if (interactionError) throw new Error(errorMessage(interactionError));
 
-  const { data: inquiryRow, error: inquiryError } = await supabase
-    .from('listing_inquiries')
-    .insert({
-      company_id: listing.company_id,
-      listing_id: listing.id,
-      contact_id: contactId,
-      visitor_name: input.visitorName.trim(),
-      visitor_email: input.visitorEmail?.trim() || null,
-      visitor_phone: input.visitorPhone?.trim() || null,
-      message: input.message?.trim() || null,
-      status: 'new',
-    })
-    .select('id')
-    .single();
+  const { error: inquiryError } = await supabase.from('listing_inquiries').insert({
+    id: inquiryId,
+    company_id: listing.company_id,
+    listing_id: listing.id,
+    contact_id: contactId,
+    visitor_name: input.visitorName.trim(),
+    visitor_email: input.visitorEmail?.trim() || null,
+    visitor_phone: input.visitorPhone?.trim() || null,
+    message: input.message?.trim() || null,
+    status: 'new',
+  });
   if (inquiryError) throw new Error(errorMessage(inquiryError));
 
-  return { contactId, inquiryId: (inquiryRow as { id: string }).id };
+  return { contactId, inquiryId };
 }
 
 /**
@@ -432,22 +433,22 @@ export async function requestPortalVisit(
 
   if (!brokerId) return { ...result, visitId: null };
 
-  const { data: visitRow, error: visitError } = await supabase
-    .from('visits')
-    .insert({
-      company_id: listing.company_id,
-      property_id: listing.property_id,
-      client_id: result.contactId,
-      broker_id: brokerId as string,
-      scheduled_at: scheduledAt,
-      duration_minutes: 60,
-      status: 'scheduled',
-      next_action: 'Confirmar visita solicitada desde el portal',
-      created_by: null,
-    })
-    .select('id')
-    .single();
+  // Id generado en el cliente (mismo motivo que en createPortalLead:
+  // `anon` no tiene SELECT sobre visits y un `.select('id')` fallaría).
+  const visitId = crypto.randomUUID();
+  const { error: visitError } = await supabase.from('visits').insert({
+    id: visitId,
+    company_id: listing.company_id,
+    property_id: listing.property_id,
+    client_id: result.contactId,
+    broker_id: brokerId as string,
+    scheduled_at: scheduledAt,
+    duration_minutes: 60,
+    status: 'scheduled',
+    next_action: 'Confirmar visita solicitada desde el portal',
+    created_by: null,
+  });
   if (visitError) throw new Error(errorMessage(visitError));
 
-  return { ...result, visitId: (visitRow as { id: string }).id };
+  return { ...result, visitId };
 }

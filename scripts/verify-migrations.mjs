@@ -200,10 +200,16 @@ async function main() {
   `);
   console.log('  ok  esquema auth (users, auth.uid, set_auth_uid)');
 
-  // Rol sin privilegios de superusuario para probar RLS de verdad.
+  // Roles de Supabase (el harness los crea; en un proyecto real ya
+  // existen). `authenticated` prueba RLS de verdad; `anon` lo necesitan
+  // las políticas del portal público (migración 013); `service_role`
+  // existe por completitud (bypass de RLS por diseño, igual que en
+  // Supabase).
   await db.exec(`
     CREATE ROLE authenticated NOLOGIN;
-    GRANT USAGE ON SCHEMA public, auth TO authenticated;
+    CREATE ROLE anon NOLOGIN;
+    CREATE ROLE service_role NOLOGIN BYPASSRLS;
+    GRANT USAGE ON SCHEMA public, auth TO authenticated, anon;
   `);
 
   // ------------------------------------------------------------------------
@@ -251,6 +257,31 @@ async function main() {
     ALTER DEFAULT PRIVILEGES IN SCHEMA public
       GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated;
   `);
+
+  // Diagnóstico permanente: los GRANTs de anon de la migración 013
+  // deben existir (el portal público depende de ellos en Supabase real).
+  const anonPrivs = await db.query(`
+    SELECT has_table_privilege('anon', 'public.contacts', 'INSERT') AS contacts_insert,
+           has_table_privilege('anon', 'public.listings', 'SELECT') AS listings_select,
+           has_table_privilege('anon', 'public.visits', 'INSERT') AS visits_insert,
+           has_table_privilege('anon', 'public.listing_inquiries', 'INSERT') AS inquiries_insert
+  `);
+  check(
+    'anon: GRANT INSERT sobre contacts (migración 013)',
+    anonPrivs.rows[0].contacts_insert === true,
+  );
+  check(
+    'anon: GRANT SELECT sobre listings (migración 013)',
+    anonPrivs.rows[0].listings_select === true,
+  );
+  check(
+    'anon: GRANT INSERT sobre visits (migración 013)',
+    anonPrivs.rows[0].visits_insert === true,
+  );
+  check(
+    'anon: GRANT INSERT sobre listing_inquiries (migración 013)',
+    anonPrivs.rows[0].inquiries_insert === true,
+  );
 
   // ------------------------------------------------------------------------
   // 3. Verificar estructura: tablas y RLS.
@@ -678,6 +709,67 @@ async function main() {
     rows.rows.length === 1 &&
       rows.rows[0].broker_id === '66666666-6666-6666-6666-666666666666',
   );
+
+  // ------------------------------------------------------------------------
+  // 8. Acceso público (`anon`, portal — migración 013): solo anuncios
+  //    publicados y sus inmuebles/fotos; sin lectura de contactos; las
+  //    inserciones del portal respetan sus WITH CHECK.
+  // ------------------------------------------------------------------------
+  console.log('== acceso anon (portal) ==');
+  await db.exec(`RESET ROLE`);
+  await db.exec(`SET ROLE anon`);
+  rows = await db.query(`SELECT id FROM public.listings`);
+  check(
+    'anon: solo ve los 2 anuncios publicados',
+    rows.rows.length === 2,
+    `vio ${rows.rows.length}`,
+  );
+  rows = await db.query(`SELECT id FROM public.properties`);
+  check(
+    'anon: solo ve los 2 inmuebles con anuncio publicado',
+    rows.rows.length === 2,
+    `vio ${rows.rows.length}`,
+  );
+  // `anon` no tiene GRANT de lectura sobre contacts (a propósito: el
+  // portal nunca lee contactos), así que la consulta debe fallar con
+  // "permission denied" en lugar de devolver 0 filas.
+  let anonContactsDenied = false;
+  try {
+    await db.query(`SELECT id FROM public.contacts`);
+  } catch (error) {
+    anonContactsDenied = /permission denied/.test(error.message);
+  }
+  check(
+    'anon: no puede leer contactos (sin permiso de tabla)',
+    anonContactsDenied,
+  );
+  let portalInsertBlocked = false;
+  try {
+    await db.query(
+      `INSERT INTO public.contacts (company_id, type, full_name, origin, status) VALUES ('11111111-1111-1111-1111-111111111111', 'person', 'Intruso', 'walk_in', 'prospect')`,
+    );
+  } catch {
+    portalInsertBlocked = true;
+  }
+  check(
+    'anon: no puede crear un lead con origen distinto de portal',
+    portalInsertBlocked,
+  );
+  // NOTA: el INSERT no lleva RETURNING — RETURNING exige además el
+  // privilegio SELECT, que `anon` no tiene (ni debe tener) sobre
+  // contacts. La verificación se hace después, como superusuario.
+  await db.query(
+    `INSERT INTO public.contacts (company_id, type, full_name, origin, status) VALUES ('11111111-1111-1111-1111-111111111111', 'person', 'Lead Portal (PRUEBA)', 'portal', 'prospect')`,
+  );
+  await db.exec(`RESET ROLE`);
+  const portalLead = await db.query(
+    `SELECT id FROM public.contacts WHERE full_name = 'Lead Portal (PRUEBA)'`,
+  );
+  check(
+    'anon: sí puede crear un lead con origen portal',
+    portalLead.rows.length === 1,
+  );
+  await db.exec(`RESET ROLE`);
 
   await db.close();
 

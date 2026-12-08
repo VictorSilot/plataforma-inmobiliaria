@@ -20,9 +20,9 @@
 | 9. Reparaciones, inversiones y reembolsos | ✅ Completada | Migración 009, feature reparaciones completa, 42/42 tests, verify en verde. |
 | 10. Evaluaciones inmobiliarias y PTAM | ✅ Completada | Migración 010, feature evaluaciones completa, 49/49 tests, matemática verificada a mano. |
 | 11. Pericias judiciales | ✅ Completada | Migración 011, feature pericias completa, 41/41 tests, PGlite 001–009+011 en verde. |
-| 12. Finanzas y administración | ⏳ En curso (ola 6) | |
+| 12. Finanzas y administración | ✅ Completada | Migración 012, feature finanzas completa, 58/58 tests, matemática verificada a mano. |
 | 13. Portal público | ✅ Completada | Migración 013, feature portal completa, 33/33 tests, rutas públicas habilitadas. |
-| 14. Inteligencia artificial y WhatsApp | ⬜ Pendiente | |
+| 14. Inteligencia artificial y WhatsApp | ⏳ En curso | |
 | 15. Seguridad avanzada, auditoría, backups y pruebas finales | ⬜ Pendiente | |
 
 ## Reglas que aplican a todas las etapas
@@ -151,3 +151,17 @@
 - Archivos: `db/migrations/013_portal.sql` (listings, listing_stats, listing_inquiries según §15; RLS por empresa + políticas anon solo para publicados; 3 funciones SECURITY DEFINER; trigger que mueve a rented/sold la publicación cuando el inmueble se alquila/vende); `src/features/portal/` (búsqueda pública con filtros, ficha pública con fotos, formulario de contacto → lead en CRM con origen 'portal', solicitud de visita con status `scheduled`, botón wa.me, panel de publicación, leads, estadísticas); `supabase/seed/seed_013_portal.sql` (2 publicados, 1 borrador, 1 consulta + lead); `tests/features/portal/` (3 archivos + mockClient).
 - Verificación: `npx vitest run tests/features/portal` 33/33; `npx tsc --noEmit` 0 errores en archivos propios; eslint limpio; paréntesis SQL balanceados.
 - Decisiones/pendientes: **corrección del coordinador:** las rutas públicas `/portal` y `/portal/:listingId` se añadieron a `AUTH_PATHS` en `src/routes.tsx` (sin eso el portal quedaba detrás del login); allow-list de columnas públicas aplicada en el servicio (nunca `select('*')`, nunca datos del propietario, comisiones ni valores internos); extensión documentada `listing_stats.clicks_count` (el panel advierte que los clics solos no miden calidad); visitas desde el portal con status `scheduled` (el modelo no tiene `requested`); sin dominio propio aún (decisión 5); anti-spam/CAPTCHA pendiente para la Etapa 15; fotos públicas con signed URLs del bucket `property-photos` (por crear).
+
+### Etapa 12 — Finanzas y administración (completada 2026-12-08, verificada por el constructor)
+
+- Archivos: `db/migrations/012_finanzas.sql` (accounts, financial_categories, financial_transactions, monthly_results según §14; enum `financial_status` reutilizado de la 011, no recreado; RLS por empresa, triggers, índices §21; índice único parcial anti-duplicados por fuente; FK diferidas de rent_payments/repair_payments/owner_settlements/commissions); `src/features/finanzas/` (cuentas, movimientos por categoría, cuentas por pagar/cobrar, conciliación sin duplicar — `financial_transactions` es la única fuente de verdad del efectivo, con `money_type` own/third_party —, reportes de flujo de caja y resultado mensual, panel financiero); `supabase/seed/seed_012_finanzas.sql` (datos de prueba con totales esperados); `tests/features/finanzas/` (6 archivos + mockClient).
+- Verificación: `npx vitest run tests/features/finanzas` 58/58; `npx tsc --noEmit` limpio; eslint limpio; PGlite 001–012 + seeds en verde (índice de dedup rechaza duplicados; conciliación verificada).
+- Matemática verificada a mano: Banco 10.000 + 2.046,67 + 2.000 − 1.750 + 200 − 1.200 = R$ 11.296,67 (propio 9.000 + terceros 2.296,67); Caja 500 − 120 = R$ 380,00; total R$ 11.676,67. 2026-01: propio +200, terceros +2.000/−1.750, neto +200.
+- Decisiones/pendientes: solo `status='paid'` mueve efectivo (pending/partially_paid nunca afectan saldos); claves de dedup `related_entity_type + related_entity_id`; sin categorías ni cuentas por defecto (Victor las confirma); sin reglas financieras inventadas; `monthly_results` es derivado (se recalcula desde movimientos).
+
+### Puerta de etapa — Ola 6 (etapas 12 y 13) — VERIFICADA por el coordinador 2026-12-08
+
+- `npm run verify:db` (migraciones 001–013 + todos los seeds): TODO EN VERDE, incluida la nueva sección de acceso `anon`.
+- `npm run typecheck`: limpio. `npm run lint`: limpio. `npm test`: 60 archivos, 505/505 tests en verde. `npm run build`: OK (aviso cosmético de chunk).
+- **Corrección del coordinador — GRANTs faltantes (defecto real):** ninguna migración concedía permisos de tabla, así que en un Supabase real PostgREST fallaría con "permission denied" pese a las políticas RLS. Añadidos: (a) en la migración 002, GRANTs a `authenticated` sobre las tablas existentes + `ALTER DEFAULT PRIVILEGES` para las futuras; (b) en la migración 013, GRANTs a `anon` solo para lo que el portal necesita (SELECT en listings/properties/property_media; INSERT en listing_inquiries/contacts/contact_interactions/visits); (c) en el harness, creación de los roles `anon` y `service_role` (antes solo existía `authenticated`, por eso la 013 fallaba en PGlite) + sección de acceso `anon` con comprobaciones (2 publicados visibles, contactos ilegibles, lead con origen distinto bloqueado, lead portal permitido).
+- **Corrección del coordinador — RETURNING como `anon`:** el INSERT de lead del portal fallaba porque `.select('id')` tras el insert exige además SELECT, que `anon` no tiene sobre contacts. El servicio `publicPortal.ts` ahora genera los ids en el cliente (`crypto.randomUUID()`) y los tests se actualizaron (3 tests). Ningún dato de contacto queda expuesto.
