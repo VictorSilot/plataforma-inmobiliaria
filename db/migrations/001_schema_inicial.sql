@@ -32,6 +32,7 @@
 -- Extensiones
 -- ----------------------------------------------------------------------------
 CREATE EXTENSION IF NOT EXISTS pgcrypto;  -- gen_random_uuid()
+CREATE EXTENSION IF NOT EXISTS citext;    -- citext (companies.email, etc.)
 
 -- ----------------------------------------------------------------------------
 -- Enums (solo los usados por las tablas de esta migración)
