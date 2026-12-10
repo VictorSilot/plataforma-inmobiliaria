@@ -33,6 +33,23 @@ export async function signUpWithPassword(
   return { needsConfirmation: !data.session };
 }
 
+/**
+ * Reenvía el correo de confirmación de registro. Útil cuando el enlace
+ * anterior caducó, ya se usó o se abrió en otro navegador/dispositivo
+ * (el canje PKCE necesita el navegador del registro).
+ */
+export async function resendConfirmationEmail(email: string): Promise<void> {
+  const supabase = requireSupabase();
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email,
+    options: {
+      emailRedirectTo: `${window.location.origin}/auth/callback`,
+    },
+  });
+  if (error) throw new Error(mapAuthError(error.message));
+}
+
 export async function signOut(): Promise<void> {
   const supabase = requireSupabase();
   const { error } = await supabase.auth.signOut();

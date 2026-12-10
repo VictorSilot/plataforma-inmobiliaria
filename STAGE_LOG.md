@@ -229,3 +229,16 @@
 8. **Decisiones de negocio abiertas:** lista final de roles/permisos; reglas de comisión, mora y liquidación (sin valores por defecto — configurables); idioma de documentos (es/pt); método de valuación y estructura del PTAM; textos de consentimiento LGPD y opt-in de WhatsApp; contacto del DPO; períodos de retención; quién aprueba reparaciones; checklist real de vistorias; responsable de respaldos y frecuencia de revisión.
 9. **`npm audit`:** no obtenible en este entorno (registro interno 403 policy_denied); correr con acceso al registro público antes del primer despliegue.
 10. **Carga de datos reales:** requiere autorización explícita de Victor tras la Etapa 15; no se ha cargado nada real.
+
+## Corrección — Enlace de verificación de registro no completaba el acceso (2026-12-10)
+
+**Motivo:** Victor se registró en la plataforma (sitio en vivo) y al abrir el enlace de verificación que le envió Supabase le dio error. La página de retorno `/auth/callback` solo esperaba a que apareciera una sesión: nunca canjeaba un código PKCE (`?code=...`), nunca leía `?error=...` de Supabase y no ofrecía reenviar el enlace. Con un enlace de código, o con un enlace abierto en otro navegador/dispositivo distinto al del registro (el canje PKCE necesita el `code_verifier` guardado en ese navegador), la pantalla se quedaba en «Confirmando tu acceso…» sin explicar nada. Tampoco existía `resend` en ningún flujo.
+
+**Cambios:**
+- `src/features/auth/pages/AuthCallbackPage.tsx` (reescrita): canjea `?code=` con `exchangeCodeForSession` y redirige a `/panel` al confirmarse; muestra el motivo real si Supabase rechaza el enlace (`?error=` / `error_description`, p. ej. caducado); explica el caso «otro navegador/dispositivo» cuando el canje falla por el verificador; si nada se completa en 20 s muestra la ayuda en vez de esperar siempre; incluye formulario «Enviar un enlace nuevo» y enlace a `/login` (por si la cuenta ya quedó confirmada).
+- `src/features/auth/services/auth.ts`: nuevo `resendConfirmationEmail(email)` (`supabase.auth.resend({ type: 'signup', ... })` con el mismo `emailRedirectTo` a `/auth/callback`).
+- `tests/features/auth/authCallback.test.tsx` (nuevo, 4 tests): canje del código PKCE, mensaje del verificador, error de URL sin canje, y reenvío del enlace.
+
+**Pendiente de verificar con Victor (no se puede comprobar desde aquí):** que abra el enlace nuevo en el mismo navegador y dispositivo donde se registró; y en Supabase Dashboard → Authentication → URL Configuration, que Site URL sea `https://plataforma-inmobiliaria-nu.vercel.app` y que Redirect URLs incluya `https://plataforma-inmobiliaria-nu.vercel.app/auth/callback` (si el enlace apuntaba a otra URL, Supabase lo rechaza antes de llegar a la app). Si el error exacto que vio era otro (su mensaje de voz se cortó en «error tres mil…»), pedirle la captura.
+
+**Verificación:** `npm run typecheck` limpio; `npm run lint` limpio; `npm test` **81 archivos, 642/642 tests en verde** (638 de la Etapa 17 + 4 nuevos de `authCallback`); `npm run build` OK (aviso cosmético de chunk, como siempre). `npm run verify:db` no se repite (sin cambios de esquema).
