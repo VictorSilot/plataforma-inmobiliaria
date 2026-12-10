@@ -16,7 +16,8 @@ export function AuthCallbackPage() {
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      navigate('/', { replace: true });
+      // Al panel de administración (Etapa 17: '/' es la web pública).
+      navigate('/panel', { replace: true });
     }
   }, [isAuthenticated, isLoading, navigate]);
 

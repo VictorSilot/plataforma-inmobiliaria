@@ -35,7 +35,8 @@ export function ResetPasswordPage() {
     setFormError(null);
     try {
       await updatePassword(values.password);
-      navigate('/', { replace: true });
+      // Al panel de administración (Etapa 17: '/' es la web pública).
+      navigate('/panel', { replace: true });
     } catch (error) {
       setFormError(errorMessage(error));
     }

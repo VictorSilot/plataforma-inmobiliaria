@@ -15,12 +15,20 @@ import { HomePage } from '@/features/home/HomePage';
  * Las rutas de autenticación (/login, /registro, ...) y del portal
  * público (/portal, /portal/:listingId) son públicas y viven fuera del
  * layout; el resto va dentro de RequireAuth + AppLayout.
+ *
+ * La página principal pública (/) vive en el módulo `landing`
+ * (Etapa 17): es la web de la inmobiliaria, sin sesión. El inicio del
+ * panel de administración se mudó de `/` a `/panel` para dejar la raíz
+ * libre para la página pública.
  */
 const featureModules = import.meta.glob<FeatureModule>('./features/*/routes.tsx', {
   eager: true,
 });
 
 const AUTH_PATHS = new Set([
+  '/',
+  '/privacidade',
+  '/termos',
   '/login',
   '/registro',
   '/recuperar',
@@ -33,7 +41,7 @@ const AUTH_PATHS = new Set([
 
 const publicRoutes: RouteObject[] = [];
 const protectedRoutes: RouteObject[] = [];
-const allNavItems: NavItem[] = [{ to: '/', label: 'Inicio' }];
+const allNavItems: NavItem[] = [{ to: '/panel', label: 'Inicio', end: true }];
 
 for (const module of Object.values(featureModules)) {
   for (const route of module.featureRoutes) {
@@ -56,7 +64,7 @@ export const appRoutes: RouteObject[] = [
         <AppLayout />
       </RequireAuth>
     ),
-    children: [{ index: true, element: <HomePage /> }, ...protectedRoutes],
+    children: [{ path: '/panel', element: <HomePage /> }, ...protectedRoutes],
   },
   { path: '*', element: <NotFoundPage /> },
 ];

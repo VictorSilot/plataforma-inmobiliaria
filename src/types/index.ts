@@ -12,4 +12,6 @@ export interface NavItem {
   label: string;
   /** Si se indica, el item solo se muestra a usuarios con alguno de estos roles. */
   roles?: RoleKey[];
+  /** Si es true, el enlace solo se marca activo con coincidencia exacta. */
+  end?: boolean;
 }

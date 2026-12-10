@@ -25,7 +25,9 @@ export function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) });
 
-  const from = (location.state as { from?: string } | null)?.from ?? '/';
+  // Sin destino previo, al panel de administración (Etapa 17: el
+  // inicio del panel se mudó de '/' a '/panel'; '/' es la web pública).
+  const from = (location.state as { from?: string } | null)?.from ?? '/panel';
 
   async function onSubmit(values: LoginForm) {
     setFormError(null);

@@ -1,5 +1,47 @@
 @import 'tailwindcss';
 
+@theme {
+  /* Tipografía display de la página pública (Etapa 17): la misma del
+     sitio de referencia ("Playfair Display", Georgia, serif). Solo la
+     usa la página pública (font-display); el panel no cambia. */
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
+}
+
+/* Utilidades de la página pública (Etapa 17), copiadas del sistema de
+   diseño del sitio de referencia (su index.css). Solo las usa la
+   página pública; el panel no cambia. */
+.glass {
+  background: rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+.gradient-gold {
+  background-image: linear-gradient(to right, #f59e0b, #facc15, #f59e0b);
+}
+
+.text-gradient-gold {
+  background-image: linear-gradient(to right, #f59e0b, #facc15, #f59e0b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.shadow-elegant {
+  box-shadow:
+    0 10px 40px -10px rgb(20 31 56 / 0.15),
+    0 4px 6px -4px rgb(20 31 56 / 0.1);
+}
+
+.shadow-gold {
+  box-shadow:
+    0 10px 40px -10px rgb(231 176 8 / 0.3),
+    0 4px 6px -4px rgb(231 176 8 / 0.2);
 }

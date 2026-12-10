@@ -145,6 +145,12 @@ export interface PortalFilters {
   city?: string;
   minValue?: number;
   maxValue?: number;
+  /**
+   * Búsqueda libre (Etapa 17): texto de la búsqueda de la página
+   * principal (`/portal?q=...`). Coincide con barrio, ciudad o título,
+   * y con el tipo si el texto es una palabra de tipo conocida.
+   */
+  text?: string;
 }
 
 export const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {

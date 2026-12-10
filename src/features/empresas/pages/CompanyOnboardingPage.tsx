@@ -56,7 +56,8 @@ export function CompanyOnboardingPage() {
         addressState: values.addressState,
         creciJuridico: values.creciJuridico,
       });
-      navigate('/', { replace: true });
+      // Al panel de administración (Etapa 17: '/' es la web pública).
+      navigate('/panel', { replace: true });
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -66,7 +67,8 @@ export function CompanyOnboardingPage() {
     setError(null);
     try {
       await joinCompany(values.companyId);
-      navigate('/', { replace: true });
+      // Al panel de administración (Etapa 17: '/' es la web pública).
+      navigate('/panel', { replace: true });
     } catch (err) {
       setError(errorMessage(err));
     }

@@ -1,12 +1,66 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Alert, Badge, Button, Card, CardBody, Field, Input, Select } from '@/components/ui';
 import { formatBRL } from '@/lib/utils';
-import { PROPERTY_PURPOSE_LABELS, PROPERTY_TYPE_LABELS } from '@/features/inmuebles/types';
+import {
+  PROPERTY_PURPOSE_LABELS,
+  PROPERTY_TYPE_LABELS,
+  type PropertyType,
+} from '@/features/inmuebles/types';
 import type { PortalFilters } from '../types';
 import { publicMainPrice } from '../types';
 import { useCompanyPublicContact, usePublicListings } from '../hooks';
 import { PublicPhoto } from '../components/PublicPhoto';
+
+/** Tipos de inmueble válidos para el parámetro `type` de la URL. */
+const URL_PROPERTY_TYPES: readonly PropertyType[] = [
+  'house',
+  'apartment',
+  'land',
+  'commercial',
+  'studio',
+  'townhouse',
+  'rural',
+  'other',
+];
+
+/**
+ * Palabras en portugués que el pie de la página principal usa en
+ * `/portal?type=...` (las mismas que el pie del sitio de referencia:
+ * casa, apartamento, comercial). Se aceptan además de los valores de
+ * enum en inglés; el filtro interno sigue siendo el enum.
+ */
+const PORTUGUESE_TYPE_WORDS: Record<string, PropertyType> = {
+  casa: 'house',
+  apartamento: 'apartment',
+  terreno: 'land',
+  comercial: 'commercial',
+  studio: 'studio',
+  estúdio: 'studio',
+  estudio: 'studio',
+  'casa adosada': 'townhouse',
+  rural: 'rural',
+  outro: 'other',
+};
+
+/**
+ * Filtros iniciales desde la URL (Etapa 17): la búsqueda de la página
+ * principal navega a `/portal?q=...` y los enlaces del pie de la
+ * página principal a `/portal?type=...`. Sin parámetros, sin filtros.
+ * Función pura y testeable.
+ */
+export function portalFiltersFromSearchParams(params: URLSearchParams): PortalFilters {
+  const filters: PortalFilters = {};
+  const q = params.get('q')?.trim();
+  if (q) filters.text = q;
+  const type = (params.get('type') ?? '').trim().toLowerCase();
+  if ((URL_PROPERTY_TYPES as readonly string[]).includes(type)) {
+    filters.type = type as PropertyType;
+  } else if (type && PORTUGUESE_TYPE_WORDS[type]) {
+    filters.type = PORTUGUESE_TYPE_WORDS[type];
+  }
+  return filters;
+}
 
 /**
  * Portal público: lista de inmuebles publicados (Etapa 13).
@@ -17,13 +71,24 @@ import { PublicPhoto } from '../components/PublicPhoto';
  * trabajo posterior, ver routes.tsx).
  */
 export function PortalListPage() {
-  const [filters, setFilters] = useState<PortalFilters>({});
-  const [draft, setDraft] = useState<PortalFilters>({});
+  const [searchParams] = useSearchParams();
+  const [filters, setFilters] = useState<PortalFilters>(() =>
+    portalFiltersFromSearchParams(searchParams),
+  );
+  const [draft, setDraft] = useState<PortalFilters>(filters);
   const listingsQuery = usePublicListings(filters);
   const cards = listingsQuery.data ?? [];
   const companyId = cards[0]?.listing.company_id ?? null;
   const companyQuery = useCompanyPublicContact(companyId);
   const companyName = companyQuery.data?.trade_name ?? 'Portal inmobiliario';
+
+  // Si se navega a /portal con otros parámetros (p. ej. desde la
+  // búsqueda de la página principal), los filtros siguen a la URL.
+  useEffect(() => {
+    const next = portalFiltersFromSearchParams(searchParams);
+    setDraft(next);
+    setFilters(next);
+  }, [searchParams]);
 
   function applyFilters() {
     setFilters(draft);
@@ -151,6 +216,7 @@ export function PortalListPage() {
           <>
             <p className="text-sm text-slate-600">
               {cards.length} inmueble(s) publicado(s)
+              {filters.text ? ` — búsqueda: «${filters.text}»` : ''}
             </p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {cards.map(({ listing, property, coverPhotoPath }) => {

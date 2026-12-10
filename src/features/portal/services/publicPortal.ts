@@ -14,6 +14,7 @@ import type {
   PublicPropertyPhoto,
 } from '../types';
 import { combineDateTime, type PortalInquiryFormValues, type PortalVisitFormValues } from './schemas';
+import type { PropertyType } from '@/features/inmuebles/types';
 
 /**
  * Servicio público del portal (Etapa 13).
@@ -74,6 +75,23 @@ export interface PortalPropertyQueryBuilder {
 }
 
 /**
+ * Palabras en portugués que la búsqueda libre reconoce como tipo de
+ * inmueble (Etapa 17): la página principal busca por «cidade, bairro ou
+ * tipo», así que «casa» también filtra por el tipo casa.
+ */
+const TYPE_WORDS: Record<string, PropertyType> = {
+  casa: 'house',
+  apartamento: 'apartment',
+  terreno: 'land',
+  comercial: 'commercial',
+  studio: 'studio',
+  'estúdio': 'studio',
+  estudio: 'studio',
+  'casa adosada': 'townhouse',
+  rural: 'rural',
+};
+
+/**
  * Aplica los filtros de la búsqueda pública a una consulta de
  * `properties`. El rango de valor se aplica a venta y a alquiler a la
  * vez: basta con que uno de los dos esté en rango. La finalidad
@@ -91,6 +109,22 @@ export function applyPortalFilters(
   if (filters.purpose === 'rent') q = q.in('purpose', ['rent', 'sale_and_rent', 'administration']);
   if (filters.neighborhood) q = q.ilike('address_neighborhood', `%${filters.neighborhood}%`);
   if (filters.city) q = q.ilike('address_city', `%${filters.city}%`);
+  if (filters.text) {
+    // La búsqueda libre coincide con barrio, ciudad o título, y con el
+    // tipo si el texto es una palabra de tipo conocida. Los caracteres
+    // que romperían la sintaxis del filtro OR de PostgREST se quitan.
+    const text = filters.text.replace(/[,()%]/g, ' ').trim();
+    if (text) {
+      const orParts = [
+        `title.ilike.%${text}%`,
+        `address_neighborhood.ilike.%${text}%`,
+        `address_city.ilike.%${text}%`,
+      ];
+      const type = TYPE_WORDS[text.toLowerCase()];
+      if (type) orParts.push(`type.eq.${type}`);
+      q = q.or(orParts.join(','));
+    }
+  }
   if (filters.minValue !== undefined) {
     q = q.or(`sale_price.gte.${filters.minValue},rent_price.gte.${filters.minValue}`);
   }

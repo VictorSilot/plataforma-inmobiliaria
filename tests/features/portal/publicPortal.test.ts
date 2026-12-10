@@ -143,6 +143,32 @@ describe('applyPortalFilters', () => {
       args: ['sale_price.lte.500000,rent_price.lte.500000'],
     });
   });
+
+  it('aplica la búsqueda libre a título, barrio y ciudad', () => {
+    const { builder, calls } = recordingBuilder();
+    applyPortalFilters(builder, { text: 'Centro' });
+    expect(calls).toContainEqual({
+      method: 'or',
+      args: ['title.ilike.%Centro%,address_neighborhood.ilike.%Centro%,address_city.ilike.%Centro%'],
+    });
+  });
+
+  it('reconoce una palabra de tipo en la búsqueda libre', () => {
+    const { builder, calls } = recordingBuilder();
+    applyPortalFilters(builder, { text: 'casa' });
+    expect(calls).toContainEqual({
+      method: 'or',
+      args: [
+        'title.ilike.%casa%,address_neighborhood.ilike.%casa%,address_city.ilike.%casa%,type.eq.house',
+      ],
+    });
+  });
+
+  it('ignora una búsqueda libre vacía', () => {
+    const { builder, calls } = recordingBuilder();
+    applyPortalFilters(builder, { text: '   ' });
+    expect(calls).toEqual([]);
+  });
 });
 
 describe('listPublicListings', () => {

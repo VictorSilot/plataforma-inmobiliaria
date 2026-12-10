@@ -66,7 +66,7 @@ export function AppLayout() {
               <NavLink
                 key={item.to}
                 to={item.to}
-                end={item.to === '/'}
+                end={item.end ?? false}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
                   cn(
