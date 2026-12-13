@@ -99,7 +99,10 @@ describe('createCompanyWithAdminProfile (alta de empresa, Etapa 2)', () => {
         },
       },
     });
-    results.set('companies', { single: { data: DEMO_COMPANY, error: null } });
+    results.set('companies', {
+      default: { data: null, error: null },
+      single: { data: DEMO_COMPANY, error: null },
+    });
     results.set('profiles', { default: { data: null, error: null } });
     results.set('roles', { single: { data: { id: 'role-admin' }, error: null } });
     results.set('user_roles', { default: { data: null, error: null } });
@@ -122,23 +125,26 @@ describe('createCompanyWithAdminProfile (alta de empresa, Etapa 2)', () => {
       status: 'active',
     });
 
-    // 2. Perfil del creador en su empresa, con estado activo.
+    // 2. Perfil del creador en su empresa, con estado activo. El id de
+    // empresa se genera en el cliente (INSERT sin RETURNING por RLS).
+    const insertedId = (companyInsert?.args[0] as { id: string }).id;
+    expect(insertedId).toBeTruthy();
     const profileInsert = calls.find((c) => c.table === 'profiles' && c.method === 'insert');
     expect(profileInsert?.args[0]).toMatchObject({
       id: 'user-1',
-      company_id: 'comp-1',
+      company_id: insertedId,
       full_name: 'Ana Administradora',
       email: 'ana@example.com',
       status: 'active',
     });
 
     // 3. Siembra de los 5 roles del sistema.
-    expect(mockRpc).toHaveBeenCalledWith('seed_system_roles', { p_company_id: 'comp-1' });
+    expect(mockRpc).toHaveBeenCalledWith('seed_system_roles', { p_company_id: insertedId });
 
     // 4. Asignación del rol administrador al creador.
     const roleInsert = calls.find((c) => c.table === 'user_roles' && c.method === 'insert');
     expect(roleInsert?.args[0]).toMatchObject({
-      company_id: 'comp-1',
+      company_id: insertedId,
       user_id: 'user-1',
       role_id: 'role-admin',
       assigned_by: 'user-1',
@@ -154,7 +160,7 @@ describe('createCompanyWithAdminProfile (alta de empresa, Etapa 2)', () => {
   });
 
   it('propaga el error si la creación de la empresa falla', async () => {
-    results.set('companies', { single: { data: null, error: { message: 'CNPJ duplicado' } } });
+    results.set('companies', { default: { data: null, error: { message: 'CNPJ duplicado' } } });
     await expect(
       createCompanyWithAdminProfile({ legalName: 'X', email: 'x@example.com' }),
     ).rejects.toThrow('CNPJ duplicado');

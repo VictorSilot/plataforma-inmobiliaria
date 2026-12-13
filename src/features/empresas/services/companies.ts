@@ -37,28 +37,30 @@ export async function createCompanyWithAdminProfile(input: CreateCompanyInput): 
   } = await supabase.auth.getUser();
   if (!user) throw new Error('No hay sesión autenticada.');
 
-  const { data: company, error: companyError } = await supabase
-    .from('companies')
-    .insert({
-      legal_name: input.legalName,
-      trade_name: input.tradeName || null,
-      cnpj: input.cnpj || null,
-      email: input.email,
-      phone: input.phone || null,
-      address_city: input.addressCity || 'Campo Grande',
-      address_state: input.addressState || 'MS',
-      creci_juridico: input.creciJuridico || null,
-      status: 'active',
-    })
-    .select()
-    .single();
+  // El id se genera en el cliente y el INSERT va SIN .select(): la
+  // política de SELECT de companies exige ser miembro de la empresa
+  // (current_company_id()), y el creador aún no tiene perfil, así que
+  // un INSERT ... RETURNING viola RLS ("new row violates row-level
+  // security policy for table companies"). Mismo patrón que el lead
+  // público del portal (Etapa 13).
+  const companyId = crypto.randomUUID();
+  const { error: companyError } = await supabase.from('companies').insert({
+    id: companyId,
+    legal_name: input.legalName,
+    trade_name: input.tradeName || null,
+    cnpj: input.cnpj || null,
+    email: input.email,
+    phone: input.phone || null,
+    address_city: input.addressCity || 'Campo Grande',
+    address_state: input.addressState || 'MS',
+    creci_juridico: input.creciJuridico || null,
+    status: 'active',
+  });
   if (companyError) throw new Error(errorMessage(companyError));
-
-  const typedCompany = company as Company;
 
   const { error: profileError } = await supabase.from('profiles').insert({
     id: user.id,
-    company_id: typedCompany.id,
+    company_id: companyId,
     full_name: (user.user_metadata?.full_name as string | undefined) || user.email || 'Usuario',
     email: user.email,
     status: 'active',
@@ -66,27 +68,34 @@ export async function createCompanyWithAdminProfile(input: CreateCompanyInput): 
   if (profileError) throw new Error(errorMessage(profileError));
 
   const { error: seedError } = await supabase.rpc('seed_system_roles', {
-    p_company_id: typedCompany.id,
+    p_company_id: companyId,
   });
   if (seedError) throw new Error(errorMessage(seedError));
 
   const { data: adminRole, error: roleError } = await supabase
     .from('roles')
     .select('id')
-    .eq('company_id', typedCompany.id)
+    .eq('company_id', companyId)
     .eq('name', 'administrador')
     .single();
   if (roleError) throw new Error(errorMessage(roleError));
 
   const { error: userRoleError } = await supabase.from('user_roles').insert({
-    company_id: typedCompany.id,
+    company_id: companyId,
     user_id: user.id,
     role_id: (adminRole as { id: string }).id,
     assigned_by: user.id,
   });
   if (userRoleError) throw new Error(errorMessage(userRoleError));
 
-  return typedCompany;
+  // Ya con perfil, la política de SELECT permite leer la empresa creada.
+  const { data: company, error: readError } = await supabase
+    .from('companies')
+    .select('*')
+    .eq('id', companyId)
+    .single();
+  if (readError) throw new Error(errorMessage(readError));
+  return company as Company;
 }
 
 export async function updateCompany(
