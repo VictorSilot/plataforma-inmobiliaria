@@ -61,6 +61,7 @@ const ANON_DENIED = [
   'financial_transactions',
   'valuations',
   'judicial_cases',
+  'company_invites',
 ];
 
 let failures = 0;
@@ -127,6 +128,15 @@ async function main() {
       EXCEPTION WHEN duplicate_object THEN NULL;
       END $$;
     `);
+    // La migración 001 ejecuta CREATE EXTENSION IF NOT EXISTS citext:
+    // sin la extensión, esa sentencia falla aunque exista el dominio de
+    // respaldo. Mismo truco que con pgcrypto: registrar una fila falsa
+    // en pg_extension para que IF NOT EXISTS sea un no-op (solo arnés).
+    const maxOidCitext = await db.query('SELECT COALESCE(MAX(oid), 0)::bigint AS m FROM pg_class');
+    const oidCitext = Number(maxOidCitext.rows[0].m) + 2000;
+    await db.exec(
+      `INSERT INTO pg_extension (oid, extname, extowner, extnamespace, extrelocatable, extversion) VALUES (${oidCitext}, 'citext', 10, 11, true, '1.6')`,
+    );
     console.log('  ok  citext no disponible: dominio de respaldo citext AS text creado');
   }
 
@@ -263,6 +273,16 @@ async function main() {
       notifPrivs.upd === true &&
       notifPrivs.del === false,
     JSON.stringify(notifPrivs),
+  );
+
+  const invitePrivs = byTable.get('company_invites');
+  check(
+    'company_invites: authenticated SELECT/INSERT/UPDATE, sin DELETE (revocar = UPDATE)',
+    invitePrivs.sel === true &&
+      invitePrivs.ins === true &&
+      invitePrivs.upd === true &&
+      invitePrivs.del === false,
+    JSON.stringify(invitePrivs),
   );
 
   // -- 5. GRANTs de anon: EXACTAMENTE la allow-list del portal (013) + formularios (016). ----------

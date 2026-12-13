@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { createCompanyWithAdminProfile, joinCompany } from '../services/companies';
+import { createCompanyWithAdminProfile } from '../services/companies';
+import { redeemCompanyInvite } from '../services/invitations';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Alert, Button, Card, CardBody, CardHeader, Field, Input } from '@/components/ui';
 import { errorMessage } from '@/lib/utils';
@@ -20,7 +21,10 @@ const createCompanySchema = z.object({
 });
 
 const joinCompanySchema = z.object({
-  companyId: z.string().uuid('Informe o identificador da empresa (formato UUID).'),
+  inviteCode: z
+    .string()
+    .trim()
+    .min(8, 'Informe o código de convite que o administrador enviou.'),
 });
 
 type CreateCompanyForm = z.infer<typeof createCompanySchema>;
@@ -66,7 +70,7 @@ export function CompanyOnboardingPage() {
   async function onJoin(values: JoinCompanyForm) {
     setError(null);
     try {
-      await joinCompany(values.companyId);
+      await redeemCompanyInvite(values.inviteCode);
       // Para o painel de administração (Etapa 17: '/' é o site público).
       navigate('/panel', { replace: true });
     } catch (err) {
@@ -167,23 +171,25 @@ export function CompanyOnboardingPage() {
         <Card>
           <CardHeader
             title="Entrar em uma empresa"
-            subtitle="Seu administrador enviou um link de acesso por e-mail e compartilhou o identificador da empresa com você."
+            subtitle="O administrador gerou um código de convite único para você, já com seu perfil definido."
           />
           <CardBody>
             <form onSubmit={joinForm.handleSubmit(onJoin)} className="space-y-4" noValidate>
               <Field
-                label="Identificador da empresa *"
-                error={joinForm.formState.errors.companyId?.message}
-                hint="O administrador o encontra em «Minha empresa», na seção de convites."
+                label="Código de convite *"
+                error={joinForm.formState.errors.inviteCode?.message}
+                hint="Formato XXXX-XXXX-XXXX. O código é único, de uso único e tem vencimento."
               >
                 <Input
-                  placeholder="00000000-0000-0000-0000-000000000000"
-                  {...joinForm.register('companyId')}
+                  placeholder="XXXX-XXXX-XXXX"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  {...joinForm.register('inviteCode')}
                 />
               </Field>
               <Alert variant="info">
-                Ao entrar, seu perfil é criado nessa empresa sem perfis. O administrador atribuirá
-                seus perfis depois, em «Usuários e perfis».
+                Ao resgatar o código, seu perfil é criado na empresa já com o perfil que o
+                administrador definiu no convite.
               </Alert>
               <Button type="submit" loading={joinForm.formState.isSubmitting} className="w-full">
                 Entrar na empresa

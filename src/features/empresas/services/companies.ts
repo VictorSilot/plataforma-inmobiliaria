@@ -119,13 +119,6 @@ export async function updateCompany(
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Entrar em uma empresa com convite (chama a função join_company). */
-export async function joinCompany(companyId: string): Promise<void> {
-  const supabase = requireSupabase();
-  const { error } = await supabase.rpc('join_company', { p_company_id: companyId });
-  if (error) throw new Error(errorMessage(error));
-}
-
 /** Membros da empresa com seus perfis (só um membro da empresa os vê). */
 export async function listCompanyMembers(companyId: string): Promise<CompanyMember[]> {
   const supabase = requireSupabase();

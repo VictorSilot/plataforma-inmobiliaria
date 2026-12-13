@@ -158,6 +158,15 @@ async function main() {
       EXCEPTION WHEN duplicate_object THEN NULL;
       END $$;
     `);
+    // La migración 001 ejecuta CREATE EXTENSION IF NOT EXISTS citext:
+    // sin la extensión, esa sentencia falla aunque exista el dominio de
+    // respaldo. Mismo truco que con pgcrypto: registrar una fila falsa
+    // en pg_extension para que IF NOT EXISTS sea un no-op (solo arnés).
+    const maxOidCitext = await db.query('SELECT COALESCE(MAX(oid), 0)::bigint AS m FROM pg_class');
+    const oidCitext = Number(maxOidCitext.rows[0].m) + 2000;
+    await db.exec(
+      `INSERT INTO pg_extension (oid, extname, extowner, extnamespace, extrelocatable, extversion) VALUES (${oidCitext}, 'citext', 10, 11, true, '1.6')`,
+    );
     console.log('  ok  citext no disponible: dominio de respaldo citext AS text creado');
   }
 
@@ -328,7 +337,7 @@ async function main() {
     SELECT proname FROM pg_proc p
     JOIN pg_namespace n ON n.oid = p.pronamespace
     WHERE n.nspname = 'public'
-      AND proname IN ('seed_system_roles', 'handle_new_user', 'is_company_admin', 'user_has_role', 'company_has_admin', 'join_company')
+      AND proname IN ('seed_system_roles', 'handle_new_user', 'is_company_admin', 'user_has_role', 'company_has_admin', 'join_company', 'create_company_invite', 'redeem_company_invite')
   `);
   const functionNames = new Set(functions.rows.map((r) => r.proname));
   for (const fn of [
@@ -338,6 +347,8 @@ async function main() {
     'user_has_role',
     'company_has_admin',
     'join_company',
+    'create_company_invite',
+    'redeem_company_invite',
   ]) {
     check(`existe la funcion public.${fn}()`, functionNames.has(fn));
   }
@@ -592,23 +603,159 @@ async function main() {
   );
   await db.exec(`RESET ROLE`);
 
-  // join_company(): usuario sin perfil se une a una empresa existente.
+  // Convites únicos (migración 017): el admin crea un código por
+  // persona con rol definido; el invitado lo canjea una sola vez.
+  console.log('== convites únicos (017) ==');
   const USER_F = 'f8888888-8888-8888-8888-888888888888';
+  const USER_G = '99999999-9999-9999-9999-999999999999';
   await db.exec(`
-    INSERT INTO auth.users (id, email) VALUES ('${USER_F}', 'invitado-f@example.invalid')
+    INSERT INTO auth.users (id, email) VALUES
+      ('${USER_F}', 'invitado-f@example.invalid'),
+      ('${USER_G}', 'invitado-g@example.invalid')
     ON CONFLICT (id) DO NOTHING;
   `);
+
+  // Un no-admin no puede crear convites.
   await db.exec(`SET ROLE authenticated`);
+  await asUser(USER_C);
+  let nonAdminInviteBlocked = false;
+  try {
+    await db.query(`SELECT public.create_company_invite('corredor')`);
+  } catch (error) {
+    nonAdminInviteBlocked = /invite_not_admin/.test(error.message);
+  }
+  check('convites: un no-admin no puede crear convites', nonAdminInviteBlocked);
+
+  // El admin de A crea un convite para F con rol corredor.
+  await asUser(USER_A);
+  const inviteResult = await db.query(
+    `SELECT public.create_company_invite('corredor', 'invitado-f@example.invalid') AS code`,
+  );
+  const inviteCode = inviteResult.rows[0].code;
+  check(
+    'convites: el código tiene formato XXXX-XXXX-XXXX',
+    /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(inviteCode),
+    `código: ${inviteCode}`,
+  );
+  rows = await db.query(
+    `SELECT code_hash, role_name, email FROM public.company_invites WHERE company_id = '${COMPANY_A}'`,
+  );
+  check(
+    'convites: en la tabla solo se guarda el hash SHA-256, nunca el código',
+    rows.rows.length === 1 &&
+      rows.rows[0].code_hash.length === 64 &&
+      !rows.rows[0].code_hash.includes(inviteCode.replaceAll('-', '')) &&
+      rows.rows[0].role_name === 'corredor' &&
+      rows.rows[0].email === 'invitado-f@example.invalid',
+  );
+
+  // F canjea el código (en minúsculas y sin guiones: se normaliza).
   await asUser(USER_F);
-  await db.query(`SELECT public.join_company('${COMPANY_A}')`);
+  await db.query(
+    `SELECT public.redeem_company_invite('${inviteCode.replaceAll('-', '').toLowerCase()}')`,
+  );
   rows = await db.query(`SELECT company_id, status FROM public.profiles WHERE id = '${USER_F}'`);
   check(
-    'join_company() crea el perfil del invitado en la empresa',
+    'convites: el canje crea el perfil del invitado en la empresa',
     rows.rows.length === 1 &&
       rows.rows[0].company_id === COMPANY_A &&
       rows.rows[0].status === 'active',
   );
+  rows = await db.query(
+    `SELECT r.name FROM public.user_roles ur JOIN public.roles r ON r.id = ur.role_id WHERE ur.user_id = '${USER_F}'`,
+  );
+  check(
+    'convites: el canje asigna el rol definido en el convite',
+    rows.rows.length === 1 && rows.rows[0].name === 'corredor',
+  );
+
+  // Segundo canje del mismo código (por G): rechazado, sin perfil.
+  await asUser(USER_G);
+  let secondRedeemBlocked = false;
+  try {
+    await db.query(`SELECT public.redeem_company_invite('${inviteCode}')`);
+  } catch (error) {
+    secondRedeemBlocked = /invite_used/.test(error.message);
+  }
+  check('convites: el segundo canje del mismo código es rechazado', secondRedeemBlocked);
+
+  // Código vencido: el admin crea otro y se vence a mano (superusuario).
+  await asUser(USER_A);
+  const expiredResult = await db.query(
+    `SELECT public.create_company_invite('asistente') AS code`,
+  );
+  const expiredCode = expiredResult.rows[0].code;
   await db.exec(`RESET ROLE`);
+  await db.exec(
+    `UPDATE public.company_invites SET expires_at = now() - interval '1 day' WHERE role_name = 'asistente' AND company_id = '${COMPANY_A}'`,
+  );
+  await db.exec(`SET ROLE authenticated`);
+  await asUser(USER_G);
+  let expiredBlocked = false;
+  try {
+    await db.query(`SELECT public.redeem_company_invite('${expiredCode}')`);
+  } catch (error) {
+    expiredBlocked = /invite_expired/.test(error.message);
+  }
+  check('convites: un código vencido es rechazado', expiredBlocked);
+
+  // Correo restringido: convite para otro correo + revocación.
+  await asUser(USER_A);
+  const restrictedResult = await db.query(
+    `SELECT public.create_company_invite('financiero', 'otra-persona@example.invalid') AS code`,
+  );
+  const restrictedCode = restrictedResult.rows[0].code;
+  await asUser(USER_G);
+  let emailMismatchBlocked = false;
+  try {
+    await db.query(`SELECT public.redeem_company_invite('${restrictedCode}')`);
+  } catch (error) {
+    emailMismatchBlocked = /invite_email_mismatch/.test(error.message);
+  }
+  check('convites: un convite restringido a otro correo es rechazado', emailMismatchBlocked);
+
+  await asUser(USER_A);
+  await db.query(
+    `UPDATE public.company_invites SET revoked_at = now() WHERE role_name = 'financiero' AND company_id = '${COMPANY_A}' AND used_at IS NULL`,
+  );
+  await asUser(USER_G);
+  let revokedBlocked = false;
+  try {
+    await db.query(`SELECT public.redeem_company_invite('${restrictedCode}')`);
+  } catch (error) {
+    revokedBlocked = /invite_revoked/.test(error.message);
+  }
+  check('convites: un código revocado es rechazado', revokedBlocked);
+
+  // El camino viejo ya no une a nadie con el id de la empresa.
+  let joinRetired = false;
+  try {
+    await db.query(`SELECT public.join_company('${COMPANY_A}')`);
+  } catch (error) {
+    joinRetired = /join_company_retired/.test(error.message);
+  }
+  check('convites: join_company() viejo ya no une con el id de empresa', joinRetired);
+  rows = await db.query(`SELECT id FROM public.profiles WHERE id = '${USER_G}'`);
+  check('convites: ningún canje rechazado creó perfil', rows.rows.length === 0);
+
+  // anon no tiene ningún privilegio sobre company_invites.
+  await db.exec(`RESET ROLE`);
+  const anonInvitePrivs = await db.query(`
+    SELECT has_table_privilege('anon', 'public.company_invites', 'SELECT') AS sel,
+           has_table_privilege('anon', 'public.company_invites', 'INSERT') AS ins,
+           has_table_privilege('anon', 'public.company_invites', 'UPDATE') AS upd,
+           has_table_privilege('anon', 'public.company_invites', 'DELETE') AS del
+  `);
+  // Limpiar la sesión de prueba: los seeds siguientes disparan el
+  // trigger de auditoría con actor = auth.uid(), y G no tiene perfil.
+  await db.query(`SELECT public.set_auth_uid(NULL)`);
+  check(
+    'convites: anon sin ningún privilegio sobre company_invites',
+    anonInvitePrivs.rows[0].sel === false &&
+      anonInvitePrivs.rows[0].ins === false &&
+      anonInvitePrivs.rows[0].upd === false &&
+      anonInvitePrivs.rows[0].del === false,
+  );
 
   // ------------------------------------------------------------------------
   // 6. Seed local (solo datos de prueba): empresa demo + roles + usuarios.

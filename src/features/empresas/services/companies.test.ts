@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createCompanyWithAdminProfile, joinCompany } from './companies';
+import { createCompanyWithAdminProfile } from './companies';
 import type { Company } from '@/types/database';
 
 const mockRpc = vi.fn();
@@ -178,15 +178,3 @@ describe('createCompanyWithAdminProfile (cadastro de empresa, Etapa 2)', () => {
   });
 });
 
-describe('joinCompany (entrar com convite)', () => {
-  it('chama a função join_company com o identificador informado', async () => {
-    mockRpc.mockResolvedValue({ error: null });
-    await joinCompany('comp-1');
-    expect(mockRpc).toHaveBeenCalledWith('join_company', { p_company_id: 'comp-1' });
-  });
-
-  it('propaga o erro da função (empresa inexistente, já tem perfil...)', async () => {
-    mockRpc.mockResolvedValue({ error: { message: 'a empresa não existe' } });
-    await expect(joinCompany('comp-inexistente')).rejects.toThrow('a empresa não existe');
-  });
-});

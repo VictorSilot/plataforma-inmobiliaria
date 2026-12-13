@@ -70,7 +70,26 @@ export interface UserRole {
   updated_at: string;
 }
 
-/** Un miembro de la empresa con sus roles resueltos (lista de Usuarios). */
+/** Um membro da empresa com seus roles resueltos (lista de Usuarios). */
 export interface CompanyMember extends Profile {
   roles: Role[];
+}
+
+/**
+ * Convite único por pessoa (migração 017). O código em claro nunca é
+ * guardado: só o hash SHA-256 em code_hash.
+ */
+export interface CompanyInvite {
+  id: string;
+  company_id: string;
+  code_hash: string;
+  /** Nome do perfil em espanhol (dado): administrador, corredor, asistente, financiero, perito. */
+  role_name: string;
+  email: string | null;
+  created_by: string | null;
+  expires_at: string;
+  used_at: string | null;
+  used_by: string | null;
+  revoked_at: string | null;
+  created_at: string;
 }
