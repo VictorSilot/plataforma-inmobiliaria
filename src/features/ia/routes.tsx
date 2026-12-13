@@ -5,13 +5,13 @@ import { AssistantPage } from './pages/AssistantPage';
 /**
  * Módulo de IA (Etapa 14).
  *
- * El asistente local funciona hoy (motor determinista con datos reales
- * de la empresa). El modo LLM está listo pero desactivado: sin
- * proveedor elegido ni credenciales, la interfaz lo indica y nunca
- * finge una respuesta de modelo.
+ * O assistente local funciona hoje (motor determinístico com dados reais
+ * da empresa). O modo LLM está pronto, mas desativado: sem
+ * provedor escolhido nem credenciais, a interface indica isso e nunca
+ * finge uma resposta de modelo.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/ia/asistente', element: <AssistantPage /> },
 ];
 
-export const navItems: NavItem[] = [{ to: '/ia/asistente', label: 'Asistente IA' }];
+export const navItems: NavItem[] = [{ to: '/ia/asistente', label: 'Assistente IA' }];

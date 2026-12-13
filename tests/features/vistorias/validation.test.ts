@@ -13,8 +13,8 @@ describe('inspectionSchema', () => {
     general_notes: '',
     items: [
       {
-        room: 'Cocina',
-        element: 'Grifo',
+        room: 'Cozinha',
+        element: 'Torneira',
         condition: 'good',
         description: null,
         comparison_note: null,
@@ -23,11 +23,11 @@ describe('inspectionSchema', () => {
     ],
   };
 
-  it('acepta una vistoria de entrada válida con checklist', () => {
+  it('aceita uma vistoria de entrada válida com checklist', () => {
     expect(inspectionSchema.safeParse(valid).success).toBe(true);
   });
 
-  it('acepta una vistoria periódica sin alquiler', () => {
+  it('aceita uma vistoria periódica sem locação', () => {
     const parsed = inspectionSchema.safeParse({
       ...valid,
       type: 'periodic',
@@ -36,7 +36,7 @@ describe('inspectionSchema', () => {
     expect(parsed.success).toBe(true);
   });
 
-  it('rechaza una vistoria de entrada sin ítems', () => {
+  it('rejeita uma vistoria de entrada sem itens', () => {
     const parsed = inspectionSchema.safeParse({ ...valid, items: [] });
     expect(parsed.success).toBe(false);
     if (!parsed.success) {
@@ -44,35 +44,35 @@ describe('inspectionSchema', () => {
     }
   });
 
-  it('rechaza una vistoria sin inmueble', () => {
+  it('rejeita uma vistoria sem imóvel', () => {
     const parsed = inspectionSchema.safeParse({ ...valid, property_id: '' });
     expect(parsed.success).toBe(false);
   });
 
-  it('rechaza una fecha con formato inválido', () => {
+  it('rejeita uma data com formato inválido', () => {
     const parsed = inspectionSchema.safeParse({ ...valid, inspection_date: '01/12/2025' });
     expect(parsed.success).toBe(false);
   });
 });
 
 describe('inspectionItemSchema', () => {
-  it('rechaza un ítem sin ambiente ni elemento', () => {
+  it('rejeita um item sem ambiente nem elemento', () => {
     expect(inspectionItemSchema.safeParse({ room: '', element: '', condition: 'good' }).success).toBe(false);
     expect(
-      inspectionItemSchema.safeParse({ room: 'Cocina', element: 'Grifo', condition: 'good' }).success,
+      inspectionItemSchema.safeParse({ room: 'Cozinha', element: 'Torneira', condition: 'good' }).success,
     ).toBe(true);
   });
 
-  it('rechaza un estado fuera de la lista cerrada', () => {
+  it('rejeita um estado fora da lista fechada', () => {
     expect(
-      inspectionItemSchema.safeParse({ room: 'Cocina', element: 'Grifo', condition: 'roto' }).success,
+      inspectionItemSchema.safeParse({ room: 'Cozinha', element: 'Torneira', condition: 'quebrado' }).success,
     ).toBe(false);
   });
 
-  it('la nota de comparación es opcional', () => {
+  it('a nota de comparação é opcional', () => {
     const parsed = inspectionItemSchema.safeParse({
-      room: 'Cocina',
-      element: 'Grifo',
+      room: 'Cozinha',
+      element: 'Torneira',
       condition: 'regular',
       comparison_note: 'Desgaste normal.',
     });
@@ -81,7 +81,7 @@ describe('inspectionItemSchema', () => {
 });
 
 describe('checklist base', () => {
-  it('la plantilla tiene ambientes y elementos, sin ítems repetidos', () => {
+  it('o modelo tem ambientes e elementos, sem itens repetidos', () => {
     const items = defaultChecklistItems();
     expect(items.length).toBeGreaterThan(10);
     const keys = new Set(items.map((item) => `${item.room}|||${item.element}`));
@@ -89,10 +89,10 @@ describe('checklist base', () => {
     expect(items.every((item) => item.condition === 'good')).toBe(true);
   });
 
-  it('detecta ítems ya presentes para no duplicar la plantilla', () => {
+  it('detecta itens já presentes para não duplicar o modelo', () => {
     const items = defaultChecklistItems();
-    expect(hasChecklistItem(items, { room: 'Cocina', element: 'Grifo' })).toBe(true);
-    expect(hasChecklistItem(items, { room: 'Cocina', element: 'Horno' })).toBe(false);
-    expect(hasChecklistItem(items, { room: 'cocina', element: 'GRIFO' })).toBe(true);
+    expect(hasChecklistItem(items, { room: 'Cozinha', element: 'Torneira' })).toBe(true);
+    expect(hasChecklistItem(items, { room: 'Cozinha', element: 'Forno' })).toBe(false);
+    expect(hasChecklistItem(items, { room: 'cozinha', element: 'TORNEIRA' })).toBe(true);
   });
 });

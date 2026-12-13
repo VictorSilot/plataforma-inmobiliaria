@@ -14,23 +14,23 @@ import {
 import type { PublicFormFileInput } from '../services/publicForms';
 
 /**
- * Página pública de un formulario (Etapa 16).
+ * Página pública de um formulário (Etapa 16).
  *
- * Página PÚBLICA: renderiza sin sesión (cliente anónimo) en
- * /formularios/:token. El token es el secure_token del formulario,
- * nunca su id. Un formulario no disponible (inexistente, inactivo,
- * caducado o en otro estado) muestra siempre el mismo mensaje, sin
- * revelar el motivo.
+ * Página PÚBLICA: renderiza sem sessão (cliente anônimo) em
+ * /formularios/:token. O token é o secure_token do formulário,
+ * nunca seu id. Um formulário indisponível (inexistente, inativo,
+ * expirado ou em outro estado) mostra sempre a mesma mensagem, sem
+ * revelar o motivo.
  *
- * Flujo en 3 pasos: rellenar → revisar → enviado. Los campos
- * obligatorios bloquean el avance (Zod, a partir de la definición del
- * formulario); los archivos obligatorios también. La entrada de
- * archivo admite cámara en el móvil (capture="environment").
- * Al enviar, el envío queda con status `received` y se muestra su id
- * como comprobante.
+ * Fluxo em 3 passos: preencher → revisar → enviado. Os campos
+ * obrigatórios bloqueiam o avanço (Zod, a partir da definição do
+ * formulário); os arquivos obrigatórios também. A entrada de
+ * arquivo admite câmera no celular (capture="environment").
+ * Ao enviar, o envio fica com status `received` e seu id é mostrado
+ * como comprovante.
  */
 
-/** Entrada de un campo según su tipo (texto, correo, teléfono, fecha, número, lista, archivo). */
+/** Entrada de um campo conforme seu tipo (texto, e-mail, telefone, data, número, lista, arquivo). */
 function FormFieldInput({
   field,
   register,
@@ -51,8 +51,8 @@ function FormFieldInput({
         error={error}
         hint={
           file
-            ? `Archivo elegido: ${file.name}`
-            : 'Puedes elegir un archivo o tomar una foto con la cámara.'
+            ? `Arquivo escolhido: ${file.name}`
+            : 'Você pode escolher um arquivo ou tirar uma foto com a câmera.'
         }
       >
         <Input
@@ -68,7 +68,7 @@ function FormFieldInput({
     return (
       <Field label={`${field.label}${field.required ? ' *' : ''}`} error={error}>
         <Select {...register(field.key)}>
-          <option value="">Elige una opción</option>
+          <option value="">Escolha uma opção</option>
           {(field.options ?? []).map((option) => (
             <option key={option} value={option}>
               {option}
@@ -116,7 +116,7 @@ function PublicFormFill({ form, token }: { form: PublicForm; token: string }) {
   function onGoToReview(values: Record<string, string>) {
     const missing = requiredFileFieldsMissing(form.fields_schema, files);
     if (missing.length > 0) {
-      setFileError(`Falta adjuntar: ${missing.map((f) => f.label).join(', ')}.`);
+      setFileError(`Falta anexar: ${missing.map((f) => f.label).join(', ')}.`);
       return;
     }
     setFileError(null);
@@ -139,14 +139,14 @@ function PublicFormFill({ form, token }: { form: PublicForm; token: string }) {
     return (
       <Card>
         <CardBody className="space-y-3">
-          <Alert variant="success" title="Formulario enviado">
-            Recibimos tus datos. El equipo de la inmobiliaria los revisará y te contactará.
+          <Alert variant="success" title="Formulário enviado">
+            Recebemos seus dados. A equipe da imobiliária irá revisá-los e entrará em contato com você.
           </Alert>
           <p className="text-sm text-slate-600">
-            Comprobante de envío: <span className="font-mono text-xs">{sentId}</span>
+            Comprovante de envio: <span className="font-mono text-xs">{sentId}</span>
           </p>
           <p className="text-sm text-slate-600">
-            Guarda este código por si necesitas consultar por tu envío.
+            Guarde este código caso precise consultar seu envio.
           </p>
         </CardBody>
       </Card>
@@ -157,7 +157,7 @@ function PublicFormFill({ form, token }: { form: PublicForm; token: string }) {
     return (
       <Card>
         <CardBody className="space-y-4">
-          <h2 className="text-base font-semibold text-slate-900">Revisa tus respuestas</h2>
+          <h2 className="text-base font-semibold text-slate-900">Revise suas respostas</h2>
           <dl className="space-y-2 text-sm">
             {form.fields_schema
               .filter((f) => f.type !== 'file')
@@ -180,15 +180,15 @@ function PublicFormFill({ form, token }: { form: PublicForm; token: string }) {
             <Alert variant="error">
               {submitMutation.error instanceof Error
                 ? submitMutation.error.message
-                : 'No se pudo enviar el formulario.'}
+                : 'Não foi possível enviar o formulário.'}
             </Alert>
           )}
           <div className="flex flex-wrap gap-3">
             <Button variant="secondary" onClick={() => setStep('fill')}>
-              Volver y corregir
+              Voltar e corrigir
             </Button>
             <Button onClick={() => void onSubmit()} loading={submitMutation.isPending}>
-              Enviar formulario
+              Enviar formulário
             </Button>
           </div>
         </CardBody>
@@ -221,11 +221,11 @@ function PublicFormFill({ form, token }: { form: PublicForm; token: string }) {
       ))}
       {fileError && <Alert variant="error">{fileError}</Alert>}
       <p className="text-xs text-slate-500">
-        Los campos marcados con * son obligatorios. Tus datos solo se usan para atender tu
-        solicitud.
+        Os campos marcados com * são obrigatórios. Seus dados são usados somente para atender à sua
+        solicitação.
       </p>
       <Button type="submit" size="lg" className="w-full">
-        Revisar respuestas
+        Revisar respostas
       </Button>
     </form>
   );
@@ -240,14 +240,14 @@ export function PublicFormPage() {
     <div className="min-h-screen bg-slate-50 px-4 py-6">
       <div className="mx-auto w-full max-w-xl space-y-4">
         {formQuery.isLoading ? (
-          <p className="text-center text-sm text-slate-500">Cargando formulario…</p>
+          <p className="text-center text-sm text-slate-500">Carregando formulário…</p>
         ) : !form || !token ? (
           <Card>
             <CardBody className="space-y-3 text-center">
-              <h1 className="text-xl font-bold text-slate-900">Formulario no disponible</h1>
+              <h1 className="text-xl font-bold text-slate-900">Formulário indisponível</h1>
               <p className="text-sm text-slate-600">
-                Este formulario ya no está disponible o el enlace no es válido. Pide un enlace
-                nuevo a la inmobiliaria.
+                Este formulário não está mais disponível ou o link não é válido. Peça um link
+                novo à imobiliária.
               </p>
             </CardBody>
           </Card>
@@ -264,7 +264,7 @@ export function PublicFormPage() {
             </Card>
             <PublicFormFill form={form} token={token} />
             <p className="text-center text-xs text-slate-400">
-              Formulario público. Responde solo lo que se pide; no compartas contraseñas.
+              Formulário público. Responda somente o que é pedido; não compartilhe senhas.
             </p>
           </>
         )}

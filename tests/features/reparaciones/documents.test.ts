@@ -14,7 +14,7 @@ vi.mock('@/lib/supabase', async () => {
 const COMPANY_ID = '11111111-1111-1111-1111-111111111111';
 
 describe('isPendingDocument', () => {
-  it('detecta las rutas pendientes (subida a Storage no completada)', () => {
+  it('detecta os caminhos pendentes (envio ao Storage não concluído)', () => {
     expect(isPendingDocument('pendiente/presupuesto.pdf')).toBe(true);
     expect(isPendingDocument(`${COMPANY_ID}/reparaciones/repair-1/presupuesto.pdf`)).toBe(false);
     expect(isPendingDocument(null)).toBe(false);
@@ -27,13 +27,13 @@ describe('getRepairDocumentSignedUrl', () => {
     vi.clearAllMocks();
   });
 
-  it('devuelve null para documentos pendientes (sin archivo en Storage)', async () => {
+  it('retorna null para documentos pendentes (sem arquivo em Storage)', async () => {
     const url = await getRepairDocumentSignedUrl('pendiente/presupuesto.pdf');
     expect(url).toBeNull();
     expect(mock.storageCreateSignedUrl).not.toHaveBeenCalled();
   });
 
-  it('pide URL firmada para documentos subidos', async () => {
+  it('pede URL assinada para documentos enviados', async () => {
     const url = await getRepairDocumentSignedUrl(
       `${COMPANY_ID}/reparaciones/repair-1/presupuesto.pdf`,
     );
@@ -47,7 +47,7 @@ describe('uploadRepairDocument', () => {
     vi.clearAllMocks();
   });
 
-  it('sube a Storage (bucket repair-documents) y devuelve la ruta real', async () => {
+  it('envia ao Storage (bucket repair-documents) e retorna o caminho real', async () => {
     const file = new File(['bytes'], 'presupuesto.pdf', { type: 'application/pdf' });
     const result = await uploadRepairDocument(COMPANY_ID, 'repair-1', file);
     expect(result.uploaded).toBe(true);
@@ -55,10 +55,10 @@ describe('uploadRepairDocument', () => {
     expect(mock.storageUpload).toHaveBeenCalledTimes(1);
   });
 
-  it('si la subida falla, degrada con gracia a pendiente/<archivo>', async () => {
+  it('se o envio falha, degrada graciosamente a pendiente/<arquivo>', async () => {
     mock.storageUpload.mockResolvedValueOnce({
       data: null,
-      error: { message: 'bucket no existe' },
+      error: { message: 'bucket não existe' },
     });
     const file = new File(['bytes'], 'presupuesto.pdf', { type: 'application/pdf' });
     const result = await uploadRepairDocument(COMPANY_ID, 'repair-1', file);

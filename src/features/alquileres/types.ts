@@ -1,12 +1,12 @@
 /**
- * Tipos de alquileres, cobros, recibos, liquidaciones y comisiones
+ * Tipos de locações, cobranças, recibos, repasses e comissões
  * (Etapa 7).
  *
- * Coinciden con las tablas de la migración 007 y con el modelo de datos
- * §8 y §11.2–§11.3. No hay ningún porcentaje ni regla financiera con
- * valor por defecto en el modelo: la comisión de administración, la
- * multa y el interés son NULL si la empresa no los definió para el
- * contrato, y las reglas de comisión las define la empresa por regla.
+ * Coincidem com as tabelas da migração 007 e com o modelo de dados
+ * §8 e §11.2–§11.3. Não há nenhuma porcentagem nem regra financeira com
+ * valor padrão no modelo: a comissão de administração, a
+ * multa e os juros são NULL se a empresa não os definiu para o
+ * contrato, e as regras de comissão são definidas pela empresa por regra.
  */
 
 export type RentalContractStatus =
@@ -38,72 +38,72 @@ export type CommissionRuleType = 'sale' | 'rent' | 'capture' | 'administration' 
 export type CommissionStatus = 'pending' | 'approved' | 'paid' | 'cancelled';
 
 export const RENTAL_CONTRACT_STATUS_LABELS: Record<RentalContractStatus, string> = {
-  draft: 'Borrador',
+  draft: 'Rascunho',
   active: 'Activo',
   expired: 'Vencido',
   terminated: 'Rescindido',
   cancelled: 'Cancelado',
-  under_renewal: 'En renovación',
+  under_renewal: 'Em renovação',
 };
 
 export const GUARANTEE_TYPE_LABELS: Record<GuaranteeType, string> = {
   deposit: 'Depósito',
   guarantor: 'Fiador',
-  insurance: 'Seguro fianza',
-  bank_guarantee: 'Garantía bancaria',
-  none: 'Sin garantía',
+  insurance: 'Seguro-fiança',
+  bank_guarantee: 'Garantia bancária',
+  none: 'Sem garantia',
 };
 
 export const RENT_CHARGE_STATUS_LABELS: Record<RentChargeStatus, string> = {
-  pending: 'Pendiente',
-  paid: 'Pagado',
-  partially_paid: 'Pagado parcialmente',
+  pending: 'Pendente',
+  paid: 'Pago',
+  partially_paid: 'Pago parcialmente',
   overdue: 'Vencido',
   cancelled: 'Cancelado',
-  in_collection: 'En cobranza',
+  in_collection: 'Em cobrança',
 };
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
   pix: 'PIX',
-  bank_transfer: 'Transferencia bancaria',
+  bank_transfer: 'Transferência bancária',
   boleto: 'Boleto',
-  cash: 'Efectivo',
-  card: 'Tarjeta',
-  other: 'Otro',
+  cash: 'Dinheiro',
+  card: 'Cartão',
+  other: 'Outro',
 };
 
 export const SETTLEMENT_STATUS_LABELS: Record<SettlementStatus, string> = {
-  pending: 'Pendiente',
-  paid: 'Pagado',
-  partially_paid: 'Pagado parcialmente',
+  pending: 'Pendente',
+  paid: 'Pago',
+  partially_paid: 'Pago parcialmente',
   cancelled: 'Cancelado',
 };
 
 export const COMMISSION_RULE_TYPE_LABELS: Record<CommissionRuleType, string> = {
-  sale: 'Venta',
-  rent: 'Alquiler',
-  capture: 'Captación',
-  administration: 'Administración',
-  referral: 'Referencia',
+  sale: 'Venda',
+  rent: 'Locação',
+  capture: 'Captação',
+  administration: 'Administração',
+  referral: 'Indicação',
 };
 
 export const COMMISSION_STATUS_LABELS: Record<CommissionStatus, string> = {
-  pending: 'Pendiente',
-  approved: 'Aprobada',
-  paid: 'Pagada',
+  pending: 'Pendente',
+  approved: 'Aprovada',
+  paid: 'Paga',
   cancelled: 'Cancelada',
 };
 
 /**
- * Estado de exhibición de un cargo en el calendario de vencimientos.
- * Se calcula en la aplicación a partir del estado del cargo, la fecha
- * de vencimiento y lo pagado (ver services/money.ts).
+ * Estado de exibição de uma cobrança no calendário de vencimentos.
+ * É calculado na aplicação a partir do estado da cobrança, da data
+ * de vencimento e do que foi pago (ver services/money.ts).
  */
 export type ChargeDisplayStatus = 'paid' | 'due_soon' | 'overdue' | 'partial' | 'cancelled';
 
 export const CHARGE_DISPLAY_STATUS_LABELS: Record<ChargeDisplayStatus, string> = {
-  paid: 'Pagado',
-  due_soon: 'Vence pronto',
+  paid: 'Pago',
+  due_soon: 'Vence em breve',
   overdue: 'Vencido',
   partial: 'Parcial',
   cancelled: 'Cancelado',
@@ -133,20 +133,20 @@ export interface RentalContract {
   due_day: number;
   guarantee_type: GuaranteeType;
   guarantee_details: string | null;
-  /** % de comisión de administración. NULL = la empresa no definió ninguna. */
+  /** % de comissão de administração. NULL = a empresa não definiu nenhuma. */
   admin_commission_percent: number | null;
   adjustment_index: string | null;
   adjustment_period_months: number | null;
-  /** Multa por atraso (%). NULL = sin regla de mora configurada. */
+  /** Multa por atraso (%). NULL = sem regra de mora configurada. */
   fine_percent: number | null;
-  /** Interés moratorio mensual (%). NULL = sin regla de mora configurada. */
+  /** Juros de mora mensais (%). NULL = sem regra de mora configurada. */
   interest_percent_monthly: number | null;
   status: RentalContractStatus;
   created_at: string;
   updated_at: string;
 }
 
-/** Contrato de alquiler con propietario, inquilino, inmueble y corredor resueltos. */
+/** Contrato de locação com proprietário, locatário, imóvel e corretor resolvidos. */
 export interface RentalContractWithRelations extends RentalContract {
   property_code: string;
   property_title: string;
@@ -222,7 +222,7 @@ export interface CommissionRule {
   company_id: string;
   name: string;
   type: CommissionRuleType;
-  /** Porcentaje definido por la empresa al crear la regla (sin valor por defecto). */
+  /** Porcentagem definida pela empresa ao criar a regra (sem valor padrão). */
   percent: number;
   min_value: number | null;
   max_value: number | null;
@@ -248,19 +248,19 @@ export interface Commission {
   updated_at: string;
 }
 
-/** Comisión con el nombre del corredor y de la regla resueltos. */
+/** Comissão com o nome do corretor e da regra resolvidos. */
 export interface CommissionWithRelations extends Commission {
   broker_name: string;
   rule_name: string | null;
 }
 
-/** Liquidación con el nombre del propietario resuelto. */
+/** Repasse com o nome do proprietário resolvido. */
 export interface OwnerSettlementWithRelations extends OwnerSettlement {
   owner_name: string;
   property_title: string;
 }
 
-/** Opciones de los desplegables del formulario de alquiler. */
+/** Opções dos seletores do formulário de locação. */
 export interface RentalOptions {
   properties: Array<{ id: string; code: string; title: string; status: string; rent_price: number | null }>;
   contacts: Array<{ id: string; full_name: string; phone: string | null }>;

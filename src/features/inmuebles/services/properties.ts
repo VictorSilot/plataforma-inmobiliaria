@@ -12,23 +12,23 @@ import {
 } from '../types';
 
 /**
- * Servicio de inmuebles (Etapa 4).
+ * Serviço de imóveis (Etapa 4).
  *
- * Toda la lectura/escritura pasa por PostgREST + RLS: un usuario solo ve
- * y modifica inmuebles de su propia empresa (políticas `*_tenant_isolation`
- * de las migraciones 001/004). Los cambios de estado y de precio quedan
- * registrados en `property_history` (§5.3 del modelo).
+ * Toda leitura/escrita passa por PostgREST + RLS: um usuário só vê
+ * e modifica imóveis da sua própria empresa (políticas `*_tenant_isolation`
+ * das migrações 001/004). As alterações de status e de preço ficam
+ * registradas em `property_history` (§5.3 do modelo).
  *
- * Los borradores sin propietario se permiten (captación en curso), pero
- * una captación activa exige propietario (lo valida el servicio de
- * captaciones y el plan de ejecución, Etapa 4).
+ * Rascunhos sem proprietário são permitidos (captação em andamento), mas
+ * uma captação ativa exige proprietário (validado pelo serviço de
+ * captações e pelo plano de execução, Etapa 4).
  */
 
 // ---------------------------------------------------------------------------
 // Filtros
 // ---------------------------------------------------------------------------
 
-/** Tipo mínimo del constructor de consultas de Supabase que usa este módulo. */
+/** Tipo mínimo do construtor de consultas do Supabase usado por este módulo. */
 export interface PropertyQueryBuilder {
   eq: (column: string, value: unknown) => PropertyQueryBuilder;
   ilike: (column: string, value: string) => PropertyQueryBuilder;
@@ -39,10 +39,10 @@ export interface PropertyQueryBuilder {
 }
 
 /**
- * Aplica los filtros de búsqueda avanzada a una consulta de `properties`.
- * El rango de valor se aplica a venta y a alquiler a la vez (un inmueble
- * puede tener ambos precios): basta con que uno de los dos esté en rango.
- * Función pura y testeable: recibe el constructor y lo devuelve encadenado.
+ * Aplica os filtros de busca avançada a uma consulta de `properties`.
+ * A faixa de valor se aplica à venda e ao aluguel ao mesmo tempo (um imóvel
+ * pode ter os dois preços): basta um dos dois estar na faixa.
+ * Função pura e testável: recebe o construtor e o devolve encadeado.
  */
 export function applyPropertyFilters(
   query: PropertyQueryBuilder,
@@ -65,7 +65,7 @@ export function applyPropertyFilters(
 }
 
 // ---------------------------------------------------------------------------
-// Lectura
+// Leitura
 // ---------------------------------------------------------------------------
 
 export async function listProperties(
@@ -95,7 +95,7 @@ export async function getProperty(companyId: string, propertyId: string): Promis
   return data as Property | null;
 }
 
-/** Contactos de la empresa para el selector de propietario. */
+/** Contatos da empresa para o seletor de proprietário. */
 export async function listOwners(companyId: string): Promise<ContactSummary[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -108,7 +108,7 @@ export async function listOwners(companyId: string): Promise<ContactSummary[]> {
   return (data ?? []) as ContactSummary[];
 }
 
-/** Usuarios de la empresa con el rol `corredor` (ver nota en types.ts). */
+/** Usuários da empresa com o perfil `corredor` (ver nota em types.ts). */
 export async function listBrokerUsers(companyId: string): Promise<BrokerUser[]> {
   const supabase = requireSupabase();
   const { data: assignments, error: assignmentsError } = await supabase
@@ -130,7 +130,7 @@ export async function listBrokerUsers(companyId: string): Promise<BrokerUser[]> 
 }
 
 // ---------------------------------------------------------------------------
-// Escritura
+// Escrita
 // ---------------------------------------------------------------------------
 
 export interface CreatePropertyInput {
@@ -220,7 +220,7 @@ export async function updateProperty(
 ): Promise<Property> {
   const supabase = requireSupabase();
   const current = await getProperty(companyId, propertyId);
-  if (!current) throw new Error('Inmueble no encontrado.');
+  if (!current) throw new Error('Imóvel não encontrado.');
 
   const patch: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(input)) {
@@ -239,13 +239,13 @@ export async function updateProperty(
   if (error) throw new Error(errorMessage(error));
   const updated = data as Property;
 
-  // Historial: cambio de precio y de propietario (el de estado va por
-  // changePropertyStatus, que ya registra su propio evento).
+  // Histórico: alteração de preço e de proprietário (a de status vai por
+  // changePropertyStatus, que já registra seu próprio evento).
   await recordPriceChangeIfNeeded(companyId, propertyId, current, updated, actorId);
   if (input.owner_id !== undefined && input.owner_id !== current.owner_id) {
     await addHistoryEvent(companyId, propertyId, {
       event_type: 'owner_change',
-      description: 'Propietario del inmueble actualizado.',
+      description: 'Proprietário do imóvel atualizado.',
       old_value: current.owner_id,
       new_value: updated.owner_id,
       user_id: actorId ?? null,
@@ -263,17 +263,17 @@ async function recordPriceChangeIfNeeded(
 ): Promise<void> {
   const changes: string[] = [];
   if (before.sale_price !== after.sale_price) {
-    changes.push(`venta: ${formatMoney(before.sale_price)} → ${formatMoney(after.sale_price)}`);
+    changes.push(`venda: ${formatMoney(before.sale_price)} → ${formatMoney(after.sale_price)}`);
   }
   if (before.rent_price !== after.rent_price) {
-    changes.push(`alquiler: ${formatMoney(before.rent_price)} → ${formatMoney(after.rent_price)}`);
+    changes.push(`aluguel: ${formatMoney(before.rent_price)} → ${formatMoney(after.rent_price)}`);
   }
   if (changes.length === 0) return;
   await addHistoryEvent(companyId, propertyId, {
     event_type: 'price_change',
-    description: `Precio actualizado (${changes.join('; ')}).`,
-    old_value: `venta=${formatMoney(before.sale_price)}; alquiler=${formatMoney(before.rent_price)}`,
-    new_value: `venta=${formatMoney(after.sale_price)}; alquiler=${formatMoney(after.rent_price)}`,
+    description: `Preço atualizado (${changes.join('; ')}).`,
+    old_value: `venda=${formatMoney(before.sale_price)}; aluguel=${formatMoney(before.rent_price)}`,
+    new_value: `venda=${formatMoney(after.sale_price)}; aluguel=${formatMoney(after.rent_price)}`,
     user_id: actorId ?? null,
   });
 }
@@ -284,8 +284,8 @@ function formatMoney(value: number | null | undefined): string {
 }
 
 /**
- * Cambia el estado del inmueble y registra el cambio en el historial.
- * Archivar es el borrado lógico: no hay borrado físico de inmuebles.
+ * Altera o status do imóvel e registra a alteração no histórico.
+ * Arquivar é a exclusão lógica: não há exclusão física de imóveis.
  */
 export async function changePropertyStatus(
   companyId: string,
@@ -295,7 +295,7 @@ export async function changePropertyStatus(
 ): Promise<Property> {
   const supabase = requireSupabase();
   const current = await getProperty(companyId, propertyId);
-  if (!current) throw new Error('Inmueble no encontrado.');
+  if (!current) throw new Error('Imóvel não encontrado.');
   if (current.status === newStatus) return current;
 
   const { data, error } = await supabase
@@ -309,7 +309,7 @@ export async function changePropertyStatus(
 
   await addHistoryEvent(companyId, propertyId, {
     event_type: 'status_change',
-    description: `Estado cambiado de "${current.status}" a "${newStatus}".`,
+    description: `Status alterado de "${current.status}" para "${newStatus}".`,
     old_value: current.status,
     new_value: newStatus,
     user_id: actorId ?? null,
@@ -318,7 +318,7 @@ export async function changePropertyStatus(
 }
 
 // ---------------------------------------------------------------------------
-// Historial
+// Histórico
 // ---------------------------------------------------------------------------
 
 export interface HistoryEventInput {

@@ -1,37 +1,37 @@
 import type { CashFlow, FinancialTransaction, MonthlyResult } from '../types';
 
 /**
- * Matemática financiera (Etapa 12) — funciones puras, sin Supabase.
+ * Matemática financeira (Etapa 12) — funções puras, sem Supabase.
  *
- * Reglas que se aplican aquí (y solo aquí), todas derivadas del modelo
- * §1.4 y §14 — ninguna es una regla financiera inventada:
+ * Regras que se aplicam aqui (e apenas aqui), todas derivadas do modelo
+ * §1.4 y §14 — nenhuma é uma regra financeira inventada:
  *
- * - Dinero con 2 decimales, redondeo "medio hacia arriba" (mismo
- *   criterio que alquileres/services/money.ts y
- *   reparaciones/services/totals.ts). Nunca float sin redondear para
- *   exhibir o persistir.
- * - Solo los movimientos con status 'paid' mueven caja. Un movimiento
- *   'pending' o 'partially_paid' es una cuenta por cobrar/pagar, no
- *   dinero en caja: el modelo no guarda el importe parcialmente
- *   pagado (no hay columna paid_value en financial_transactions), así
- *   que no se puede saber cuánto de un 'partially_paid' ya entró.
- * - Signo: 'income' y 'receivable' suman; 'expense' y 'payable'
- *   restan. Un 'receivable' pagado es dinero que entró (p. ej. un
- *   cobro de alquiler); un 'payable' pagado es dinero que salió
- *   (p. ej. un repasse al propietario).
- * - Dinero propio vs. de terceros: money_type 'own' es de la empresa;
- *   'third_party' es dinero de clientes/propietarios en tránsito
- *   (p. ej. el alquiler cobrado antes del repasse). El saldo inicial
- *   de una cuenta se considera dinero propio: es el saldo de la
- *   empresa al empezar a usar el sistema; el dinero de terceros solo
- *   entra por movimientos registrados.
- * - Resultado mensual propio (monthly_results.net_result):
- *   total_income − total_expense, solo dinero propio pagado. El
- *   dinero de terceros se informa aparte (total_third_party_in/out)
- *   y NUNCA forma parte del resultado propio.
- * - Vencido: un movimiento está vencido cuando su status guardado es
- *   'overdue', o cuando está 'pending'/'partially_paid' y su
- *   due_date ya pasó (comparada con la fecha de hoy, sin hora).
+ * - Dinheiro com 2 decimais, arredondamento "meio para cima" (mesmo
+ *   critério que alquileres/services/money.ts y
+ *   reparaciones/services/totals.ts). Nunca float sem arredondar para
+ *   exibir ou persistir.
+ * - Apenas as movimentações com status 'paid' movimentam caixa. Uma movimentação
+ *   'pending' ou 'partially_paid' é uma conta a receber/pagar, não
+ *   dinheiro em caixa: o modelo não guarda o valor parcialmente
+ *   pago (não há coluna paid_value em financial_transactions), assim
+ *   que não se pode saber quanto de um 'partially_paid' já entrou.
+ * - Sinal: 'income' e 'receivable' somam; 'expense' e 'payable'
+ *   subtraem. Um 'receivable' pago é dinheiro que entrou (p. ex. um
+ *   recebimento de aluguel); um 'payable' pago é dinheiro que saiu
+ *   (p. ex. um repasse ao proprietário).
+ * - Dinheiro próprio vs. de terceiros: money_type 'own' é da empresa;
+ *   'third_party' é dinheiro de clientes/proprietários em trânsito
+ *   (p. ex. o aluguel recebido antes do repasse). O saldo inicial
+ *   de uma conta é considerado dinheiro próprio: é o saldo da
+ *   empresa ao começar a usar o sistema; o dinheiro de terceiros apenas
+ *   entra por movimentações registradas.
+ * - Resultado mensal próprio (monthly_results.net_result):
+ *   total_income − total_expense, apenas dinheiro próprio pago. O
+ *   dinheiro de terceiros se informa à parte (total_third_party_in/out)
+ *   e NUNCA forma parte do resultado próprio.
+ * - Vencido: uma movimentação está vencido quando seu status guardado é
+ *   'overdue', ou quando está 'pending'/'partially_paid' e seu
+ *   due_date já passou (comparada com a data de hoje, sem hora).
  */
 
 export function roundMoney(value: number): number {
@@ -42,7 +42,7 @@ function sum(values: Array<number | null | undefined>): number {
   return roundMoney(values.reduce<number>((acc, value) => acc + (value ?? 0), 0));
 }
 
-/** Valor con signo de caja: entradas positivas, salidas negativas. */
+/** Valor com sinal de caixa: entradas positivas, saídas negativas. */
 export function signedValue(
   transaction: Pick<FinancialTransaction, 'transaction_type' | 'value'>,
 ): number {
@@ -52,24 +52,24 @@ export function signedValue(
   return -transaction.value;
 }
 
-/** Fecha (AAAA-MM-DD) de un instante ISO o de una fecha civil. */
+/** Data (AAAA-MM-DD) de um instante ISO ou de uma data civil. */
 function datePart(value: string | null | undefined): string | null {
   if (!value) return null;
   return value.slice(0, 10);
 }
 
 export interface AccountBalanceBreakdown {
-  /** Saldo actual: inicial + entradas pagadas − salidas pagadas. */
+  /** Saldo atual: inicial + entradas pagas − saídas pagas. */
   currentBalance: number;
-  /** Parte del saldo que es dinero propio (incluye el saldo inicial). */
+  /** Parte do saldo que é dinheiro próprio (inclui o saldo inicial). */
   ownBalance: number;
-  /** Parte del saldo que es dinero de terceros en tránsito. */
+  /** Parte do saldo que é dinheiro de terceiros em trânsito. */
   thirdPartyBalance: number;
 }
 
 /**
- * Saldo de una cuenta: saldo inicial + movimientos 'paid'.
- * El saldo inicial se considera dinero propio (ver encabezado).
+ * Saldo de uma conta: saldo inicial + movimentações 'paid'.
+ * O saldo inicial é considerado dinheiro próprio (ver cabeçalho).
  */
 export function computeAccountBalance(
   initialBalance: number,
@@ -88,9 +88,9 @@ export function computeAccountBalance(
 }
 
 /**
- * Flujo de caja de un período [startDate, endDate] (fechas civiles
- * AAAA-MM-DD, inclusivas). Solo movimientos 'paid' con paid_at dentro
- * del período. El dinero de terceros se separa del propio en todo
+ * Fluxo de caixa de um período [startDate, endDate] (datas civis
+ * AAAA-MM-DD, inclusivas). Apenas movimentações 'paid' com paid_at dentro
+ * do período. O dinheiro de terceiros se separa do próprio em todo
  * momento.
  */
 export function computeCashFlow(
@@ -152,16 +152,16 @@ export function computeCashFlow(
   };
 }
 
-/** Campos del resumen mensual derivado (monthly_results) para un mes AAAA-MM. */
+/** Campos do resumo mensal derivado (monthly_results) para um mês AAAA-MM. */
 export type MonthlyResultTotals = Pick<
   MonthlyResult,
   'total_income' | 'total_expense' | 'total_third_party_in' | 'total_third_party_out' | 'net_result'
 >;
 
 /**
- * Totales del resumen mensual de un mes (AAAA-MM), con la misma
- * definición que computeCashFlow pero limitada a ese mes. El
- * resultado propio nunca incluye dinero de terceros.
+ * Totais do resumo mensal de um mês (AAAA-MM), com a mesma
+ * definição que computeCashFlow mas limitada a esse mês. O
+ * resultado próprio nunca inclui dinheiro de terceiros.
  */
 export function computeMonthlyResult(
   transactions: Array<
@@ -184,9 +184,9 @@ export function computeMonthlyResult(
 }
 
 /**
- * ¿Está vencido este movimiento? El status guardado 'overdue' manda;
- * si está pendiente o pagado parcialmente y su vencimiento ya pasó,
- * también está vencido (vencimiento derivado, no guardado).
+ * Está vencido esta movimentação? O status guardado 'overdue' manda;
+ * se está pendente ou pago parcialmente e seu vencimento já passou,
+ * também está vencido (vencimento derivado, não guardado).
  */
 export function isOverdueTransaction(
   transaction: Pick<FinancialTransaction, 'status' | 'due_date'>,
@@ -198,7 +198,7 @@ export function isOverdueTransaction(
   return transaction.due_date < today;
 }
 
-/** Días de atraso desde el vencimiento hasta hoy (0 si no venció). */
+/** Dias de atraso do vencimento até hoje (0 se não venceu). */
 export function daysOverdue(
   dueDate: string | null | undefined,
   today: string = new Date().toISOString().slice(0, 10),

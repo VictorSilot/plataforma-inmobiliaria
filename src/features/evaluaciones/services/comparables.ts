@@ -5,17 +5,17 @@ import type { ComparableFormValues } from '../validation';
 import { valuePerM2 } from './calculation';
 
 /**
- * Servicio de comparables (Etapa 10).
+ * Serviço de comparáveis (Etapa 10).
  *
- * Un comparable pertenece a la BIBLIOTECA GENERAL cuando su
- * `valuation_id` es NULL, y a una evaluación cuando tiene valor.
- * La fuente (`source`) es NOT NULL en la base: un comparable sin
- * fuente no existe y nunca puede entrar en el cálculo.
+ * Um comparável pertence à BIBLIOTECA GERAL quando seu
+ * `valuation_id` é NULL, e a uma avaliação quando tem valor.
+ * A fonte (`source`) é NOT NULL na base: um comparável sem
+ * fonte não existe e nunca pode entrar no cálculo.
  *
- * Borrado: no hay borrado físico de comparables vinculados a una
- * evaluación concluida; desvincular devuelve el comparable a la
- * biblioteca (valuation_id = NULL). El borrado físico solo se permite
- * para comparables de biblioteca sin uso.
+ * Exclusão: não há exclusão física de comparáveis vinculados a uma
+ * avaliação concluída; desvincular retorna o comparável à
+ * biblioteca (valuation_id = NULL). A exclusão física só é permitida
+ * para comparáveis de biblioteca sem uso.
  */
 
 function cleanText(value: string | null | undefined): string | null {
@@ -23,7 +23,7 @@ function cleanText(value: string | null | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
-/** Valor por m² derivado del valor y el área (null si no hay área). */
+/** Valor por m² derivado do valor e da área (null se não há área). */
 function derivedValuePerM2(input: ComparableFormValues): number | null {
   return valuePerM2(input.value, input.built_area_m2 ?? null, input.total_area_m2 ?? null);
 }
@@ -49,7 +49,7 @@ function toInsertRow(companyId: string, input: ComparableFormValues): Record<str
   };
 }
 
-/** Comparables de la empresa con los filtros indicados. */
+/** Comparáveis da empresa com os filtros indicados. */
 export async function listComparables(
   companyId: string,
   filters: ComparableFilters = {},
@@ -78,7 +78,7 @@ export async function listComparables(
   return (data ?? []) as Comparable[];
 }
 
-/** Comparables vinculados a una evaluación, en orden de creación. */
+/** Comparáveis vinculados a uma avaliação, em ordem de criação. */
 export async function listComparablesByValuation(
   companyId: string,
   valuationId: string,
@@ -94,7 +94,7 @@ export async function listComparablesByValuation(
   return (data ?? []) as Comparable[];
 }
 
-/** Un comparable, o null si no existe en esta empresa. */
+/** Um comparável, ou null se não existe nesta empresa. */
 export async function getComparable(
   companyId: string,
   comparableId: string,
@@ -111,10 +111,10 @@ export async function getComparable(
 }
 
 /**
- * Crea un comparable. La fuente es obligatoria (la validación Zod ya
- * la exige en el formulario y la base la impone con NOT NULL).
- * Si `valuation_id` viene informado, el comparable nace vinculado a
- * esa evaluación; si no, nace en la biblioteca general.
+ * Cria um comparável. A fonte é obrigatória (a validação Zod já
+ * a exige no formulário e a base a impõe com NOT NULL).
+ * Se `valuation_id` vem informado, o comparável nasce vinculado a
+ * essa avaliação; se não, nasce na biblioteca geral.
  */
 export async function createComparable(
   companyId: string,
@@ -130,7 +130,7 @@ export async function createComparable(
   return data as Comparable;
 }
 
-/** Edita un comparable (el valor por m² se recalcula si cambia el área o el valor). */
+/** Edita um comparável (o valor por m² é recalculado se mudar a área ou o valor). */
 export async function updateComparable(
   comparableId: string,
   input: ComparableFormValues,
@@ -149,8 +149,8 @@ export async function updateComparable(
 }
 
 /**
- * Vincula un comparable de la biblioteca a una evaluación.
- * El comparable conserva su fuente: vincular no crea datos nuevos.
+ * Vincula um comparável da biblioteca a uma avaliação.
+ * O comparável conserva sua fonte: vincular não cria dados novos.
  */
 export async function linkComparableToValuation(
   comparableId: string,
@@ -165,10 +165,10 @@ export async function linkComparableToValuation(
 }
 
 /**
- * Desvincula un comparable de su evaluación y lo devuelve a la
- * biblioteca general. Las líneas de memoria de cálculo que lo usaban
- * quedan como estaban (son el registro histórico del cálculo); el
- * evaluador debe recalcular para que el estimado refleje el cambio.
+ * Desvincula um comparável de sua avaliação e o retorna à
+ * biblioteca geral. As linhas de memória de cálculo que o usavam
+ * ficam como estavam (são o registro histórico do cálculo); o
+ * avaliador deve recalcular para que o estimado reflita a alteração.
  */
 export async function unlinkComparable(comparableId: string): Promise<void> {
   const supabase = requireSupabase();
@@ -180,14 +180,14 @@ export async function unlinkComparable(comparableId: string): Promise<void> {
 }
 
 /**
- * Borra físicamente un comparable de la biblioteca. Solo se permite
- * si no está vinculado a ninguna evaluación: un comparable usado en
- * un cálculo es parte del registro y no se borra, se desvincula.
+ * Exclui físicamente um comparável da biblioteca. Só é permitido
+ * se não estiver vinculado a nenhuma avaliação: um comparável usado em
+ * um cálculo é parte do registro e não é excluído, é desvinculado.
  */
 export async function deleteComparable(comparable: Comparable): Promise<void> {
   if (comparable.valuation_id) {
     throw new Error(
-      'El comparable está vinculado a una evaluación y forma parte de su registro: desvincúlalo primero en lugar de borrarlo.',
+      'O comparável está vinculado a uma avaliação e faz parte do seu registro: desvincule-o primeiro em vez de excluí-lo.',
     );
   }
   const supabase = requireSupabase();

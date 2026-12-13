@@ -25,14 +25,14 @@ import {
 import { PublicPhoto } from '../components/PublicPhoto';
 
 /**
- * Ficha pública de un inmueble (Etapa 13).
+ * Ficha pública de um imóvel (Etapa 13).
  *
- * Página PÚBLICA: renderiza sin sesión (cliente anónimo). Muestra solo
- * los datos de la lista blanca (services/publicPortal.ts): nunca el
- * propietario, la dirección exacta ni valores internos. Incluye el
- * formulario de contacto (crea el lead en el CRM), la solicitud de
- * visita (crea la visita con estado 'scheduled') y el botón de
- * WhatsApp (solo enlace wa.me; el envío es de la Etapa 14).
+ * Página PÚBLICA: renderiza sem sessão (cliente anônimo). Mostra apenas
+ * os dados da lista branca (services/publicPortal.ts): nunca o
+ * proprietário, o endereço exato nem valores internos. Inclui o
+ * formulário de contato (cria o lead no CRM), a solicitação de
+ * visita (cria a visita com status 'scheduled') e o botão de
+ * WhatsApp (apenas link wa.me; o envio é da Etapa 14).
  */
 export function PortalDetailPage() {
   const { listingId } = useParams<{ listingId: string }>();
@@ -41,7 +41,7 @@ export function PortalDetailPage() {
   const companyId = detail?.listing.company_id ?? null;
   const companyQuery = useCompanyPublicContact(companyId);
   const companyPhone = companyQuery.data?.phone ?? null;
-  const companyName = companyQuery.data?.trade_name ?? 'Portal inmobiliario';
+  const companyName = companyQuery.data?.trade_name ?? 'Portal imobiliário';
 
   const [inquirySent, setInquirySent] = useState(false);
   const [visitSent, setVisitSent] = useState<string | null>(null);
@@ -50,8 +50,8 @@ export function PortalDetailPage() {
   const inquiryMutation = useSubmitPortalInquiry();
   const visitMutation = useRequestPortalVisit();
 
-  // Registra la vista cuando la ficha se muestra (best effort: si
-  // falla, la página sigue funcionando).
+  // Registra a visualização quando a ficha é exibida (best effort: se
+  // falhar, a página continua funcionando).
   const loadedListingId = detail?.listing.id;
   useEffect(() => {
     if (loadedListingId) void recordListingViewBestEffort(loadedListingId);
@@ -84,26 +84,26 @@ export function PortalDetailPage() {
     if (!listingId) return;
     const result = await visitMutation.mutateAsync({ listingId, input: values });
     if (result.visitId) {
-      setVisitSent(`Visita solicitada para el ${values.date} a las ${values.time}.`);
+      setVisitSent(`Visita solicitada para ${values.date} às ${values.time}.`);
       setVisitPendingConfirmation(false);
     } else {
       setVisitSent(
-        'Recibimos tu solicitud. El equipo te contactará para confirmar la visita.',
+        'Recebemos sua solicitação. A equipe entrará em contato para confirmar a visita.',
       );
       setVisitPendingConfirmation(true);
     }
   }
 
   function handleWhatsAppClick() {
-    // La estadística de clics es best effort y nunca se presenta sola
-    // como indicador de calidad (ver panel de publicación).
+    // A estatística de cliques é best effort e nunca é apresentada sozinha
+    // como indicador de qualidade (ver painel de publicação).
     if (listingId) void recordListingEvent(listingId, 'click').catch(() => {});
   }
 
   if (detailQuery.isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <p className="text-sm text-slate-500">Cargando inmueble…</p>
+        <p className="text-sm text-slate-500">Carregando imóvel…</p>
       </div>
     );
   }
@@ -111,12 +111,12 @@ export function PortalDetailPage() {
   if (!detail) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50 px-4 text-center">
-        <h1 className="text-2xl font-bold text-slate-900">Anuncio no disponible</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Anúncio indisponível</h1>
         <p className="text-slate-600">
-          Este anuncio ya no está publicado o no existe.
+          Este anúncio não está mais publicado ou não existe.
         </p>
         <Link to="/portal" className="text-emerald-700 hover:underline">
-          Ver inmuebles publicados
+          Ver imóveis publicados
         </Link>
       </div>
     );
@@ -126,7 +126,7 @@ export function PortalDetailPage() {
   const salePrice = publicMainPrice(property, 'sale');
   const rentPrice = publicMainPrice(property, 'rent');
   const title = listing.public_title ?? property.title;
-  const waLink = whatsappLink(companyPhone, `Hola, me interesa el inmueble "${title}".`);
+  const waLink = whatsappLink(companyPhone, `Olá, tenho interesse no imóvel "${title}".`);
   const activeFeatures = (Object.keys(property.features) as Array<keyof typeof property.features>)
     .filter((key) => property.features[key])
     .map((key) => PROPERTY_FEATURE_LABELS[key]);
@@ -139,7 +139,7 @@ export function PortalDetailPage() {
             {companyName}
           </Link>
           <Link to="/portal" className="text-sm text-emerald-700 hover:underline">
-            ← Volver a los inmuebles
+            ← Voltar aos imóveis
           </Link>
         </div>
       </header>
@@ -149,7 +149,7 @@ export function PortalDetailPage() {
           <div className="mb-1 flex flex-wrap gap-1">
             <Badge variant="success">{PROPERTY_TYPE_LABELS[property.type]}</Badge>
             <Badge variant="info">{PROPERTY_PURPOSE_LABELS[property.purpose]}</Badge>
-            {listing.is_featured && <Badge variant="warning">Destacado</Badge>}
+            {listing.is_featured && <Badge variant="warning">Destaque</Badge>}
           </div>
           <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
           <p className="text-slate-600">
@@ -172,7 +172,7 @@ export function PortalDetailPage() {
             ))}
           </div>
         ) : (
-          <Alert variant="info">Este anuncio aún no tiene fotos publicadas.</Alert>
+          <Alert variant="info">Este anúncio ainda não tem fotos publicadas.</Alert>
         )}
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -182,19 +182,19 @@ export function PortalDetailPage() {
                 <div className="mb-4 flex flex-wrap gap-6">
                   {salePrice !== null && (
                     <div>
-                      <p className="text-xs text-slate-500">Venta</p>
+                      <p className="text-xs text-slate-500">Venda</p>
                       <p className="text-xl font-bold text-emerald-700">{formatBRL(salePrice)}</p>
                     </div>
                   )}
                   {rentPrice !== null && (
                     <div>
-                      <p className="text-xs text-slate-500">Alquiler mensual</p>
+                      <p className="text-xs text-slate-500">Aluguel mensal</p>
                       <p className="text-xl font-bold text-emerald-700">{formatBRL(rentPrice)}</p>
                     </div>
                   )}
                   {property.condo_fee !== null && (
                     <div>
-                      <p className="text-xs text-slate-500">Condominio</p>
+                      <p className="text-xs text-slate-500">Condomínio</p>
                       <p className="text-lg font-semibold text-slate-900">
                         {formatBRL(property.condo_fee)}
                       </p>
@@ -203,15 +203,15 @@ export function PortalDetailPage() {
                 </div>
                 <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
                   <div>
-                    <dt className="text-slate-500">Dormitorios</dt>
+                    <dt className="text-slate-500">Quartos</dt>
                     <dd className="font-medium text-slate-900">{property.bedrooms}</dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Suites</dt>
+                    <dt className="text-slate-500">Suítes</dt>
                     <dd className="font-medium text-slate-900">{property.suites}</dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Baños</dt>
+                    <dt className="text-slate-500">Banheiros</dt>
                     <dd className="font-medium text-slate-900">{property.bathrooms}</dd>
                   </div>
                   <div>
@@ -225,7 +225,7 @@ export function PortalDetailPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Área construida</dt>
+                    <dt className="text-slate-500">Área construída</dt>
                     <dd className="font-medium text-slate-900">
                       {property.built_area_m2 ? `${property.built_area_m2} m²` : '—'}
                     </dd>
@@ -258,16 +258,16 @@ export function PortalDetailPage() {
                 onClick={handleWhatsAppClick}
                 className="block rounded-lg bg-emerald-600 px-4 py-3 text-center font-medium text-white hover:bg-emerald-700"
               >
-                Hablar por WhatsApp
+                Falar no WhatsApp
               </a>
             )}
 
             <Card>
               <CardBody>
-                <h2 className="mb-3 font-semibold text-slate-900">Me interesa este inmueble</h2>
+                <h2 className="mb-3 font-semibold text-slate-900">Tenho interesse neste imóvel</h2>
                 {inquirySent ? (
                   <Alert variant="success">
-                    ¡Gracias! Recibimos tu mensaje y el equipo te contactará.
+                    Obrigado! Recebemos sua mensagem e a equipe entrará em contato.
                   </Alert>
                 ) : (
                   <form
@@ -275,40 +275,40 @@ export function PortalDetailPage() {
                     className="space-y-3"
                   >
                     <Field
-                      label="Tu nombre"
+                      label="Seu nome"
                       error={inquiryForm.formState.errors.visitorName?.message}
                     >
-                      <Input {...inquiryForm.register('visitorName')} placeholder="Nombre completo" />
+                      <Input {...inquiryForm.register('visitorName')} placeholder="Nome completo" />
                     </Field>
                     <Field
-                      label="Correo"
+                      label="E-mail"
                       error={inquiryForm.formState.errors.visitorEmail?.message}
                     >
                       <Input
                         {...inquiryForm.register('visitorEmail')}
                         type="email"
-                        placeholder="tu@correo.com"
+                        placeholder="seu@email.com"
                       />
                     </Field>
                     <Field
-                      label="Teléfono / WhatsApp"
+                      label="Telefone / WhatsApp"
                       error={inquiryForm.formState.errors.visitorPhone?.message}
                     >
                       <Input {...inquiryForm.register('visitorPhone')} placeholder="(67) 99999-0000" />
                     </Field>
-                    <Field label="Mensaje" error={inquiryForm.formState.errors.message?.message}>
+                    <Field label="Mensagem" error={inquiryForm.formState.errors.message?.message}>
                       <Textarea
                         {...inquiryForm.register('message')}
-                        placeholder="Quiero más información sobre este inmueble…"
+                        placeholder="Quero mais informações sobre este imóvel…"
                       />
                     </Field>
                     {inquiryMutation.isError && (
                       <Alert variant="error">
-                        No se pudo enviar tu mensaje. Inténtalo de nuevo.
+                        Não foi possível enviar sua mensagem. Tente de novo.
                       </Alert>
                     )}
                     <Button type="submit" loading={inquiryMutation.isPending} className="w-full">
-                      Enviar mensaje
+                      Enviar mensagem
                     </Button>
                   </form>
                 )}
@@ -317,7 +317,7 @@ export function PortalDetailPage() {
 
             <Card>
               <CardBody>
-                <h2 className="mb-3 font-semibold text-slate-900">Solicitar una visita</h2>
+                <h2 className="mb-3 font-semibold text-slate-900">Solicitar uma visita</h2>
                 {visitSent ? (
                   <Alert variant={visitPendingConfirmation ? 'warning' : 'success'}>
                     {visitSent}
@@ -325,44 +325,44 @@ export function PortalDetailPage() {
                 ) : (
                   <form onSubmit={visitForm.handleSubmit(onSubmitVisit)} className="space-y-3">
                     <Field
-                      label="Tu nombre"
+                      label="Seu nome"
                       error={visitForm.formState.errors.visitorName?.message}
                     >
-                      <Input {...visitForm.register('visitorName')} placeholder="Nombre completo" />
+                      <Input {...visitForm.register('visitorName')} placeholder="Nome completo" />
                     </Field>
                     <Field
-                      label="Correo"
+                      label="E-mail"
                       error={visitForm.formState.errors.visitorEmail?.message}
                     >
                       <Input
                         {...visitForm.register('visitorEmail')}
                         type="email"
-                        placeholder="tu@correo.com"
+                        placeholder="seu@email.com"
                       />
                     </Field>
                     <Field
-                      label="Teléfono / WhatsApp"
+                      label="Telefone / WhatsApp"
                       error={visitForm.formState.errors.visitorPhone?.message}
                     >
                       <Input {...visitForm.register('visitorPhone')} placeholder="(67) 99999-0000" />
                     </Field>
                     <div className="grid grid-cols-2 gap-3">
-                      <Field label="Fecha" error={visitForm.formState.errors.date?.message}>
+                      <Field label="Data" error={visitForm.formState.errors.date?.message}>
                         <Input {...visitForm.register('date')} type="date" />
                       </Field>
-                      <Field label="Hora" error={visitForm.formState.errors.time?.message}>
+                      <Field label="Horário" error={visitForm.formState.errors.time?.message}>
                         <Input {...visitForm.register('time')} type="time" />
                       </Field>
                     </div>
-                    <Field label="Mensaje (opcional)" error={visitForm.formState.errors.message?.message}>
+                    <Field label="Mensagem (opcional)" error={visitForm.formState.errors.message?.message}>
                       <Textarea
                         {...visitForm.register('message')}
-                        placeholder="¿Algo que debamos saber antes de la visita?"
+                        placeholder="Algo que devemos saber antes da visita?"
                       />
                     </Field>
                     {visitMutation.isError && (
                       <Alert variant="error">
-                        No se pudo registrar tu solicitud. Inténtalo de nuevo.
+                        Não foi possível registrar sua solicitação. Tente de novo.
                       </Alert>
                     )}
                     <Button type="submit" loading={visitMutation.isPending} className="w-full">

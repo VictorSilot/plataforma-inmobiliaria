@@ -12,7 +12,7 @@ const interactionSchema = z.object({
   type: z.enum(['call', 'whatsapp', 'email', 'meeting', 'visit', 'note', 'other']),
   channel: z.string().optional(),
   subject: z.string().optional(),
-  notes: z.string().trim().min(1, 'Describe la interacción.'),
+  notes: z.string().trim().min(1, 'Descreva a interação.'),
   occurred_at: z.string().optional(),
   next_contact_in_days: z.enum(['none', '30', '60', '90']),
   next_contact_reason: z.string().optional(),
@@ -54,7 +54,7 @@ export function InteractionForm({ companyId, contactId }: { companyId: string; c
       });
       reset({ type: 'call', next_contact_in_days: 'none' });
     } catch {
-      // El error queda visible en el Alert inferior.
+      // O erro fica visível no Alert abaixo.
     }
   };
 
@@ -73,7 +73,7 @@ export function InteractionForm({ companyId, contactId }: { companyId: string; c
         </Field>
         <Field label="Canal" error={errors.channel?.message}>
           <Select {...register('channel')}>
-            <option value="">Sin canal</option>
+            <option value="">Sem canal</option>
             {(Object.keys(INTERACTION_CHANNEL_LABELS) as InteractionChannel[]).map((channel) => (
               <option key={channel} value={channel}>
                 {INTERACTION_CHANNEL_LABELS[channel]}
@@ -83,33 +83,33 @@ export function InteractionForm({ companyId, contactId }: { companyId: string; c
         </Field>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Asunto" error={errors.subject?.message}>
-          <Input {...register('subject')} placeholder="p. ej. Llamada sobre la tasación" />
+        <Field label="Assunto" error={errors.subject?.message}>
+          <Input {...register('subject')} placeholder="ex.: Ligação sobre a avaliação" />
         </Field>
-        <Field label="Fecha y hora" error={errors.occurred_at?.message}>
+        <Field label="Data e hora" error={errors.occurred_at?.message}>
           <Input type="datetime-local" {...register('occurred_at')} />
         </Field>
       </div>
-      <Field label="Contenido *" error={errors.notes?.message}>
-        <Textarea {...register('notes')} placeholder="Qué se habló, qué se acordó…" />
+      <Field label="Conteúdo *" error={errors.notes?.message}>
+        <Textarea {...register('notes')} placeholder="O que foi falado, o que foi combinado…" />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Próximo contacto">
+        <Field label="Próximo contato">
           <Select {...register('next_contact_in_days')}>
-            <option value="none">Sin seguimiento</option>
-            <option value="30">En 30 días</option>
-            <option value="60">En 60 días</option>
-            <option value="90">En 90 días</option>
+            <option value="none">Sem acompanhamento</option>
+            <option value="30">Em 30 dias</option>
+            <option value="60">Em 60 dias</option>
+            <option value="90">Em 90 dias</option>
           </Select>
         </Field>
         {wantsFollowUp && (
-          <Field label="Motivo del próximo contacto" error={errors.next_contact_reason?.message}>
-            <Input {...register('next_contact_reason')} placeholder="p. ej. Llamar para la visita" />
+          <Field label="Motivo do próximo contato" error={errors.next_contact_reason?.message}>
+            <Input {...register('next_contact_reason')} placeholder="ex.: Ligar para agendar a visita" />
           </Field>
         )}
       </div>
       <Button type="submit" loading={isSubmitting} size="sm">
-        Registrar interacción
+        Registrar interação
       </Button>
     </form>
   );

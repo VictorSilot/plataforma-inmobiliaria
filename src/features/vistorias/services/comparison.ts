@@ -1,31 +1,31 @@
 import type { InspectionItem, ItemCondition } from '../types';
 
 /**
- * Comparación entrada/salida (Etapa 8).
+ * Comparação entrada/saída (Etapa 8).
  *
- * Lógica pura, sin acceso a la base de datos: empareja los ítems de la
- * vistoria de entrada con los de la de salida por (ambiente, elemento)
- * y marca las diferencias ítem por ítem.
+ * Lógica pura, sem acesso à base de dados: pareia os itens da
+ * vistoria de entrada com os da de saída por (ambiente, elemento)
+ * e marca as diferenças item por item.
  *
- * La comparación SOLO registra hechos: el estado en la entrada, el
- * estado en la salida y si cambió. NO concluye nada por sí sola:
- * - No distingue automáticamente entre desgaste normal, daño
- *   preexistente y daño posterior: esa clasificación exige juicio
- *   humano y vive en `comparison_note`, que solo escribe una persona
- *   (en la vistoria de salida) y queda vacía hasta entonces.
- * - No valora daños en dinero: eso es la Etapa 9 (reparación /
+ * A comparação SÓ registra fatos: o estado na entrada, o
+ * estado na saída e se mudou. NÃO conclui nada por si só:
+ * - Não distingue automaticamente entre desgaste normal, dano
+ *   preexistente e dano posterior: essa classificação exige julgamento
+ *   humano e vive em `comparison_note`, que só uma pessoa escreve
+ *   (na vistoria de saída) e fica vazia até então.
+ * - Não avalia danos em dinheiro: isso é a Etapa 9 (reparação /
  *   reembolso).
- * - Un ítem "dañado" en la entrada y "dañado" en la salida es "sin
- *   cambio": el daño ya existía antes del alquiler.
+ * - Um item "danificado" na entrada e "danificado" na saída é "sem
+ *   alteração": o dano já existia antes da locação.
  */
 
 export type ComparisonStatus = 'same' | 'changed' | 'only_entry' | 'only_exit';
 
 export const COMPARISON_STATUS_LABELS: Record<ComparisonStatus, string> = {
-  same: 'Sin cambio',
-  changed: 'Diferencia',
-  only_entry: 'Solo en la entrada',
-  only_exit: 'Solo en la salida',
+  same: 'Sem alteração',
+  changed: 'Diferença',
+  only_entry: 'Só na entrada',
+  only_exit: 'Só na saída',
 };
 
 export interface ComparisonRow {
@@ -39,7 +39,7 @@ export interface ComparisonRow {
   exitDescription: string | null;
   entryPhotos: string[];
   exitPhotos: string[];
-  /** Nota humana sobre la diferencia (solo la escribe una persona). */
+  /** Nota humana sobre a diferença (só uma pessoa a escreve). */
   comparisonNote: string | null;
   status: ComparisonStatus;
 }
@@ -51,7 +51,7 @@ export interface ComparisonSummary {
   same: number;
   onlyEntry: number;
   onlyExit: number;
-  /** ¿Alguna diferencia sigue sin nota humana de revisión? */
+  /** Alguma diferença continua sem nota humana de revisão? */
   hasUnreviewedDifferences: boolean;
 }
 
@@ -60,9 +60,9 @@ function itemKey(room: string, element: string): string {
 }
 
 /**
- * Compara los ítems de entrada con los de salida. El orden del
- * resultado sigue a la entrada y añade al final los ítems que solo
- * existen en la salida.
+ * Compara os itens de entrada com os de saída. A ordem do
+ * resultado segue a entrada e adiciona no final os itens que só
+ * existem na saída.
  */
 export function compareInspections(
   entryItems: InspectionItem[],

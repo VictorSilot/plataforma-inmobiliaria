@@ -3,26 +3,26 @@ import { errorMessage } from '@/lib/utils';
 import type { ContactDocument, DocumentType } from '../types';
 
 /**
- * Servicio de documentos de contacto (Etapa 3).
+ * Serviço de documentos do contato (Etapa 3).
  *
- * En la base solo se guarda la ruta en Supabase Storage
- * (`storage_path`); el binario nunca va a la base (modelo-de-datos §1.1).
- * Ruta: <company_id>/clientes/<contact_id>/<archivo>.
+ * No banco só é salvo o caminho no Supabase Storage
+ * (`storage_path`); o binário nunca vai para o banco (modelo-de-datos §1.1).
+ * Caminho: <company_id>/clientes/<contact_id>/<arquivo>.
  *
- * Degradación graceful: si Supabase no está configurado o el bucket
- * `contact-documents` (privado) no existe, la subida falla con un mensaje
- * claro y NO se guarda metadato huérfano; el resto del CRM sigue
- * funcionando. La descarga usa URL firmada de corta duración (1 hora).
+ * Degradação graciosa: se o Supabase não estiver configurado ou o bucket
+ * `contact-documents` (privado) não existir, o upload falha com uma mensagem
+ * clara e NÃO é salvo metadado órfão; o restante do CRM continua
+ * funcionando. O download usa URL assinada de curta duração (1 hora).
  */
 
 export const CONTACT_DOCUMENTS_BUCKET = 'contact-documents';
 
-/** ¿Se puede subir documentos? (Supabase configurado). */
+/** É possível enviar documentos? (Supabase configurado). */
 export function canUploadDocuments(): boolean {
   return isSupabaseConfigured;
 }
 
-/** Documentos de un contacto, más recientes primero. */
+/** Documentos de um contato, mais recentes primeiro. */
 export async function listContactDocuments(
   companyId: string,
   contactId: string,
@@ -39,9 +39,9 @@ export async function listContactDocuments(
 }
 
 /**
- * Sube un archivo a Storage y registra sus metadatos. Si la subida
- * falla (bucket inexistente, sin conexión...), lanza un error legible y
- * no se registra nada.
+ * Envia um arquivo ao Storage e registra seus metadados. Se o upload
+ * falhar (bucket inexistente, sem conexão...), lança um erro legível e
+ * nada é registrado.
  */
 export async function uploadContactDocument(
   companyId: string,
@@ -58,7 +58,7 @@ export async function uploadContactDocument(
     .upload(storagePath, file, { contentType: file.type || undefined, upsert: false });
   if (uploadError) {
     throw new Error(
-      `No se pudo subir el documento. Revisa que el bucket "${CONTACT_DOCUMENTS_BUCKET}" exista en Supabase y vuelve a intentarlo. (${errorMessage(uploadError)})`,
+      `Não foi possível enviar o documento. Verifique se o bucket "${CONTACT_DOCUMENTS_BUCKET}" existe no Supabase e tente novamente. (${errorMessage(uploadError)})`,
     );
   }
 
@@ -76,27 +76,27 @@ export async function uploadContactDocument(
     .select()
     .single();
   if (error) {
-    // El archivo quedó subido pero el metadato no: se intenta limpiar.
+    // O arquivo foi enviado, mas o metadado não: tenta-se limpar.
     await supabase.storage.from(CONTACT_DOCUMENTS_BUCKET).remove([storagePath]);
     throw new Error(errorMessage(error));
   }
   return data as ContactDocument;
 }
 
-/** URL firmada (1 hora) para descargar un documento. */
+/** URL assinada (1 hora) para baixar um documento. */
 export async function getDocumentDownloadUrl(storagePath: string): Promise<string> {
   const supabase = requireSupabase();
   const { data, error } = await supabase.storage
     .from(CONTACT_DOCUMENTS_BUCKET)
     .createSignedUrl(storagePath, 3600);
   if (error) throw new Error(errorMessage(error));
-  if (!data?.signedUrl) throw new Error('No se pudo generar el enlace de descarga.');
+  if (!data?.signedUrl) throw new Error('Não foi possível gerar o link de download.');
   return data.signedUrl;
 }
 
 /**
- * Elimina un documento: su archivo en Storage y su metadato. Solo para
- * documentos subidos por error o a petición LGPD del titular.
+ * Exclui um documento: seu arquivo no Storage e seu metadado. Apenas para
+ * documentos enviados por engano ou a pedido LGPD do titular.
  */
 export async function deleteContactDocument(
   companyId: string,

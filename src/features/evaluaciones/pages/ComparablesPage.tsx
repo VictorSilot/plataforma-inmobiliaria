@@ -25,16 +25,16 @@ import {
 import type { ComparableFormValues } from '../validation';
 
 /**
- * Biblioteca de comparables (Etapa 10).
+ * Biblioteca de comparáveis (Etapa 10).
  *
- * Lista los comparables de la empresa con filtros por barrio, tipo,
- * área, dormitorios, estado, valor y fecha del dato, y permite crear,
- * editar y borrar comparables de la biblioteca. Un comparable
- * vinculado a una evaluación no se borra desde aquí: se desvincula en
- * la ficha de la evaluación.
+ * Lista os comparáveis da empresa com filtros por bairro, tipo,
+ * área, quartos, estado, valor e data do dado, e permite criar,
+ * editar e excluir comparáveis da biblioteca. Um comparável
+ * vinculado a uma avaliação não é excluído daqui: é desvinculado na
+ * ficha da avaliação.
  *
- * Con `?valuation=<id>` en la URL, la página sirve para elegir un
- * comparable de la biblioteca y vincularlo a esa evaluación.
+ * Com `?valuation=<id>` na URL, a página serve para escolher um
+ * comparável da biblioteca e vinculá-lo a essa avaliação.
  */
 export function ComparablesPage() {
   const { companyId } = useCurrentCompany();
@@ -77,7 +77,7 @@ export function ComparablesPage() {
     try {
       if (editing) {
         await updateComparable(editing.id, values);
-        setActionNotice('Comparable actualizado.');
+        setActionNotice('Comparável atualizado.');
       } else {
         await createComparable(companyId, {
           ...values,
@@ -85,15 +85,15 @@ export function ComparablesPage() {
         });
         setActionNotice(
           valuationId
-            ? 'Comparable creado y vinculado a la evaluación.'
-            : 'Comparable creado en la biblioteca.',
+            ? 'Comparável criado e vinculado à avaliação.'
+            : 'Comparável criado na biblioteca.',
         );
       }
       setEditing(null);
       setCreating(false);
       await refresh();
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'No se pudo guardar el comparable.');
+      setActionError(error instanceof Error ? error.message : 'Não foi possível salvar o comparável.');
     }
   }
 
@@ -102,10 +102,10 @@ export function ComparablesPage() {
     setActionNotice(null);
     try {
       await deleteComparable(comparable);
-      setActionNotice('Comparable borrado de la biblioteca.');
+      setActionNotice('Comparável excluído da biblioteca.');
       await refresh();
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'No se pudo borrar el comparable.');
+      setActionError(error instanceof Error ? error.message : 'Não foi possível excluir o comparável.');
     }
   }
 
@@ -114,10 +114,10 @@ export function ComparablesPage() {
     setActionError(null);
     try {
       await linkComparableToValuation(comparable.id, valuationId);
-      setActionNotice('Comparable vinculado a la evaluación.');
+      setActionNotice('Comparável vinculado à avaliação.');
       await refresh();
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'No se pudo vincular el comparable.');
+      setActionError(error instanceof Error ? error.message : 'Não foi possível vincular o comparável.');
     }
   }
 
@@ -128,17 +128,17 @@ export function ComparablesPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Biblioteca de comparables</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Biblioteca de comparáveis</h1>
             <p className="text-slate-600">
               {valuationId
-                ? 'Elige un comparable de la biblioteca para vincularlo a la evaluación, o crea uno nuevo.'
-                : 'Comparables con fuente registrada, listos para usar en las evaluaciones.'}
+                ? 'Escolha um comparável da biblioteca para vinculá-lo à avaliação, ou crie um novo.'
+                : 'Comparáveis com fonte registrada, prontos para usar nas avaliações.'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             {valuationId && (
               <Link to={`/evaluaciones/${valuationId}`}>
-                <Button variant="secondary">Volver a la evaluación</Button>
+                <Button variant="secondary">Voltar à avaliação</Button>
               </Link>
             )}
             {!showForm && (
@@ -148,7 +148,7 @@ export function ComparablesPage() {
                   setCreating(true);
                 }}
               >
-                Nuevo comparable
+                Novo comparável
               </Button>
             )}
           </div>
@@ -160,8 +160,8 @@ export function ComparablesPage() {
         {showForm && (
           <Card>
             <CardHeader
-              title={editing ? 'Editar comparable' : 'Nuevo comparable'}
-              subtitle="La fuente es obligatoria: sin fuente, el comparable no puede usarse en ningún cálculo."
+              title={editing ? 'Editar comparável' : 'Novo comparável'}
+              subtitle="A fonte é obrigatória: sem fonte, o comparável não pode ser usado em nenhum cálculo."
             />
             <CardBody>
               <ComparableForm
@@ -178,10 +178,10 @@ export function ComparablesPage() {
         )}
 
         <Card>
-          <CardHeader title="Filtros" subtitle="Filtra por barrio, tipo, área, dormitorios, estado, valor y fecha del dato." />
+          <CardHeader title="Filtros" subtitle="Filtre por bairro, tipo, área, quartos, estado, valor e data do dado." />
           <CardBody>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Barrio">
+              <Field label="Bairro">
                 <Input
                   placeholder="Centro"
                   value={filters.neighborhood ?? ''}
@@ -216,7 +216,7 @@ export function ComparablesPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Dormitorios">
+              <Field label="Quartos">
                 <Input
                   type="number"
                   step="1"
@@ -271,7 +271,7 @@ export function ComparablesPage() {
                   }
                 />
               </Field>
-              <Field label="Fecha del dato desde">
+              <Field label="Data do dado a partir de">
                 <Input
                   type="date"
                   value={filters.referenceDateFrom ?? ''}
@@ -285,30 +285,30 @@ export function ComparablesPage() {
                 checked={filters.libraryOnly ?? false}
                 onChange={(event) => setFilter('libraryOnly', event.target.checked ? true : '')}
               />
-              Solo comparables de la biblioteca (sin evaluación asignada)
+              Só comparáveis da biblioteca (sem avaliação atribuída)
             </label>
           </CardBody>
         </Card>
 
         <Card>
-          <CardHeader title="Comparables" subtitle={`${comparables.length} comparable(s) con los filtros actuales.`} />
+          <CardHeader title="Comparáveis" subtitle={`${comparables.length} comparável(is) com os filtros atuais.`} />
           <CardBody>
             {comparablesQuery.isError && (
-              <Alert variant="error">No se pudieron cargar los comparables de la empresa.</Alert>
+              <Alert variant="error">Não foi possível carregar os comparáveis da empresa.</Alert>
             )}
             <Table
-              headers={['Barrio / Ciudad', 'Tipo', 'Área / Dorm.', 'Valor', 'Valor/m²', 'Fuente', 'Fecha del dato', '']}
-              emptyMessage={comparablesQuery.isLoading ? 'Cargando…' : 'No hay comparables con esos filtros.'}
+              headers={['Bairro / Cidade', 'Tipo', 'Área / Quartos', 'Valor', 'Valor/m²', 'Fonte', 'Data do dado', '']}
+              emptyMessage={comparablesQuery.isLoading ? 'Carregando…' : 'Não há comparáveis com esses filtros.'}
             >
               {comparables.map((comparable) => (
                 <TableRow key={comparable.id}>
                   <TableCell>
                     <span className="font-medium text-slate-900">
-                      {comparable.address_neighborhood ?? 'Sin barrio'}
+                      {comparable.address_neighborhood ?? 'Sem bairro'}
                     </span>
                     <span className="block text-xs text-slate-500">
                       {comparable.address_city ?? '—'}
-                      {comparable.valuation_id ? ' · Vinculado a una evaluación' : ''}
+                      {comparable.valuation_id ? ' · Vinculado a uma avaliação' : ''}
                     </span>
                   </TableCell>
                   <TableCell>
@@ -320,7 +320,7 @@ export function ComparablesPage() {
                   <TableCell>
                     {comparable.total_area_m2 !== null ? `${comparable.total_area_m2} m²` : '—'}
                     <span className="block text-xs text-slate-500">
-                      {comparable.bedrooms !== null ? `${comparable.bedrooms} dorm.` : ''}
+                      {comparable.bedrooms !== null ? `${comparable.bedrooms} quarto(s)` : ''}
                     </span>
                   </TableCell>
                   <TableCell>{formatBRL(comparable.value)}</TableCell>
@@ -340,7 +340,7 @@ export function ComparablesPage() {
                     <div className="flex flex-wrap gap-2">
                       {valuationId && !comparable.valuation_id && (
                         <Button variant="secondary" size="sm" onClick={() => void onUseInValuation(comparable)}>
-                          Usar en la evaluación
+                          Usar na avaliação
                         </Button>
                       )}
                       <Button
@@ -355,7 +355,7 @@ export function ComparablesPage() {
                       </Button>
                       {!comparable.valuation_id && (
                         <Button variant="ghost" size="sm" onClick={() => void onDelete(comparable)}>
-                          Borrar
+                          Excluir
                         </Button>
                       )}
                     </div>

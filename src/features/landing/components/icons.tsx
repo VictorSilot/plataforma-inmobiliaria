@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react';
 
 /**
- * Iconos de trazo de la página pública (Etapa 17).
+ * Ícones de traço da página pública (Etapa 17).
  *
- * El sitio de referencia usa lucide-react; esta aplicación no lo tiene
- * como dependencia, así que los iconos se dibujan aquí como SVG de
- * trazo (24×24, trazo 2, extremos redondos), con la misma intención
- * visual. Son decoración (aria-hidden); el texto que los acompaña es
- * lo que lee el lector de pantalla.
+ * O site de referência usa lucide-react; esta aplicação não o tem
+ * como dependência, então os ícones são desenhados aqui como SVG de
+ * traço (24×24, traço 2, extremidades arredondadas), com a mesma intenção
+ * visual. São decoração (aria-hidden); o texto que os acompanha é
+ * o que o leitor de tela lê.
  */
 
 function Icon({

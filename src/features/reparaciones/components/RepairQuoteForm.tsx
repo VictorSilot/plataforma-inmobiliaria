@@ -5,9 +5,9 @@ import type { RepairOptions } from '../types';
 import { repairQuoteSchema, type RepairQuoteFormValues } from '../validation';
 
 /**
- * Formulario inline para añadir un presupuesto al proyecto.
- * El documento (PDF o foto) es opcional; si la subida a Storage
- * falla, el presupuesto se guarda con la ruta "pendiente/<archivo>".
+ * Formulário inline para adicionar um orçamento ao projeto.
+ * O documento (PDF ou foto) é opcional; se o envio ao Storage
+ * falha, o orçamento é salvo com o caminho "pendiente/<arquivo>".
  */
 export function RepairQuoteForm({
   options,
@@ -49,9 +49,9 @@ export function RepairQuoteForm({
       className="space-y-4"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Proveedor" error={errors.supplier_id?.message}>
+        <Field label="Fornecedor" error={errors.supplier_id?.message}>
           <Select {...register('supplier_id')}>
-            <option value="">Sin proveedor vinculado</option>
+            <option value="">Sem fornecedor vinculado</option>
             {options.contacts.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.full_name}
@@ -59,7 +59,7 @@ export function RepairQuoteForm({
             ))}
           </Select>
         </Field>
-        <Field label="Valor del presupuesto (R$)" error={errors.value?.message}>
+        <Field label="Valor do orçamento (R$)" error={errors.value?.message}>
           <Input
             type="number"
             step="0.01"
@@ -70,15 +70,15 @@ export function RepairQuoteForm({
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Válido hasta" error={errors.valid_until?.message}>
+        <Field label="Válido até" error={errors.valid_until?.message}>
           <Input type="date" {...register('valid_until')} />
         </Field>
-        <Field label="Documento (PDF o foto del presupuesto)">
+        <Field label="Documento (PDF ou foto do orçamento)">
           <Input id="repair-quote-document" type="file" accept=".pdf,image/*" />
         </Field>
       </div>
       <Field label="Notas" error={errors.notes?.message}>
-        <Textarea {...register('notes')} placeholder="Condiciones del presupuesto, plazo, etc." />
+        <Textarea {...register('notes')} placeholder="Condições do orçamento, prazo, etc." />
       </Field>
       {submitError && (
         <p role="alert" className="text-sm font-medium text-red-700">
@@ -86,7 +86,7 @@ export function RepairQuoteForm({
         </p>
       )}
       <Button type="submit" loading={submitting} size="sm">
-        Añadir presupuesto
+        Adicionar orçamento
       </Button>
     </form>
   );

@@ -25,7 +25,7 @@ function transaction(
     category_id: 'cat-servicios',
     transaction_type: 'expense',
     money_type: 'own',
-    description: 'Energía eléctrica de la oficina',
+    description: 'Energia elétrica do escritório',
     value: 350,
     due_date: '2026-11-30',
     paid_at: null,
@@ -48,7 +48,7 @@ describe('createTransaction', () => {
     vi.clearAllMocks();
   });
 
-  it('registra el movimiento manual con su empresa, cuenta, tipo y dinero, sin origen vinculado', async () => {
+  it('registra a movimentação manual com sua empresa, conta, tipo e dinheiro, sem origem vinculado', async () => {
     const created = transaction({ status: 'pending' });
     mock.results.set('financial_transactions', { single: { data: created, error: null } });
 
@@ -57,7 +57,7 @@ describe('createTransaction', () => {
       category_id: 'cat-servicios',
       transaction_type: 'expense',
       money_type: 'own',
-      description: 'Energía eléctrica de la oficina',
+      description: 'Energia elétrica do escritório',
       value: 350,
       due_date: '2026-11-30',
       paid_at: null,
@@ -80,7 +80,7 @@ describe('createTransaction', () => {
     expect(row.currency).toBe('BRL');
   });
 
-  it('un movimiento pagado sin fecha de pago usa la fecha de hoy', async () => {
+  it('uma movimentação paga sem data de pagamento usa a data de hoje', async () => {
     const today = new Date().toISOString().slice(0, 10);
     const created = transaction({ status: 'paid', paid_at: `${today}T12:00:00Z` });
     mock.results.set('financial_transactions', { single: { data: created, error: null } });
@@ -90,7 +90,7 @@ describe('createTransaction', () => {
       category_id: null,
       transaction_type: 'expense',
       money_type: 'own',
-      description: 'Material de oficina',
+      description: 'Material de escritório',
       value: 120,
       due_date: '2026-02-05',
       paid_at: null,
@@ -104,7 +104,7 @@ describe('createTransaction', () => {
     expect(String(row.paid_at)).toContain(today);
   });
 
-  it('un movimiento pendiente no lleva fecha de pago', async () => {
+  it('uma movimentação pendente não leva data de pagamento', async () => {
     const created = transaction({ status: 'pending', paid_at: null });
     mock.results.set('financial_transactions', { single: { data: created, error: null } });
 
@@ -113,7 +113,7 @@ describe('createTransaction', () => {
       category_id: null,
       transaction_type: 'receivable',
       money_type: 'third_party',
-      description: 'Saldo pendiente del alquiler de febrero',
+      description: 'Saldo pendente do aluguel de fevereiro',
       value: 1000,
       due_date: '2026-02-10',
       paid_at: null,
@@ -135,7 +135,7 @@ describe('findTransactionBySource', () => {
     vi.clearAllMocks();
   });
 
-  it('busca por la clave de deduplicación (tipo + id del origen)', async () => {
+  it('busca pela chave de deduplicação (tipo + id da origem)', async () => {
     const existing = transaction({ id: 'tx-rent', related_entity_type: 'rent_payment', related_entity_id: 'pay-1' });
     mock.results.set('financial_transactions', { maybeSingle: { data: existing, error: null } });
 
@@ -147,7 +147,7 @@ describe('findTransactionBySource', () => {
     expect(eqCalls.map((c) => c.args)).toContainEqual(['related_entity_id', 'pay-1']);
   });
 
-  it('devuelve null cuando el origen aún no tiene transacción', async () => {
+  it('retorna null quando a origem ainda não tem transação', async () => {
     mock.results.set('financial_transactions', { maybeSingle: { data: null, error: null } });
     const found = await findTransactionBySource(COMPANY_ID, 'rent_payment', 'pay-inexistente');
     expect(found).toBeNull();
@@ -161,7 +161,7 @@ describe('markTransactionAsPaid', () => {
     vi.clearAllMocks();
   });
 
-  it('marca un pendiente como pagado con la fecha informada', async () => {
+  it('marca um pendente como pago com a data informada', async () => {
     const pending = transaction({ status: 'pending', paid_at: null });
     const paid = transaction({ status: 'paid', paid_at: '2026-12-08T12:00:00Z' });
     mock.results.set('financial_transactions', {
@@ -178,24 +178,24 @@ describe('markTransactionAsPaid', () => {
     expect(String(row.paid_at)).toContain('2026-12-08');
   });
 
-  it('rechaza marcar como pagado un movimiento ya pagado', async () => {
+  it('rejeita marcar como pago uma movimentação já pago', async () => {
     const paid = transaction({ status: 'paid', paid_at: '2026-12-08T12:00:00Z' });
     mock.results.set('financial_transactions', {
       maybeSingle: { data: paid, error: null },
     });
     await expect(markTransactionAsPaid(COMPANY_ID, 'tx-1', '2026-12-08')).rejects.toThrow(
-      'ya está marcado como pagado',
+      'já está marcada como paga',
     );
     expect(callsTo(mock, 'financial_transactions', 'update')).toHaveLength(0);
   });
 
-  it('rechaza marcar como pagado un movimiento cancelado', async () => {
+  it('rejeita marcar como pago uma movimentação cancelada', async () => {
     const cancelled = transaction({ status: 'cancelled' });
     mock.results.set('financial_transactions', {
       maybeSingle: { data: cancelled, error: null },
     });
     await expect(markTransactionAsPaid(COMPANY_ID, 'tx-1', '2026-12-08')).rejects.toThrow(
-      'cancelado',
+      'cancelada',
     );
   });
 });
@@ -207,7 +207,7 @@ describe('cancelTransaction', () => {
     vi.clearAllMocks();
   });
 
-  it('cancela un pendiente sin borrarlo (status cancelled)', async () => {
+  it('cancela um pendente sem apagá-lo (status cancelled)', async () => {
     const pending = transaction({ status: 'pending' });
     const cancelled = transaction({ status: 'cancelled' });
     mock.results.set('financial_transactions', {
@@ -221,12 +221,12 @@ describe('cancelTransaction', () => {
     expect((updates[0].args[0] as Record<string, unknown>).status).toBe('cancelled');
   });
 
-  it('rechaza cancelar un movimiento ya pagado (se corrige con un ajuste, no borrándolo)', async () => {
+  it('rejeita cancelar uma movimentação já pago (se corrige com um ajuste, não apagando-a)', async () => {
     const paid = transaction({ status: 'paid', paid_at: '2026-12-08T12:00:00Z' });
     mock.results.set('financial_transactions', {
       maybeSingle: { data: paid, error: null },
     });
-    await expect(cancelTransaction(COMPANY_ID, 'tx-1')).rejects.toThrow('no se cancela');
+    await expect(cancelTransaction(COMPANY_ID, 'tx-1')).rejects.toThrow('não é cancelada');
     expect(callsTo(mock, 'financial_transactions', 'update')).toHaveLength(0);
   });
 });

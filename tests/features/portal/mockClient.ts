@@ -1,16 +1,16 @@
 import { vi } from 'vitest';
 
 /**
- * Mock del cliente de Supabase para los tests del portal.
- * Sigue el patrón de tests/features/inmuebles/mockClient.ts: constructor
- * encadenable (insert/select/update/eq/...) que registra las llamadas
- * en `calls` y resuelve con lo configurado en `results` por tabla.
- * Añade `rpc` (record_listing_event, portal_visit_broker,
- * company_public_contact) y `storage.from().createSignedUrl`, que
- * usa el servicio público para las fotos.
+ * Mock do cliente do Supabase para os testes do portal.
+ * Segue o padrão de tests/features/inmuebles/mockClient.ts: construtor
+ * encadeável (insert/select/update/eq/...) que registra as chamadas
+ * em `calls` e resolve com o configurado em `results` por tabela.
+ * Adiciona `rpc` (record_listing_event, portal_visit_broker,
+ * company_public_contact) e `storage.from().createSignedUrl`, que
+ * o serviço público usa para as fotos.
  *
- * Este archivo NO es una prueba (no termina en .test.ts) y Vitest no
- * lo ejecuta como tal.
+ * Este arquivo NÃO é um teste (não termina em .test.ts) e o Vitest não
+ * o executa como tal.
  */
 
 export interface TableResult {
@@ -67,7 +67,7 @@ export function createMockSupabase(): MockSupabase {
   const rpcResults = new Map<string, { data: unknown; error: unknown }>();
 
   const storageCreateSignedUrl = vi.fn(async (..._args: unknown[]) => ({
-    data: { signedUrl: 'https://firmada.ejemplo/foto.jpg' },
+    data: { signedUrl: 'https://assinada.exemplo/foto.jpg' },
     error: null,
   }));
 
@@ -103,7 +103,7 @@ export function createMockSupabase(): MockSupabase {
       record('maybeSingle', args);
       return results.get(table)?.maybeSingle ?? { data: null, error: null };
     };
-    // Como el cliente real de Supabase, el constructor es "thenable".
+    // Como o cliente real do Supabase, o construtor é "thenable".
     builder.then = (resolve: (value: { data: unknown; error: unknown }) => void) => {
       const result = results.get(table)?.default ?? { data: null, error: null };
       return Promise.resolve(result).then((value) => {
@@ -129,10 +129,10 @@ export function createMockSupabase(): MockSupabase {
   return { client, calls, rpcCalls, results, rpcResults, mockFrom, mockRpc, storageCreateSignedUrl };
 }
 
-/** El mock listo para `vi.mock('@/lib/supabase')` en cada test. */
+/** O mock pronto para `vi.mock('@/lib/supabase')` em cada teste. */
 export const mockSupabase = createMockSupabase();
 
-/** Busca las llamadas a un método de una tabla (p. ej. insert en contacts). */
+/** Busca as chamadas a um método de uma tabela (ex.: insert em contacts). */
 export function callsTo(
   mock: MockSupabase,
   table: string,

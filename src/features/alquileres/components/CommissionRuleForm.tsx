@@ -5,11 +5,11 @@ import { COMMISSION_RULE_TYPE_LABELS } from '../types';
 import { commissionRuleSchema, type CommissionRuleFormValues } from '../validation';
 
 /**
- * Formulario de regla de comisión (Etapa 7).
+ * Formulário de regra de comissão (Etapa 7).
  *
- * SIN valores por defecto: el porcentaje es obligatorio y la empresa
- * debe definirlo explícitamente al crear la regla. El piso y el techo
- * son opcionales.
+ * SEM valores padrão: a porcentagem é obrigatória e a empresa
+ * deve defini-la explicitamente ao criar a regra. O piso e o teto
+ * são opcionais.
  */
 export function CommissionRuleForm({
   onSubmit,
@@ -36,8 +36,8 @@ export function CommissionRuleForm({
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       {error && <Alert variant="error">{error}</Alert>}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nombre de la regla" error={form.formState.errors.name?.message}>
-          <Input placeholder="Ej.: Administración de alquiler" {...form.register('name')} />
+        <Field label="Nome da regra" error={form.formState.errors.name?.message}>
+          <Input placeholder="Ex.: Administração de locação" {...form.register('name')} />
         </Field>
         <Field label="Tipo" error={form.formState.errors.type?.message}>
           <Select {...form.register('type')}>
@@ -49,8 +49,8 @@ export function CommissionRuleForm({
           </Select>
         </Field>
         <Field
-          label="Porcentaje (%)"
-          hint="Obligatorio: la empresa define el porcentaje. No hay valor por defecto."
+          label="Porcentagem (%)"
+          hint="Obrigatório: a empresa define a porcentagem. Não há valor padrão."
           error={form.formState.errors.percent?.message}
         >
           <Input
@@ -58,13 +58,13 @@ export function CommissionRuleForm({
             step="0.01"
             min="0"
             max="100"
-            placeholder="Ej.: 10"
+            placeholder="Ex.: 10"
             {...form.register('percent', { valueAsNumber: true })}
           />
         </Field>
         <Field
           label="Piso (R$) — opcional"
-          hint="Valor mínimo de la comisión, si aplica."
+          hint="Valor mínimo da comissão, se aplicável."
           error={form.formState.errors.min_value?.message}
         >
           <Input
@@ -77,8 +77,8 @@ export function CommissionRuleForm({
           />
         </Field>
         <Field
-          label="Techo (R$) — opcional"
-          hint="Valor máximo de la comisión, si aplica."
+          label="Teto (R$) — opcional"
+          hint="Valor máximo da comissão, se aplicável."
           error={form.formState.errors.max_value?.message}
         >
           <Input
@@ -96,13 +96,13 @@ export function CommissionRuleForm({
               setValueAs: (value: string) => value === 'true',
             })}
           >
-            <option value="true">Activa</option>
-            <option value="false">Inactiva</option>
+            <option value="true">Ativa</option>
+            <option value="false">Inativa</option>
           </Select>
         </Field>
       </div>
       <Button type="submit" loading={submitting}>
-        Crear regla
+        Criar regra
       </Button>
     </form>
   );

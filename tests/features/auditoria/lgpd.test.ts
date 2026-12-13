@@ -19,8 +19,8 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 /**
- * Herramientas LGPD (Etapa 15): exportación de datos personales y
- * anonimización con verificación (reutiliza el servicio de la Etapa 3).
+ * Ferramentas LGPD (Etapa 15): exportação de dados pessoais y
+ * anonimização com verificação (reutiliza o serviço da Etapa 3).
  */
 describe('auditoria: LGPD', () => {
   const companyId = 'a1500000-0000-0000-0000-000000000001';
@@ -31,7 +31,7 @@ describe('auditoria: LGPD', () => {
     id: contactId,
     company_id: companyId,
     type: 'person',
-    full_name: 'María Propietaria de Prueba',
+    full_name: 'Maria Proprietária de Teste',
     cpf: '123.456.789-00',
     email: 'maria.prueba@ejemplo.invalid',
     phone: '+55 67 99999-4444',
@@ -60,23 +60,23 @@ describe('auditoria: LGPD', () => {
       results.set(table, { default: { data: [], error: null } });
     }
     results.set('contact_interactions', {
-      default: { data: [{ id: 'i1', type: 'note', subject: 'Llamada de prueba' }], error: null },
+      default: { data: [{ id: 'i1', type: 'note', subject: 'Chamada de teste' }], error: null },
     });
     results.set('audit_log', { default: { data: null, error: null } });
   });
 
-  it('exporta todos los datos personales del contacto en un único objeto', async () => {
+  it('exporta todos os dados pessoais do contato em um único objeto', async () => {
     const { exportData, auditLogged } = await exportContactData(companyId, contactId, userId);
     expect(exportData.contactId).toBe(contactId);
     expect(exportData.companyId).toBe(companyId);
     expect((exportData.contact as { full_name: string }).full_name).toBe(
-      'María Propietaria de Prueba',
+      'Maria Proprietária de Teste',
     );
     expect(exportData.interactions).toHaveLength(1);
     expect(exportData.contracts).toEqual([]);
     expect(exportData.scopeNote).toContain('LGPD');
     expect(auditLogged).toBe(true);
-    // La exportación consulta todas las tablas con datos del contacto.
+    // A exportação consulta todas as tabelas com dados do contato.
     for (const table of [
       'contact_profiles',
       'visits',
@@ -90,14 +90,14 @@ describe('auditoria: LGPD', () => {
     }
   });
 
-  it('exporta aunque el registro en audit_log sea rechazado (no bloquea)', async () => {
+  it('exporta embora o registro em audit_log seja rejeitado (não bloqueia)', async () => {
     results.set('audit_log', { default: { data: null, error: { message: 'RLS' } } });
     const { exportData, auditLogged } = await exportContactData(companyId, contactId, userId);
     expect(exportData.contactId).toBe(contactId);
     expect(auditLogged).toBe(false);
   });
 
-  it('anonimiza y verifica que los datos personales quedaron enmascarados', async () => {
+  it('anonimiza e verifica que os dados pessoais ficaram mascarados', async () => {
     results.set('contacts', {
       maybeSingle: {
         data: {
@@ -123,14 +123,14 @@ describe('auditoria: LGPD', () => {
     );
   });
 
-  it('no afirma la anonimización si la verificación encuentra datos personales', async () => {
-    // getContact devuelve el contacto SIN anonimizar tras el update.
+  it('não afirma a anonimização se a verificação encontra dados pessoais', async () => {
+    // getContact retorna o contato SEM anonimizar após o update.
     results.set('contacts', {
       maybeSingle: { data: contactRow, error: null },
       default: { data: null, error: null },
     });
     await expect(anonymizeContactAndVerify(companyId, contactId, userId)).rejects.toThrow(
-      'no se verificó',
+      'não foi verificada',
     );
   });
 });

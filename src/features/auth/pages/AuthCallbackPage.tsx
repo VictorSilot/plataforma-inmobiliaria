@@ -8,25 +8,25 @@ import { Alert, Button, Field, Input } from '@/components/ui';
 import { errorMessage } from '@/lib/utils';
 
 /**
- * Página de retorno de los enlaces de correo de Supabase Auth
- * (confirmación de registro e invitación por enlace).
+ * Página de retorno dos links de e-mail do Supabase Auth
+ * (confirmação de cadastro e convite por link).
  *
- * Por qué esta página hace el trabajo explícito en lugar de solo
- * esperar la sesión:
+ * Por que esta página faz o trabalho explícito em vez de apenas
+ * aguardar a sessão:
  *
- * - Supabase puede enviar el enlace con un código PKCE (`?code=...`)
- *   en vez de con un token en el fragmento (`#access_token=...`).
- *   El código solo sirve si se canjea con
- *   `exchangeCodeForSession`; sin ese canje la página se quedaba
- *   esperando para siempre en "Confirmando tu acceso…".
- * - Si el enlace caducó, ya se usó o Supabase lo rechazó, la URL trae
- *   `?error=...&error_description=...`. Antes eso también dejaba la
- *   página colgada sin explicar nada.
- * - El canje PKCE necesita el `code_verifier` guardado en el navegador
- *   donde se hizo el registro. Si el enlace se abre en otro navegador,
- *   otro dispositivo o desde la app de correo, el canje falla aunque el
- *   enlace sea válido: hay que abrirlo en el mismo lugar del registro
- *   o pedir un enlace nuevo (formulario de reenvío de esta página).
+ * - O Supabase pode enviar o link com um código PKCE (`?code=...`)
+ *   em vez de um token no fragmento (`#access_token=...`).
+ *   O código só serve se for trocado com
+ *   `exchangeCodeForSession`; sem essa troca, a página ficava
+ *   aguardando para sempre em "Confirmando seu acesso…".
+ * - Se o link expirou, já foi usado ou o Supabase o rejeitou, a URL traz
+ *   `?error=...&error_description=...`. Antes, isso também deixava a
+ *   página travada sem explicar nada.
+ * - A troca PKCE precisa do `code_verifier` salvo no navegador
+ *   onde o cadastro foi feito. Se o link for aberto em outro navegador,
+ *   outro dispositivo ou pelo app de e-mail, a troca falha mesmo que o
+ *   link seja válido: é preciso abri-lo no mesmo lugar do cadastro
+ *   ou pedir um novo link (formulário de reenvio desta página).
  */
 export function AuthCallbackPage() {
   const navigate = useNavigate();
@@ -51,36 +51,36 @@ export function AuthCallbackPage() {
     const code = searchParams.get('code');
     if (code) {
       if (!supabase) {
-        setError('Supabase no está configurado en esta aplicación.');
+        setError('O Supabase não está configurado nesta aplicação.');
         return;
       }
       void supabase.auth.exchangeCodeForSession(code).then(({ error: exchangeError }) => {
         if (exchangeError) setError(describeExchangeError(exchangeError.message));
-        // Sin error, onAuthStateChange publica la sesión y el efecto de
-        // abajo redirige al panel.
+        // Sem erro, o onAuthStateChange publica a sessão e o efeito
+        // abaixo redireciona para o painel.
       });
       return;
     }
 
-    // Flujo implícito (#access_token=...): supabase-js lo detecta solo
-    // al iniciar el cliente. Si no hay sesión tras unos segundos, el
-    // temporizador de abajo muestra la ayuda en vez de esperar siempre.
+    // Fluxo implícito (#access_token=...): o supabase-js o detecta sozinho
+    // ao iniciar o cliente. Se não houver sessão após alguns segundos, o
+    // temporizador abaixo mostra a ajuda em vez de aguardar para sempre.
   }, [searchParams]);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated) {
-      // Al panel de administración (Etapa 17: '/' es la web pública).
+      // Para o painel de administração (Etapa 17: '/' é o site público).
       navigate('/panel', { replace: true });
     }
   }, [isAuthenticated, isLoading, navigate]);
 
-  // Si nada completó la confirmación en 20 s, no dejar la pantalla
-  // colgada: explicar qué pudo pasar y cómo reintentarlo.
+  // Se nada concluir a confirmação em 20 s, não deixar a tela
+  // travada: explicar o que pode ter acontecido e como tentar de novo.
   useEffect(() => {
     if (error || isAuthenticated) return;
     const timer = window.setTimeout(() => {
       setError(
-        'El enlace no completó la confirmación. Puede haber caducado, ya haberse usado, o haberse abierto en otro navegador distinto al del registro. Pide un enlace nuevo abajo o inicia sesión: si tu cuenta ya quedó confirmada, entrarás directamente.',
+        'O link não concluiu a confirmação. Ele pode ter expirado, já ter sido usado ou ter sido aberto em outro navegador, diferente do cadastro. Peça um novo link abaixo ou entre: se sua conta já estiver confirmada, você entrará diretamente.',
       );
     }, 20_000);
     return () => window.clearTimeout(timer);
@@ -100,47 +100,47 @@ export function AuthCallbackPage() {
   }
 
   return (
-    <AuthLayout title="Confirmando tu acceso…" subtitle="Espera un momento.">
+    <AuthLayout title="Confirmando seu acesso…" subtitle="Aguarde um momento.">
       {error ? (
         <div className="space-y-4">
-          <Alert variant="error" title="No se pudo confirmar el enlace">
+          <Alert variant="error" title="Não foi possível confirmar o link">
             {error}
           </Alert>
           <p className="text-sm text-slate-600">
-            Abre el enlace de confirmación en el mismo navegador y dispositivo donde te
-            registraste. Si ya lo intentaste ahí, pide un enlace nuevo con tu correo:
+            Abra o link de confirmação no mesmo navegador e dispositivo em que você se
+            cadastrou. Se já tentou por lá, peça um novo link com seu e-mail:
           </p>
           <form onSubmit={onResend} className="space-y-4" noValidate>
-            <Field label="Correo electrónico" error={resendError ?? undefined}>
+            <Field label="E-mail" error={resendError ?? undefined}>
               <Input
                 type="email"
                 autoComplete="email"
-                placeholder="tu@correo.com"
+                placeholder="seu@email.com"
                 value={resendEmail}
                 onChange={(event) => setResendEmail(event.target.value)}
               />
             </Field>
             <Button type="submit" loading={resendState === 'sending'} className="w-full">
-              Enviar un enlace nuevo
+              Enviar um novo link
             </Button>
           </form>
           {resendState === 'sent' && (
-            <Alert variant="success" title="Correo enviado">
-              Te enviamos un enlace nuevo. Ábrelo en este mismo navegador.
+            <Alert variant="success" title="E-mail enviado">
+              Enviamos um novo link. Abra-o neste mesmo navegador.
             </Alert>
           )}
           <p className="text-center text-sm text-slate-600">
-            ¿Ya confirmaste antes?{' '}
+            Já confirmou antes?{' '}
             <Link to="/login" className="font-medium text-emerald-700 hover:underline">
-              Iniciar sesión
+              Entrar
             </Link>
           </p>
         </div>
       ) : (
         <p className="text-sm text-slate-500">
           {isLoading
-            ? 'Comprobando el enlace de acceso…'
-            : 'Si esta pantalla no avanza, el enlace caducó o ya se usó. Solicita uno nuevo desde la pantalla de inicio de sesión.'}
+            ? 'Verificando o link de acesso…'
+            : 'Se esta tela não avançar, o link expirou ou já foi usado. Solicite um novo na tela de entrada.'}
         </p>
       )}
     </AuthLayout>
@@ -151,23 +151,23 @@ function describeUrlError(description: string | null, code: string | null): stri
   if (description) {
     const text = description.replaceAll('+', ' ');
     if (/expired/i.test(text)) {
-      return 'El enlace caducó. Pide un enlace nuevo abajo con tu correo.';
+      return 'O link expirou. Peça um novo link abaixo com seu e-mail.';
     }
     return text;
   }
-  if (code) return `Supabase rechazó el enlace (código ${code}). Pide un enlace nuevo abajo.`;
-  return 'Supabase rechazó el enlace. Pide un enlace nuevo abajo.';
+  if (code) return `O Supabase rejeitou o link (código ${code}). Peça um novo link abaixo.`;
+  return 'O Supabase rejeitou o link. Peça um novo link abaixo.';
 }
 
 function describeExchangeError(message: string): string {
   if (/code verifier|verifier/i.test(message)) {
-    return 'El enlace se abrió en otro navegador o dispositivo distinto al del registro, y por eso no se pudo completar. Ábrelo en el mismo navegador y dispositivo donde te registraste, o pide un enlace nuevo abajo y ábrelo ahí.';
+    return 'O link foi aberto em outro navegador ou dispositivo, diferente do cadastro, e por isso não foi possível concluir. Abra-o no mesmo navegador e dispositivo em que você se cadastrou, ou peça um novo link abaixo e abra-o por lá.';
   }
   if (/expired|expir/i.test(message)) {
-    return 'El enlace caducó. Pide un enlace nuevo abajo con tu correo.';
+    return 'O link expirou. Peça um novo link abaixo com seu e-mail.';
   }
   if (/invalid|already used|used/i.test(message)) {
-    return 'El enlace ya se usó o no es válido. Pide un enlace nuevo abajo, o inicia sesión si tu cuenta ya quedó confirmada.';
+    return 'O link já foi usado ou não é válido. Peça um novo link abaixo, ou entre se sua conta já estiver confirmada.';
   }
   return message;
 }

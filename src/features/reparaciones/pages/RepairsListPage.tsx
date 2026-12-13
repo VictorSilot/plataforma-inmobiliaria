@@ -56,24 +56,24 @@ export function RepairsListPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Reparaciones e inversiones</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Reparações e investimentos</h1>
             <p className="text-slate-600">
               {company?.trade_name ?? company?.legal_name ?? ''} · {repairs.length} proyecto(s)
             </p>
           </div>
           <Link to="/reparaciones/nueva">
-            <Button>Nueva reparación</Button>
+            <Button>Nova reparação</Button>
           </Link>
         </div>
 
         {repairsQuery.isError && (
-          <Alert variant="error">No se pudieron cargar las reparaciones de la empresa.</Alert>
+          <Alert variant="error">Não foi possível carregar as reparações da empresa.</Alert>
         )}
 
         <Card>
           <CardHeader
-            title="Proyectos de reparación e inversión"
-            subtitle="Cada proyecto está vinculado a su inmueble y, cuando aplica, a su alquiler. El valor de la inversión nunca es el valor del alquiler."
+            title="Projetos de reparação e investimento"
+            subtitle="Cada projeto está vinculado a seu imóvel e, quando aplicável, a sua locação. O valor do investimento nunca é o valor da locação."
           />
           <CardBody>
             <div className="mb-4 flex max-w-xl flex-wrap gap-4">
@@ -95,7 +95,7 @@ export function RepairsListPage() {
                 </Field>
               </div>
               <div className="w-48">
-                <Field label="Clasificación">
+                <Field label="Classificação">
                   <Select
                     value={kindFilter}
                     onChange={(event) => setKindFilter(event.target.value)}
@@ -112,16 +112,16 @@ export function RepairsListPage() {
             </div>
             <Table
               headers={[
-                'Proyecto',
-                'Inmueble',
-                'Clasificación',
+                'Projeto',
+                'Imóvel',
+                'Classificação',
                 'Estimado',
-                'Pagado',
+                'Pago',
                 'Estado',
                 '',
               ]}
               emptyMessage={
-                repairsQuery.isLoading ? 'Cargando…' : 'No hay reparaciones con ese filtro.'
+                repairsQuery.isLoading ? 'Carregando…' : 'Não há reparações com esse filtro.'
               }
             >
               {repairs.map((repair) => (
@@ -129,7 +129,7 @@ export function RepairsListPage() {
                   <TableCell>
                     <span className="font-medium text-slate-900">{repair.title}</span>
                     <span className="block text-xs text-slate-500">
-                      {repair.rental_label ?? 'Sin alquiler vinculado'} · creado{' '}
+                      {repair.rental_label ?? 'Sem locação vinculada'} · creado{' '}
                       {formatDate(repair.created_at)}
                     </span>
                   </TableCell>

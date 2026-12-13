@@ -28,11 +28,11 @@ beforeEach(() => {
 });
 
 function makeFile(name: string): File {
-  return new File(['contenido de prueba'], name, { type: 'application/pdf' });
+  return new File(['conteúdo de teste'], name, { type: 'application/pdf' });
 }
 
-describe('pericias: documentos del proceso (bucket case-documents)', () => {
-  it('sube al bucket case-documents con la ruta de la empresa y el expediente', async () => {
+describe('perícias: documentos do processo (bucket case-documents)', () => {
+  it('envia ao bucket case-documents com o caminho da empresa e o processo', async () => {
     const result = await uploadCaseDocument('comp-1', 'case-1', makeFile('despacho.pdf'));
     expect(result.uploaded).toBe(true);
     expect(result.storagePath).toMatch(/^comp-1\/pericias\/case-1\/\d+-despacho\.pdf$/);
@@ -41,21 +41,21 @@ describe('pericias: documentos del proceso (bucket case-documents)', () => {
     expect(mock.storageCalls[0].method).toBe('upload');
   });
 
-  it('si Storage falla, degrada a pendiente/… sin inventar una URL', async () => {
-    mock.storageBehavior.uploadError = new Error('Bucket no encontrado');
+  it('se Storage falha, degrada a pendiente/… sem inventar uma URL', async () => {
+    mock.storageBehavior.uploadError = new Error('Bucket não encontrado');
     const result = await uploadCaseDocument('comp-1', 'case-1', makeFile('despacho.pdf'));
     expect(result.uploaded).toBe(false);
     expect(result.storagePath).toBe('pendiente/despacho.pdf');
     expect(isPendingDocument(result.storagePath)).toBe(true);
   });
 
-  it('una ruta pendiente no pide URL firmada', async () => {
+  it('um caminho pendente não pede URL assinada', async () => {
     const url = await getCaseDocumentSignedUrl('pendiente/despacho.pdf');
     expect(url).toBeNull();
     expect(mock.storageCalls).toHaveLength(0);
   });
 
-  it('una ruta real pide URL firmada en el bucket case-documents', async () => {
+  it('um caminho real pede URL assinada no bucket case-documents', async () => {
     const url = await getCaseDocumentSignedUrl('comp-1/pericias/case-1/123-despacho.pdf');
     expect(url).toBe('https://example.invalid/firmado.pdf');
     expect(mock.storageCalls).toHaveLength(1);
@@ -63,7 +63,7 @@ describe('pericias: documentos del proceso (bucket case-documents)', () => {
     expect(mock.storageCalls[0].method).toBe('createSignedUrl');
   });
 
-  it('sin ruta no hay URL', async () => {
+  it('sem caminho não há URL', async () => {
     expect(await getCaseDocumentSignedUrl(null)).toBeNull();
     expect(await getCaseDocumentSignedUrl(undefined)).toBeNull();
     expect(await getCaseDocumentSignedUrl('')).toBeNull();

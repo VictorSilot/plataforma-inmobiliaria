@@ -14,9 +14,9 @@ function account(overrides: Partial<Account> = {}): Account {
   return {
     id: 'acc-banco',
     company_id: COMPANY_ID,
-    name: 'Banco — Cuenta corriente',
+    name: 'Banco — Conta corrente',
     type: 'bank',
-    bank_name: 'Banco de Prueba',
+    bank_name: 'Banco de Teste',
     initial_balance: 10000,
     is_active: true,
     created_at: '2026-12-01T00:00:00Z',
@@ -32,14 +32,14 @@ describe('listAccountsWithBalances', () => {
     vi.clearAllMocks();
   });
 
-  it('un ingreso y un egreso actualizan el saldo de la cuenta (números del seed)', async () => {
+  it('uma receita e uma despesa atualizam o saldo da conta (números do seed)', async () => {
     mock.results.set('accounts', {
       default: {
         data: [
           account(),
           account({
             id: 'acc-caja',
-            name: 'Caja',
+            name: 'Caixa',
             type: 'cash',
             bank_name: null,
             initial_balance: 500,
@@ -57,7 +57,7 @@ describe('listAccountsWithBalances', () => {
           { account_id: 'acc-banco', transaction_type: 'income', money_type: 'own', value: 200, status: 'paid' },
           { account_id: 'acc-banco', transaction_type: 'expense', money_type: 'own', value: 1200, status: 'paid' },
           { account_id: 'acc-caja', transaction_type: 'expense', money_type: 'own', value: 120, status: 'paid' },
-          // Pendientes: no mueven el saldo.
+          // Pendentes: não movimentam o saldo.
           { account_id: 'acc-banco', transaction_type: 'receivable', money_type: 'third_party', value: 1000, status: 'pending' },
           { account_id: 'acc-banco', transaction_type: 'expense', money_type: 'own', value: 350, status: 'pending' },
         ],
@@ -73,13 +73,13 @@ describe('listAccountsWithBalances', () => {
     expect(banco?.own_balance).toBe(9000);
     expect(banco?.third_party_balance).toBe(2296.67);
 
-    const caja = accounts.find((a) => a.id === 'acc-caja');
-    expect(caja?.current_balance).toBe(380);
-    expect(caja?.own_balance).toBe(380);
-    expect(caja?.third_party_balance).toBe(0);
+    const caixa = accounts.find((a) => a.id === 'acc-caja');
+    expect(caixa?.current_balance).toBe(380);
+    expect(caixa?.own_balance).toBe(380);
+    expect(caixa?.third_party_balance).toBe(0);
   });
 
-  it('una cuenta sin movimientos tiene saldo igual al inicial', async () => {
+  it('uma conta sem movimentações tem saldo igual ao inicial', async () => {
     mock.results.set('accounts', {
       default: { data: [account({ initial_balance: 2500 })], error: null },
     });

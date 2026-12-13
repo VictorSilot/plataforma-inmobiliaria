@@ -17,16 +17,16 @@ import {
 } from '../types';
 
 /**
- * Vista previa y descarga del PTAM (Etapa 10).
+ * Pré-visualização e download do PTAM (Etapa 10).
  *
- * Muestra exactamente lo mismo que el PDF: datos del evaluador (con
- * CRECI), del inmueble, de los comparables con sus fuentes, memoria de
- * cálculo y valor concluido. Si el PTAM es un BORRADOR, la página lo
- * dice en grande y el PDF también: nunca se presenta como final.
+ * Mostra exatamente o mesmo que o PDF: dados do avaliador (com
+ * CRECI), do imóvel, dos comparáveis com suas fontes, memória de
+ * cálculo e valor concluído. Se o PTAM é um RASCUNHO, a página o
+ * diz em destaque e o PDF também: nunca se apresenta como final.
  *
- * Sin valor concluido no hay PTAM que generar: el botón de descarga
- * no aparece y la página explica qué falta (no es un botón
- * decorativo: la acción no existe hasta que hay algo que descargar).
+ * Sem valor concluído não há PTAM para gerar: o botão de download
+ * não aparece e a página explica o que falta (não é um botão
+ * decorativo: a ação não existe até que haja algo para baixar).
  */
 export function PtamPage() {
   const { id } = useParams<{ id: string }>();
@@ -47,25 +47,25 @@ export function PtamPage() {
     setDownloading(true);
     try {
       const bytes = await generatePtamPdf(data);
-      const code = data.valuation.property_code ?? 'evaluacion';
-      downloadPdfBytes(bytes, `PTAM-${code}-${data.isApproved ? 'aprobado' : 'borrador'}.pdf`);
+      const code = data.valuation.property_code ?? 'avaliacao';
+      downloadPdfBytes(bytes, `PTAM-${code}-${data.isApproved ? 'aprovado' : 'rascunho'}.pdf`);
     } catch (error) {
-      setDownloadError(error instanceof Error ? error.message : 'No se pudo generar el PDF del PTAM.');
+      setDownloadError(error instanceof Error ? error.message : 'Não foi possível gerar o PDF do PTAM.');
     } finally {
       setDownloading(false);
     }
   }
 
   if (ptamQuery.isLoading) {
-    return <p className="text-slate-600">Cargando…</p>;
+    return <p className="text-slate-600">Carregando…</p>;
   }
 
   if (!data) {
     return (
       <div className="space-y-4">
-        <Alert variant="error">La evaluación no existe o no pertenece a esta empresa.</Alert>
+        <Alert variant="error">A avaliação não existe ou não pertence a esta empresa.</Alert>
         <Link to="/evaluaciones" className="text-emerald-700 hover:underline">
-          Volver a evaluaciones
+          Voltar às avaliações
         </Link>
       </div>
     );
@@ -80,7 +80,7 @@ export function PtamPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">
-              PTAM — {v.property_title ?? 'Evaluación inmobiliaria'}
+              PTAM — {v.property_title ?? 'Avaliação imobiliária'}
             </h1>
             <p className="text-slate-600">
               {v.property_code ?? '—'} · {VALUATION_PURPOSE_LABELS[v.purpose]} ·{' '}
@@ -89,11 +89,11 @@ export function PtamPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to={`/evaluaciones/${v.id}`}>
-              <Button variant="secondary">Volver a la ficha</Button>
+              <Button variant="secondary">Voltar à ficha</Button>
             </Link>
             {hasConclusion && (
               <Button onClick={() => void onDownload()} loading={downloading}>
-                Descargar PTAM en PDF
+                Baixar PTAM em PDF
               </Button>
             )}
           </div>
@@ -103,24 +103,24 @@ export function PtamPage() {
 
         {data.isApproved ? (
           <Alert variant="info">
-            PTAM APROBADO por {v.approved_by_name ?? '—'} el {formatDateTime(v.approved_at)}.
+            PTAM APROVADO por {v.approved_by_name ?? '—'} em {formatDateTime(v.approved_at)}.
           </Alert>
         ) : (
           <Alert variant="error">
-            BORRADOR — PENDIENTE DE APROBACIÓN. Este documento no es un PTAM final: solo es final
-            cuando un profesional cualificado lo aprueba en la ficha de la evaluación.
+            RASCUNHO — PENDENTE DE APROVAÇÃO. Este documento não é um PTAM final: só é final
+            quando um profissional qualificado o aprova na ficha da avaliação.
           </Alert>
         )}
 
         {!hasConclusion && (
           <Alert variant="error">
-            Todavía no hay valor concluido: guarda el cálculo en la ficha de la evaluación para poder
-            generar el PTAM.
+            Ainda não há valor concluído: salve o cálculo na ficha da avaliação para poder
+            gerar o PTAM.
           </Alert>
         )}
 
         <Card>
-          <CardHeader title="Datos de la evaluación" />
+          <CardHeader title="Dados da avaliação" />
           <CardBody>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
@@ -128,23 +128,23 @@ export function PtamPage() {
                 <dd className="text-slate-900">{v.requester_name}</dd>
               </div>
               <div>
-                <dt className="font-medium text-slate-700">Fecha de solicitud</dt>
+                <dt className="font-medium text-slate-700">Data de solicitação</dt>
                 <dd className="text-slate-900">{formatDate(v.requested_at)}</dd>
               </div>
               <div>
-                <dt className="font-medium text-slate-700">Evaluador</dt>
+                <dt className="font-medium text-slate-700">Avaliador</dt>
                 <dd className="text-slate-900">
-                  {v.appraiser_name ?? 'Sin asignar'}
+                  {v.appraiser_name ?? 'Não atribuído'}
                   {v.appraiser_creci ? ` · CRECI ${v.appraiser_creci}` : ''}
                 </dd>
               </div>
               <div>
-                <dt className="font-medium text-slate-700">Datos de mercado</dt>
+                <dt className="font-medium text-slate-700">Dados de mercado</dt>
                 <dd className="text-slate-900">
-                  {v.market_data.indice_referencia ?? 'Sin índice de referencia'}
+                  {v.market_data.indice_referencia ?? 'Sem índice de referência'}
                 </dd>
                 <dd className="text-slate-600">
-                  {v.market_data.fuente_datos_mercado ?? 'Sin fuente de datos de mercado'}
+                  {v.market_data.fuente_datos_mercado ?? 'Sem fonte de dados de mercado'}
                 </dd>
               </div>
             </dl>
@@ -152,13 +152,13 @@ export function PtamPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Inmueble evaluado" />
+          <CardHeader title="Imóvel avaliado" />
           <CardBody>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="font-medium text-slate-700">Inmueble</dt>
+                <dt className="font-medium text-slate-700">Imóvel</dt>
                 <dd className="text-slate-900">
-                  {v.property_title ?? 'Sin inmueble vinculado'} ({v.property_code ?? '—'})
+                  {v.property_title ?? 'Sem imóvel vinculado'} ({v.property_code ?? '—'})
                 </dd>
                 <dd className="text-slate-600">{v.property_address}</dd>
               </div>
@@ -171,14 +171,14 @@ export function PtamPage() {
                     : ''}
                 </dd>
                 <dd className="text-slate-600">
-                  Área total: {v.property_total_area_m2 ?? '—'} m² · Construida:{' '}
-                  {v.property_built_area_m2 ?? '—'} m² · Dormitorios: {v.property_bedrooms ?? '—'}
+                  Área total: {v.property_total_area_m2 ?? '—'} m² · Construída:{' '}
+                  {v.property_built_area_m2 ?? '—'} m² · Quartos: {v.property_bedrooms ?? '—'}
                 </dd>
               </div>
             </dl>
             {data.photos.length > 0 && (
               <p className="mt-3 text-sm text-slate-600">
-                Fotos registradas del inmueble: {data.photos.length} (ver ficha del inmueble en la
+                Fotos registradas do imóvel: {data.photos.length} (ver ficha do imóvel na
                 plataforma).
               </p>
             )}
@@ -186,21 +186,21 @@ export function PtamPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Comparables (con fuente)" />
+          <CardHeader title="Comparáveis (com fonte)" />
           <CardBody>
             {data.rows.length === 0 ? (
               <p className="text-sm text-slate-600">
-                Sin comparables vinculados todavía. Sin comparables no hay cálculo ni valor estimado.
+                Sem comparáveis vinculados ainda. Sem comparáveis não há cálculo nem valor estimado.
               </p>
             ) : (
-              <Table headers={['Comparable', 'Fuente', 'Características', 'Valor', 'Fecha del dato']}>
+              <Table headers={['Comparável', 'Fonte', 'Características', 'Valor', 'Data do dado']}>
                 {data.rows.map((row) => {
                   const c = row.comparable;
                   return (
                     <TableRow key={c.id}>
                       <TableCell>
                         <span className="font-medium text-slate-900">
-                          {c.address_neighborhood ?? 'Sin barrio'}
+                          {c.address_neighborhood ?? 'Sem bairro'}
                           {c.address_city ? ` · ${c.address_city}` : ''}
                         </span>
                         {c.notes && <span className="block text-xs text-slate-500">{c.notes}</span>}
@@ -217,7 +217,7 @@ export function PtamPage() {
                         {c.type ? VALUATION_PROPERTY_TYPE_LABELS[c.type] : '—'}
                         <span className="block text-xs text-slate-500">
                           {c.total_area_m2 !== null ? `${c.total_area_m2} m²` : ''}
-                          {c.bedrooms !== null ? ` · ${c.bedrooms} dorm.` : ''}
+                          {c.bedrooms !== null ? ` · ${c.bedrooms} quarto(s)` : ''}
                           {c.condition ? ` · ${VALUATION_PROPERTY_CONDITION_LABELS[c.condition]}` : ''}
                         </span>
                       </TableCell>
@@ -259,25 +259,25 @@ export function PtamPage() {
                 }
               : null
           }
-          note="La memoria de cálculo guardada. El PDF lleva esta misma memoria."
+          note="A memória de cálculo salva. O PDF leva esta mesma memória."
         />
 
         <Card>
-          <CardHeader title="Valor concluido" />
+          <CardHeader title="Valor concluído" />
           <CardBody>
             <p className="text-lg">
-              Valor concluido:{' '}
+              Valor concluído:{' '}
               <strong className="text-emerald-800">{data.conclusionFormatted}</strong>
             </p>
             {v.conclusion_notes && <p className="mt-2 text-sm text-slate-700">{v.conclusion_notes}</p>}
             <p className="mt-3">
               <Badge variant={data.isApproved ? 'success' : 'warning'}>
-                {data.isApproved ? 'PTAM aprobado' : 'PTAM en borrador'}
+                {data.isApproved ? 'PTAM aprovado' : 'PTAM em rascunho'}
               </Badge>
             </p>
             {data.isApproved && (
               <p className="mt-2 text-sm text-slate-600">
-                Aprobado por {v.approved_by_name ?? '—'} el {formatDateTime(v.approved_at)}.
+                Aprovado por {v.approved_by_name ?? '—'} em {formatDateTime(v.approved_at)}.
               </p>
             )}
           </CardBody>

@@ -4,18 +4,18 @@ import type { Capture, CaptureStatus, CaptureWithDetails } from '../types';
 import { getProperty } from './properties';
 
 /**
- * Servicio de captaciones (Etapa 4).
+ * Serviço de captações (Etapa 4).
  *
- * Reglas del modelo (§5.4) y del plan de ejecución (Etapa 4):
- * - Una captación vincula un inmueble, un propietario (contacts) y un
- *   corredor captador. Como la tabla `brokers` no existe hasta la Etapa 5,
- *   `broker_id` guarda el `profiles.id` del usuario con rol `corredor`
- *   (ver services/properties.ts: listBrokerUsers y la nota en types.ts).
- * - Un inmueble sin propietario NO se puede registrar como captación
- *   activa: createCapture lo rechaza.
- * - La comisión % no tiene valor por defecto en el modelo: la define la
- *   empresa por captación; si no se pacta, queda en null. No se inventa
- *   ningún porcentaje.
+ * Regras do modelo (§5.4) e do plano de execução (Etapa 4):
+ * - Uma captação vincula um imóvel, um proprietário (contacts) e um
+ *   corretor captador. Como a tabela `brokers` não existe até a Etapa 5,
+ *   `broker_id` guarda o `profiles.id` do usuário com perfil `corredor`
+ *   (ver services/properties.ts: listBrokerUsers e a nota em types.ts).
+ * - Um imóvel sem proprietário NÃO pode ser registrado como captação
+ *   ativa: createCapture o rejeita.
+ * - A comissão % não tem valor padrão no modelo: é definida pela
+ *   empresa por captação; se não for combinada, fica null. Não se inventa
+ *   nenhuma porcentagem.
  */
 
 export interface CreateCaptureInput {
@@ -41,10 +41,10 @@ export async function listCaptures(companyId: string): Promise<CaptureWithDetail
   const captures = (data ?? []) as Capture[];
   if (captures.length === 0) return [];
 
-  // Los nombres se resuelven con consultas separadas: `captures.broker_id`
-  // NO tiene FK (llega en la migración 005), así que PostgREST no puede
-  // hacer el join embebido. Tampoco se usa el join embebido de
-  // properties/contacts para no depender de los nombres de las FK.
+  // Os nomes são resolvidos com consultas separadas: `captures.broker_id`
+  // NÃO tem FK (chega na migração 005), então o PostgREST não pode
+  // fazer o join embutido. Também não se usa o join embutido de
+  // properties/contacts para não depender dos nomes das FKs.
   const propertyIds = [...new Set(captures.map((c) => c.property_id))];
   const ownerIds = [...new Set(captures.map((c) => c.owner_id))];
   const brokerIds = [...new Set(captures.map((c) => c.broker_id))];
@@ -101,25 +101,25 @@ export async function createCapture(
 ): Promise<Capture> {
   const supabase = requireSupabase();
 
-  if (!input.broker_id) throw new Error('Selecciona el corredor captador.');
-  if (!input.owner_id) throw new Error('Selecciona el propietario que autoriza la captación.');
+  if (!input.broker_id) throw new Error('Selecione o corretor captador.');
+  if (!input.owner_id) throw new Error('Selecione o proprietário que autoriza a captação.');
   if (input.start_date && input.end_date && input.start_date > input.end_date) {
-    throw new Error('La fecha de fin de vigencia no puede ser anterior a la de inicio.');
+    throw new Error('A data de fim da vigência não pode ser anterior à de início.');
   }
   if (
     input.commission_percent !== undefined &&
     input.commission_percent !== null &&
     (input.commission_percent < 0 || input.commission_percent > 100)
   ) {
-    throw new Error('La comisión debe estar entre 0 y 100 %.');
+    throw new Error('A comissão deve estar entre 0 e 100 %.');
   }
 
-  // El inmueble debe tener propietario registrado (plan, Etapa 4).
+  // O imóvel deve ter proprietário cadastrado (plano, Etapa 4).
   const property = await getProperty(companyId, input.property_id);
-  if (!property) throw new Error('Inmueble no encontrado.');
+  if (!property) throw new Error('Imóvel não encontrado.');
   if (!property.owner_id) {
     throw new Error(
-      'El inmueble no tiene propietario registrado. Asigna un propietario antes de crear la captación.',
+      'O imóvel não tem proprietário cadastrado. Atribua um proprietário antes de criar a captação.',
     );
   }
 

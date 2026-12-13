@@ -3,11 +3,11 @@ import { errorMessage } from '@/lib/utils';
 import type { CaseQuestion, CaseRole } from '../types';
 
 /**
- * Servicio de quesitos (Etapa 11, modelo §13.2).
+ * Serviço de quesitos (Etapa 11, modelo §13.2).
  *
- * Los quesitos los formulan las partes, el perito o el asistente
- * técnico. La RESPUESTA solo la escribe el perito: la plataforma no
- * redacta respuestas ni conclusiones por sí misma.
+ * Os quesitos os formulam as partes, o perito ou o assistente
+ * técnico. A RESPOSTA apenas a escreve o perito: a plataforma não
+ * redige respostas nem conclusões por ela mesma.
  */
 
 export interface AddCaseQuestionInput {
@@ -15,7 +15,7 @@ export interface AddCaseQuestionInput {
   question_text: string;
 }
 
-/** Quesitos del expediente, en el orden en que se registraron. */
+/** Quesitos do processo, na ordem em que se registraram. */
 export async function listCaseQuestions(
   companyId: string,
   caseId: string,
@@ -32,7 +32,7 @@ export async function listCaseQuestions(
   return (data ?? []) as CaseQuestion[];
 }
 
-/** Un quesito del expediente, o null. */
+/** Um quesito do processo, ou null. */
 export async function getCaseQuestion(
   companyId: string,
   caseId: string,
@@ -50,7 +50,7 @@ export async function getCaseQuestion(
   return data as CaseQuestion | null;
 }
 
-/** Añade un quesito pendiente al expediente. */
+/** Adiciona um quesito pendente ao processo. */
 export async function addCaseQuestion(
   companyId: string,
   caseId: string,
@@ -75,8 +75,8 @@ export async function addCaseQuestion(
 }
 
 /**
- * Responde un quesito pendiente con el texto que escribe el perito.
- * La respuesta queda registrada tal cual; no se genera ni se completa.
+ * Responde um quesito pendente com o texto que escreve o perito.
+ * A resposta fica registrada tal qual; não se gera nem se conclui.
  */
 export async function answerCaseQuestion(
   companyId: string,
@@ -86,9 +86,9 @@ export async function answerCaseQuestion(
 ): Promise<CaseQuestion> {
   const supabase = requireSupabase();
   const current = await getCaseQuestion(companyId, caseId, questionId);
-  if (!current) throw new Error('Quesito no encontrado.');
+  if (!current) throw new Error('Quesito não encontrado.');
   if (current.status !== 'pending') {
-    throw new Error(`Solo se puede responder un quesito pendiente (estado actual: "${current.status}").`);
+    throw new Error(`Só é possível responder um quesito pendente (status atual: "${current.status}").`);
   }
   const { data, error } = await supabase
     .from('case_questions')
@@ -102,7 +102,7 @@ export async function answerCaseQuestion(
   return data as CaseQuestion;
 }
 
-/** Cancela un quesito pendiente. */
+/** Cancela um quesito pendente. */
 export async function cancelCaseQuestion(
   companyId: string,
   caseId: string,
@@ -110,9 +110,9 @@ export async function cancelCaseQuestion(
 ): Promise<CaseQuestion> {
   const supabase = requireSupabase();
   const current = await getCaseQuestion(companyId, caseId, questionId);
-  if (!current) throw new Error('Quesito no encontrado.');
+  if (!current) throw new Error('Quesito não encontrado.');
   if (current.status !== 'pending') {
-    throw new Error(`Solo se puede cancelar un quesito pendiente (estado actual: "${current.status}").`);
+    throw new Error(`Só é possível cancelar um quesito pendente (status atual: "${current.status}").`);
   }
   const { data, error } = await supabase
     .from('case_questions')

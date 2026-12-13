@@ -20,8 +20,8 @@ function item(overrides: Partial<InspectionItem> & { id: string }): InspectionIt
   return {
     company_id: 'comp-1',
     inspection_id: 'insp-entry',
-    room: 'Cocina',
-    element: 'Grifo',
+    room: 'Cozinha',
+    element: 'Torneira',
     condition: 'good',
     description: null,
     photo_storage_paths: [],
@@ -38,7 +38,7 @@ describe('compareInspections', () => {
     mock.results.clear();
   });
 
-  it('marca sin cambio cuando el estado es igual en entrada y salida', () => {
+  it('marca sem alteração quando o estado é igual em entrada e saída', () => {
     const summary = compareInspections(
       [item({ id: 'e1', element: 'Piso', condition: 'good' })],
       [item({ id: 's1', inspection_id: 'insp-exit', element: 'Piso', condition: 'good' })],
@@ -50,7 +50,7 @@ describe('compareInspections', () => {
     expect(summary.hasUnreviewedDifferences).toBe(false);
   });
 
-  it('marca diferencia cuando el estado cambia y exige nota humana', () => {
+  it('marca diferença quando o estado muda e exige nota humana', () => {
     const summary = compareInspections(
       [item({ id: 'e1', element: 'Paredes', condition: 'good' })],
       [
@@ -59,7 +59,7 @@ describe('compareInspections', () => {
           inspection_id: 'insp-exit',
           element: 'Paredes',
           condition: 'damaged',
-          description: 'Marca nueva junto a la mesada.',
+          description: 'Marca nova junto à bancada.',
         }),
       ],
     );
@@ -67,18 +67,18 @@ describe('compareInspections', () => {
     expect(summary.rows[0].status).toBe('changed');
     expect(summary.rows[0].entryCondition).toBe('good');
     expect(summary.rows[0].exitCondition).toBe('damaged');
-    // Sin nota humana, la diferencia queda pendiente de revisión.
+    // Sem nota humana, a diferença fica pendente de revisão.
     expect(summary.hasUnreviewedDifferences).toBe(true);
   });
 
-  it('no concluye nada solo: una diferencia con nota humana ya no está pendiente', () => {
+  it('não conclui nada sozinha: uma diferença com nota humana já não está pendente', () => {
     const summary = compareInspections(
-      [item({ id: 'e1', element: 'Grifo', condition: 'good' })],
+      [item({ id: 'e1', element: 'Torneira', condition: 'good' })],
       [
         item({
           id: 's1',
           inspection_id: 'insp-exit',
-          element: 'Grifo',
+          element: 'Torneira',
           condition: 'regular',
           comparison_note: 'Desgaste normal.',
         }),
@@ -89,25 +89,25 @@ describe('compareInspections', () => {
     expect(summary.hasUnreviewedDifferences).toBe(false);
   });
 
-  it('un daño preexistente que sigue igual es "sin cambio", no una diferencia nueva', () => {
+  it('um dano preexistente que continua igual é "sem alteração", não uma diferença nova', () => {
     const summary = compareInspections(
       [
         item({
           id: 'e1',
-          room: 'Baño',
+          room: 'Banheiro',
           element: 'Paredes',
           condition: 'regular',
-          description: 'Mancha preexistente junto a la ducha.',
+          description: 'Mancha preexistente junto ao chuveiro.',
         }),
       ],
       [
         item({
           id: 's1',
           inspection_id: 'insp-exit',
-          room: 'Baño',
+          room: 'Banheiro',
           element: 'Paredes',
           condition: 'regular',
-          description: 'La mancha preexistente sigue igual.',
+          description: 'A mancha preexistente continua igual.',
         }),
       ],
     );
@@ -115,19 +115,19 @@ describe('compareInspections', () => {
     expect(summary.changed).toBe(0);
   });
 
-  it('marca solo en la entrada y solo en la salida', () => {
+  it('marca só na entrada e só na saída', () => {
     const summary = compareInspections(
       [
         item({ id: 'e1', element: 'Piso', condition: 'good' }),
-        item({ id: 'e2', room: 'Baño', element: 'Inodoro', condition: 'good' }),
+        item({ id: 'e2', room: 'Banheiro', element: 'Vaso sanitário', condition: 'good' }),
       ],
       [
         item({ id: 's1', inspection_id: 'insp-exit', element: 'Piso', condition: 'good' }),
         item({
           id: 's2',
           inspection_id: 'insp-exit',
-          room: 'Área de servicio',
-          element: 'Tendedero',
+          room: 'Área de serviço',
+          element: 'Varal',
           condition: 'good',
         }),
       ],
@@ -135,20 +135,20 @@ describe('compareInspections', () => {
     expect(summary.total).toBe(3);
     expect(summary.onlyEntry).toBe(1);
     expect(summary.onlyExit).toBe(1);
-    expect(summary.rows.find((r) => r.element === 'Inodoro')?.status).toBe('only_entry');
-    expect(summary.rows.find((r) => r.element === 'Tendedero')?.status).toBe('only_exit');
+    expect(summary.rows.find((r) => r.element === 'Vaso sanitário')?.status).toBe('only_entry');
+    expect(summary.rows.find((r) => r.element === 'Varal')?.status).toBe('only_exit');
     expect(summary.hasUnreviewedDifferences).toBe(true);
   });
 
-  it('empareja por ambiente y elemento sin distinguir mayúsculas ni espacios', () => {
+  it('pareia por ambiente e elemento sem distinguir maiúsculas nem espaços', () => {
     const summary = compareInspections(
-      [item({ id: 'e1', room: 'Cocina', element: 'Grifo', condition: 'good' })],
+      [item({ id: 'e1', room: 'Cozinha', element: 'Torneira', condition: 'good' })],
       [
         item({
           id: 's1',
           inspection_id: 'insp-exit',
-          room: '  cocina ',
-          element: 'GRIFO',
+          room: '  cozinha ',
+          element: 'TORNEIRA',
           condition: 'regular',
         }),
       ],
@@ -157,7 +157,7 @@ describe('compareInspections', () => {
     expect(summary.changed).toBe(1);
   });
 
-  it('con dos vistorias vacías no hay nada que comparar', () => {
+  it('com duas vistorias vazias não há nada que comparar', () => {
     const summary = compareInspections([], []);
     expect(summary.total).toBe(0);
     expect(summary.hasUnreviewedDifferences).toBe(false);

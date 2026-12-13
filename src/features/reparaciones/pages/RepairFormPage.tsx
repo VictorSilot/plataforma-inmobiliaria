@@ -10,7 +10,7 @@ import { RepairForm } from '../components/RepairForm';
 import { createRepair, listRepairOptions } from '../services/repairs';
 import type { RepairProjectFormValues } from '../validation';
 
-/** Alta de una reparación o inversión (Etapa 9). */
+/** Criação de uma reparação ou investimento (Etapa 9). */
 export function RepairFormPage() {
   const navigate = useNavigate();
   const { companyId } = useCurrentCompany();
@@ -38,27 +38,27 @@ export function RepairFormPage() {
     <RequireRole roles={['admin', 'assistant', 'broker', 'financial']}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Nueva reparación</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Nova reparação</h1>
           <p className="text-slate-600">
-            Registra una reparación o una inversión/mejora vinculada a un inmueble y, cuando aplica,
-            a un alquiler.
+            Registra uma reparação ou um investimento/melhoria vinculado a um imóvel e, quando aplicável,
+            a uma locação.
           </p>
         </div>
 
         {optionsQuery.isError && (
           <Alert variant="error">
-            No se pudieron cargar los inmuebles y contactos de la empresa.
+            Não foi possível carregar os imóveis e contatos da empresa.
           </Alert>
         )}
 
         <Card>
           <CardHeader
-            title="Datos del proyecto"
-            subtitle="La aprobación del gasto se hace después, en la ficha del proyecto."
+            title="Dados do projeto"
+            subtitle="A aprovação do gasto é feita depois, na ficha do projeto."
           />
           <CardBody>
             {optionsQuery.isLoading ? (
-              <p className="text-sm text-slate-500">Cargando…</p>
+              <p className="text-sm text-slate-500">Carregando…</p>
             ) : (
               <RepairForm
                 options={optionsQuery.data ?? { properties: [], contacts: [], rentals: [] }}
@@ -74,7 +74,7 @@ export function RepairFormPage() {
         </Card>
 
         <Link to="/reparaciones" className="text-sm text-emerald-700 hover:underline">
-          ← Volver a reparaciones
+          ← Voltar às reparações
         </Link>
       </div>
     </RequireRole>

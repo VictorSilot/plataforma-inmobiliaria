@@ -4,37 +4,37 @@ import { anonymizeContact, getContact } from '@/features/clientes/services/conta
 import type { ContactWithRoles } from '@/features/clientes/types';
 
 /**
- * Herramientas LGPD (Etapa 15): exportación de datos personales y
- * anonimización de un contacto.
+ * Ferramentas LGPD (Etapa 15): exportação de dados pessoais y
+ * anonimização de um contato.
  *
- * EXPORTACIÓN: reúne TODOS los datos personales del contacto que
- * guarda la plataforma — la ficha del contacto, sus papeles,
- * documentos (solo metadatos: nombre y ruta en Storage; el contenido
- * del archivo vive en Storage y no se incluye en el JSON), historial
- * de interacciones, tareas, visitas, contratos, alquileres, mensajes
- * y consultas del portal — y los devuelve como un único objeto JSON
- * listo para descargar. La exportación se registra en audit_log como
- * mejor esfuerzo (action = 'export'): en un proyecto Supabase real
- * el frontend no puede escribir en audit_log (RLS, solo service_role),
- * así que `auditLogged` indica si quedó registrado o no; nunca
- * bloquea la exportación.
+ * EXPORTAÇÃO: reúne TODOS os dados pessoais do contato que
+ * guarda a plataforma — a ficha do contato, seus papéis,
+ * documentos (apenas metadados: nome e caminho no Storage; o conteúdo
+ * do arquivo vive no Storage e não é incluído no JSON), histórico
+ * de interações, tarefas, visitas, contratos, aluguéis, mensagens
+ * e consultas do portal — e os retorna como um único objeto JSON
+ * pronto para baixar. A exportação se registra em audit_log como
+ * melhor esforço (action = 'export'): em um projeto Supabase real
+ * o frontend não pode escrever em audit_log (RLS, apenas service_role),
+ * portanto `auditLogged` indica se ficou registrado ou não; nunca
+ * bloqueia a exportação.
  *
- * ANONIMIZACIÓN: reutiliza el servicio de la Etapa 3
- * (`anonymizeContact`): enmascara los datos personales del contacto
- * y lo archiva, SIN borrar los registros vinculados (contratos,
- * visitas, alquileres), que se conservan para la trazabilidad del
- * negocio. Esta función verifica después releyendo el contacto que
- * los campos personales quedaron enmascarados; si no es así, lanza
- * un error en lugar de afirmar que se anonimizó. Los archivos ya
- * subidos a Storage NO se borran aquí (limitación documentada de la
- * Etapa 3): su eliminación es tarea del administrador en Supabase.
+ * ANONIMIZAÇÃO: reutiliza o serviço da Etapa 3
+ * (`anonymizeContact`): mascara os dados pessoais do contato
+ * e o arquiva, SEM apagar os registros vinculados (contratos,
+ * visitas, aluguéis), que se mantêm para a rastreabilidade do
+ * negócio. Esta função verifica depois relendo o contato que
+ * os campos pessoais ficaram mascarados; se não for assim, lança
+ * um erro em vez de afirmar que se anonimizou. Os arquivos já
+ * enviados ao Storage NÃO se apagam aqui (limitação documentada da
+ * Etapa 3): sua exclusão é tarefa do administrador em Supabase.
  */
 
 export interface ContactDataExport {
   exportedAt: string;
   companyId: string;
   contactId: string;
-  /** Aviso sobre el alcance de la exportación (qué incluye y qué no). */
+  /** Aviso sobre o alcance da exportação (o quê inclui e o quê não). */
   scopeNote: string;
   contact: Record<string, unknown> | null;
   profiles: Record<string, unknown>[];
@@ -49,10 +49,10 @@ export interface ContactDataExport {
 }
 
 export const EXPORT_SCOPE_NOTE =
-  'Exportación LGPD: incluye todos los datos personales del contacto guardados en la base de datos. ' +
-  'Los documentos aparecen solo con sus metadatos (nombre y ruta en Storage); el contenido de los archivos ' +
-  'no se incluye en este JSON y debe descargarse desde Storage. Los registros vinculados (contratos, ' +
-  'alquileres, visitas) se incluyen con sus datos porque pertenecen al historial del titular.';
+  'Exportação LGPD: inclui todos os dados pessoais do contato guardados no banco de dados. ' +
+  'Os documentos aparecem apenas com seus metadados (nome e caminho no Storage); o conteúdo dos arquivos ' +
+  'não está incluído neste JSON e deve ser baixado do Storage. Os registros vinculados (contratos, ' +
+  'aluguéis, visitas) são incluídos com seus dados porque pertencem ao histórico do titular.';
 
 async function listRows(
   table: string,
@@ -71,7 +71,7 @@ async function listRows(
   return (data ?? []) as Record<string, unknown>[];
 }
 
-/** Reúne todos los datos personales de un contacto (LGPD, derecho de acceso/portabilidad). */
+/** Reúne todos os dados pessoais de um contato (LGPD, direito de acesso/portabilidade). */
 export async function exportContactData(
   companyId: string,
   contactId: string,
@@ -115,8 +115,8 @@ export async function exportContactData(
     listingInquiries: inquiries,
   };
 
-  // Registro de la exportación en audit_log (mejor esfuerzo, nunca
-  // bloquea: en Supabase real la escritura es vía service_role).
+  // Registro da exportação em audit_log (melhor esforço, nunca
+  // bloqueia: em Supabase real a escrita é via service_role).
   let auditLogged: boolean;
   try {
     const { error } = await supabase.from('audit_log').insert({
@@ -137,9 +137,9 @@ export async function exportContactData(
 }
 
 /**
- * Anonimiza un contacto (LGPD) y VERIFICA el resultado releyendo el
- * contacto: nombre enmascarado, documentos y contacto borrados y
- * estado 'archived'. Si la verificación falla, lanza un error.
+ * Anonimiza um contato (LGPD) e VERIFICA o resultado relendo o
+ * contato: nome mascarado, documentos e contato apagados y
+ * status 'archived'. Se a verificação falha, lança um erro.
  */
 export async function anonymizeContactAndVerify(
   companyId: string,
@@ -149,7 +149,7 @@ export async function anonymizeContactAndVerify(
   await anonymizeContact(companyId, contactId, userId);
   const after = await getContact(companyId, contactId);
   if (!after)
-    throw new Error('No se pudo verificar la anonimización: el contacto ya no se encuentra.');
+    throw new Error('Não foi possível verificar a anonimização: o contato não foi encontrado.');
   const personalStillPresent =
     after.cpf !== null ||
     after.email !== null ||
@@ -158,13 +158,13 @@ export async function anonymizeContactAndVerify(
     after.full_name !== 'Cliente anonimizado';
   if (personalStillPresent || after.status !== 'archived') {
     throw new Error(
-      'La anonimización no se verificó: los datos personales siguen visibles o el contacto no quedó archivado. Revisa el registro antes de continuar.',
+      'A anonimização não foi verificada: os dados pessoais continuam visíveis ou o contato não ficou arquivado. Revise o registro antes de continuar.',
     );
   }
   return after;
 }
 
-/** Descarga un objeto como archivo JSON en el navegador. */
+/** Baixa um objeto como arquivo JSON no navegador. */
 export function downloadJson(data: unknown, fileName: string): void {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);

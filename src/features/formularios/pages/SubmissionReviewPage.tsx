@@ -27,21 +27,21 @@ import type { SubmissionDecision } from '../services/submissions';
 
 const decisionSchema = z.object({
   decision: z.enum(['approved', 'rejected']),
-  reason: z.string().trim().min(3, 'Escribe el motivo de la decisión (mínimo 3 caracteres).').max(1000),
+  reason: z.string().trim().min(3, 'Digite o motivo da decisão (mínimo de 3 caracteres).').max(1000),
 });
 
 type DecisionFormValues = z.infer<typeof decisionSchema>;
 
 /**
- * Revisión de un envío (Etapa 16, con sesión).
+ * Revisão de um envio (Etapa 16, com sessão).
  *
- * Muestra las respuestas, los documentos adjuntos y los documentos
- * que faltan (campo file obligatorio sin adjunto: marca informativa).
- * El equipo mueve el envío entre estados de triaje y registra la
- * decisión — aprobado o rechazado — con motivo. LA DECISIÓN ES
- * SIEMPRE HUMANA: ningún código de este módulo aprueba o rechaza
- * solo. Tras aprobar un envío de candidato a alquiler o comprador,
- * se OFRECE crear el contacto en el CRM (nunca se fuerza).
+ * Mostra as respostas, os documentos anexados e os documentos
+ * que faltam (campo file obrigatório sem anexo: marca informativa).
+ * A equipe move o envio entre estados de triagem e registra a
+ * decisão — aprovado ou rejeitado — com motivo. A DECISÃO É
+ * SEMPRE HUMANA: nenhum código deste módulo aprova ou rejeita
+ * sozinho. Após aprovar um envio de candidato a aluguel ou comprador,
+ * OFERECE-SE criar o contato no CRM (nunca é forçado).
  */
 export function SubmissionReviewPage() {
   const { id } = useParams<{ id: string }>();
@@ -62,10 +62,10 @@ export function SubmissionReviewPage() {
   });
 
   if (detailQuery.isLoading) {
-    return <p className="text-sm text-slate-500">Cargando envío…</p>;
+    return <p className="text-sm text-slate-500">Carregando envio…</p>;
   }
   if (!detail) {
-    return <Alert variant="error">El envío no existe o no pertenece a tu empresa.</Alert>;
+    return <Alert variant="error">O envio não existe ou não pertence à sua empresa.</Alert>;
   }
 
   const { submission, form, documents } = detail;
@@ -82,7 +82,7 @@ export function SubmissionReviewPage() {
     try {
       await setStatusMutation.mutateAsync({ submissionId: submission.id, status });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo cambiar el estado.');
+      setError(err instanceof Error ? err.message : 'Não foi possível alterar o estado.');
     }
   }
 
@@ -96,7 +96,7 @@ export function SubmissionReviewPage() {
       });
       decisionForm.reset({ decision: 'approved', reason: '' });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo registrar la decisión.');
+      setError(err instanceof Error ? err.message : 'Não foi possível registrar a decisão.');
     }
   }
 
@@ -106,7 +106,7 @@ export function SubmissionReviewPage() {
       const result = await createContactMutation.mutateAsync({ submission, form });
       setContactCreatedId(result.contactId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo crear el contacto.');
+      setError(err instanceof Error ? err.message : 'Não foi possível criar o contato.');
     }
   }
 
@@ -114,9 +114,9 @@ export function SubmissionReviewPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Revisión del envío</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Revisão do envio</h1>
           <p className="text-slate-600">
-            {form.title} · {FORM_TYPE_LABELS[form.type]} · Recibido el{' '}
+            {form.title} · {FORM_TYPE_LABELS[form.type]} · Recebido em{' '}
             {new Date(submission.created_at).toLocaleDateString()}{' '}
             {new Date(submission.created_at).toLocaleTimeString([], {
               hour: '2-digit',
@@ -132,15 +132,15 @@ export function SubmissionReviewPage() {
       {error && <Alert variant="error">{error}</Alert>}
 
       {missing.length > 0 && (
-        <Alert variant="warning" title="Faltan documentos">
-          Este envío no trae: {missing.map((f) => f.label).join(', ')}. Es solo una marca
-          informativa: pide los documentos al cliente y decide tú; nada se aprueba o rechaza
-          solo por esto.
+        <Alert variant="warning" title="Faltam documentos">
+          Este envio não traz: {missing.map((f) => f.label).join(', ')}. É apenas uma marca
+          informativa: peça os documentos ao cliente e decida você; nada é aprovado ou rejeitado
+          só por isso.
         </Alert>
       )}
 
       <Card>
-        <CardHeader title="Respuestas del formulario" />
+        <CardHeader title="Respostas do formulário" />
         <CardBody>
           <dl className="space-y-3 text-sm">
             {Object.entries(submission.payload).map(([key, value]) => (
@@ -150,7 +150,7 @@ export function SubmissionReviewPage() {
               </div>
             ))}
             {Object.keys(submission.payload).length === 0 && (
-              <p className="text-slate-500">El envío no trae respuestas.</p>
+              <p className="text-slate-500">O envio não traz respostas.</p>
             )}
           </dl>
         </CardBody>
@@ -158,12 +158,12 @@ export function SubmissionReviewPage() {
 
       <Card>
         <CardHeader
-          title="Documentos adjuntos"
-          subtitle="Solo se muestra la metadata registrada (nombre y ruta prevista en Storage). La subida del binario al bucket form-documents es un pendiente abierto (ver informe de la Etapa 16)."
+          title="Documentos anexados"
+          subtitle="Somente os metadados registrados são mostrados (nome e rota prevista no Storage). O upload do binário para o bucket form-documents é uma pendência aberta (ver relatório da Etapa 16)."
         />
         <CardBody>
           {documents.length === 0 ? (
-            <p className="text-sm text-slate-500">Este envío no trae documentos adjuntos.</p>
+            <p className="text-sm text-slate-500">Este envio não traz documentos anexados.</p>
           ) : (
             <ul className="space-y-2 text-sm">
               {documents.map((doc) => (
@@ -183,11 +183,11 @@ export function SubmissionReviewPage() {
 
       <Card>
         <CardHeader
-          title="Estado y decisión"
-          subtitle="La decisión (aprobar o rechazar) la registra una persona, con motivo. Nada en este módulo decide solo."
+          title="Estado e decisão"
+          subtitle="A decisão (aprovar ou rejeitar) é registrada por uma pessoa, com motivo. Nada neste módulo decide sozinho."
         />
         <CardBody className="space-y-4">
-          <Field label="Mover a estado de triaje">
+          <Field label="Mover para estado de triagem">
             <Select
               value={submission.status}
               onChange={(e) => void handleStatusChange(e.target.value as SubmissionStatus)}
@@ -198,17 +198,17 @@ export function SubmissionReviewPage() {
                   {SUBMISSION_STATUS_LABELS[status]}
                 </option>
               ))}
-              {submission.status === 'approved' && <option value="approved">Aprobado</option>}
-              {submission.status === 'rejected' && <option value="rejected">Rechazado</option>}
+              {submission.status === 'approved' && <option value="approved">Aprovado</option>}
+              {submission.status === 'rejected' && <option value="rejected">Rejeitado</option>}
             </Select>
           </Field>
 
           {submission.reviewed_by && (
             <Alert variant="info">
-              Decisión registrada por{' '}
+              Decisão registrada por{' '}
               <span className="font-mono text-xs">{submission.reviewed_by}</span>
               {submission.reviewed_at &&
-                ` el ${new Date(submission.reviewed_at).toLocaleDateString()}`}
+                ` em ${new Date(submission.reviewed_at).toLocaleDateString()}`}
               {submission.decision_reason ? `: ${submission.decision_reason}` : '.'}
             </Alert>
           )}
@@ -216,36 +216,36 @@ export function SubmissionReviewPage() {
           {canDecide && (
             <form onSubmit={decisionForm.handleSubmit(onDecide)} className="space-y-3" noValidate>
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Decisión" error={decisionForm.formState.errors.decision?.message}>
+                <Field label="Decisão" error={decisionForm.formState.errors.decision?.message}>
                   <Select {...decisionForm.register('decision')}>
-                    <option value="approved">Aprobar</option>
-                    <option value="rejected">Rechazar</option>
+                    <option value="approved">Aprovar</option>
+                    <option value="rejected">Rejeitar</option>
                   </Select>
                 </Field>
               </div>
-              <Field label="Motivo de la decisión" error={decisionForm.formState.errors.reason?.message}>
+              <Field label="Motivo da decisão" error={decisionForm.formState.errors.reason?.message}>
                 <Textarea
                   {...decisionForm.register('reason')}
-                  placeholder="Motivo que queda registrado con la decisión."
+                  placeholder="Motivo que fica registrado com a decisão."
                 />
               </Field>
               <Button type="submit" loading={decisionMutation.isPending}>
-                Registrar decisión
+                Registrar decisão
               </Button>
             </form>
           )}
 
           {canCreateContact && (
-            <Alert variant="success" title="Envío aprobado">
-              Puedes crear el contacto en el CRM con los datos de este envío. Es opcional: el
-              envío queda aprobado aunque no lo crees.
+            <Alert variant="success" title="Envio aprovado">
+              Você pode criar o contato no CRM com os dados deste envio. É opcional: o
+              envio continua aprovado mesmo que você não o crie.
               <div className="mt-2">
                 <Button
                   variant="secondary"
                   onClick={() => void handleCreateContact()}
                   loading={createContactMutation.isPending}
                 >
-                  Crear contacto en el CRM
+                  Criar contato no CRM
                 </Button>
               </div>
             </Alert>
@@ -253,12 +253,12 @@ export function SubmissionReviewPage() {
 
           {(submission.contact_id || contactCreatedId) && (
             <Alert variant="success">
-              Contacto en el CRM:{' '}
+              Contato no CRM:{' '}
               <Link
                 to={`/clientes/${submission.contact_id ?? contactCreatedId}`}
                 className="font-medium text-emerald-700 hover:underline"
               >
-                Ver ficha del cliente
+                Ver ficha do cliente
               </Link>
             </Alert>
           )}

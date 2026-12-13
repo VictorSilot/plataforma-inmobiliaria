@@ -33,11 +33,11 @@ const statusBadge: Record<VisitStatus, 'success' | 'info' | 'default' | 'warning
 };
 
 /**
- * Historial de visitas (Etapa 5).
+ * Histórico de visitas (Etapa 5).
  *
- * Muestra las visitas de un inmueble o de un cliente, de la más
- * reciente a la más antigua, con su resultado. Se llega desde la ficha
- * de una visita o eligiendo el inmueble o el cliente en los filtros.
+ * Mostra as visitas de um imóvel ou de um cliente, da mais
+ * recente para a mais antiga, com seu resultado. Chega-se a partir da ficha
+ * de uma visita ou escolhendo o imóvel ou o cliente nos filtros.
  */
 export function VisitHistoryPage() {
   const { companyId } = useCurrentCompany();
@@ -84,9 +84,9 @@ export function VisitHistoryPage() {
     <RequireRole roles={['admin', 'assistant', 'broker']}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Historial de visitas</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Histórico de visitas</h1>
           <p className="text-slate-600">
-            Visitas de un inmueble o de un cliente, de la más reciente a la más antigua.
+            Visitas de um imóvel ou de um cliente, da mais recente para a mais antiga.
           </p>
         </div>
 
@@ -94,7 +94,7 @@ export function VisitHistoryPage() {
           <CardHeader title="Filtros" />
           <CardBody>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Inmueble">
+              <Field label="Imóvel">
                 <Select
                   value={propertyFilter}
                   onChange={(event) => {
@@ -102,7 +102,7 @@ export function VisitHistoryPage() {
                     applyParams({ property: event.target.value });
                   }}
                 >
-                  <option value="">Selecciona un inmueble…</option>
+                  <option value="">Selecione um imóvel…</option>
                   {properties.map((property) => (
                     <option key={property.id} value={property.id}>
                       {property.code} · {property.title}
@@ -118,7 +118,7 @@ export function VisitHistoryPage() {
                     applyParams({ client: event.target.value });
                   }}
                 >
-                  <option value="">Selecciona un cliente…</option>
+                  <option value="">Selecione um cliente…</option>
                   {clients.map((client) => (
                     <option key={client.id} value={client.id}>
                       {client.full_name}
@@ -129,7 +129,7 @@ export function VisitHistoryPage() {
             </div>
             {!propertyFilter && !clientFilter && (
               <Alert variant="info" className="mt-4">
-                Elige un inmueble o un cliente para ver su historial de visitas.
+                Escolha um imóvel ou um cliente para ver seu histórico de visitas.
               </Alert>
             )}
           </CardBody>
@@ -137,20 +137,20 @@ export function VisitHistoryPage() {
 
         {propertyFilter && (
           <Card>
-            <CardHeader title="Historial del inmueble" />
+            <CardHeader title="Histórico do imóvel" />
             <CardBody className="px-0 py-0">
               {propertyHistoryQuery.isLoading ? (
-                <p className="px-5 py-6 text-sm text-slate-500">Cargando…</p>
+                <p className="px-5 py-6 text-sm text-slate-500">Carregando…</p>
               ) : propertyHistoryQuery.isError ? (
                 <Alert variant="error" className="m-5">
-                  No se pudo cargar el historial del inmueble.
+                  Não foi possível carregar o histórico do imóvel.
                 </Alert>
               ) : (
                 <Table
-                  headers={['Fecha y hora', 'Cliente', 'Corredor', 'Estado', 'Resultado', 'Próxima acción']}
+                  headers={['Data e hora', 'Cliente', 'Corretor', 'Status', 'Resultado', 'Próxima ação']}
                   emptyMessage={
                     propertyHistory.length === 0
-                      ? 'Este inmueble no tiene visitas todavía.'
+                      ? 'Este imóvel ainda não tem visitas.'
                       : undefined
                   }
                 >
@@ -185,20 +185,20 @@ export function VisitHistoryPage() {
 
         {clientFilter && (
           <Card>
-            <CardHeader title="Historial del cliente" />
+            <CardHeader title="Histórico do cliente" />
             <CardBody className="px-0 py-0">
               {clientHistoryQuery.isLoading ? (
-                <p className="px-5 py-6 text-sm text-slate-500">Cargando…</p>
+                <p className="px-5 py-6 text-sm text-slate-500">Carregando…</p>
               ) : clientHistoryQuery.isError ? (
                 <Alert variant="error" className="m-5">
-                  No se pudo cargar el historial del cliente.
+                  Não foi possível carregar o histórico do cliente.
                 </Alert>
               ) : (
                 <Table
-                  headers={['Fecha y hora', 'Inmueble', 'Corredor', 'Estado', 'Resultado', 'Próxima acción']}
+                  headers={['Data e hora', 'Imóvel', 'Corretor', 'Status', 'Resultado', 'Próxima ação']}
                   emptyMessage={
                     clientHistory.length === 0
-                      ? 'Este cliente no tiene visitas todavía.'
+                      ? 'Este cliente ainda não tem visitas.'
                       : undefined
                   }
                 >

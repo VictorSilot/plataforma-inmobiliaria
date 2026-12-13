@@ -9,9 +9,9 @@ import {
 } from '../../../src/features/whatsapp/services/reminders';
 
 /**
- * Pruebas del motor de recordatorios (Etapa 14): los candidatos se
- * construyen solo desde datos reales y solo se crean recordatorios
- * para contactos con consentimiento de WhatsApp.
+ * Testes do motor de lembretes (Etapa 14): os candidatos são
+ * construídos somente a partir de dados reais e só são criados lembretes
+ * para contatos com consentimento de WhatsApp.
  */
 
 const mock = makeMockSupabase();
@@ -30,21 +30,21 @@ const NOW = new Date('2026-03-05T10:00:00.000Z');
 const CONTACTS = [
   {
     id: 'c-tenant',
-    full_name: 'João Inquilino de Prueba',
+    full_name: 'João Inquilino de Teste',
     whatsapp: '+55 67 99999-6666',
     consent_lgpd_at: '2026-12-01T10:00:00Z',
-    consent_lgpd_source: 'formulario (prueba)',
+    consent_lgpd_source: 'formulário (teste)',
   },
   {
     id: 'c-noconsent',
-    full_name: 'Cliente Sin Consentimiento',
+    full_name: 'Cliente Sem Consentimento',
     whatsapp: '+55 67 99999-4445',
     consent_lgpd_at: null,
     consent_lgpd_source: null,
   },
 ];
 
-const PROPERTIES = [{ id: 'p1', code: 'APT-9001', title: 'Apartamento de prueba en el centro' }];
+const PROPERTIES = [{ id: 'p1', code: 'APT-9001', title: 'Apartamento de teste no centro' }];
 
 const CONTRACTS = [
   { id: 'rc1', property_id: 'p1', tenant_id: 'c-tenant', end_date: '2026-03-20', monthly_value: 2000, status: 'active' },
@@ -83,7 +83,7 @@ const VISITS = [
 ];
 
 describe('buildReminderCandidates (puro)', () => {
-  it('crea candidatos de alquiler vencido, visita y contrato por vencer', () => {
+  it('cria candidatos de aluguel vencido, visita e contrato a vencer', () => {
     const candidates = buildReminderCandidates(
       { charges: CHARGES, contracts: CONTRACTS, visits: VISITS, contacts: CONTACTS, properties: PROPERTIES },
       NOW,
@@ -93,14 +93,14 @@ describe('buildReminderCandidates (puro)', () => {
     expect(kinds).toContain('visit');
     expect(kinds).toContain('contract_expiring');
     const rent = candidates.find((c) => c.relatedEntityId === 'ch-overdue');
-    expect(rent?.title).toContain('João Inquilino de Prueba');
+    expect(rent?.title).toContain('João Inquilino de Teste');
     expect(rent?.message).toContain('2026-03');
     const visit = candidates.find((c) => c.relatedEntityId === 'v1');
-    // La visita es el 06/03 a las 10:00; el recordatorio va 24 h antes.
+    // A visita é em 06/03 às 10:00; o lembrete vai 24 h antes.
     expect(visit?.remindAt).toBe('2026-03-05T10:00:00.000Z');
   });
 
-  it('no crea candidatos sin datos (nunca inventa recordatorios)', () => {
+  it('não cria candidatos sem dados (nunca inventa lembretes)', () => {
     const candidates = buildReminderCandidates(
       { charges: [], contracts: [], visits: [], contacts: [], properties: [] },
       NOW,
@@ -121,10 +121,10 @@ describe('generateDueReminders (Supabase simulado)', () => {
     mock.results.set('reminders', { default: { data: [], error: null } });
   });
 
-  it('crea recordatorios solo para contactos con consentimiento', async () => {
+  it('cria lembretes somente para contatos com consentimento', async () => {
     const result = await generateDueReminders('comp-1', NOW);
-    // Candidatos con consentimiento: cargo vencido rc1, visita v1,
-    // contrato rc1. Sin consentimiento: cargo ch-soon y contrato rc2.
+    // Candidatos com consentimento: cobrança vencida rc1, visita v1,
+    // contrato rc1. Sem consentimento: cobrança ch-soon e contrato rc2.
     expect(result.created).toBe(3);
     expect(result.skippedNoConsent).toBe(2);
     expect(result.skippedDuplicate).toBe(0);
@@ -137,7 +137,7 @@ describe('generateDueReminders (Supabase simulado)', () => {
     }
   });
 
-  it('no duplica un recordatorio pendiente que ya existe para la misma entidad', async () => {
+  it('não duplica um lembrete pendente que já existe para a mesma entidade', async () => {
     mock.results.set('reminders', {
       default: {
         data: [{ related_entity_type: 'rent_charge', related_entity_id: 'ch-overdue' }],
@@ -156,21 +156,21 @@ describe('listReminders / createReminder / setReminderStatus', () => {
     mock.results.clear();
   });
 
-  it('listReminders ordena por fecha de recordatorio', async () => {
+  it('listReminders ordena por data do lembrete', async () => {
     mock.results.set('reminders', { default: { data: [], error: null } });
     expect(await listReminders('comp-1')).toEqual([]);
     const order = mock.calls.find((call) => call.table === 'reminders' && call.method === 'order');
     expect(order?.args).toEqual(['remind_at', { ascending: true }]);
   });
 
-  it('createReminder exige título y fecha', async () => {
+  it('createReminder exige título e data', async () => {
     await expect(createReminder('comp-1', { title: '  ', remindAt: '2026-03-06T10:00:00Z' })).rejects.toThrow(
-      'obligatorio',
+      'obrigatório',
     );
-    await expect(createReminder('comp-1', { title: 'X', remindAt: '' })).rejects.toThrow('obligatoria');
+    await expect(createReminder('comp-1', { title: 'X', remindAt: '' })).rejects.toThrow('obrigatórias');
   });
 
-  it('setReminderStatus actualiza el estado', async () => {
+  it('setReminderStatus atualiza o estado', async () => {
     mock.results.set('reminders', { default: { data: null, error: null } });
     await setReminderStatus('comp-1', 'r1', 'done');
     const update = mock.calls.find((call) => call.table === 'reminders' && call.method === 'update');

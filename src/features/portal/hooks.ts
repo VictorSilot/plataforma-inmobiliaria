@@ -24,15 +24,15 @@ import {
 import { listInquiries, setInquiryStatus, type InquiryFilters } from './services/inquiries';
 
 /**
- * Hooks de datos del módulo de portal público (Etapa 13).
+ * Hooks de dados do módulo de portal público (Etapa 13).
  *
- * Los hooks públicos (usePublicListings, usePublicListing,
- * useCompanyPublicContact) no exigen sesión: usan el cliente anónimo.
- * Los de administración exigen companyId del usuario actual.
+ * Os hooks públicos (usePublicListings, usePublicListing,
+ * useCompanyPublicContact) não exigem sessão: usam o cliente anônimo.
+ * Os de administração exigem o companyId do usuário atual.
  */
 
 // ---------------------------------------------------------------------------
-// Portal público (sin sesión)
+// Portal público (sem sessão)
 // ---------------------------------------------------------------------------
 
 export function usePublicListings(filters: PortalFilters) {
@@ -82,7 +82,7 @@ export function useRequestPortalVisit() {
 }
 
 // ---------------------------------------------------------------------------
-// Administración (con sesión)
+// Administração (com sessão)
 // ---------------------------------------------------------------------------
 
 export function useListings(companyId: string | null) {
@@ -109,7 +109,7 @@ export function useListingStats(companyId: string | null, listingId: string | un
   });
 }
 
-/** Estadísticas de todos los anuncios de la empresa (panel de publicación). */
+/** Estatísticas de todos os anúncios da empresa (painel de publicação). */
 export function useAllListingStats(companyId: string | null) {
   return useQuery({
     queryKey: ['portal', 'stats', companyId],

@@ -1,21 +1,21 @@
 /**
- * Tipos del módulo de inmuebles y captaciones (Etapa 4).
+ * Tipos do módulo de imóveis e captações (Etapa 4).
  *
- * Los nombres y columnas coinciden con docs/modelo-de-datos.md §5 y con
- * db/migrations/001 (properties, property_media, captures) y 004
- * (property_history). Estos tipos son locales al módulo: src/types/database.ts
- * solo cubre las tablas de la Etapa 2 y se sustituirá por tipos generados
- * desde Supabase en una etapa posterior.
+ * Os nomes e colunas coincidem com docs/modelo-de-datos.md §5 e com
+ * db/migrations/001 (properties, property_media, captures) e 004
+ * (property_history). Estes tipos são locais do módulo: src/types/database.ts
+ * só cobre as tabelas da Etapa 2 e será substituído por tipos gerados
+ * a partir do Supabase em uma etapa posterior.
  *
- * NOTA — captaciones y corredores: la tabla `brokers` no existe todavía
- * (llega en la Etapa 5, migración 005) y `captures.broker_id` es un uuid
- * sin FK. Hasta entonces el "corredor captador" es un usuario de la
- * empresa con el rol `corredor` (ver services/brokers.ts): el formulario
- * de captación guarda el `profiles.id` de ese usuario en
- * `captures.broker_id`. Cuando la Etapa 5 cree `brokers`, habrá que
- * migrar esos valores a `brokers.id` (un broker es un usuario con CRECI;
- * ver modelo §11.1) y añadir la FK. No se inventa aquí ninguna tabla
- * `brokers` provisional.
+ * NOTA — captações e corretores: a tabela `brokers` ainda não existe
+ * (chega na Etapa 5, migração 005) e `captures.broker_id` é um uuid
+ * sem FK. Até então o "corretor captador" é um usuário da
+ * empresa com o perfil `corredor` (ver services/brokers.ts): o formulário
+ * de captação salva o `profiles.id` desse usuário em
+ * `captures.broker_id`. Quando a Etapa 5 criar `brokers`, será preciso
+ * migrar esses valores para `brokers.id` (um broker é um usuário com CRECI;
+ * ver modelo §11.1) e adicionar a FK. Não se inventa aqui nenhuma tabela
+ * `brokers` provisória.
  */
 
 export type PropertyType =
@@ -61,7 +61,7 @@ export type PropertyHistoryEventType =
 
 export type MediaType = 'photo' | 'video' | 'floor_plan' | 'document';
 
-/** Características variables del inmueble (properties.features, jsonb). */
+/** Características variáveis do imóvel (properties.features, jsonb). */
 export interface PropertyFeatures {
   piscina?: boolean;
   churrasqueira?: boolean;
@@ -75,7 +75,7 @@ export interface PropertyFeatures {
   varanda_gourmet?: boolean;
 }
 
-/** Condiciones de negociación libres (properties.negotiation_terms, jsonb). */
+/** Condições de negociação livres (properties.negotiation_terms, jsonb). */
 export interface NegotiationTerms {
   acepta_permuta?: boolean;
   acepta_financiacion?: boolean;
@@ -125,9 +125,9 @@ export interface PropertyMedia {
   company_id: string;
   property_id: string;
   media_type: MediaType;
-  /** Ruta en Supabase Storage. Si empieza por `pendiente/`, la subida a
-   * Storage no se completó (ver services/photos.ts): el metadato quedó
-   * guardado, pero el archivo debe volver a subirse. */
+  /** Caminho no Supabase Storage. Se começar com `pendiente/`, o upload ao
+   * Storage não foi concluído (ver services/photos.ts): o metadado ficou
+   * salvo, mas o arquivo deve ser enviado novamente. */
   storage_path: string;
   file_name: string | null;
   mime_type: string | null;
@@ -156,16 +156,16 @@ export interface Capture {
   id: string;
   company_id: string;
   property_id: string;
-  /** Hasta la Etapa 5: profiles.id del usuario con rol `corredor`.
-   * Desde la Etapa 5: brokers.id (ver nota al inicio del archivo). */
+  /** Até a Etapa 5: profiles.id do usuário com perfil `corredor`.
+   * A partir da Etapa 5: brokers.id (ver nota no início do arquivo). */
   broker_id: string;
   owner_id: string;
   capture_date: string;
   start_date: string | null;
   end_date: string | null;
   exclusivity: CaptureExclusivity;
-  /** % pactado por captación. Sin valor por defecto en el modelo: lo
-   * define la empresa por captación (no se inventa un porcentaje). */
+  /** % combinado por captação. Sem valor padrão no modelo: é
+   * definido pela empresa por captação (não se inventa uma porcentagem). */
   commission_percent: number | null;
   authorization_storage_path: string | null;
   terms: string | null;
@@ -174,7 +174,7 @@ export interface Capture {
   updated_at: string;
 }
 
-/** Captación con los datos resueltos para la lista (nombres, no solo ids). */
+/** Captação com os dados resolvidos para a lista (nomes, não só ids). */
 export interface CaptureWithDetails extends Capture {
   property_title: string | null;
   property_code: string | null;
@@ -182,7 +182,7 @@ export interface CaptureWithDetails extends Capture {
   broker_name: string | null;
 }
 
-/** Resumen mínimo de un contacto para los selectores de propietario. */
+/** Resumo mínimo de um contato para os seletores de proprietário. */
 export interface ContactSummary {
   id: string;
   full_name: string;
@@ -192,15 +192,15 @@ export interface ContactSummary {
   status: string;
 }
 
-/** Usuario de la empresa con el rol `corredor` (corredor captador
- * provisional hasta que exista la tabla `brokers` en la Etapa 5). */
+/** Usuário da empresa com o perfil `corredor` (corretor captador
+ * provisório até existir a tabela `brokers` na Etapa 5). */
 export interface BrokerUser {
   id: string;
   full_name: string;
   email: string;
 }
 
-/** Filtros de la búsqueda avanzada de inmuebles. */
+/** Filtros da busca avançada de imóveis. */
 export interface PropertyFilters {
   search?: string;
   type?: PropertyType;
@@ -216,31 +216,31 @@ export const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   house: 'Casa',
   apartment: 'Apartamento',
   land: 'Terreno',
-  commercial: 'Local comercial',
+  commercial: 'Imóvel comercial',
   rural: 'Rural',
-  studio: 'Estudio',
-  townhouse: 'Casa adosada',
-  other: 'Otro',
+  studio: 'Studio',
+  townhouse: 'Sobrado',
+  other: 'Outro',
 };
 
 export const PROPERTY_PURPOSE_LABELS: Record<PropertyPurpose, string> = {
-  sale: 'Venta',
-  rent: 'Alquiler',
-  sale_and_rent: 'Venta y alquiler',
-  administration: 'Administración',
-  appraisal: 'Tasación',
-  capture: 'Captación',
+  sale: 'Venda',
+  rent: 'Aluguel',
+  sale_and_rent: 'Venda e aluguel',
+  administration: 'Administração',
+  appraisal: 'Avaliação',
+  capture: 'Captação',
 };
 
 export const PROPERTY_STATUS_LABELS: Record<PropertyStatus, string> = {
-  available: 'Disponible',
+  available: 'Disponível',
   reserved: 'Reservado',
-  rented: 'Alquilado',
+  rented: 'Alugado',
   sold: 'Vendido',
-  under_negotiation: 'En negociación',
-  capture: 'En captación',
-  inactive: 'Inactivo',
-  archived: 'Archivado',
+  under_negotiation: 'Em negociação',
+  capture: 'Em captação',
+  inactive: 'Inativo',
+  archived: 'Arquivado',
 };
 
 export const PROPERTY_STATUS_BADGE: Record<
@@ -258,40 +258,40 @@ export const PROPERTY_STATUS_BADGE: Record<
 };
 
 export const PROPERTY_CONDITION_LABELS: Record<PropertyCondition, string> = {
-  new: 'Nuevo',
+  new: 'Novo',
   excellent: 'Excelente',
-  good: 'Bueno',
+  good: 'Bom',
   regular: 'Regular',
-  needs_renovation: 'Necesita reforma',
+  needs_renovation: 'Precisa de reforma',
 };
 
 export const CAPTURE_STATUS_LABELS: Record<CaptureStatus, string> = {
-  active: 'Activa',
+  active: 'Ativa',
   expired: 'Vencida',
   cancelled: 'Cancelada',
   converted: 'Convertida',
-  pending_signature: 'Pendiente de firma',
+  pending_signature: 'Pendente de assinatura',
 };
 
 export const CAPTURE_EXCLUSIVITY_LABELS: Record<CaptureExclusivity, string> = {
   exclusive: 'Exclusiva',
-  non_exclusive: 'No exclusiva',
+  non_exclusive: 'Não exclusiva',
 };
 
 export const PROPERTY_FEATURE_LABELS: Record<keyof PropertyFeatures, string> = {
   piscina: 'Piscina',
   churrasqueira: 'Churrasqueira',
   mobiliado: 'Mobiliado',
-  energia_solar: 'Energía solar',
-  ar_condicionado: 'Aire acondicionado',
-  garagem_coberta: 'Garaje cubierto',
-  portaria: 'Portería',
-  area_de_lazer: 'Área de ocio',
-  aceita_pets: 'Acepta mascotas',
+  energia_solar: 'Energia solar',
+  ar_condicionado: 'Ar-condicionado',
+  garagem_coberta: 'Garagem coberta',
+  portaria: 'Portaria',
+  area_de_lazer: 'Área de lazer',
+  aceita_pets: 'Aceita pets',
   varanda_gourmet: 'Varanda gourmet',
 };
 
-/** Prefijo del código automático del inmueble según su tipo (p. ej. APT-0001). */
+/** Prefixo do código automático do imóvel conforme seu tipo (ex.: APT-0001). */
 export const PROPERTY_CODE_PREFIXES: Record<PropertyType, string> = {
   house: 'CAS',
   apartment: 'APT',
@@ -303,14 +303,14 @@ export const PROPERTY_CODE_PREFIXES: Record<PropertyType, string> = {
   other: 'IMV',
 };
 
-/** Genera un código de inmueble (tipo + 4 dígitos). La unicidad por
- * empresa la garantiza la restricción UNIQUE (company_id, code). */
+/** Gera um código de imóvel (tipo + 4 dígitos). A unicidade por
+ * empresa é garantida pela restrição UNIQUE (company_id, code). */
 export function generatePropertyCode(type: PropertyType): string {
   const digits = String(Math.floor(1000 + Math.random() * 9000));
   return `${PROPERTY_CODE_PREFIXES[type]}-${digits}`;
 }
 
-/** Precio principal según la finalidad: venta → sale_price, resto → rent_price. */
+/** Preço principal conforme a finalidade: venda → sale_price, demais → rent_price. */
 export function mainPrice(property: Property): number | null {
   if (property.purpose === 'sale') return property.sale_price;
   if (property.purpose === 'rent' || property.purpose === 'administration') return property.rent_price;

@@ -9,14 +9,14 @@ import type {
 import { DILIGENCE_STATUS_LABELS, PROCEEDING_TYPE_LABELS } from '../types';
 
 /**
- * Servicio de andamientos y plazos procesales (Etapa 11, modelo §13.3)
- * e historial del expediente (andamientos + diligencias).
+ * Serviço de andamentos e prazos processuais (Etapa 11, modelo §13.3)
+ * e histórico do processo (andamentos + diligências).
  *
- * CALENDARIO PROCESAL: los plazos son andamientos con `deadline_at`.
- * Se listan ordenados por fecha de vencimiento (la más próxima
- * primero). Un plazo está VENCIDO cuando su fecha ya pasó y nadie lo
- * marcó como atendido (`deadline_resolved_at` es nulo). La etiqueta es
- * texto ("Vencido" / "Próximo" / "Atendido"), nunca solo color.
+ * CALENDÁRIO PROCESSUAL: os prazos são andamentos com `deadline_at`.
+ * São listagens ordenados por data de vencimento (a mais próxima
+ * primeiro). Um prazo está VENCIDO quando sua data já passou e ninguém o
+ * marcou como atendido (`deadline_resolved_at` é nulo). A rótulo é
+ * texto ("Vencido" / "Próximo" / "Atendido"), nunca apenas cor.
  */
 
 export interface AddCaseProceedingInput {
@@ -27,18 +27,18 @@ export interface AddCaseProceedingInput {
   document_storage_path?: string | null;
 }
 
-/** Un plazo del calendario: andamiento con fecha de vencimiento. */
+/** Um prazo do calendário: andamento com data de vencimento. */
 export interface CaseDeadline extends CaseProceeding {
-  /** true si la fecha ya pasó y el plazo no se marcó como atendido. */
+  /** true se a data já passou e o prazo não se marcou como atendido. */
   isOverdue: boolean;
-  /** Etiqueta de texto para la interfaz: "Vencido" | "Próximo" | "Atendido". */
+  /** Rótulo de texto para a interface: "Vencido" | "Próximo" | "Atendido". */
   deadlineLabel: string;
 }
 
 /**
- * ¿Está vencido este plazo? Regla pura (probada en
- * tests/features/pericias/deadlines.test.ts): vencido = fecha pasada
- * y sin marca de atendido. `now` se puede inyectar en pruebas.
+ * Está vencido este prazo? Regra pura (testada em
+ * tests/features/pericias/deadlines.test.ts): vencido = data passada
+ * e sem marca de atendido. `now` pode ser injetado em testes.
  */
 export function isDeadlineOverdue(
   proceeding: Pick<CaseProceeding, 'deadline_at' | 'deadline_resolved_at'>,
@@ -49,7 +49,7 @@ export function isDeadlineOverdue(
   return new Date(proceeding.deadline_at).getTime() < now.getTime();
 }
 
-/** Ordena plazos por fecha de vencimiento (la más próxima primero). */
+/** Ordena prazos por data de vencimento (a mais próxima primeiro). */
 export function sortDeadlinesByDueDate<T extends { deadline_at: string | null }>(
   deadlines: T[],
 ): T[] {
@@ -60,7 +60,7 @@ export function sortDeadlinesByDueDate<T extends { deadline_at: string | null }>
   });
 }
 
-/** Anota un andamiento con su estado de plazo (vencido / próximo / atendido). */
+/** Anota um andamento com seu status de prazo (vencido / próximo / atendido). */
 export function toCaseDeadline(
   proceeding: CaseProceeding,
   now: Date = new Date(),
@@ -74,7 +74,7 @@ export function toCaseDeadline(
   return { ...proceeding, isOverdue, deadlineLabel };
 }
 
-/** Andamientos del expediente, del más reciente al más antiguo. */
+/** Andamentos do processo, do mais recente ao mais antigo. */
 export async function listCaseProceedings(
   companyId: string,
   caseId: string,
@@ -91,8 +91,8 @@ export async function listCaseProceedings(
 }
 
 /**
- * Plazos de UN expediente, ordenados por fecha de vencimiento.
- * Solo andamientos con `deadline_at`; los vencidos quedan marcados.
+ * Prazos de UM processo, ordenados por data de vencimento.
+ * Apenas andamentos com `deadline_at`; os vencidos ficam marcados.
  */
 export async function listCaseDeadlines(
   companyId: string,
@@ -105,9 +105,9 @@ export async function listCaseDeadlines(
 }
 
 /**
- * Todos los plazos de la empresa (calendario procesal), ordenados por
- * fecha de vencimiento. Incluye el número de proceso para identificar
- * cada plazo sin abrir el expediente.
+ * Todos os prazos da empresa (calendário processual), ordenados por
+ * data de vencimento. Inclui o número de processo para identificar
+ * cada prazo sem abrir o processo.
  */
 export async function listAllDeadlines(
   companyId: string,
@@ -132,7 +132,7 @@ export async function listAllDeadlines(
     }));
 }
 
-/** Registra un andamiento en el expediente (con plazo y/o documento, si los hay). */
+/** Registra um andamento no processo (com prazo e/ou documento, se houver). */
 export async function addCaseProceeding(
   companyId: string,
   caseId: string,
@@ -140,7 +140,7 @@ export async function addCaseProceeding(
   userId: string | null,
 ): Promise<CaseProceeding> {
   if (input.type === 'deadline' && !input.deadline_at) {
-    throw new Error('Un plazo necesita su fecha de vencimiento.');
+    throw new Error('Um prazo precisa da sua data de vencimento.');
   }
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -161,7 +161,7 @@ export async function addCaseProceeding(
   return data as CaseProceeding;
 }
 
-/** Marca un plazo como atendido (se cumplió; deja de figurar como vencido). */
+/** Marca um prazo como atendido (se cumpriu; deixa de figurar como vencido). */
 export async function resolveDeadline(
   companyId: string,
   caseId: string,
@@ -185,12 +185,12 @@ export async function resolveDeadline(
 }
 
 /**
- * Historial del expediente: andamientos + diligencias en una sola
- * línea de tiempo cronológica (la más reciente primero). Registrar una
- * diligencia la deja visible aquí junto a los andamientos.
+ * Histórico do processo: andamentos + diligências em uma sozinha
+ * linha de tempo cronológica (a mais recente primeiro). Registrar uma
+ * diligência a deixa visível aqui junto aos andamentos.
  *
- * Función pura sobre las filas ya leídas: se prueba sin base de datos
- * en tests/features/pericias/diligences.test.ts.
+ * Função pura sobre as linhas já lidas: é testada sem banco de dados
+ * em tests/features/pericias/diligences.test.ts.
  */
 export function buildCaseHistory(
   proceedings: CaseProceeding[],
@@ -205,17 +205,17 @@ export function buildCaseHistory(
       description: p.description,
       statusLabel: p.deadline_at
         ? p.deadline_resolved_at
-          ? 'Plazo atendido'
+          ? 'Prazo atendido'
           : isDeadlineOverdue(p)
-            ? 'Plazo vencido'
-            : 'Plazo próximo'
+            ? 'Prazo vencido'
+            : 'Prazo próximo'
         : '',
     })),
     ...diligences.map((d) => ({
       kind: 'diligence' as const,
       id: d.id,
       occurredAt: d.done_at ?? d.scheduled_at ?? d.created_at,
-      title: `Diligencia: ${DILIGENCE_STATUS_LABELS[d.status].toLowerCase()}`,
+      title: `Diligência: ${DILIGENCE_STATUS_LABELS[d.status].toLowerCase()}`,
       description: d.description ?? '',
       statusLabel: DILIGENCE_STATUS_LABELS[d.status],
     })),

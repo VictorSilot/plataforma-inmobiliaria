@@ -19,12 +19,12 @@ describe('createRepairItem', () => {
     vi.clearAllMocks();
   });
 
-  it('calcula el total de la línea (cantidad × valor unitario)', async () => {
+  it('calcula o total da linha (quantidade × valor unitário)', async () => {
     const created = {
       id: 'item-1',
       company_id: COMPANY_ID,
       repair_project_id: 'repair-1',
-      description: 'Pintura de la cocina',
+      description: 'Pintura da cozinha',
       quantity: 2,
       unit_value: 400,
       total_value: 800,
@@ -36,7 +36,7 @@ describe('createRepairItem', () => {
     mock.results.set('repair_items', { single: { data: created, error: null } });
 
     const result = await createRepairItem(COMPANY_ID, 'repair-1', {
-      description: 'Pintura de la cocina',
+      description: 'Pintura da cozinha',
       quantity: 2,
       unit_value: 400,
       supplier_id: null,
@@ -48,14 +48,14 @@ describe('createRepairItem', () => {
     expect(payload.status).toBe('pending');
   });
 
-  it('sin valor unitario el total queda en null', async () => {
+  it('sem valor unitário o total fica em null', async () => {
     mock.results.set('repair_items', {
       single: {
         data: {
           id: 'item-2',
           company_id: COMPANY_ID,
           repair_project_id: 'repair-1',
-          description: 'Mano de obra',
+          description: 'Mão de obra',
           quantity: 1,
           unit_value: null,
           total_value: null,
@@ -69,7 +69,7 @@ describe('createRepairItem', () => {
     });
 
     const result = await createRepairItem(COMPANY_ID, 'repair-1', {
-      description: 'Mano de obra',
+      description: 'Mão de obra',
       quantity: 1,
       unit_value: null,
       supplier_id: null,
@@ -85,7 +85,7 @@ describe('createRepairQuote', () => {
     vi.clearAllMocks();
   });
 
-  it('crea el presupuesto pendiente y marca el proyecto como presupuestado', async () => {
+  it('cria o orçamento pendente e marca o projeto como orçado', async () => {
     const created: RepairQuote = {
       id: 'quote-1',
       company_id: COMPANY_ID,
@@ -119,7 +119,7 @@ describe('createRepairQuote', () => {
     expect((projectUpdates[0].args[0] as Record<string, unknown>).status).toBe('quoted');
   });
 
-  it('no cambia el estado de un presupuesto que ya no está pendiente', async () => {
+  it('não muda o estado de um orçamento que já não está pendente', async () => {
     mock.results.set('repair_quotes', {
       maybeSingle: {
         data: {
@@ -140,7 +140,7 @@ describe('createRepairQuote', () => {
       single: { data: null, error: null },
     });
     await expect(setRepairQuoteStatus(COMPANY_ID, 'quote-1', 'rejected')).rejects.toThrow(
-      'Solo se puede cambiar el estado de un presupuesto pendiente.',
+      'Só é possível alterar o estado de um orçamento pendente.',
     );
     expect(callsTo(mock, 'repair_quotes', 'update')).toHaveLength(0);
   });
@@ -153,7 +153,7 @@ describe('registerRepairPayment', () => {
     vi.clearAllMocks();
   });
 
-  it('registra el pago manual y actualiza el valor real del proyecto a la suma de pagos', async () => {
+  it('registra o pagamento manual e atualiza o valor real do projeto à soma de pagamentos', async () => {
     const created: RepairPayment = {
       id: 'payment-1',
       company_id: COMPANY_ID,

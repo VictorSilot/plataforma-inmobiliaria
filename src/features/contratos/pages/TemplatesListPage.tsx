@@ -21,9 +21,9 @@ export function TemplatesListPage() {
   const { data: templates, isLoading, isError, error } = useTemplates(companyId, filters);
   const archiveMutation = useArchiveTemplate(companyId ?? '');
 
-  if (companyLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía. Crea una empresa para gestionar tus plantillas de contrato.</Alert>;
+    return <Alert variant="warning">Você ainda não tem empresa. Crie uma empresa para gerenciar seus modelos de contrato.</Alert>;
   }
 
   const applySearch = (event: React.FormEvent) => {
@@ -41,21 +41,21 @@ export function TemplatesListPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Plantillas de contrato</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Modelos de contrato</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Modelos con marcadores {'{{campo}}'} que la plataforma rellena con datos reales. El
-            texto legal lo aporta Victor o su asesor jurídico.
+            Modelos com marcadores {'{{campo}}'} que a plataforma preenche com dados reais. O
+            texto legal é fornecido por Victor ou seu assessor jurídico.
           </p>
         </div>
         <Link to="/plantillas/nueva">
-          <Button>Nueva plantilla</Button>
+          <Button>Novo modelo</Button>
         </Link>
       </div>
 
-      <Alert variant="warning" title="Sin validez legal hasta que la revise un asesor">
-        Las plantillas solo estructuran el documento y rellenan datos. La plataforma nunca redacta
-        ni inventa cláusulas legales: antes de usar una plantilla con clientes, Victor o su asesor
-        jurídico deben revisar y aprobar su texto.
+      <Alert variant="warning" title="Sem validade legal até que um assessor o revise">
+        Os modelos apenas estruturam o documento e preenchem dados. A plataforma nunca redige
+        nem inventa cláusulas legais: antes de usar um modelo com clientes, Victor ou seu assessor
+        jurídico devem revisar e aprovar seu texto.
       </Alert>
 
       <Card>
@@ -65,8 +65,8 @@ export function TemplatesListPage() {
               <Input
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Buscar por nombre o contenido…"
-                aria-label="Buscar plantillas"
+                placeholder="Buscar por nome ou conteúdo…"
+                aria-label="Buscar modelos"
               />
             </div>
             <Button type="submit" variant="secondary">
@@ -80,7 +80,7 @@ export function TemplatesListPage() {
                 value={filters.status ?? ''}
                 onChange={(event) => setFilter('status', (event.target.value || '') as TemplateStatus | '')}
               >
-                <option value="">Todas</option>
+                <option value="">Todos</option>
                 {(Object.keys(TEMPLATE_STATUS_LABELS) as TemplateStatus[]).map((status) => (
                   <option key={status} value={status}>
                     {TEMPLATE_STATUS_LABELS[status]}
@@ -88,12 +88,12 @@ export function TemplatesListPage() {
                 ))}
               </Select>
             </Field>
-            <Field label="Categoría">
+            <Field label="Categoria">
               <Select
                 value={filters.category ?? ''}
                 onChange={(event) => setFilter('category', (event.target.value || '') as TemplateCategory | '')}
               >
-                <option value="">Todas</option>
+                <option value="">Todos</option>
                 {(Object.keys(TEMPLATE_CATEGORY_LABELS) as TemplateCategory[]).map((category) => (
                   <option key={category} value={category}>
                     {TEMPLATE_CATEGORY_LABELS[category]}
@@ -103,13 +103,13 @@ export function TemplatesListPage() {
             </Field>
           </div>
 
-          {isError && <Alert variant="error">{error instanceof Error ? error.message : 'No se pudieron cargar las plantillas.'}</Alert>}
+          {isError && <Alert variant="error">{error instanceof Error ? error.message : 'Não foi possível carregar os modelos.'}</Alert>}
           {isLoading ? (
-            <p className="text-sm text-slate-500">Cargando plantillas…</p>
+            <p className="text-sm text-slate-500">Carregando modelos…</p>
           ) : (
             <Table
-              headers={['Nombre', 'Categoría', 'Idioma', 'Versión', 'Estado', 'Acciones']}
-              emptyMessage={templates?.length ? undefined : 'Todavía no hay plantillas. Crea la primera con el botón de arriba.'}
+              headers={['Nome', 'Categoria', 'Idioma', 'Versão', 'Estado', 'Ações']}
+              emptyMessage={templates?.length ? undefined : 'Ainda não há modelos. Crie o primeiro com o botão acima.'}
             >
               {(templates ?? []).map((template) => (
                 <TableRow key={template.id}>
@@ -133,7 +133,7 @@ export function TemplatesListPage() {
                       </Link>
                       {template.status === 'active' && (
                         <Button variant="ghost" size="sm" onClick={() => setToArchive(template.id)}>
-                          Archivar
+                          Arquivar
                         </Button>
                       )}
                     </div>
@@ -147,12 +147,12 @@ export function TemplatesListPage() {
 
       <Modal
         open={toArchive !== null}
-        title="Archivar plantilla"
+        title="Arquivar modelo"
         onClose={() => setToArchive(null)}
       >
         <p className="text-sm text-slate-700">
-          ¿Archivar «{archiveTarget?.name}»? La plantilla dejará de ofrecerse para contratos
-          nuevos. Los contratos ya generados con ella no cambian.
+          Arquivar «{archiveTarget?.name}»? O modelo deixará de ser oferecido para contratos
+          novos. Os contratos já gerados com ele não mudam.
         </p>
         <div className="mt-4 flex justify-end gap-2">
           <Button variant="secondary" onClick={() => setToArchive(null)}>
@@ -166,7 +166,7 @@ export function TemplatesListPage() {
               archiveMutation.mutate(toArchive, { onSuccess: () => setToArchive(null) });
             }}
           >
-            Archivar plantilla
+            Arquivar modelo
           </Button>
         </div>
       </Modal>

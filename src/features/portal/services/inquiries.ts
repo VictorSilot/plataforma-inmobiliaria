@@ -3,15 +3,15 @@ import { errorMessage } from '@/lib/utils';
 import type { InquiryStatus, ListingInquiry } from '../types';
 
 /**
- * Servicio de leads del portal (Etapa 13): consultas recibidas desde
- * el portal público. Solo lo usa el equipo con sesión (políticas
- * `*_tenant_isolation` de la migración 013).
+ * Serviço de leads do portal (Etapa 13): consultas recebidas pelo
+ * portal público. Só a equipe com sessão o usa (políticas
+ * `*_tenant_isolation` da migração 013).
  *
- * El lead ya existe en el CRM: cada consulta tiene su contacto
- * (origin = 'portal') y su interacción en el historial (ver
- * services/publicPortal.ts). Aquí solo se gestiona el estado de la
- * consulta (nueva → contactado → cualificado/convertido/descartado).
- * Cambiar el estado no crea ni borra nada en el CRM.
+ * O lead já existe no CRM: cada consulta tem seu contato
+ * (origin = 'portal') e sua interação no histórico (ver
+ * services/publicPortal.ts). Aqui, apenas o status da
+ * consulta é gerenciado (nova → contatado → qualificado/convertido/descartado).
+ * Alterar o status não cria nem exclui nada no CRM.
  */
 
 export interface ListingInquiryWithListing extends ListingInquiry {
@@ -23,7 +23,7 @@ export interface InquiryFilters {
   status?: InquiryStatus | '';
 }
 
-/** Consultas del portal de la empresa, más recientes primero. */
+/** Consultas do portal da empresa, mais recentes primeiro. */
 export async function listInquiries(
   companyId: string,
   filters: InquiryFilters = {},
@@ -67,7 +67,7 @@ export async function listInquiries(
   });
 }
 
-/** Cambia el estado de una consulta (nueva, contactado, cualificado, descartado, convertido). */
+/** Altera o status de uma consulta (nova, contatado, qualificado, descartado, convertido). */
 export async function setInquiryStatus(
   companyId: string,
   inquiryId: string,

@@ -6,14 +6,14 @@ import {
 } from '../mockSupabase';
 
 /**
- * Mock del cliente de Supabase para los tests de formularios.
- * Sigue el patrón de tests/features/portal/mockClient.ts: constructor
- * encadenable (insert/select/update/eq/in/order/single/maybeSingle...)
- * que registra las llamadas en `calls` y resuelve con lo configurado
- * en `results` por tabla.
+ * Mock do cliente do Supabase para os testes de formulários.
+ * Segue o padrão de tests/features/portal/mockClient.ts: construtor
+ * encadeável (insert/select/update/eq/in/order/single/maybeSingle...)
+ * que registra as chamadas em `calls` e resolve com o configurado
+ * em `results` por tabela.
  *
- * Este archivo NO es una prueba (no termina en .test.ts) y Vitest no
- * lo ejecuta como tal.
+ * Este arquivo NÃO é um teste (não termina em .test.ts) e o Vitest não
+ * o executa como tal.
  */
 
 export type { CallRecord, TableResult };
@@ -32,10 +32,10 @@ export function createMockSupabase(): MockSupabase {
   return { client: { from: mockFrom }, calls, results, mockFrom };
 }
 
-/** El mock listo para `vi.mock('@/lib/supabase')` en cada test. */
+/** O mock pronto para `vi.mock('@/lib/supabase')` em cada teste. */
 export const mockSupabase = createMockSupabase();
 
-/** Busca las llamadas a un método de una tabla (p. ej. insert en form_submissions). */
+/** Busca as chamadas a um método de uma tabela (p. ex. insert em form_submissions). */
 export function callsTo(
   mock: MockSupabase,
   table: string,

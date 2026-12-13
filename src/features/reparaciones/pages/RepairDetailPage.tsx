@@ -68,12 +68,12 @@ const statusBadge: Record<
 };
 
 /**
- * Ficha de la reparación (Etapa 9): totales calculados desde los
- * registros reales, historial de aprobación, ítems, presupuestos con
- * comprobantes, pagos con comprobantes y reembolsos.
+ * Ficha da reparação (Etapa 9): totais calculados a partir dos
+ * registros reais, histórico de aprovação, itens, orçamentos com
+ * comprovantes, pagamentos com comprovantes e reembolsos.
  *
- * El estado "Reembolsada" es derivado: proyecto concluido + acuerdo
- * de reembolso completo. No existe como valor en la base.
+ * O estado "Reembolsada" é derivado: projeto concluído + acordo
+ * de reembolso completo. Não existe como valor na base.
  */
 export function RepairDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -138,8 +138,8 @@ export function RepairDetailPage() {
 
   const approvalForm = useForm<RepairApprovalFormValues>({
     resolver: zodResolver(repairApprovalSchema),
-    // `values` (no `defaultValues`): se prellena con el estimado cuando
-    // carga el proyecto y se resetea si cambia el proyecto.
+    // `values` (não `defaultValues`): se prellena com o estimado quando
+    // carga o projeto e se resetea se mudar o projeto.
     values: { approved_value: repair?.estimated_value ?? repair?.actual_value ?? 0 },
   });
 
@@ -245,7 +245,7 @@ export function RepairDetailPage() {
     try {
       const url = await getRepairDocumentSignedUrl(storagePath);
       if (url) window.open(url, '_blank', 'noopener,noreferrer');
-      else setDocumentError('No se pudo generar el enlace del documento.');
+      else setDocumentError('Não foi possível gerar o link do documento.');
     } catch (error) {
       setDocumentError(errorMessage(error));
     } finally {
@@ -253,14 +253,14 @@ export function RepairDetailPage() {
     }
   }
 
-  if (repairQuery.isLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (repairQuery.isLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
 
   return (
     <RequireRole roles={['admin', 'assistant', 'broker', 'financial']}>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">{repair?.title ?? 'Reparación'}</h1>
+            <h1 className="text-2xl font-bold text-slate-900">{repair?.title ?? 'Reparação'}</h1>
             <p className="text-slate-600">
               {repair ? `${repair.property_title} · ${repair.property_code}` : ''} ·{' '}
               {repair ? REPAIR_KIND_LABELS[repair.kind] : ''}
@@ -274,7 +274,7 @@ export function RepairDetailPage() {
         </div>
 
         {(repairQuery.isError || !repair) && (
-          <Alert variant="error">Reparación no encontrada o no pertenece a tu empresa.</Alert>
+          <Alert variant="error">Reparação não encontrada ou não pertence à sua empresa.</Alert>
         )}
         {actionError && <Alert variant="error">{actionError}</Alert>}
         {documentError && <Alert variant="error">{documentError}</Alert>}
@@ -283,31 +283,31 @@ export function RepairDetailPage() {
           <>
             <Card>
               <CardHeader
-                title="Totales"
-                subtitle="Calculados desde los registros reales del proyecto (ítems, pagos y acuerdos)."
+                title="Totais"
+                subtitle="Calculados a partir dos registros reais do projeto (itens, pagamentos e acordos)."
               />
               <CardBody>
                 <dl className="grid gap-4 sm:grid-cols-3">
                   <div>
-                    <dt className="text-sm text-slate-500">Inversión inicial</dt>
+                    <dt className="text-sm text-slate-500">Investimento inicial</dt>
                     <dd className="text-lg font-semibold text-slate-900">
                       {formatBRL(totals.initialInvestment)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-slate-500">Gastos adicionales</dt>
+                    <dt className="text-sm text-slate-500">Gastos adicionais</dt>
                     <dd className="text-lg font-semibold text-slate-900">
                       {formatBRL(totals.additionalExpenses)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-slate-500">Total invertido</dt>
+                    <dt className="text-sm text-slate-500">Total investido</dt>
                     <dd className="text-lg font-semibold text-slate-900">
                       {formatBRL(totals.totalInvested)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-slate-500">Total pagado</dt>
+                    <dt className="text-sm text-slate-500">Total pago</dt>
                     <dd className="text-lg font-semibold text-slate-900">
                       {formatBRL(totals.totalPaid)}
                     </dd>
@@ -319,32 +319,32 @@ export function RepairDetailPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-slate-500">Saldo pendiente</dt>
+                    <dt className="text-sm text-slate-500">Saldo pendente</dt>
                     <dd className="text-lg font-semibold text-slate-900">
                       {formatBRL(totals.pendingBalance)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-slate-500">Fecha prevista de recuperación</dt>
+                    <dt className="text-sm text-slate-500">Data prevista de recuperação</dt>
                     <dd className="text-lg font-semibold text-slate-900">
                       {totals.expectedRecoveryDate
                         ? formatDate(totals.expectedRecoveryDate)
-                        : 'Sin fecha prevista'}
+                        : 'Sem data prevista'}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-slate-500">Inmueble / alquiler</dt>
+                    <dt className="text-sm text-slate-500">Imóvel / locação</dt>
                     <dd className="text-sm text-slate-900">
                       {repair.property_address}
                       <span className="block text-xs text-slate-500">
-                        {repair.rental_label ?? 'Sin alquiler vinculado'}
+                        {repair.rental_label ?? 'Sem locação vinculada'}
                       </span>
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-slate-500">Propietario</dt>
+                    <dt className="text-sm text-slate-500">Proprietário</dt>
                     <dd className="text-sm text-slate-900">
-                      {repair.owner_name ?? 'Sin propietario vinculado'}
+                      {repair.owner_name ?? 'Sem proprietário vinculado'}
                     </dd>
                   </div>
                 </dl>
@@ -353,8 +353,8 @@ export function RepairDetailPage() {
 
             <Card>
               <CardHeader
-                title="Aprobación del gasto"
-                subtitle="Quién aprobó, cuándo y por cuánto queda registrado."
+                title="Aprovação do gasto"
+                subtitle="Quem aprovou, quando e por quanto fica registrado."
               />
               <CardBody>
                 {repair.status === 'planned' || repair.status === 'quoted' ? (
@@ -367,8 +367,8 @@ export function RepairDetailPage() {
                     >
                       <div className="w-64">
                         <Field
-                          label="Valor aprobado (R$)"
-                          hint="El reembolso nunca podrá superar este valor."
+                          label="Valor aprovado (R$)"
+                          hint="O reembolso nunca poderá ultrapassar este valor."
                           error={approvalForm.formState.errors.approved_value?.message}
                         >
                           <Input
@@ -381,32 +381,32 @@ export function RepairDetailPage() {
                         </Field>
                       </div>
                       <Button type="submit" loading={approveMutation.isPending}>
-                        Aprobar gasto
+                        Aprovar gasto
                       </Button>
                     </form>
                   ) : (
                     <Alert variant="info">
-                      Este gasto está pendiente de aprobación. Solo un administrador o el
-                      responsable financiero puede aprobarlo.
+                      Este gasto está pendente de aprovação. Só um administrador ou o
+                      responsável financeiro pode aprová-lo.
                     </Alert>
                   )
                 ) : repair.approved_by ? (
                   <div className="space-y-1 text-sm">
                     <p>
-                      <span className="font-medium text-slate-900">Aprobado por: </span>
-                      {approverQuery.data ?? 'Usuario'}
+                      <span className="font-medium text-slate-900">Aprovado por: </span>
+                      {approverQuery.data ?? 'Usuário'}
                     </p>
                     <p>
-                      <span className="font-medium text-slate-900">Fecha: </span>
+                      <span className="font-medium text-slate-900">Data: </span>
                       {repair.approved_at ? formatDateTime(repair.approved_at) : '—'}
                     </p>
                     <p>
-                      <span className="font-medium text-slate-900">Valor aprobado: </span>
+                      <span className="font-medium text-slate-900">Valor aprovado: </span>
                       {formatBRL(repair.approved_value)}
                     </p>
                   </div>
                 ) : (
-                  <p className="text-sm text-slate-500">Sin registro de aprobación.</p>
+                  <p className="text-sm text-slate-500">Sem registro de aprovação.</p>
                 )}
 
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -416,7 +416,7 @@ export function RepairDetailPage() {
                       onClick={() => statusMutation.mutate('in_progress')}
                       loading={statusMutation.isPending}
                     >
-                      Iniciar ejecución
+                      Iniciar execução
                     </Button>
                   )}
                   {repair.status === 'in_progress' && (
@@ -425,7 +425,7 @@ export function RepairDetailPage() {
                       onClick={() => statusMutation.mutate('done')}
                       loading={statusMutation.isPending}
                     >
-                      Marcar como concluida
+                      Marcar como concluída
                     </Button>
                   )}
                   {(repair.status === 'planned' ||
@@ -437,7 +437,7 @@ export function RepairDetailPage() {
                       onClick={() => statusMutation.mutate('cancelled')}
                       loading={statusMutation.isPending}
                     >
-                      Cancelar proyecto
+                      Cancelar projeto
                     </Button>
                   )}
                 </div>
@@ -446,13 +446,13 @@ export function RepairDetailPage() {
 
             <Card>
               <CardHeader
-                title="Ítems"
-                subtitle="Detalle del trabajo: qué se hace, cuánto y a qué valor."
+                title="Itens"
+                subtitle="Detalhe do trabalho: o que é feito, quanto e a que valor."
               />
               <CardBody>
                 <Table
-                  headers={['Descripción', 'Cantidad', 'Valor unitario', 'Total', 'Estado', '']}
-                  emptyMessage="Sin ítems todavía."
+                  headers={['Descrição', 'Quantidade', 'Valor unitário', 'Total', 'Estado', '']}
+                  emptyMessage="Sem itens ainda."
                 >
                   {items.map((item) => (
                     <TableRow key={item.id}>
@@ -482,7 +482,7 @@ export function RepairDetailPage() {
                               itemStatusMutation.mutate({ itemId: item.id, status: 'done' })
                             }
                           >
-                            Marcar concluido
+                            Marcar concluído
                           </button>
                         )}
                       </TableCell>
@@ -502,14 +502,14 @@ export function RepairDetailPage() {
 
             <Card>
               <CardHeader
-                title="Presupuestos y comprobantes"
-                subtitle="Presupuestos de proveedores con su documento (PDF o foto) en Storage."
+                title="Orçamentos e comprovantes"
+                subtitle="Orçamentos de fornecedores com seu documento (PDF ou foto) em Storage."
               />
               <CardBody>
                 {documentError && <Alert variant="error">{documentError}</Alert>}
                 <Table
-                  headers={['Valor', 'Válido hasta', 'Documento', 'Estado', '']}
-                  emptyMessage="Sin presupuestos todavía."
+                  headers={['Valor', 'Válido até', 'Documento', 'Estado', '']}
+                  emptyMessage="Sem orçamentos ainda."
                 >
                   {quotes.map((quote) => (
                     <TableRow key={quote.id}>
@@ -519,9 +519,9 @@ export function RepairDetailPage() {
                       </TableCell>
                       <TableCell>
                         {!quote.document_storage_path ? (
-                          'Sin documento'
+                          'Sem documento'
                         ) : isPendingDocument(quote.document_storage_path) ? (
-                          <Badge variant="warning">Documento pendiente de subir</Badge>
+                          <Badge variant="warning">Documento pendente de envio</Badge>
                         ) : (
                           <button
                             type="button"
@@ -530,7 +530,7 @@ export function RepairDetailPage() {
                             onClick={() => void openDocument(quote.document_storage_path)}
                           >
                             {openingDocument === quote.document_storage_path
-                              ? 'Abriendo…'
+                              ? 'Abrindo…'
                               : 'Ver documento'}
                           </button>
                         )}
@@ -561,7 +561,7 @@ export function RepairDetailPage() {
                                 })
                               }
                             >
-                              Aprobar
+                              Aprovar
                             </button>
                             <button
                               type="button"
@@ -573,7 +573,7 @@ export function RepairDetailPage() {
                                 })
                               }
                             >
-                              Rechazar
+                              Rejeitar
                             </button>
                           </span>
                         )}
@@ -594,13 +594,13 @@ export function RepairDetailPage() {
 
             <Card>
               <CardHeader
-                title="Pagos registrados"
-                subtitle="Registro manual de pagos ya realizados (la plataforma no ejecuta pagos)."
+                title="Pagamentos registrados"
+                subtitle="Registro manual de pagamentos já realizados (a plataforma não executa pagamentos)."
               />
               <CardBody>
                 <Table
-                  headers={['Fecha', 'Valor', 'Método', 'Comprobante']}
-                  emptyMessage="Sin pagos registrados todavía."
+                  headers={['Data', 'Valor', 'Método', 'Comprovante']}
+                  emptyMessage="Sem pagamentos registrados ainda."
                 >
                   {payments.map((payment) => (
                     <TableRow key={payment.id}>
@@ -613,9 +613,9 @@ export function RepairDetailPage() {
                       </TableCell>
                       <TableCell>
                         {!payment.receipt_storage_path ? (
-                          'Sin comprobante'
+                          'Sem comprovante'
                         ) : isPendingDocument(payment.receipt_storage_path) ? (
-                          <Badge variant="warning">Comprobante pendiente de subir</Badge>
+                          <Badge variant="warning">Comprovante pendente de envio</Badge>
                         ) : (
                           <button
                             type="button"
@@ -624,8 +624,8 @@ export function RepairDetailPage() {
                             onClick={() => void openDocument(payment.receipt_storage_path)}
                           >
                             {openingDocument === payment.receipt_storage_path
-                              ? 'Abriendo…'
-                              : 'Ver comprobante'}
+                              ? 'Abrindo…'
+                              : 'Ver comprovante'}
                           </button>
                         )}
                       </TableCell>
@@ -645,24 +645,24 @@ export function RepairDetailPage() {
             <Card>
               <CardHeader
                 title="Reembolsos"
-                subtitle="Acuerdos de reembolso al inquilino o al propietario. Nunca se reembolsa más que el gasto aprobado."
+                subtitle="Acordos de reembolso ao locatário ou ao proprietário. Nunca se reembolsa mais que o gasto aprovado."
               />
               <CardBody>
                 <Table
                   headers={[
-                    'Destinatario',
-                    'Invertido',
+                    'Destinatário',
+                    'Investido',
                     'Reembolsado',
                     'Saldo',
-                    'Recuperación prevista',
+                    'Recuperação prevista',
                     'Estado',
                     '',
                   ]}
-                  emptyMessage="Sin acuerdos de reembolso todavía."
+                  emptyMessage="Sem acordos de reembolso ainda."
                 >
                   {agreements.map((agreement) => (
                     <TableRow key={agreement.id}>
-                      <TableCell>{agreement.recipient_name ?? 'Sin destinatario'}</TableCell>
+                      <TableCell>{agreement.recipient_name ?? 'Sem destinatário'}</TableCell>
                       <TableCell>{formatBRL(agreement.invested_value)}</TableCell>
                       <TableCell>{formatBRL(agreement.reimbursed_value)}</TableCell>
                       <TableCell>{formatBRL(agreement.balance_value)}</TableCell>
@@ -717,7 +717,7 @@ export function RepairDetailPage() {
         )}
 
         <Link to="/reparaciones" className="text-sm text-emerald-700 hover:underline">
-          ← Volver a reparaciones
+          ← Voltar às reparações
         </Link>
       </div>
     </RequireRole>

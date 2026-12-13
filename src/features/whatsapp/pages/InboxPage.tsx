@@ -16,9 +16,9 @@ export function InboxPage() {
   const { data: status } = useWhatsAppStatus();
   const dispatch = useDispatchMessage(companyId as string);
 
-  if (companyLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía. Crea una empresa para gestionar WhatsApp.</Alert>;
+    return <Alert variant="warning">Você ainda não tem empresa. Crie uma empresa para gerenciar o WhatsApp.</Alert>;
   }
 
   const canDispatch = (message: Message) => message.direction === 'outbound' && message.status === 'queued';
@@ -26,36 +26,36 @@ export function InboxPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Bandeja de WhatsApp</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Caixa de entrada do WhatsApp</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Mensajes entrantes y salientes de la empresa, con su estado real. Ningún mensaje se envía sin
-          consentimiento registrado del contacto.
+          Mensagens recebidas e enviadas da empresa, com seu estado real. Nenhuma mensagem é enviada sem
+          consentimento registrado do contato.
         </p>
       </div>
 
       {status && !status.configured ? (
-        <Alert variant="warning" title="Modo simulación">
-          WhatsApp Business no está configurado: no hay cuenta de Meta verificada ni credenciales (decisión
-          pendiente de Victor). Los mensajes salientes se guardan en la cola con el estado{' '}
-          <strong>SIMULADO</strong> y <strong>nunca se envían</strong> a ningún número. Cuando se configure la
-          cuenta, los mensajes en cola podrán enviarse de verdad.
+        <Alert variant="warning" title="Modo simulação">
+          O WhatsApp Business não está configurado: não há conta da Meta verificada nem credenciais (decisão
+          pendente de Victor). As mensagens de saída são salvas na fila com o estado{' '}
+          <strong>SIMULADO</strong> e <strong>nunca são enviadas</strong> para nenhum número. Quando a conta for
+          configurada, as mensagens na fila poderão ser enviadas de verdade.
         </Alert>
       ) : (
         <Alert variant="success" title="WhatsApp configurado">
-          La cuenta de WhatsApp Business está configurada (número {status?.phoneNumberId}). Los mensajes en cola
-          pueden enviarse con el botón «Enviar ahora».
+          A conta do WhatsApp Business está configurada (número {status?.phoneNumberId}). As mensagens na fila
+          podem ser enviadas com o botão «Enviar agora».
         </Alert>
       )}
 
       <Card>
         <CardBody>
-          {isLoading && <p className="text-sm text-slate-500">Cargando mensajes…</p>}
-          {isError && <Alert variant="error">No se pudieron cargar los mensajes: {error.message}</Alert>}
+          {isLoading && <p className="text-sm text-slate-500">Carregando mensagens…</p>}
+          {isError && <Alert variant="error">Não foi possível carregar as mensagens: {error.message}</Alert>}
           {!isLoading && !isError && (!messages || messages.length === 0) && (
-            <p className="text-sm text-slate-500">Todavía no hay mensajes registrados.</p>
+            <p className="text-sm text-slate-500">Ainda não há mensagens registradas.</p>
           )}
           {messages && messages.length > 0 && (
-            <Table headers={['Fecha', 'Dirección', 'Canal', 'Estado', 'Mensaje', 'Acción']}>
+            <Table headers={['Data', 'Direção', 'Canal', 'Estado', 'Mensagem', 'Ação']}>
               {messages.map((message) => {
                 const reason =
                   typeof message.metadata?.reason === 'string' ? message.metadata.reason : null;
@@ -69,7 +69,7 @@ export function InboxPage() {
                       {MESSAGE_STATUS_LABELS[message.status]}
                     </Badge>
                     {message.status === 'simulated' && (
-                      <span className="mt-1 block text-xs text-amber-800">No enviado — simulación</span>
+                      <span className="mt-1 block text-xs text-amber-800">Não enviada — simulação</span>
                     )}
                   </TableCell>
                   <TableCell>
@@ -85,7 +85,7 @@ export function InboxPage() {
                         loading={dispatch.isPending}
                         onClick={() => dispatch.mutate(message)}
                       >
-                        Enviar ahora
+                        Enviar agora
                       </Button>
                     )}
                   </TableCell>
@@ -96,16 +96,16 @@ export function InboxPage() {
           )}
           {dispatch.isError && (
             <Alert variant="error" className="mt-4">
-              No se pudo enviar el mensaje: {dispatch.error.message}
+              Não foi possível enviar a mensagem: {dispatch.error.message}
             </Alert>
           )}
         </CardBody>
       </Card>
 
       <Alert variant="info">
-        La recepción de mensajes de WhatsApp por webhook todavía no está desplegada: hace falta la Edge Function
-        `whatsapp-webhook` y la verificación de Meta (ver Etapa 15). Los mensajes entrantes que aparecen aquí
-        fueron registrados a mano o desde el seed de pruebas.
+        O recebimento de mensagens do WhatsApp por webhook ainda não foi implantado: é preciso a Edge Function
+        `whatsapp-webhook` e a verificação da Meta (ver Etapa 15). As mensagens de entrada que aparecem aqui
+        foram registradas manualmente ou a partir do seed de testes.
       </Alert>
     </div>
   );

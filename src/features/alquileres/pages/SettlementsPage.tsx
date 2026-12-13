@@ -23,22 +23,22 @@ import { commissionSchema, type CommissionFormValues } from '../validation';
 import { z } from 'zod';
 
 /**
- * Liquidación mensual (Etapa 7): por propietario y por corredor.
+ * Repasse mensal (Etapa 7): por proprietário e por corretor.
  *
- * Por propietario: lo pagado por el inquilino en el mes, menos la
- * comisión de administración del contrato, menos los gastos
- * autorizados = neto a transferir. Se distingue dinero recibido
- * (pagado por el inquilino), dinero retenido (comisión) y dinero
- * transferido (neto, con fecha y estado de transferencia).
+ * Por proprietário: o pago pelo locatário no mês, menos a
+ * comissão de administração do contrato, menos as despesas
+ * autorizadas = líquido a transferir. Distingue-se dinheiro recebido
+ * (pago pelo locatário), dinheiro retido (comissão) e dinheiro
+ * transferido (líquido, com data e estado de transferência).
  *
- * Por corredor: comisiones del mes según las reglas configuradas, con
- * su estado (pendiente / aprobada / pagada / cancelada).
+ * Por corretor: comissões do mês segundo as regras configuradas, com
+ * seu estado (pendente / aprovada / paga / cancelada).
  */
 
 const settlementFormSchema = z.object({
-  rental_contract_id: z.string().uuid('Selecciona el alquiler.'),
-  reference_month: z.string().regex(/^\d{4}-\d{2}$/, 'El mes debe tener formato AAAA-MM.'),
-  expenses_value: z.number().min(0, 'Los gastos no pueden ser negativos.'),
+  rental_contract_id: z.string().uuid('Selecione a locação.'),
+  reference_month: z.string().regex(/^\d{4}-\d{2}$/, 'O mês deve ter o formato AAAA-MM.'),
+  expenses_value: z.number().min(0, 'As despesas não podem ser negativas.'),
 });
 
 type SettlementFormInput = z.infer<typeof settlementFormSchema>;
@@ -177,11 +177,11 @@ export function SettlementsPage() {
         expensesValue: values.expenses_value,
       });
       setSettlementOk(
-        `Liquidación creada: neto a transferir ${formatBRL(settlementPreview.netValue)}.`,
+        `Repasse criado: líquido a transferir ${formatBRL(settlementPreview.netValue)}.`,
       );
       void queryClient.invalidateQueries({ queryKey: ['company', companyId, 'settlements', referenceMonth] });
     } catch (error) {
-      setSettlementError(error instanceof Error ? error.message : 'No se pudo crear la liquidación.');
+      setSettlementError(error instanceof Error ? error.message : 'Não foi possível criar o repasse.');
     }
   }
 
@@ -191,10 +191,10 @@ export function SettlementsPage() {
     setCommissionOk(null);
     try {
       const commission = await createCommission(companyId, values);
-      setCommissionOk(`Comisión registrada: ${formatBRL(commission.value)}.`);
+      setCommissionOk(`Comissão registrada: ${formatBRL(commission.value)}.`);
       void queryClient.invalidateQueries({ queryKey: ['company', companyId, 'commissions', referenceMonth] });
     } catch (error) {
-      setCommissionError(error instanceof Error ? error.message : 'No se pudo registrar la comisión.');
+      setCommissionError(error instanceof Error ? error.message : 'Não foi possível registrar a comissão.');
     }
   }
 
@@ -202,17 +202,17 @@ export function SettlementsPage() {
     <RequireRole roles={['admin', 'assistant', 'financial']}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Liquidación mensual</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Repasse mensal</h1>
           <p className="text-slate-600">
-            {company?.trade_name ?? company?.legal_name ?? ''} · Por propietario y por corredor.
+            {company?.trade_name ?? company?.legal_name ?? ''} · Por proprietário e por corretor.
           </p>
         </div>
 
         <Card>
-          <CardHeader title="Mes de liquidación" subtitle="Las liquidaciones y comisiones se agrupan por mes de referencia." />
+          <CardHeader title="Mês de repasse" subtitle="Os repasses e comissões são agrupados por mês de referência." />
           <CardBody>
             <div className="max-w-xs">
-              <Field label="Mes (AAAA-MM)">
+              <Field label="Mês (AAAA-MM)">
                 <Input
                   value={referenceMonth}
                   onChange={(event) => {
@@ -228,32 +228,32 @@ export function SettlementsPage() {
 
         <Card>
           <CardHeader
-            title="Por propietario"
-            subtitle="Dinero recibido (inquilino) − dinero retenido (comisión) − gastos autorizados = dinero a transferir (neto)."
+            title="Por proprietário"
+            subtitle="Dinheiro recebido (locatário) − dinheiro retido (comissão) − despesas autorizadas = dinheiro a transferir (líquido)."
           />
           <CardBody>
             <dl className="mb-4 flex flex-wrap gap-6 text-sm">
               <div>
-                <dt className="text-slate-500">Recibido de inquilinos</dt>
+                <dt className="text-slate-500">Recebido de locatários</dt>
                 <dd className="font-medium text-slate-900">{formatBRL(settlementTotals.paid)}</dd>
               </div>
               <div>
-                <dt className="text-slate-500">Retenido (comisiones)</dt>
+                <dt className="text-slate-500">Retido (comissões)</dt>
                 <dd className="font-medium text-slate-900">{formatBRL(settlementTotals.commission)}</dd>
               </div>
               <div>
-                <dt className="text-slate-500">Gastos descontados</dt>
+                <dt className="text-slate-500">Despesas descontadas</dt>
                 <dd className="font-medium text-slate-900">{formatBRL(settlementTotals.expenses)}</dd>
               </div>
               <div>
-                <dt className="text-slate-500">Neto a transferir</dt>
+                <dt className="text-slate-500">Líquido a transferir</dt>
                 <dd className="font-medium text-emerald-700">{formatBRL(settlementTotals.net)}</dd>
               </div>
             </dl>
 
             <Table
-              headers={['Propietario', 'Inmueble', 'Recibido', 'Comisión', 'Gastos', 'Neto', 'Transferencia', 'Estado', '']}
-              emptyMessage={settlementsQuery.isLoading ? 'Cargando…' : 'No hay liquidaciones en este mes.'}
+              headers={['Proprietário', 'Imóvel', 'Recebido', 'Comissão', 'Despesas', 'Líquido', 'Transferência', 'Estado', '']}
+              emptyMessage={settlementsQuery.isLoading ? 'Carregando…' : 'Não há repasses neste mês.'}
             >
               {settlements.map((settlement) => (
                 <TableRow key={settlement.id}>
@@ -266,7 +266,7 @@ export function SettlementsPage() {
                   <TableCell>
                     {settlement.transfer_date
                       ? settlement.transfer_date
-                      : 'Sin fecha de transferencia'}
+                      : 'Sem data de transferência'}
                   </TableCell>
                   <TableCell>
                     <Badge variant={settlement.status === 'paid' ? 'success' : 'info'}>
@@ -278,7 +278,7 @@ export function SettlementsPage() {
                       <span className="flex items-center gap-1">
                         <Input
                           type="date"
-                          aria-label="Fecha de transferencia"
+                          aria-label="Data de transferência"
                           className="w-36"
                           value={transferDateById[settlement.id] ?? ''}
                           onChange={(event) =>
@@ -295,7 +295,7 @@ export function SettlementsPage() {
                             })
                           }
                         >
-                          Marcar pagada
+                          Marcar como pago
                         </Button>
                       </span>
                     )}
@@ -305,13 +305,13 @@ export function SettlementsPage() {
             </Table>
 
             <form onSubmit={settlementForm.handleSubmit(onCreateSettlement)} className="mt-6 space-y-3 border-t border-slate-200 pt-4">
-              <h3 className="font-semibold text-slate-900">Crear liquidación del mes</h3>
+              <h3 className="font-semibold text-slate-900">Criar repasse do mês</h3>
               {settlementError && <Alert variant="error">{settlementError}</Alert>}
               {settlementOk && <Alert variant="success">{settlementOk}</Alert>}
               <div className="grid gap-3 sm:grid-cols-3">
-                <Field label="Alquiler" error={settlementForm.formState.errors.rental_contract_id?.message}>
+                <Field label="Locação" error={settlementForm.formState.errors.rental_contract_id?.message}>
                   <Select {...settlementForm.register('rental_contract_id')}>
-                    <option value="">Selecciona…</option>
+                    <option value="">Selecione…</option>
                     {rentals.map((rental) => (
                       <option key={rental.id} value={rental.id}>
                         {rental.property_title} — {rental.tenant_name}
@@ -319,7 +319,7 @@ export function SettlementsPage() {
                     ))}
                   </Select>
                 </Field>
-                <Field label="Gastos autorizados (R$)" error={settlementForm.formState.errors.expenses_value?.message}>
+                <Field label="Despesas autorizadas (R$)" error={settlementForm.formState.errors.expenses_value?.message}>
                   <Input
                     type="number"
                     step="0.01"
@@ -329,20 +329,20 @@ export function SettlementsPage() {
                 </Field>
                 <div className="flex items-end">
                   <Button type="submit" loading={settlementForm.formState.isSubmitting} disabled={!settlementPreview}>
-                    Crear liquidación
+                    Criar repasse
                   </Button>
                 </div>
               </div>
               {settlementPreview && selectedRental && (
                 <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
                   <p>
-                    Pagado por el inquilino en {referenceMonth}:{' '}
-                    <strong>{formatBRL(settlementPreview.tenantPaidValue)}</strong> · Comisión (
+                    Pago pelo locatário em {referenceMonth}:{' '}
+                    <strong>{formatBRL(settlementPreview.tenantPaidValue)}</strong> · Comissão (
                     {selectedRental.admin_commission_percent !== null
                       ? `${selectedRental.admin_commission_percent} %`
-                      : 'sin comisión configurada'}
-                    ): <strong>{formatBRL(settlementPreview.commissionValue)}</strong> · Gastos:{' '}
-                    <strong>{formatBRL(settlementPreview.expensesValue)}</strong> · Neto a transferir:{' '}
+                      : 'sem comissão configurada'}
+                    ): <strong>{formatBRL(settlementPreview.commissionValue)}</strong> · Despesas:{' '}
+                    <strong>{formatBRL(settlementPreview.expensesValue)}</strong> · Líquido a transferir:{' '}
                     <strong>{formatBRL(settlementPreview.netValue)}</strong>
                   </p>
                 </div>
@@ -352,26 +352,26 @@ export function SettlementsPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Por corredor" subtitle="Comisiones del mes según las reglas configuradas por la empresa." />
+          <CardHeader title="Por corretor" subtitle="Comissões do mês segundo as regras configuradas pela empresa." />
           <CardBody>
             <dl className="mb-4 flex flex-wrap gap-6 text-sm">
               <div>
-                <dt className="text-slate-500">Total comisiones</dt>
+                <dt className="text-slate-500">Total de comissões</dt>
                 <dd className="font-medium text-slate-900">{formatBRL(commissionTotals.total)}</dd>
               </div>
               <div>
-                <dt className="text-slate-500">Pendientes</dt>
+                <dt className="text-slate-500">Pendentes</dt>
                 <dd className="font-medium text-amber-700">{formatBRL(commissionTotals.pending)}</dd>
               </div>
               <div>
-                <dt className="text-slate-500">Pagadas</dt>
+                <dt className="text-slate-500">Pagas</dt>
                 <dd className="font-medium text-emerald-700">{formatBRL(commissionTotals.paid)}</dd>
               </div>
             </dl>
 
             <Table
-              headers={['Corredor', 'Regla', 'Origen', 'Base', '%', 'Comisión', 'Estado', '']}
-              emptyMessage={commissionsQuery.isLoading ? 'Cargando…' : 'No hay comisiones en este mes.'}
+              headers={['Corretor', 'Regra', 'Origem', 'Base', '%', 'Comissão', 'Estado', '']}
+              emptyMessage={commissionsQuery.isLoading ? 'Carregando…' : 'Não há comissões neste mês.'}
             >
               {commissions.map((commission) => (
                 <TableRow key={commission.id}>
@@ -404,7 +404,7 @@ export function SettlementsPage() {
                           size="sm"
                           onClick={() => commissionStatusMutation.mutate({ id: commission.id, status: 'paid' })}
                         >
-                          Marcar pagada
+                          Marcar como paga
                         </Button>
                       )}
                     </span>
@@ -414,22 +414,22 @@ export function SettlementsPage() {
             </Table>
 
             <form onSubmit={commissionForm.handleSubmit(onCreateCommission)} className="mt-6 space-y-3 border-t border-slate-200 pt-4">
-              <h3 className="font-semibold text-slate-900">Registrar comisión</h3>
+              <h3 className="font-semibold text-slate-900">Registrar comissão</h3>
               {commissionError && <Alert variant="error">{commissionError}</Alert>}
               {commissionOk && <Alert variant="success">{commissionOk}</Alert>}
               {rules.length === 0 && (
                 <Alert variant="warning">
-                  No hay reglas de comisión activas. Crea una regla en{' '}
+                  Não há regras de comissão ativas. Crie uma regra em{' '}
                   <a href="/alquileres/reglas-comision" className="font-medium text-emerald-700 hover:underline">
-                    Reglas de comisión
+                    Regras de comissão
                   </a>{' '}
-                  antes de registrar comisiones.
+                  antes de registrar comissões.
                 </Alert>
               )}
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Field label="Corredor" error={commissionForm.formState.errors.broker_id?.message}>
+                <Field label="Corretor" error={commissionForm.formState.errors.broker_id?.message}>
                   <Select {...commissionForm.register('broker_id')}>
-                    <option value="">Selecciona…</option>
+                    <option value="">Selecione…</option>
                     {brokers.map((broker) => (
                       <option key={broker.id} value={broker.id}>
                         {broker.full_name} · CRECI {broker.creci}/{broker.creci_state}
@@ -437,9 +437,9 @@ export function SettlementsPage() {
                     ))}
                   </Select>
                 </Field>
-                <Field label="Regla de comisión" error={commissionForm.formState.errors.commission_rule_id?.message}>
+                <Field label="Regra de comissão" error={commissionForm.formState.errors.commission_rule_id?.message}>
                   <Select {...commissionForm.register('commission_rule_id')}>
-                    <option value="">Selecciona…</option>
+                    <option value="">Selecione…</option>
                     {rules.map((rule) => (
                       <option key={rule.id} value={rule.id}>
                         {rule.name} ({rule.percent} %)
@@ -447,9 +447,9 @@ export function SettlementsPage() {
                     ))}
                   </Select>
                 </Field>
-                <Field label="Alquiler de origen" error={commissionForm.formState.errors.source_id?.message}>
+                <Field label="Locação de origem" error={commissionForm.formState.errors.source_id?.message}>
                   <Select {...commissionForm.register('source_id')}>
-                    <option value="">Selecciona…</option>
+                    <option value="">Selecione…</option>
                     {rentals.map((rental) => (
                       <option key={rental.id} value={rental.id}>
                         {rental.property_title} — {rental.tenant_name}
@@ -468,12 +468,12 @@ export function SettlementsPage() {
               </div>
               {commissionPreview !== null && selectedRule && (
                 <p className="text-sm text-slate-700">
-                  Comisión calculada con la regla «{selectedRule.name}» ({selectedRule.percent} %):{' '}
+                  Comissão calculada com a regra «{selectedRule.name}» ({selectedRule.percent} %):{' '}
                   <strong>{formatBRL(commissionPreview)}</strong>
                 </p>
               )}
               <Button type="submit" loading={commissionForm.formState.isSubmitting} disabled={rules.length === 0}>
-                Registrar comisión
+                Registrar comissão
               </Button>
             </form>
           </CardBody>
@@ -483,4 +483,4 @@ export function SettlementsPage() {
   );
 }
 
-// Fin de la página de liquidación mensual.
+// Fim da página de repasse mensal.

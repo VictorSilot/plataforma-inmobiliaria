@@ -1,22 +1,22 @@
 /**
- * Registro de uso del asistente en `audit_log` (Etapa 14).
+ * Registro de uso do assistente em `audit_log` (Etapa 14).
  *
- * El modelo de datos NO define una tabla de uso de IA (§19, 55 tablas),
- * así que cada interacción relevante del asistente se registra en la
- * tabla existente `audit_log` (migración 001, §18.1) con:
+ * O modelo de dados NÃO define uma tabela de uso de IA (§19, 55 tabelas),
+ * então cada interação relevante do assistente é registrada na
+ * tabela existente `audit_log` (migração 001, §18.1) com:
  *   action = 'view', table_name = 'ai_assistant',
  *   new_data = { question, mode, sources, suggested_action, approved }.
  *
- * LIMITACIÓN HONESTA — leer antes de confiar en este registro:
- * las políticas de la migración 001/002 conceden a `authenticated`
- * solo SELECT sobre audit_log; la escritura es vía service_role
- * (Edge Function). Desde el frontend, el INSERT de abajo será
- * rechazado por RLS en un proyecto Supabase real. Por eso esta
- * función NUNCA lanza errores ni bloquea la respuesta del asistente:
- * devuelve { logged: false, reason } y el registro durable queda
- * pendiente de la Edge Function `ai-assistant` (arquitectura §11.3),
- * que la Etapa 15 debe desplegar. En los tests (cliente simulado)
- * el INSERT sí se ejecuta y se puede verificar.
+ * LIMITAÇÃO HONESTA — ler antes de confiar neste registro:
+ * as políticas da migração 001/002 concedem a `authenticated`
+ * somente SELECT sobre audit_log; a escrita é via service_role
+ * (Edge Function). A partir do frontend, o INSERT abaixo será
+ * rejeitado por RLS em um projeto Supabase real. Por isso esta
+ * função NUNCA lança erros nem bloqueia a resposta do assistente:
+ * retorna { logged: false, reason } e o registro durável fica
+ * pendente da Edge Function `ai-assistant` (arquitetura §11.3),
+ * que a Etapa 15 deve implantar. Nos testes (cliente simulado)
+ * o INSERT é executado e pode ser verificado.
  */
 import { requireSupabase } from '@/lib/supabase';
 import type { AssistantMode } from '../types';
@@ -26,7 +26,7 @@ export interface AssistantInteractionLog {
   mode: AssistantMode;
   sources: string[];
   suggestedAction: string | null;
-  /** Acción propuesta aprobada por el humano (null = no se propuso ninguna). */
+  /** Ação proposta aprovada pelo humano (null = nenhuma foi proposta). */
   approved: boolean | null;
 }
 
@@ -35,7 +35,7 @@ export interface AuditLogResult {
   reason?: string;
 }
 
-/** Registra una interacción del asistente en audit_log (mejor esfuerzo, nunca bloquea). */
+/** Registra uma interação do assistente em audit_log (melhor esforço, nunca bloqueia). */
 export async function logAssistantInteraction(
   companyId: string,
   actorId: string | null,
@@ -61,14 +61,14 @@ export async function logAssistantInteraction(
     if (error) {
       return {
         logged: false,
-        reason: `audit_log rechazó el registro (en Supabase real la escritura es vía service_role): ${error.message ?? 'error desconocido'}`,
+        reason: `audit_log rejeitou o registro (no Supabase real a escrita é via service_role): ${error.message ?? 'erro desconhecido'}`,
       };
     }
     return { logged: true };
   } catch (error) {
     return {
       logged: false,
-      reason: error instanceof Error ? error.message : 'Error al registrar en audit_log.',
+      reason: error instanceof Error ? error.message : 'Erro ao registrar em audit_log.',
     };
   }
 }

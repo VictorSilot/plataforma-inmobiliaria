@@ -1,19 +1,19 @@
 /**
- * Regla de solapamiento de agenda (Etapa 5).
+ * Regra de sobreposição de agenda (Etapa 5).
  *
- * Dos visitas del MISMO corredor en el MISMO horario muestran una
- * ADVERTENCIA clara, no un bloqueo: la decisión de la Etapa 5 (ver la
- * ficha en docs/plan-de-ejecucion.md) es avisar, no impedir. Por eso
- * esta lógica es pura y se usa tanto en el formulario como en las
- * pruebas: devuelve las visitas en conflicto para mostrarlas.
+ * Duas visitas do MESMO corretor no MESMO horário mostram um
+ * AVISO claro, não um bloqueio: a decisão da Etapa 5 (ver a
+ * ficha em docs/plan-de-ejecucion.md) é avisar, não impedir. Por isso
+ * esta lógica é pura e é usada tanto no formulário quanto nos
+ * testes: devolve as visitas em conflito para exibi-las.
  *
- * - Dos intervalos se solapan si se cruzan; que una termine justo
- *   cuando empieza la otra NO es solapamiento (el corredor puede ir de
- *   una visita a la siguiente).
- * - Las visitas canceladas y las marcadas como "no asistió" no ocupan
- *   la agenda: no generan advertencia.
- * - La duración prevista por defecto es 60 minutos (la que usa el
- *   formulario cuando no se informa otra).
+ * - Dois intervalos se sobrepõem se se cruzarem; uma terminar bem
+ *   quando a outra começa NÃO é sobreposição (o corretor pode ir de
+ *   uma visita para a seguinte).
+ * - As visitas canceladas e as marcadas como "não compareceu" não ocupam
+ *   a agenda: não geram aviso.
+ * - A duração prevista padrão é 60 minutos (a usada pelo
+ *   formulário quando outra não é informada).
  */
 
 export const DEFAULT_VISIT_DURATION_MINUTES = 60;
@@ -22,12 +22,12 @@ export interface VisitSlot {
   id?: string;
   broker_id: string;
   scheduled_at: string;
-  /** Duración en minutos; null usa la duración por defecto (60). */
+  /** Duração em minutos; null usa a duração padrão (60). */
   duration_minutes: number | null;
   status: string;
 }
 
-/** Visita que se quiere agendar (no necesita estado: aún no existe). */
+/** Visita que se quer agendar (não precisa de status: ainda não existe). */
 export interface VisitCandidate {
   id?: string;
   broker_id: string;
@@ -53,9 +53,9 @@ function intervalsOverlap(
 }
 
 /**
- * Visitas existentes que se solapan con la visita candidata (mismo
- * corredor, mismo horario). Excluye la propia visita (al editar) y las
- * que no bloquean la agenda (canceladas, no asistió).
+ * Visitas existentes que se sobrepõem à visita candidata (mesmo
+ * corretor, mesmo horário). Exclui a própria visita (ao editar) e as
+ * que não bloqueiam a agenda (canceladas, não compareceu).
  */
 export function findOverlappingVisits(
   candidate: VisitCandidate,

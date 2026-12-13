@@ -7,11 +7,11 @@ import type { Backup } from './types';
 import { anonymizeContactAndVerify, downloadJson, exportContactData } from './services/lgpd';
 
 /**
- * Hooks de datos del módulo de auditoría (Etapa 15).
+ * Hooks de dados do módulo de auditoria (Etapa 15).
  *
- * El visor de auditoría y el panel de respaldos son solo para
- * administrador y financiero (las páginas usan RequireRole); la
- * barrera real es RLS en la base de datos.
+ * O visualizador de auditoria e o painel de backups são apenas para
+ * administrador e financeiro (as páginas usam RequireRole); a
+ * barreira real é RLS no banco de dados.
  */
 
 export function useCurrentUserId(): string | null {
@@ -43,7 +43,7 @@ export function useBackups(companyId: string | null) {
   });
 }
 
-/** "Verificar respaldo" es una revisión de metadatos (ver services/backups.ts): no toca la red. */
+/** "Verificar backup" é uma revisão de metadados (ver services/backups.ts): não toca a rede. */
 export function useVerifyBackup() {
   return useMutation({
     mutationFn: async (backup: Backup) => verifyBackup(backup),

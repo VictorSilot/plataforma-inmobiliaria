@@ -3,33 +3,33 @@ import { formatDateTime } from '@/lib/utils';
 import type { TemplateLanguage } from '../types';
 
 /**
- * Generación de PDF del documento de contrato con pdf-lib (Etapa 6).
+ * Geração de PDF do documento de contrato com pdf-lib (Etapa 6).
  *
- * El PDF se compone en el cliente a partir del texto ya rellenado (los
- * marcadores {{campo}} se sustituyen antes, en services/variables.ts).
- * Usa la fuente estándar Helvetica (WinAnsi): cubre los acentos del
- * español y del portugués. Sin renderizador externo ni servicio de
- * terceros.
+ * O PDF é composto no cliente a partir do texto já preenchido (os
+ * marcadores {{campo}} são substituídos antes, em services/variables.ts).
+ * Usa a fonte padrão Helvetica (WinAnsi): cobre os acentos do
+ * espanhol e do português. Sem renderizador externo nem serviço de
+ * terceiros.
  *
- * NOTA DE ARQUITECTURA (docs/arquitectura.md §9): la arquitectura
- * prefiere generar el PDF en una Edge Function y no en el navegador.
- * Todavía no existe infraestructura de Edge Functions en este proyecto,
- * así que la Etapa 6 genera en el cliente según lo asignado; mover la
- * generación al servidor es un pendiente de endurecimiento (Etapa 15).
+ * NOTA DE ARQUITETURA (docs/arquitectura.md §9): a arquitetura
+ * prefere gerar o PDF em uma Edge Function, e não no navegador.
+ * Ainda não existe infraestrutura de Edge Functions neste projeto,
+ * então a Etapa 6 gera no cliente conforme o atribuído; mover a
+ * geração para o servidor é uma pendência de endurecimento (Etapa 15).
  */
 
 export interface GenerateContractPdfInput {
-  /** Título del contrato (p. ej. "Contrato de alquiler — APT-9001"). */
+  /** Título do contrato (ex.: "Contrato de locação — APT-9001"). */
   title: string;
-  /** Nombre de la plantilla de origen. */
+  /** Nome do modelo de origem. */
   templateName: string;
-  /** Idioma del documento (campo `language` de la plantilla). */
+  /** Idioma do documento (campo `language` do modelo). */
   language: TemplateLanguage;
-  /** Texto ya rellenado del contrato. */
+  /** Texto já preenchido do contrato. */
   body: string;
-  /** Número de versión del documento. */
+  /** Número de versão do documento. */
   version: number;
-  /** Fecha de generación (por defecto, ahora). */
+  /** Data de geração (por padrão, agora). */
   generatedAt?: Date;
 }
 
@@ -59,7 +59,7 @@ const PDF_LABELS: Record<
   },
 };
 
-/** Ancho A4 en puntos. */
+/** Largura A4 em pontos. */
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
 const MARGIN = 56;
@@ -78,7 +78,7 @@ function wrapParagraph(text: string, font: PDFFont, size: number, maxWidth: numb
       continue;
     }
     if (current) lines.push(current);
-    // Palabra más larga que la línea: se corta por caracteres.
+    // Palavra mais longa que a linha: é cortada por caracteres.
     if (font.widthOfTextAtSize(word, size) > maxWidth) {
       let rest = word;
       while (rest) {
@@ -96,7 +96,7 @@ function wrapParagraph(text: string, font: PDFFont, size: number, maxWidth: numb
   return lines;
 }
 
-/** Divide el cuerpo en líneas con su altura, respetando párrafos y saltos. */
+/** Divide o corpo em linhas com sua altura, respeitando parágrafos e quebras. */
 function layoutBody(body: string, font: PDFFont): string[] {
   const lines: string[] = [];
   for (const paragraph of body.split('\n')) {
@@ -109,7 +109,7 @@ function layoutBody(body: string, font: PDFFont): string[] {
   return lines;
 }
 
-/** Genera el PDF del contrato y devuelve sus bytes. */
+/** Gera o PDF do contrato e retorna seus bytes. */
 export async function generateContractPdf(input: GenerateContractPdfInput): Promise<Uint8Array> {
   const labels = PDF_LABELS[input.language];
   const generatedAt = input.generatedAt ?? new Date();
@@ -123,7 +123,7 @@ export async function generateContractPdf(input: GenerateContractPdfInput): Prom
   const firstPageCapacity = Math.floor((PAGE_HEIGHT - MARGIN * 2 - headerHeight - footerHeight) / BODY_LEADING);
   const pageCapacity = Math.floor((PAGE_HEIGHT - MARGIN * 2 - footerHeight) / BODY_LEADING);
 
-  // Paginación: primera página con encabezado, resto sin él.
+  // Paginação: primeira página com cabeçalho, demais sem ele.
   const pages: string[][] = [];
   let remaining = bodyLines;
   let first = true;
@@ -191,7 +191,7 @@ export async function generateContractPdf(input: GenerateContractPdfInput): Prom
   return doc.save();
 }
 
-/** Descarga unos bytes de PDF en el navegador con el nombre indicado. */
+/** Baixa bytes de PDF no navegador com o nome indicado. */
 export function downloadPdfBytes(bytes: Uint8Array, fileName: string): void {
   const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);

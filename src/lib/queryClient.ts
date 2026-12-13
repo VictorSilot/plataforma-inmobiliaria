@@ -1,10 +1,10 @@
 import { QueryClient } from '@tanstack/react-query';
 
 /**
- * Cliente de TanStack Query compartido por toda la aplicacion.
- * Las consultas se reintentan una sola vez y los datos se consideran
- * frescos durante 30 segundos; suficiente para una app de gestion con
- * pocos usuarios concurrentes.
+ * Cliente do TanStack Query compartilhado por toda a aplicação.
+ * As consultas tentam de novo uma única vez e os dados são considerados
+ * recentes por 30 segundos; suficiente para um app de gestão com
+ * poucos usuários simultâneos.
  */
 export const queryClient = new QueryClient({
   defaultOptions: {

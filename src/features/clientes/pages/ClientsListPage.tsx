@@ -28,9 +28,9 @@ export function ClientsListPage() {
 
   const { data: contacts, isLoading, isError, error } = useContacts(companyId, filters);
 
-  if (companyLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía. Crea una empresa para gestionar tus clientes.</Alert>;
+    return <Alert variant="warning">Você ainda não tem uma empresa. Crie uma empresa para gerenciar seus clientes.</Alert>;
   }
 
   const applySearch = (event: React.FormEvent) => {
@@ -48,11 +48,11 @@ export function ClientsListPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Clientes</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Propietarios, compradores, vendedores, inquilinos y demás contactos de la empresa.
+            Proprietários, compradores, vendedores, inquilinos e demais contatos da empresa.
           </p>
         </div>
         <Link to="/clientes/nuevo">
-          <Button>Nuevo cliente</Button>
+          <Button>Novo cliente</Button>
         </Link>
       </div>
 
@@ -63,7 +63,7 @@ export function ClientsListPage() {
               <Input
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Buscar por nombre, correo, CPF/CNPJ o teléfono…"
+                placeholder="Buscar por nome, e-mail, CPF/CNPJ ou telefone…"
                 aria-label="Buscar clientes"
               />
             </div>
@@ -73,7 +73,7 @@ export function ClientsListPage() {
           </form>
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Field label="Estado">
+            <Field label="Status">
               <Select
                 value={filters.status ?? ''}
                 onChange={(event) => setFilter('status', (event.target.value || '') as ContactStatus | '')}
@@ -86,7 +86,7 @@ export function ClientsListPage() {
                 ))}
               </Select>
             </Field>
-            <Field label="Papel">
+            <Field label="Perfil">
               <Select
                 value={filters.role ?? ''}
                 onChange={(event) => setFilter('role', (event.target.value || '') as ContactRole | '')}
@@ -99,7 +99,7 @@ export function ClientsListPage() {
                 ))}
               </Select>
             </Field>
-            <Field label="Origen">
+            <Field label="Origem">
               <Select
                 value={filters.origin ?? ''}
                 onChange={(event) => setFilter('origin', (event.target.value || '') as ContactOrigin | '')}
@@ -129,18 +129,18 @@ export function ClientsListPage() {
         </CardBody>
       </Card>
 
-      {isError && <Alert variant="error">{error instanceof Error ? error.message : 'No se pudieron cargar los clientes.'}</Alert>}
+      {isError && <Alert variant="error">{error instanceof Error ? error.message : 'Não foi possível carregar os clientes.'}</Alert>}
 
       <Card>
         <CardBody className="p-0 sm:p-0">
           {isLoading ? (
-            <p className="px-5 py-6 text-sm text-slate-500">Cargando clientes…</p>
+            <p className="px-5 py-6 text-sm text-slate-500">Carregando clientes…</p>
           ) : (
             <Table
-              headers={['Cliente', 'Papeles', 'Contacto', 'Estado', '']}
+              headers={['Cliente', 'Perfis', 'Contato', 'Status', '']}
               emptyMessage={
                 contacts?.length === 0
-                  ? 'No hay clientes con estos filtros. Crea el primero con «Nuevo cliente».'
+                  ? 'Não há clientes com estes filtros. Crie o primeiro com «Novo cliente».'
                   : undefined
               }
             >
@@ -159,7 +159,7 @@ export function ClientsListPage() {
                   <TableCell>
                     <span className="flex flex-wrap gap-1">
                       {contact.roles.length === 0 ? (
-                        <span className="text-xs text-slate-400">Sin papel</span>
+                        <span className="text-xs text-slate-400">Sem perfil</span>
                       ) : (
                         contact.roles.map((role) => (
                           <Badge key={role} variant="info">

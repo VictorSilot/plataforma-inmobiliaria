@@ -15,14 +15,14 @@ import { publicFormSchema, type PublicFormFormValues } from '../services/schemas
 import { FormFieldsEditor } from '../components/FormFieldsEditor';
 
 /**
- * Constructor de formularios (Etapa 16, con sesión).
+ * Construtor de formulários (Etapa 16, com sessão).
  *
- * Crea o edita la definición de un formulario público: tipo, título,
- * descripción, caducidad, activo/inactivo y los campos (tipo, etiqueta,
- * obligatorio, opciones para listas). Al guardar, el formulario queda
- * disponible en su enlace público /formularios/<token> si está activo.
- * Editar los campos no cambia los envíos ya recibidos: cada envío
- * guarda sus propias respuestas.
+ * Cria ou edita a definição de um formulário público: tipo, título,
+ * descrição, validade, ativo/inativo e os campos (tipo, rótulo,
+ * obrigatório, opções para listas). Ao salvar, o formulário fica
+ * disponível no seu link público /formularios/<token> se estiver ativo.
+ * Editar os campos não altera os envios já recebidos: cada envio
+ * guarda suas próprias respostas.
  */
 export function FormBuilderPage() {
   const { id } = useParams<{ id: string }>();
@@ -52,7 +52,7 @@ export function FormBuilderPage() {
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = rhf;
   const fields = watch('fields_schema');
 
-  // Al cargar un formulario existente, rellenar el constructor.
+  // Ao carregar um formulário existente, preencher o construtor.
   useEffect(() => {
     if (existing) {
       reset({
@@ -80,27 +80,27 @@ export function FormBuilderPage() {
       }
       navigate('/formularios');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo guardar el formulario.');
+      setError(err instanceof Error ? err.message : 'Não foi possível salvar o formulário.');
     }
   }
 
   if (!isNew && formQuery.isLoading) {
-    return <p className="text-sm text-slate-500">Cargando formulario…</p>;
+    return <p className="text-sm text-slate-500">Carregando formulário…</p>;
   }
   if (!isNew && !existing) {
-    return <Alert variant="error">El formulario no existe o no pertenece a tu empresa.</Alert>;
+    return <Alert variant="error">O formulário não existe ou não pertence à sua empresa.</Alert>;
   }
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">
-          {isNew ? 'Nuevo formulario público' : `Editar: ${existing?.title ?? ''}`}
+          {isNew ? 'Novo formulário público' : `Editar: ${existing?.title ?? ''}`}
         </h1>
         <p className="text-slate-600">
           {isNew
-            ? 'Define el formulario que compartirás con el cliente por enlace público.'
-            : 'Los cambios no afectan a los envíos ya recibidos.'}
+            ? 'Defina o formulário que você compartilhará com o cliente por link público.'
+            : 'As alterações não afetam os envios já recebidos.'}
         </p>
       </div>
 
@@ -108,7 +108,7 @@ export function FormBuilderPage() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
         <Card>
-          <CardHeader title="Datos del formulario" />
+          <CardHeader title="Dados do formulário" />
           <CardBody className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Tipo" error={errors.type?.message}>
@@ -120,17 +120,17 @@ export function FormBuilderPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Caducidad (opcional)" error={errors.expires_at?.message}>
+              <Field label="Validade (opcional)" error={errors.expires_at?.message}>
                 <Input type="date" {...register('expires_at')} />
               </Field>
             </div>
             <Field label="Título" error={errors.title?.message}>
-              <Input {...register('title')} placeholder="Formulario de candidato a alquiler" />
+              <Input {...register('title')} placeholder="Formulário de candidato a aluguel" />
             </Field>
-            <Field label="Descripción (la ve el cliente)" error={errors.description?.message}>
+            <Field label="Descrição (o cliente a vê)" error={errors.description?.message}>
               <Textarea
                 {...register('description')}
-                placeholder="Cuéntale al cliente qué datos necesita y para qué."
+                placeholder="Conte ao cliente quais dados são necessários e para quê."
               />
             </Field>
             <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
@@ -139,15 +139,15 @@ export function FormBuilderPage() {
                 {...register('is_active')}
                 className="h-4 w-4 accent-emerald-700"
               />
-              Activo (visible en público)
+              Ativo (visível ao público)
             </label>
           </CardBody>
         </Card>
 
         <Card>
           <CardHeader
-            title="Campos del formulario"
-            subtitle="Los campos obligatorios bloquean el envío si vienen vacíos. Los de tipo archivo piden adjuntar un documento."
+            title="Campos do formulário"
+            subtitle="Os campos obrigatórios bloqueiam o envio se vierem vazios. Os do tipo arquivo pedem para anexar um documento."
           />
           <CardBody>
             <FormFieldsEditor
@@ -167,7 +167,7 @@ export function FormBuilderPage() {
             type="submit"
             loading={createMutation.isPending || updateMutation.isPending}
           >
-            {isNew ? 'Crear formulario' : 'Guardar cambios'}
+            {isNew ? 'Criar formulário' : 'Salvar alterações'}
           </Button>
           <Button variant="secondary" onClick={() => navigate('/formularios')}>
             Cancelar

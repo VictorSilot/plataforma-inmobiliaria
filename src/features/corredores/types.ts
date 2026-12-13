@@ -1,47 +1,47 @@
 /**
- * Tipos de corredores (Etapa 5).
+ * Tipos de corretores (Etapa 5).
  *
- * Coinciden con la tabla public.brokers de la migración 005 y con el
- * modelo de datos §11.1, más la columna documents (metadatos de
- * documentos profesionales, ver la migración 005).
+ * Coincidem com a tabela public.brokers da migração 005 e com o
+ * modelo de dados §11.1, mais a coluna documents (metadados de
+ * documentos profissionais, ver a migração 005).
  */
 
 export type BrokerStatus = 'active' | 'inactive' | 'suspended';
 
-/** Especialidades de un corredor (text[] en la base; lista abierta en el modelo). */
+/** Especialidades de um corretor (text[] no banco; lista aberta no modelo). */
 export type BrokerSpecialty = 'sale' | 'rent' | 'appraisal' | 'rural' | 'commercial';
 
 export const BROKER_SPECIALTIES: Array<{ value: BrokerSpecialty; label: string }> = [
-  { value: 'sale', label: 'Venta' },
-  { value: 'rent', label: 'Alquiler' },
-  { value: 'appraisal', label: 'Tasación' },
+  { value: 'sale', label: 'Venda' },
+  { value: 'rent', label: 'Aluguel' },
+  { value: 'appraisal', label: 'Avaliação' },
   { value: 'rural', label: 'Rural' },
   { value: 'commercial', label: 'Comercial' },
 ];
 
 export const BROKER_STATUS_LABELS: Record<BrokerStatus, string> = {
-  active: 'Activo',
-  inactive: 'Inactivo',
-  suspended: 'Suspendido',
+  active: 'Ativo',
+  inactive: 'Inativo',
+  suspended: 'Suspenso',
 };
 
-/** Metadato de un documento profesional (solo metadatos; el archivo vive en Storage). */
+/** Metadado de um documento profissional (apenas metadados; o arquivo vive no Storage). */
 export type BrokerDocumentType = 'creci_card' | 'diploma' | 'rg' | 'cpf' | 'other';
 
 export const BROKER_DOCUMENT_TYPES: Array<{ value: BrokerDocumentType; label: string }> = [
-  { value: 'creci_card', label: 'Tarjeta CRECI' },
+  { value: 'creci_card', label: 'Carteira CRECI' },
   { value: 'diploma', label: 'Diploma / título' },
   { value: 'rg', label: 'RG' },
   { value: 'cpf', label: 'CPF' },
-  { value: 'other', label: 'Otro' },
+  { value: 'other', label: 'Outro' },
 ];
 
 export interface BrokerDocument {
   document_type: BrokerDocumentType;
   file_name: string;
-  /** Ruta del archivo en Supabase Storage (p. ej. <company_id>/brokers/<id>/creci.pdf). */
+  /** Caminho do arquivo no Supabase Storage (ex.: <company_id>/brokers/<id>/creci.pdf). */
   storage_path: string;
-  /** Fecha de verificación del documento, si se verificó. */
+  /** Data de verificação do documento, se foi verificado. */
   verified_at?: string | null;
 }
 
@@ -59,7 +59,7 @@ export interface Broker {
   updated_at: string;
 }
 
-/** Corredor con los datos de su perfil de usuario resueltos. */
+/** Corretor com os dados do seu perfil de usuário resolvidos. */
 export interface BrokerWithProfile extends Broker {
   full_name: string;
   email: string;
@@ -68,12 +68,12 @@ export interface BrokerWithProfile extends Broker {
   profile_status: string;
 }
 
-/** Datos del panel de un corredor (agregados de solo lectura). */
+/** Dados do painel de um corretor (agregados somente leitura). */
 export interface BrokerDashboard {
   broker: BrokerWithProfile;
-  /** Clientes con este corredor como responsable. */
+  /** Clientes com este corretor como responsável. */
   assignedClients: Array<{ id: string; full_name: string; status: string }>;
-  /** Captaciones de este corredor (con el inmueble). */
+  /** Captações deste corretor (com o imóvel). */
   captures: Array<{
     id: string;
     property_id: string;
@@ -83,7 +83,7 @@ export interface BrokerDashboard {
     capture_date: string;
     end_date: string | null;
   }>;
-  /** Visitas del corredor (con inmueble y cliente). */
+  /** Visitas do corretor (com imóvel e cliente). */
   visits: Array<{
     id: string;
     property_id: string;

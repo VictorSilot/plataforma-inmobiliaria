@@ -4,16 +4,16 @@ import { LandingPage } from './pages/LandingPage';
 import { PrivacyPage, TermsPage } from './pages/LegalPages';
 
 /**
- * Página principal pública (Etapa 17).
- * Rutas descubiertas automáticamente por src/routes.tsx: no se edita
- * routes.tsx para enchufar este módulo.
+ * Página inicial pública (Etapa 17).
+ * Rotas descobertas automaticamente por src/routes.tsx: não se edita
+ * routes.tsx para conectar este módulo.
  *
- * RUTAS PÚBLICAS: `/` (la web de la inmobiliaria), `/privacidade` y
- * `/termos` (páginas legales mínimas) están en AUTH_PATHS de
- * src/routes.tsx y renderizan SIN sesión. La página no usa AppLayout
- * ni useCurrentUser: solo el servicio público del portal.
+ * ROTAS PÚBLICAS: `/` (o site da imobiliária), `/privacidade` e
+ * `/termos` (páginas legais mínimas) estão em AUTH_PATHS de
+ * src/routes.tsx e renderizam SEM sessão. A página não usa AppLayout
+ * nem useCurrentUser: apenas o serviço público do portal.
  *
- * El panel de administración vive en /panel (ver src/routes.tsx).
+ * O painel de administração fica em /panel (ver src/routes.tsx).
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/', element: <LandingPage /> },
@@ -21,5 +21,5 @@ export const featureRoutes: RouteObject[] = [
   { path: '/termos', element: <TermsPage /> },
 ];
 
-/** La página pública no aparece en el menú lateral del panel. */
+/** A página pública não aparece no menu lateral do painel. */
 export const navItems: NavItem[] = [];

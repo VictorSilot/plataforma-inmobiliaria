@@ -22,9 +22,9 @@ export function RemindersPage() {
   const [message, setMessage] = useState('');
   const [remindAt, setRemindAt] = useState('');
 
-  if (companyLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía. Crea una empresa para gestionar recordatorios.</Alert>;
+    return <Alert variant="warning">Você ainda não tem empresa. Crie uma empresa para gerenciar lembretes.</Alert>;
   }
 
   const submit = (event: React.FormEvent) => {
@@ -49,28 +49,28 @@ export function RemindersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Recordatorios</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Lembretes</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Confirmaciones de visita, vencimientos de alquiler y contratos por vencer. Los recordatorios se generan
-          desde los datos reales y solo para contactos con consentimiento de WhatsApp; el mensaje de WhatsApp se
-          encola aparte desde la bandeja y nunca se envía sin consentimiento.
+          Confirmações de visita, vencimentos de aluguel e contratos a vencer. Os lembretes são gerados
+          a partir dos dados reais e somente para contatos com consentimento de WhatsApp; a mensagem de WhatsApp é
+          enfileirada à parte a partir da caixa de entrada e nunca é enviada sem consentimento.
         </p>
       </div>
 
       <Card>
         <CardBody className="space-y-3">
-          <h2 className="text-base font-semibold text-slate-900">Generar recordatorios desde los datos</h2>
+          <h2 className="text-base font-semibold text-slate-900">Gerar lembretes a partir dos dados</h2>
           <p className="text-sm text-slate-600">
-            Busca alquileres vencidos o por vencer en 3 días, visitas en las próximas 24 horas y contratos que
-            vencen en 30 días. No duplica recordatorios pendientes que ya existan para la misma entidad.
+            Busca aluguéis vencidos ou a vencer em 3 dias, visitas nas próximas 24 horas e contratos que
+            vencem em 30 dias. Não duplica lembretes pendentes que já existam para a mesma entidade.
           </p>
           <Button loading={generate.isPending} onClick={() => generate.mutate()}>
-            Generar recordatorios pendientes
+            Gerar lembretes pendentes
           </Button>
           {generate.isSuccess && (
             <Alert variant="success">
-              Recordatorios creados: {generate.data.created}. Omitidos sin consentimiento:{' '}
-              {generate.data.skippedNoConsent}. Omitidos por duplicado: {generate.data.skippedDuplicate}.
+              Lembretes criados: {generate.data.created}. Omitidos sem consentimento:{' '}
+              {generate.data.skippedNoConsent}. Omitidos por duplicidade: {generate.data.skippedDuplicate}.
             </Alert>
           )}
           {generate.isError && <Alert variant="error">{generate.error.message}</Alert>}
@@ -79,19 +79,19 @@ export function RemindersPage() {
 
       <Card>
         <CardBody>
-          <h2 className="mb-3 text-base font-semibold text-slate-900">Nuevo recordatorio</h2>
+          <h2 className="mb-3 text-base font-semibold text-slate-900">Novo lembrete</h2>
           <form onSubmit={submit} className="space-y-3">
             <Field label="Título">
               <Input
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="Ej.: Confirmar visita al apartamento APT-9001"
+                placeholder="Ex.: Confirmar visita ao apartamento APT-9001"
               />
             </Field>
-            <Field label="Mensaje (opcional)">
+            <Field label="Mensagem (opcional)">
               <Textarea value={message} onChange={(event) => setMessage(event.target.value)} />
             </Field>
-            <Field label="Recordar el">
+            <Field label="Lembrar em">
               <Input
                 type="datetime-local"
                 value={remindAt}
@@ -100,7 +100,7 @@ export function RemindersPage() {
             </Field>
             {create.isError && <Alert variant="error">{create.error.message}</Alert>}
             <Button type="submit" loading={create.isPending} disabled={!title.trim() || !remindAt}>
-              Crear recordatorio
+              Criar lembrete
             </Button>
           </form>
         </CardBody>
@@ -108,16 +108,16 @@ export function RemindersPage() {
 
       <Card>
         <CardBody>
-          <h2 className="mb-3 text-base font-semibold text-slate-900">Recordatorios de la empresa</h2>
-          {isLoading && <p className="text-sm text-slate-500">Cargando recordatorios…</p>}
-          {isError && <Alert variant="error">No se pudieron cargar los recordatorios: {error.message}</Alert>}
+          <h2 className="mb-3 text-base font-semibold text-slate-900">Lembretes da empresa</h2>
+          {isLoading && <p className="text-sm text-slate-500">Carregando lembretes…</p>}
+          {isError && <Alert variant="error">Não foi possível carregar os lembretes: {error.message}</Alert>}
           {!isLoading && !isError && (!reminders || reminders.length === 0) && (
             <p className="text-sm text-slate-500">
-              Todavía no hay recordatorios. Genera los pendientes desde los datos o crea uno manual.
+              Ainda não há lembretes. Gere os pendentes a partir dos dados ou crie um manualmente.
             </p>
           )}
           {reminders && reminders.length > 0 && (
-            <Table headers={['Recordar el', 'Título', 'Mensaje', 'Estado', 'Acciones']}>
+            <Table headers={['Lembrar em', 'Título', 'Mensagem', 'Estado', 'Ações']}>
               {reminders.map((reminder) => (
                 <TableRow key={reminder.id}>
                   <TableCell>{formatDateTime(reminder.remind_at)}</TableCell>
@@ -143,7 +143,7 @@ export function RemindersPage() {
                           loading={setStatus.isPending}
                           onClick={() => setStatus.mutate({ reminderId: reminder.id, status: 'done' })}
                         >
-                          Completar
+                          Concluir
                         </Button>
                         <Button
                           size="sm"
@@ -151,7 +151,7 @@ export function RemindersPage() {
                           loading={snooze.isPending}
                           onClick={() => snoozeOneDay(reminder.id)}
                         >
-                          Posponer 1 día
+                          Adiar 1 dia
                         </Button>
                         <Button
                           size="sm"

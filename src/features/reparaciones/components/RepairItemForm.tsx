@@ -4,7 +4,7 @@ import { Button, Field, Input, Select } from '@/components/ui';
 import type { RepairOptions } from '../types';
 import { repairItemSchema, type RepairItemFormValues } from '../validation';
 
-/** Formulario inline para añadir un ítem al proyecto. */
+/** Formulário inline para adicionar um item ao projeto. */
 export function RepairItemForm({
   options,
   onSubmit,
@@ -40,12 +40,12 @@ export function RepairItemForm({
       className="space-y-4"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Descripción del ítem" error={errors.description?.message}>
-          <Input {...register('description')} placeholder="Ej.: Pintura de la sala" />
+        <Field label="Descrição do item" error={errors.description?.message}>
+          <Input {...register('description')} placeholder="Ex.: Pintura da sala" />
         </Field>
-        <Field label="Proveedor (si aplica)" error={errors.supplier_id?.message}>
+        <Field label="Fornecedor (se aplicável)" error={errors.supplier_id?.message}>
           <Select {...register('supplier_id')}>
-            <option value="">Sin proveedor vinculado</option>
+            <option value="">Sem fornecedor vinculado</option>
             {options.contacts.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.full_name}
@@ -55,7 +55,7 @@ export function RepairItemForm({
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Cantidad" error={errors.quantity?.message}>
+        <Field label="Quantidade" error={errors.quantity?.message}>
           <Input
             type="number"
             step="0.01"
@@ -63,7 +63,7 @@ export function RepairItemForm({
             {...register('quantity', { valueAsNumber: true })}
           />
         </Field>
-        <Field label="Valor unitario (R$)" error={errors.unit_value?.message}>
+        <Field label="Valor unitário (R$)" error={errors.unit_value?.message}>
           <Input
             type="number"
             step="0.01"
@@ -79,7 +79,7 @@ export function RepairItemForm({
         </p>
       )}
       <Button type="submit" loading={submitting} size="sm">
-        Añadir ítem
+        Adicionar item
       </Button>
     </form>
   );

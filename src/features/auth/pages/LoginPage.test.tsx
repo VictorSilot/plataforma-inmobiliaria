@@ -10,7 +10,7 @@ vi.mock('@/lib/supabase', () => ({
   supabase: null,
   isSupabaseConfigured: false,
   requireSupabase: vi.fn(() => {
-    throw new Error('Supabase no configurado');
+    throw new Error('Supabase não configurado');
   }),
 }));
 
@@ -23,7 +23,7 @@ describe('LoginPage', () => {
     mockSignInWithPassword.mockClear();
   });
 
-  it('inicia sesión con correo y contraseña válidos', async () => {
+  it('entra com e-mail e senha válidos', async () => {
     const user = userEvent.setup();
     mockSignInWithPassword.mockResolvedValue(undefined);
 
@@ -33,17 +33,17 @@ describe('LoginPage', () => {
       </MemoryRouter>,
     );
 
-    await user.type(screen.getByLabelText('Correo electrónico'), 'ana@example.com');
-    await user.type(screen.getByLabelText('Contraseña'), 'secreta123');
+    await user.type(screen.getByLabelText('E-mail'), 'ana@example.com');
+    await user.type(screen.getByLabelText('Senha'), 'secreta123');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
     expect(mockSignInWithPassword).toHaveBeenCalledWith('ana@example.com', 'secreta123');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('muestra el error cuando las credenciales son incorrectas', async () => {
+  it('mostra o erro quando as credenciais estão incorretas', async () => {
     const user = userEvent.setup();
-    mockSignInWithPassword.mockRejectedValue(new Error('Correo o contraseña incorrectos.'));
+    mockSignInWithPassword.mockRejectedValue(new Error('E-mail ou senha incorretos.'));
 
     render(
       <MemoryRouter>
@@ -51,14 +51,14 @@ describe('LoginPage', () => {
       </MemoryRouter>,
     );
 
-    await user.type(screen.getByLabelText('Correo electrónico'), 'ana@example.com');
-    await user.type(screen.getByLabelText('Contraseña'), 'incorrecta');
+    await user.type(screen.getByLabelText('E-mail'), 'ana@example.com');
+    await user.type(screen.getByLabelText('Senha'), 'incorreta');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Correo o contraseña incorrectos.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos.');
   });
 
-  it('valida el formato del correo antes de enviar', async () => {
+  it('valida o formato do e-mail antes de enviar', async () => {
     const user = userEvent.setup();
     render(
       <MemoryRouter>
@@ -66,11 +66,11 @@ describe('LoginPage', () => {
       </MemoryRouter>,
     );
 
-    await user.type(screen.getByLabelText('Correo electrónico'), 'no-es-un-correo');
-    await user.type(screen.getByLabelText('Contraseña'), 'secreta123');
+    await user.type(screen.getByLabelText('E-mail'), 'nao-e-um-email');
+    await user.type(screen.getByLabelText('Senha'), 'secreta123');
     await user.click(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(await screen.findByText('Introduce un correo válido.')).toBeInTheDocument();
+    expect(await screen.findByText('Informe um e-mail válido.')).toBeInTheDocument();
     expect(mockSignInWithPassword).not.toHaveBeenCalled();
   });
 });

@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { computeRepairTotals } from '@/features/reparaciones/services/totals';
 
 /**
- * Matemática de totales (Etapa 9) con los números redondos del seed
+ * Matemática de totais (Etapa 9) com os números redondos do seed
  * seed_009_reparaciones.sql:
- *   estimado R$ 1.000,00 · ítems 800 + 400 = 1.200 · pago 1.200 ·
- *   reembolsado 500 · saldo 700 · recuperación 2026-06-30.
+ *   estimado R$ 1.000,00 · itens 800 + 400 = 1.200 · pagamento 1.200 ·
+ *   reembolsado 500 · saldo 700 · recuperação 2026-06-30.
  */
 
 describe('computeRepairTotals', () => {
-  it('calcula los totales del seed: inicial 1000, adicionales 200, invertido 1200, reembolsado 500, saldo 700', () => {
+  it('calcula os totais do seed: inicial 1000, adicionais 200, investido 1200, reembolsado 500, saldo 700', () => {
     const totals = computeRepairTotals(
       { estimated_value: 1000 },
       [{ total_value: 800 }, { total_value: 400 }],
@@ -25,7 +25,7 @@ describe('computeRepairTotals', () => {
     expect(totals.expectedRecoveryDate).toBe('2026-06-30');
   });
 
-  it('invertido − reembolsado = pendiente (identidad del seed)', () => {
+  it('investido − reembolsado = pendente (identidade do seed)', () => {
     const totals = computeRepairTotals(
       { estimated_value: 1000 },
       [{ total_value: 800 }, { total_value: 400 }],
@@ -35,7 +35,7 @@ describe('computeRepairTotals', () => {
     expect(totals.totalInvested - totals.reimbursedValue).toBe(totals.pendingBalance);
   });
 
-  it('sin sobrecosto: pagado por debajo del estimado no genera gastos adicionales', () => {
+  it('sem sobrecusto: pago abaixo do estimado não gera gastos adicionais', () => {
     const totals = computeRepairTotals(
       { estimated_value: 1000 },
       [{ total_value: 1000 }],
@@ -49,7 +49,7 @@ describe('computeRepairTotals', () => {
     expect(totals.expectedRecoveryDate).toBeNull();
   });
 
-  it('sin estimado: la inversión inicial es la suma de los ítems', () => {
+  it('sem estimado: o investimento inicial é a soma dos itens', () => {
     const totals = computeRepairTotals(
       { estimated_value: null },
       [{ total_value: 300 }, { total_value: 200 }],
@@ -61,14 +61,14 @@ describe('computeRepairTotals', () => {
     expect(totals.totalInvested).toBe(500);
   });
 
-  it('sin estimado ni ítems: todo en cero', () => {
+  it('sem estimado nem itens: tudo em zero', () => {
     const totals = computeRepairTotals({ estimated_value: null }, [], [], []);
     expect(totals.initialInvestment).toBe(0);
     expect(totals.totalInvested).toBe(0);
     expect(totals.pendingBalance).toBe(0);
   });
 
-  it('la fecha prevista es la más próxima entre los acuerdos activos', () => {
+  it('a data prevista é a mais próxima entre os acordos ativos', () => {
     const totals = computeRepairTotals(
       { estimated_value: 1000 },
       [],
@@ -86,7 +86,7 @@ describe('computeRepairTotals', () => {
     expect(totals.expectedRecoveryDate).toBe('2026-06-30');
   });
 
-  it('el saldo pendiente nunca es negativo aunque el reembolso iguale lo invertido', () => {
+  it('o saldo pendente nunca é negativo embora o reembolso iguale o investido', () => {
     const totals = computeRepairTotals(
       { estimated_value: 1000 },
       [],

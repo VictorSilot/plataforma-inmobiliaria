@@ -67,7 +67,7 @@ import {
 } from '../types';
 import type { CaseStatus } from '../types';
 
-/** Convierte una fecha a "YYYY-MM-DDTHH:mm" para <input type="datetime-local">. */
+/** Converte uma data a "YYYY-MM-DDTHH:mm" para <input type="datetime-local">. */
 function toDateTimeLocal(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
@@ -75,7 +75,7 @@ function toDateTimeLocal(date: Date): string {
   )}:${pad(date.getMinutes())}`;
 }
 
-/** Convierte una cadena vacía en null (los campos anulables del esquema). */
+/** Converte uma string vazia em null (os campos anuláveis do esquema). */
 function emptyToNull(value: string) {
   return value === '' ? null : value;
 }
@@ -97,10 +97,10 @@ function DocumentLink({ storagePath }: { storagePath: string }) {
     enabled: !isPendingDocument(storagePath),
   });
   if (isPendingDocument(storagePath)) {
-    return <span className="text-amber-700">Documento pendiente de subir</span>;
+    return <span className="text-amber-700">Documento pendente de envio</span>;
   }
-  if (isLoading) return <span className="text-slate-500">Cargando enlace…</span>;
-  if (!url) return <span className="text-slate-500">Sin enlace disponible</span>;
+  if (isLoading) return <span className="text-slate-500">Carregando link…</span>;
+  if (!url) return <span className="text-slate-500">Sem link disponível</span>;
   return (
     <a href={url} target="_blank" rel="noreferrer" className="text-emerald-700 hover:underline">
       Ver documento
@@ -126,11 +126,11 @@ function FeesCard({ companyId, caseId, feesValue, feesStatus }: {
 
   return (
     <Card>
-      <CardHeader title="Honorarios periciales" />
+      <CardHeader title="Honorários periciais" />
       <CardBody className="space-y-3">
         <p className="text-sm text-slate-600">
-          Honorarios actuales:{' '}
-          <strong>{feesValue === null ? 'no informados' : formatBRL(feesValue)}</strong>
+          Honorários atuais:{' '}
+          <strong>{feesValue === null ? 'não informados' : formatBRL(feesValue)}</strong>
           {feesStatus ? ` — ${FINANCIAL_STATUS_LABELS[feesStatus as keyof typeof FINANCIAL_STATUS_LABELS]}` : ''}
         </p>
         <form
@@ -139,7 +139,7 @@ function FeesCard({ companyId, caseId, feesValue, feesStatus }: {
           })}
           className="grid gap-3 sm:grid-cols-3"
         >
-          <Field label="Honorarios (R$)" error={errors.fees_value?.message}>
+          <Field label="Honorários (R$)" error={errors.fees_value?.message}>
             <Input
               type="number"
               step="0.01"
@@ -150,9 +150,9 @@ function FeesCard({ companyId, caseId, feesValue, feesStatus }: {
               placeholder="0,00"
             />
           </Field>
-          <Field label="Estado" error={errors.fees_status?.message}>
+          <Field label="Status" error={errors.fees_status?.message}>
             <Select {...register('fees_status', { setValueAs: emptyToNull })}>
-              <option value="">Sin estado</option>
+              <option value="">Sem status</option>
               {Object.entries(FINANCIAL_STATUS_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
@@ -162,13 +162,13 @@ function FeesCard({ companyId, caseId, feesValue, feesStatus }: {
           </Field>
           <div className="flex items-end">
             <Button type="submit" variant="secondary" disabled={isSubmitting}>
-              Guardar honorarios
+              Salvar honorários
             </Button>
           </div>
         </form>
         {updateFees.isError && <Alert variant="error">{errorMessage(updateFees.error)}</Alert>}
         <p className="text-xs text-slate-500">
-          Los honorarios son solo los valores que tú introduces; la plataforma no los calcula.
+          Os honorários são apenas os valores que você informa; a plataforma não os calcula.
         </p>
       </CardBody>
     </Card>
@@ -182,19 +182,19 @@ function DeadlinesCard({ companyId, caseId }: { companyId: string; caseId: strin
 
   return (
     <Card>
-      <CardHeader title="Plazos" />
+      <CardHeader title="Prazos" />
       <CardBody className="space-y-3">
         {overdue.length > 0 && (
           <Alert variant="error">
             {overdue.length === 1
-              ? 'Hay 1 plazo vencido sin atender.'
-              : `Hay ${overdue.length} plazos vencidos sin atender.`}
+              ? 'Há 1 prazo vencido sem atendimento.'
+              : `Há ${overdue.length} prazos vencidos sem atendimento.`}
           </Alert>
         )}
         {isLoading ? (
-          <p className="text-sm text-slate-500">Cargando plazos…</p>
+          <p className="text-sm text-slate-500">Carregando prazos…</p>
         ) : (deadlines ?? []).length === 0 ? (
-          <p className="text-sm text-slate-500">No hay plazos registrados en este expediente.</p>
+          <p className="text-sm text-slate-500">Não há prazos registrados neste processo.</p>
         ) : (
           <ul className="space-y-2">
             {deadlines?.map((deadline) => (
@@ -264,8 +264,8 @@ function ProceedingForm({ companyId, caseId }: { companyId: string; caseId: stri
           documentPath = result.storagePath;
           setUploadNote(
             result.uploaded
-              ? 'Documento subido a Storage.'
-              : 'Storage no disponible: el documento quedó como «pendiente de subir».',
+              ? 'Documento enviado ao Storage.'
+              : 'Storage indisponível: o documento ficou como «pendente de envio».',
           );
         }
         await addProceeding.mutateAsync({
@@ -285,7 +285,7 @@ function ProceedingForm({ companyId, caseId }: { companyId: string; caseId: stri
       })}
       className="space-y-3 border-t border-slate-200 pt-4"
     >
-      <h3 className="text-sm font-semibold text-slate-900">Registrar andamiento</h3>
+      <h3 className="text-sm font-semibold text-slate-900">Registrar andamento</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Tipo" error={errors.type?.message}>
           <Select {...register('type')}>
@@ -296,22 +296,22 @@ function ProceedingForm({ companyId, caseId }: { companyId: string; caseId: stri
             ))}
           </Select>
         </Field>
-        <Field label="Fecha y hora" error={errors.occurred_at?.message}>
+        <Field label="Data e hora" error={errors.occurred_at?.message}>
           <Input type="datetime-local" {...register('occurred_at')} />
         </Field>
       </div>
-      <Field label="Descripción" error={errors.description?.message}>
-        <Textarea {...register('description')} rows={2} placeholder="Qué ocurrió en el proceso…" />
+      <Field label="Descrição" error={errors.description?.message}>
+        <Textarea {...register('description')} rows={2} placeholder="O que aconteceu no processo…" />
       </Field>
       {selectedType === 'deadline' && (
-        <Field label="Fecha de vencimiento del plazo" error={errors.deadline_at?.message}>
+        <Field label="Data de vencimento do prazo" error={errors.deadline_at?.message}>
           <Input
             type="datetime-local"
             {...register('deadline_at', { setValueAs: emptyToNull })}
           />
         </Field>
       )}
-      <Field label="Documento del proceso (opcional)" hint="PDF o imagen; se guarda en el bucket case-documents.">
+      <Field label="Documento do processo (opcional)" hint="PDF ou imagem; é guardado no bucket case-documents.">
         <Input
           type="file"
           accept=".pdf,.png,.jpg,.jpeg"
@@ -321,7 +321,7 @@ function ProceedingForm({ companyId, caseId }: { companyId: string; caseId: stri
       {uploadNote && <p className="text-sm text-slate-600">{uploadNote}</p>}
       {addProceeding.isError && <Alert variant="error">{errorMessage(addProceeding.error)}</Alert>}
       <Button type="submit" variant="secondary" disabled={isSubmitting}>
-        Registrar andamiento
+        Registrar andamento
       </Button>
     </form>
   );
@@ -359,9 +359,9 @@ function QuestionsCard({ companyId, caseId }: { companyId: string; caseId: strin
       <CardHeader title="Quesitos" />
       <CardBody className="space-y-4">
         {isLoading ? (
-          <p className="text-sm text-slate-500">Cargando quesitos…</p>
+          <p className="text-sm text-slate-500">Carregando quesitos…</p>
         ) : (questions ?? []).length === 0 ? (
-          <p className="text-sm text-slate-500">No hay quesitos registrados.</p>
+          <p className="text-sm text-slate-500">Não há quesitos registrados.</p>
         ) : (
           <ul className="space-y-3">
             {questions?.map((question, index) => (
@@ -379,11 +379,11 @@ function QuestionsCard({ companyId, caseId }: { companyId: string; caseId: strin
                 </div>
                 {question.answer_text ? (
                   <p className="mt-2 text-sm text-slate-600">
-                    <span className="font-medium text-slate-900">Respuesta:</span>{' '}
+                    <span className="font-medium text-slate-900">Resposta:</span>{' '}
                     {question.answer_text}
                   </p>
                 ) : (
-                  <p className="mt-2 text-sm text-slate-500">Sin respuesta registrada.</p>
+                  <p className="mt-2 text-sm text-slate-500">Sem resposta registrada.</p>
                 )}
                 {question.status === 'pending' && (
                   <div className="mt-2 flex flex-wrap gap-2">
@@ -412,16 +412,16 @@ function QuestionsCard({ companyId, caseId }: { companyId: string; caseId: strin
                     })}
                     className="mt-3 space-y-2"
                   >
-                    <Field label="Respuesta del perito" error={answerErrors.answer_text?.message}>
+                    <Field label="Resposta do perito" error={answerErrors.answer_text?.message}>
                       <Textarea
                         {...registerAnswer('answer_text')}
                         rows={3}
-                        placeholder="Escribe la respuesta al quesito…"
+                        placeholder="Escreva a resposta ao quesito…"
                       />
                     </Field>
                     <div className="flex gap-2">
                       <Button type="submit" size="sm" disabled={answerSubmitting}>
-                        Guardar respuesta
+                        Salvar resposta
                       </Button>
                       <Button type="button" size="sm" variant="ghost" onClick={() => setAnsweringId(null)}>
                         Cancelar
@@ -441,7 +441,7 @@ function QuestionsCard({ companyId, caseId }: { companyId: string; caseId: strin
           })}
           className="space-y-3 border-t border-slate-200 pt-4"
         >
-          <h3 className="text-sm font-semibold text-slate-900">Añadir quesito</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Adicionar quesito</h3>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Formulado por" error={questionErrors.asked_by?.message}>
               <Select {...registerQuestion('asked_by')}>
@@ -453,12 +453,12 @@ function QuestionsCard({ companyId, caseId }: { companyId: string; caseId: strin
               </Select>
             </Field>
           </div>
-          <Field label="Pregunta" error={questionErrors.question_text?.message}>
-            <Textarea {...registerQuestion('question_text')} rows={2} placeholder="Escribe el quesito…" />
+          <Field label="Pergunta" error={questionErrors.question_text?.message}>
+            <Textarea {...registerQuestion('question_text')} rows={2} placeholder="Escreva o quesito…" />
           </Field>
           {addQuestion.isError && <Alert variant="error">{errorMessage(addQuestion.error)}</Alert>}
           <Button type="submit" variant="secondary" disabled={questionSubmitting}>
-            Añadir quesito
+            Adicionar quesito
           </Button>
         </form>
       </CardBody>
@@ -485,14 +485,14 @@ function DiligencesCard({ companyId, caseId }: { companyId: string; caseId: stri
 
   return (
     <Card>
-      <CardHeader title="Diligencias" />
+      <CardHeader title="Diligências" />
       <CardBody className="space-y-4">
         {isLoading ? (
-          <p className="text-sm text-slate-500">Cargando diligencias…</p>
+          <p className="text-sm text-slate-500">Carregando diligências…</p>
         ) : (diligences ?? []).length === 0 ? (
-          <p className="text-sm text-slate-500">No hay diligencias registradas.</p>
+          <p className="text-sm text-slate-500">Não há diligências registradas.</p>
         ) : (
-          <Table headers={['Tipo', 'Descripción', 'Fecha', 'Estado', 'Acciones']}>
+          <Table headers={['Tipo', 'Descrição', 'Data', 'Status', 'Ações']}>
             {diligences?.map((diligence) => (
               <TableRow key={diligence.id}>
                 <TableCell>{DILIGENCE_TYPE_LABELS[diligence.type]}</TableCell>
@@ -518,7 +518,7 @@ function DiligencesCard({ companyId, caseId }: { companyId: string; caseId: stri
                         onClick={() => completeMutation.mutate(diligence.id)}
                         disabled={completeMutation.isPending}
                       >
-                        Marcar realizada
+                        Marcar como realizada
                       </Button>
                     )}
                     {diligence.status !== 'done' && diligence.status !== 'cancelled' && (
@@ -554,7 +554,7 @@ function DiligencesCard({ companyId, caseId }: { companyId: string; caseId: stri
           })}
           className="space-y-3 border-t border-slate-200 pt-4"
         >
-          <h3 className="text-sm font-semibold text-slate-900">Registrar diligencia</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Registrar diligência</h3>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Tipo" error={errors.type?.message}>
               <Select {...register('type')}>
@@ -565,23 +565,23 @@ function DiligencesCard({ companyId, caseId }: { companyId: string; caseId: stri
                 ))}
               </Select>
             </Field>
-            <Field label="Fecha y hora prevista" error={errors.scheduled_at?.message}>
+            <Field label="Data e hora prevista" error={errors.scheduled_at?.message}>
               <Input
                 type="datetime-local"
                 {...register('scheduled_at', { setValueAs: emptyToNull })}
               />
             </Field>
           </div>
-          <Field label="Descripción" error={errors.description?.message}>
+          <Field label="Descrição" error={errors.description?.message}>
             <Textarea
               {...register('description', { setValueAs: emptyToNull })}
               rows={2}
-              placeholder="Qué se hará en la diligencia…"
+              placeholder="O que será feito na diligência…"
             />
           </Field>
-          <Field label="Inmueble objeto de la diligencia" error={errors.property_id?.message}>
+          <Field label="Imóvel objeto da diligência" error={errors.property_id?.message}>
             <Select {...register('property_id', { setValueAs: emptyToNull })}>
-              <option value="">Sin inmueble</option>
+              <option value="">Sem imóvel</option>
               {(properties ?? []).map((property) => (
                 <option key={property.id} value={property.id}>
                   {property.code} — {property.title}
@@ -591,7 +591,7 @@ function DiligencesCard({ companyId, caseId }: { companyId: string; caseId: stri
           </Field>
           {addDiligence.isError && <Alert variant="error">{errorMessage(addDiligence.error)}</Alert>}
           <Button type="submit" variant="secondary" disabled={isSubmitting}>
-            Registrar diligencia
+            Registrar diligência
           </Button>
         </form>
       </CardBody>
@@ -609,14 +609,14 @@ function DocumentsCard({ companyId, caseId, reportPath }: {
 
   return (
     <Card>
-      <CardHeader title="Documentos del proceso" />
+      <CardHeader title="Documentos do processo" />
       <CardBody className="space-y-3">
         <p className="text-sm text-slate-600">
           Laudo:{' '}
           {reportPath ? (
             <DocumentLink storagePath={reportPath} />
           ) : (
-            'sin PDF generado todavía'
+            'sem PDF gerado ainda'
           )}
           {reportPath && isPendingDocument(reportPath) && (
             <span className="text-slate-500"> ({reportPath})</span>
@@ -624,8 +624,8 @@ function DocumentsCard({ companyId, caseId, reportPath }: {
         </p>
         {withDocument.length === 0 ? (
           <p className="text-sm text-slate-500">
-            No hay documentos del proceso. Sube uno al registrar un andamiento (formulario de
-            andamientos, más abajo).
+            Não há documentos do processo. Envie um ao registrar um andamento (formulário de
+            andamentos, mais abaixo).
           </p>
         ) : (
           <ul className="space-y-2">
@@ -641,8 +641,8 @@ function DocumentsCard({ companyId, caseId, reportPath }: {
           </ul>
         )}
         <p className="text-xs text-slate-500">
-          Los archivos se guardan en el bucket privado «case-documents». Si Storage no está
-          disponible, el documento queda como «pendiente de subir» y no se inventa ninguna URL.
+          Os arquivos são guardados no bucket privado «case-documents». Se o Storage não estiver
+          disponível, o documento fica como «pendente de envio» e nenhuma URL é inventada.
         </p>
       </CardBody>
     </Card>
@@ -653,12 +653,12 @@ function HistoryCard({ companyId, caseId }: { companyId: string; caseId: string 
   const { data: history, isLoading } = useCaseHistory(companyId, caseId);
   return (
     <Card>
-      <CardHeader title="Historial del expediente" />
+      <CardHeader title="Histórico do processo" />
       <CardBody>
         {isLoading ? (
-          <p className="text-sm text-slate-500">Cargando historial…</p>
+          <p className="text-sm text-slate-500">Carregando histórico…</p>
         ) : (history ?? []).length === 0 ? (
-          <p className="text-sm text-slate-500">No hay andamientos ni diligencias todavía.</p>
+          <p className="text-sm text-slate-500">Ainda não há andamentos nem diligências.</p>
         ) : (
           <ul className="space-y-2">
             {history?.map((item) => (
@@ -688,26 +688,26 @@ export function CaseDetailPage() {
   if (!company || !companyId) {
     return (
       <Alert variant="warning">
-        No tienes empresa todavía. Crea una empresa para gestionar tus pericias judiciales.
+        Você ainda não tem empresa. Crie uma empresa para gerenciar suas perícias judiciais.
       </Alert>
     );
   }
-  if (isLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (isLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (isError || !judicialCase) {
     return (
       <Alert variant="error">
-        {error ? errorMessage(error) : 'Expediente no encontrado.'}
+        {error ? errorMessage(error) : 'Processo não encontrado.'}
       </Alert>
     );
   }
 
   const allowedTransitions = CASE_STATUS_TRANSITIONS[judicialCase.status];
   const transitionLabels: Record<CaseStatus, string> = {
-    active: 'Reactivar expediente',
-    suspended: 'Suspender expediente',
-    archived: 'Archivar expediente',
-    closed: 'Cerrar expediente',
-    cancelled: 'Cancelar expediente',
+    active: 'Reativar processo',
+    suspended: 'Suspender processo',
+    archived: 'Arquivar processo',
+    closed: 'Encerrar processo',
+    cancelled: 'Cancelar processo',
   };
 
   return (
@@ -718,7 +718,7 @@ export function CaseDetailPage() {
           <p className="mt-1 text-sm text-slate-500">
             {[judicialCase.court, judicialCase.vara, judicialCase.comarca]
               .filter(Boolean)
-              .join(' — ') || 'Sin tribunal registrado'}
+              .join(' — ') || 'Sem tribunal registrado'}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Badge variant={judicialCase.status === 'active' ? 'success' : 'default'}>
@@ -738,25 +738,25 @@ export function CaseDetailPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to={`/pericias/${judicialCase.id}/editar`}>
-            <Button variant="secondary">Editar expediente</Button>
+            <Button variant="secondary">Editar processo</Button>
           </Link>
           <Link to={`/pericias/${judicialCase.id}/laudo`}>
-            <Button>Generador del laudo</Button>
+            <Button>Gerador do laudo</Button>
           </Link>
         </div>
       </div>
 
       <Card>
         <CardBody className="space-y-2">
-          <h2 className="text-base font-semibold text-slate-900">Objeto de la pericia</h2>
+          <h2 className="text-base font-semibold text-slate-900">Objeto da perícia</h2>
           <p className="text-sm text-slate-700">{judicialCase.object}</p>
           <p className="text-sm text-slate-600">
-            Fecha de nombramiento: {formatDate(judicialCase.appointment_date)}
+            Data de nomeação: {formatDate(judicialCase.appointment_date)}
           </p>
-          <PartyLine companyId={companyId} label="Demandante" contactId={judicialCase.plaintiff_id} />
-          <PartyLine companyId={companyId} label="Demandado" contactId={judicialCase.defendant_id} />
-          <PartyLine companyId={companyId} label="Abogado/a demandante" contactId={judicialCase.plaintiff_lawyer_id} />
-          <PartyLine companyId={companyId} label="Abogado/a demandado" contactId={judicialCase.defendant_lawyer_id} />
+          <PartyLine companyId={companyId} label="Autor" contactId={judicialCase.plaintiff_id} />
+          <PartyLine companyId={companyId} label="Réu" contactId={judicialCase.defendant_id} />
+          <PartyLine companyId={companyId} label="Advogado(a) do autor" contactId={judicialCase.plaintiff_lawyer_id} />
+          <PartyLine companyId={companyId} label="Advogado(a) do réu" contactId={judicialCase.defendant_lawyer_id} />
           {judicialCase.expert_id && (
             <p className="text-sm text-slate-600">
               <span className="font-medium text-slate-900">Perito designado:</span>{' '}
@@ -769,7 +769,7 @@ export function CaseDetailPage() {
       {allowedTransitions.length > 0 && (
         <Card>
           <CardBody className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-medium text-slate-900">Estado del expediente:</span>
+            <span className="text-sm font-medium text-slate-900">Status do processo:</span>
             {allowedTransitions.map((to) => (
               <Button
                 key={to}
@@ -796,7 +796,7 @@ export function CaseDetailPage() {
       <DeadlinesCard companyId={companyId} caseId={judicialCase.id} />
 
       <Card>
-        <CardHeader title="Andamientos" />
+        <CardHeader title="Andamentos" />
         <CardBody className="space-y-4">
           <ProceedingForm companyId={companyId} caseId={judicialCase.id} />
         </CardBody>

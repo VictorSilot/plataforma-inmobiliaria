@@ -56,11 +56,11 @@ import {
 import { buildCaseHistory } from './services/proceedings';
 
 /**
- * Hooks de datos del módulo de pericias judiciales (Etapa 11).
+ * Hooks de dados do módulo de perícias judiciais (Etapa 11).
  *
- * Las claves de caché separan por empresa; cada mutación invalida lo
- * que cambia. `useCurrentUserId` es el usuario que crea expedientes,
- * registra andamientos y aprueba laudos (trazabilidad).
+ * As chaves de cache separam por empresa; cada mutação invalida o
+ * que muda. `useCurrentUserId` é o usuário que cria processos,
+ * registra andamentos e aprova laudos (rastreabilidade).
  */
 
 export function useCurrentUserId(): string | null {
@@ -69,8 +69,8 @@ export function useCurrentUserId(): string | null {
 }
 
 function invalidateCaseQueries(queryClient: ReturnType<typeof useQueryClient>) {
-  void queryClient.invalidateQueries({ queryKey: ['pericias'] });
-  void queryClient.invalidateQueries({ queryKey: ['pericia'] });
+  void queryClient.invalidateQueries({ queryKey: ['perícias'] });
+  void queryClient.invalidateQueries({ queryKey: ['perícia'] });
   void queryClient.invalidateQueries({ queryKey: ['pericia-preguntas'] });
   void queryClient.invalidateQueries({ queryKey: ['pericia-andamientos'] });
   void queryClient.invalidateQueries({ queryKey: ['pericia-plazos'] });
@@ -80,12 +80,12 @@ function invalidateCaseQueries(queryClient: ReturnType<typeof useQueryClient>) {
 }
 
 // ---------------------------------------------------------------------------
-// Expedientes
+// Processos
 // ---------------------------------------------------------------------------
 
 export function useJudicialCases(companyId: string | null, filters: JudicialCaseFilters) {
   return useQuery({
-    queryKey: ['pericias', companyId, filters],
+    queryKey: ['perícias', companyId, filters],
     queryFn: () => listJudicialCases(companyId as string, filters),
     enabled: Boolean(companyId),
   });
@@ -93,7 +93,7 @@ export function useJudicialCases(companyId: string | null, filters: JudicialCase
 
 export function useJudicialCase(companyId: string | null, caseId: string | undefined) {
   return useQuery({
-    queryKey: ['pericia', companyId, caseId],
+    queryKey: ['perícia', companyId, caseId],
     queryFn: () => getJudicialCase(companyId as string, caseId as string),
     enabled: Boolean(companyId && caseId),
   });
@@ -215,7 +215,7 @@ export function useCancelCaseQuestion(companyId: string, caseId: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Andamientos y plazos
+// Andamentos e prazos
 // ---------------------------------------------------------------------------
 
 export function useCaseProceedings(companyId: string | null, caseId: string | undefined) {
@@ -262,7 +262,7 @@ export function useResolveDeadline(companyId: string, caseId: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Diligencias
+// Diligências
 // ---------------------------------------------------------------------------
 
 export function useCaseDiligences(companyId: string | null, caseId: string | undefined) {
@@ -297,7 +297,7 @@ export function useCancelDiligence(companyId: string, caseId: string) {
   });
 }
 
-/** Historial del expediente: andamientos + diligencias en una línea de tiempo. */
+/** Histórico do processo: andamentos + diligências em uma linha de tempo. */
 export function useCaseHistory(companyId: string | null, caseId: string | undefined) {
   const proceedingsQuery = useCaseProceedings(companyId, caseId);
   const diligencesQuery = useCaseDiligences(companyId, caseId);
@@ -312,7 +312,7 @@ export function useCaseHistory(companyId: string | null, caseId: string | undefi
 }
 
 // ---------------------------------------------------------------------------
-// Datos de apoyo (contactos, peritos, inmuebles, nombres)
+// Dados de apoio (contatos, peritos, imóveis, nomes)
 // ---------------------------------------------------------------------------
 
 export function useCaseContacts(companyId: string | null) {

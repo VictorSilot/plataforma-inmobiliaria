@@ -40,7 +40,7 @@ function toFilterForm(filters: PropertyFilters): FilterForm {
   };
 }
 
-/** Filtros de búsqueda avanzada (tipo, barrio/ciudad, valor, estado, finalidad). */
+/** Filtros de busca avançada (tipo, bairro/cidade, valor, status, finalidade). */
 export function PropertyFiltersForm({ filters, onChange, onClear }: PropertyFiltersProps) {
   const form = useForm<FilterForm>({ defaultValues: toFilterForm(filters) });
 
@@ -63,10 +63,10 @@ export function PropertyFiltersForm({ filters, onChange, onClear }: PropertyFilt
     <form
       onSubmit={form.handleSubmit(submit)}
       className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
-      aria-label="Filtros de inmuebles"
+      aria-label="Filtros de imóveis"
     >
       <Field label="Buscar por título">
-        <Input placeholder="Título del inmueble…" {...form.register('search')} />
+        <Input placeholder="Título do imóvel…" {...form.register('search')} />
       </Field>
       <Field label="Tipo">
         <Select {...form.register('type')}>
@@ -78,7 +78,7 @@ export function PropertyFiltersForm({ filters, onChange, onClear }: PropertyFilt
           ))}
         </Select>
       </Field>
-      <Field label="Finalidad">
+      <Field label="Finalidade">
         <Select {...form.register('purpose')}>
           <option value="">Todas</option>
           {Object.entries(PROPERTY_PURPOSE_LABELS).map(([value, label]) => (
@@ -88,7 +88,7 @@ export function PropertyFiltersForm({ filters, onChange, onClear }: PropertyFilt
           ))}
         </Select>
       </Field>
-      <Field label="Estado">
+      <Field label="Status">
         <Select {...form.register('status')}>
           <option value="">Todos</option>
           {Object.entries(PROPERTY_STATUS_LABELS).map(([value, label]) => (
@@ -98,17 +98,17 @@ export function PropertyFiltersForm({ filters, onChange, onClear }: PropertyFilt
           ))}
         </Select>
       </Field>
-      <Field label="Barrio">
-        <Input placeholder="Barrio…" {...form.register('neighborhood')} />
+      <Field label="Bairro">
+        <Input placeholder="Bairro…" {...form.register('neighborhood')} />
       </Field>
-      <Field label="Ciudad">
-        <Input placeholder="Ciudad…" {...form.register('city')} />
+      <Field label="Cidade">
+        <Input placeholder="Cidade…" {...form.register('city')} />
       </Field>
       <Field label="Valor mínimo (R$)">
         <Input type="number" min={0} step="0.01" placeholder="0" {...form.register('minValue')} />
       </Field>
       <Field label="Valor máximo (R$)">
-        <Input type="number" min={0} step="0.01" placeholder="Sin límite" {...form.register('maxValue')} />
+        <Input type="number" min={0} step="0.01" placeholder="Sem limite" {...form.register('maxValue')} />
       </Field>
       <div className="col-span-2 flex items-end gap-2 sm:col-span-3 lg:col-span-4">
         <Button type="submit">Buscar</Button>
@@ -120,7 +120,7 @@ export function PropertyFiltersForm({ filters, onChange, onClear }: PropertyFilt
             onClear();
           }}
         >
-          Limpiar filtros
+          Limpar filtros
         </Button>
       </div>
     </form>

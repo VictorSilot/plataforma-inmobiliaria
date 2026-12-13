@@ -1,11 +1,11 @@
 import { Alert } from '@/components/ui';
 
 /**
- * Vista previa del documento rellenado (Etapa 6).
+ * Prévia do documento preenchido (Etapa 6).
  *
- * Muestra el texto tal como quedará en el PDF. Si faltan variables, las
- * marca en ámbar: el documento se puede generar igual, pero el marcador
- * {{clave}} queda visible y nunca se inventa un valor para taparlo.
+ * Mostra o texto como ficará no PDF. Se faltarem variáveis, elas são
+ * marcadas em âmbar: o documento pode ser gerado mesmo assim, mas o marcador
+ * {{chave}} fica visível e nunca se inventa um valor para ocultá-lo.
  */
 export function DocumentPreview({
   text,
@@ -21,16 +21,16 @@ export function DocumentPreview({
   return (
     <div className="space-y-3">
       {missing.length > 0 && (
-        <Alert variant="warning" title="Faltan datos en el documento">
-          Las siguientes variables no tienen valor y quedarán visibles como marcadores en el PDF:{' '}
-          {missing.map((key) => `{{${key}}}`).join(', ')}. Complétalas antes de enviar el
-          documento a las partes.
+        <Alert variant="warning" title="Faltam dados no documento">
+          As seguintes variáveis não têm valor e ficarão visíveis como marcadores no PDF:{' '}
+          {missing.map((key) => `{{${key}}}`).join(', ')}. Preencha-as antes de enviar o
+          documento às partes.
         </Alert>
       )}
       <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
         <p className="text-xs font-medium text-slate-500">
-          Plantilla: {templateName} · Idioma del documento:{' '}
-          {language === 'pt' ? 'portugués' : 'español'}
+          Modelo: {templateName} · Idioma do documento:{' '}
+          {language === 'pt' ? 'português' : 'espanhol'}
         </p>
         <pre className="mt-2 overflow-x-auto font-mono text-sm whitespace-pre-wrap text-slate-800">
           {text}

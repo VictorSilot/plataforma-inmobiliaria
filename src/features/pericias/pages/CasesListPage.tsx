@@ -24,11 +24,11 @@ export function CasesListPage() {
   const { data: cases, isLoading, isError, error } = useJudicialCases(companyId, filters);
   const { data: deadlines } = useAllDeadlines(companyId);
 
-  if (companyLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
     return (
       <Alert variant="warning">
-        No tienes empresa todavía. Crea una empresa para gestionar tus pericias judiciales.
+        Você ainda não tem empresa. Crie uma empresa para gerenciar suas perícias judiciais.
       </Alert>
     );
   }
@@ -49,29 +49,29 @@ export function CasesListPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Pericias judiciales</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Perícias judiciais</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Expedientes de pericia vinculados a procesos judiciales, con sus plazos, diligencias y
-            laudos. Los expedientes judiciales no se mezclan con las evaluaciones comerciales.
+            Processos de perícia vinculados a processos judiciais, com seus prazos, diligências e
+            laudos. Os processos judiciais não se misturam com as avaliações comerciais.
           </p>
         </div>
         <Link to="/pericias/nuevo">
-          <Button>Nuevo expediente</Button>
+          <Button>Novo processo</Button>
         </Link>
       </div>
 
       <Card>
         <CardBody className="space-y-3">
-          <h2 className="text-base font-semibold text-slate-900">Calendario procesal</h2>
+          <h2 className="text-base font-semibold text-slate-900">Calendário processual</h2>
           {overdueDeadlines.length > 0 && (
             <Alert variant="error">
               {overdueDeadlines.length === 1
-                ? 'Hay 1 plazo vencido sin atender.'
-                : `Hay ${overdueDeadlines.length} plazos vencidos sin atender.`}
+                ? 'Há 1 prazo vencido sem atendimento.'
+                : `Há ${overdueDeadlines.length} prazos vencidos sem atendimento.`}
             </Alert>
           )}
           {(deadlines ?? []).length === 0 ? (
-            <p className="text-sm text-slate-500">No hay plazos registrados.</p>
+            <p className="text-sm text-slate-500">Não há prazos registrados.</p>
           ) : (
             <ul className="space-y-2">
               {[...overdueDeadlines, ...upcomingDeadlines].slice(0, 10).map((deadline) => (
@@ -103,8 +103,8 @@ export function CasesListPage() {
               <Input
                 value={searchInput}
                 onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Buscar por número de proceso…"
-                aria-label="Buscar expedientes"
+                placeholder="Buscar pelo número do processo…"
+                aria-label="Buscar processos"
               />
             </div>
             <Button type="submit" variant="secondary">
@@ -113,7 +113,7 @@ export function CasesListPage() {
           </form>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Estado">
+            <Field label="Status">
               <Select
                 value={filters.status ?? ''}
                 onChange={(event) =>
@@ -130,23 +130,23 @@ export function CasesListPage() {
             </Field>
           </div>
 
-          {isError && <Alert variant="error">{error?.message ?? 'No se pudieron cargar los expedientes.'}</Alert>}
+          {isError && <Alert variant="error">{error?.message ?? 'Não foi possível carregar os processos.'}</Alert>}
 
           {isLoading ? (
-            <p className="text-sm text-slate-500">Cargando expedientes…</p>
+            <p className="text-sm text-slate-500">Carregando processos…</p>
           ) : (cases ?? []).length === 0 ? (
             <p className="text-sm text-slate-500">
-              No hay expedientes todavía. Crea el primero con el botón «Nuevo expediente».
+              Ainda não há processos. Crie o primeiro com o botão «Novo processo».
             </p>
           ) : (
             <Table
               headers={[
-                'Proceso',
+                'Processo',
                 'Tribunal / Vara',
                 'Objeto',
-                'Estado',
+                'Status',
                 'Laudo',
-                'Nombramiento',
+                'Nomeação',
               ]}
             >
               {(cases ?? []).map((judicialCase) => (

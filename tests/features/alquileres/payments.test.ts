@@ -15,7 +15,7 @@ vi.mock('@/lib/supabase', () => ({
   requireSupabase: () => ({ from: (table: string) => mockFrom(table) }),
 }));
 
-/** Contrato del seed 007: alquiler R$ 2.000,00, multa 2 %, interés 1 %/mes. */
+/** Contrato do seed 007: aluguel R$ 2.000,00, multa 2 %, juros 1 %/mês. */
 const DEMO_RENTAL = {
   id: 'rental-1',
   company_id: 'comp-1',
@@ -40,7 +40,7 @@ const DEMO_RENTAL = {
   updated_at: '2025-12-01T00:00:00.000Z',
 } as RentalContract;
 
-/** Cargo de enero del seed: vencimiento 2026-01-10, esperado R$ 2.000,00, sin pagar. */
+/** Cobrança de janeiro do seed: vencimento 2026-01-10, esperado R$ 2.000,00, sem pagar. */
 function demoCharge(overrides: Partial<RentCharge> = {}): RentCharge {
   return {
     id: 'charge-1',
@@ -71,7 +71,7 @@ function demoPayment(overrides: Partial<RentPayment> = {}): RentPayment {
     paid_at: '2026-01-09T12:00:00.000Z',
     value: 2000,
     payment_method: 'pix',
-    reference: 'Comprobante PIX 123',
+    reference: 'Comprovante PIX 123',
     received_by: 'user-ana',
     created_at: '2026-01-09T12:00:00.000Z',
     updated_at: '2026-01-09T12:00:00.000Z',
@@ -106,7 +106,7 @@ describe('registerPayment (registro manual, Etapa 7)', () => {
     });
   });
 
-  it('registrar un pago actualiza el saldo del cargo y genera el recibo', async () => {
+  it('registrar um pagamento atualiza o saldo da cobrança e gera o recibo', async () => {
     const result = await registerPayment(
       'comp-1',
       demoCharge(),
@@ -116,7 +116,7 @@ describe('registerPayment (registro manual, Etapa 7)', () => {
         value: 2000,
         paid_at: '2026-01-09',
         payment_method: 'pix',
-        reference: 'Comprobante PIX 123',
+        reference: 'Comprovante PIX 123',
         discount_value: 0,
         duplicate_confirmed: false,
       },
@@ -142,7 +142,7 @@ describe('registerPayment (registro manual, Etapa 7)', () => {
     });
   });
 
-  it('pago parcial deja el cargo como parcialmente pagado con saldo pendiente', async () => {
+  it('pagamento parcial deixa a cobrança como parcialmente paga com saldo pendente', async () => {
     const result = await registerPayment(
       'comp-1',
       demoCharge(),
@@ -164,7 +164,7 @@ describe('registerPayment (registro manual, Etapa 7)', () => {
     expect(chargeUpdate?.args[0]).toMatchObject({ paid_value: 1000, status: 'partially_paid' });
   });
 
-  it('pago con atraso calcula multa e interés del contrato y los guarda en el cargo', async () => {
+  it('pagamento com atraso calcula multa e juros do contrato e os guarda na cobrança', async () => {
     const result = await registerPayment(
       'comp-1',
       demoCharge({ reference_month: '2025-12', due_date: '2025-12-10' }),
@@ -181,7 +181,7 @@ describe('registerPayment (registro manual, Etapa 7)', () => {
       'user-ana',
     );
 
-    // Multa 40,00 + interés 6,67 → total 2.046,67, saldo 0.
+    // Multa 40,00 + juros 6,67 → total 2.046,67, saldo 0.
     expect(result.late).toEqual({ daysLate: 10, fineValue: 40, interestValue: 6.67, hasLateRule: true });
     expect(result.chargeTotalDue).toBe(2046.67);
     expect(result.chargePending).toBe(0);
@@ -194,7 +194,7 @@ describe('registerPayment (registro manual, Etapa 7)', () => {
     });
   });
 
-  it('sin regla de mora no calcula multa ni interés', async () => {
+  it('sem regra de mora não calcula multa nem juros', async () => {
     const rentalWithoutLateRule = { ...DEMO_RENTAL, fine_percent: null, interest_percent_monthly: null };
     const result = await registerPayment(
       'comp-1',
@@ -219,27 +219,27 @@ describe('registerPayment (registro manual, Etapa 7)', () => {
   });
 });
 
-describe('findDuplicatePayments / duplicado (Etapa 7)', () => {
+describe('findDuplicatePayments / duplicidade (Etapa 7)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
     mockFrom.mockClear();
   });
 
-  it('detecta un pago con el mismo alquiler, valor y fecha', async () => {
+  it('detecta um pagamento com a mesma locação, valor e data', async () => {
     results.set('rent_payments', { default: { data: [demoPayment()], error: null } });
     const duplicates = await findDuplicatePayments('comp-1', 'rental-1', 2000, '2026-01-09');
     expect(duplicates).toHaveLength(1);
     expect(duplicates[0].id).toBe('payment-1');
   });
 
-  it('no marca como duplicado un pago de otro día', async () => {
+  it('não marca como duplicidade um pagamento de outro dia', async () => {
     results.set('rent_payments', { default: { data: [demoPayment()], error: null } });
     const duplicates = await findDuplicatePayments('comp-1', 'rental-1', 2000, '2026-01-10');
     expect(duplicates).toHaveLength(0);
   });
 
-  it('registerPayment rechaza el duplicado si no se confirmó', async () => {
+  it('registerPayment rejeita a duplicidade se não tiver sido confirmada', async () => {
     results.set('rent_payments', {
       default: { data: [demoPayment()], error: null },
       single: { data: demoPayment(), error: null },
@@ -260,11 +260,11 @@ describe('findDuplicatePayments / duplicado (Etapa 7)', () => {
         },
         'user-ana',
       ),
-    ).rejects.toThrow('Ya existe un pago');
+    ).rejects.toThrow('Já existe um pagamento');
     expect(calls.some((c) => c.table === 'rent_payments' && c.method === 'insert')).toBe(false);
   });
 
-  it('registerPayment acepta el duplicado cuando el usuario lo confirma', async () => {
+  it('registerPayment aceita a duplicidade quando o usuário a confirma', async () => {
     results.set('rent_payments', {
       default: { data: [demoPayment()], error: null },
       single: { data: demoPayment({ id: 'payment-2' }), error: null },
@@ -284,7 +284,7 @@ describe('findDuplicatePayments / duplicado (Etapa 7)', () => {
         value: 2000,
         paid_at: '2026-01-09',
         payment_method: 'pix',
-        reference: 'Segundo pago igual, confirmado',
+        reference: 'Segundo pagamento igual, confirmado',
         discount_value: 0,
         duplicate_confirmed: true,
       },
@@ -294,7 +294,7 @@ describe('findDuplicatePayments / duplicado (Etapa 7)', () => {
   });
 });
 
-describe('correctPayment (corrección con trazabilidad, Etapa 7)', () => {
+describe('correctPayment (correção com rastreabilidade, Etapa 7)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -306,15 +306,15 @@ describe('correctPayment (corrección con trazabilidad, Etapa 7)', () => {
     results.set('rent_charges', { default: { data: null, error: null } });
   });
 
-  it('corrige el valor, recalcula el cargo y deja la nota de corrección en la referencia', async () => {
+  it('corrige o valor, recalcula a cobrança e deixa a nota de correção na referência', async () => {
     const payment = demoPayment({ value: 1000 });
     const charge = demoCharge({ paid_value: 1000, status: 'partially_paid' });
     const result = await correctPayment(payment, charge, {
       value: 1200,
       paid_at: '2026-01-09',
       payment_method: 'pix',
-      reference: 'Comprobante PIX 123',
-      reason: 'Valor digitado incorrectamente.',
+      reference: 'Comprovante PIX 123',
+      reason: 'Valor digitado incorretamente.',
     });
 
     expect(result.payment).toMatchObject({ value: 1200 });
@@ -324,16 +324,16 @@ describe('correctPayment (corrección con trazabilidad, Etapa 7)', () => {
     const reference = String(
       (paymentUpdate?.args[0] as { reference?: string } | undefined)?.reference ?? '',
     );
-    expect(reference).toContain('[Corrección');
+    expect(reference).toContain('[Correção');
     expect(reference).toContain('1000.00 → 1200.00');
-    expect(reference).toContain('Valor digitado incorrectamente.');
-    expect(reference).toContain('Comprobante PIX 123');
+    expect(reference).toContain('Valor digitado incorretamente.');
+    expect(reference).toContain('Comprovante PIX 123');
 
     const chargeUpdate = calls.find((c) => c.table === 'rent_charges' && c.method === 'update');
     expect(chargeUpdate?.args[0]).toMatchObject({ paid_value: 1200, status: 'partially_paid' });
   });
 
-  it('corregir hasta cubrir el total marca el cargo como pagado', async () => {
+  it('corrigir até cobrir o total marca a cobrança como paga', async () => {
     const payment = demoPayment({ value: 1000 });
     const charge = demoCharge({ paid_value: 1000, status: 'partially_paid' });
     const result = await correctPayment(payment, charge, {
@@ -341,7 +341,7 @@ describe('correctPayment (corrección con trazabilidad, Etapa 7)', () => {
       paid_at: '2026-01-09',
       payment_method: 'pix',
       reference: null,
-      reason: 'Se pagó el resto en el mismo comprobante.',
+      reason: 'O restante foi pago no mesmo comprovante.',
     });
     expect(result.chargePending).toBe(0);
     const chargeUpdate = calls.find((c) => c.table === 'rent_charges' && c.method === 'update');

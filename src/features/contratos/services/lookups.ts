@@ -8,12 +8,12 @@ import type {
 } from '../types';
 
 /**
- * Lecturas de apoyo para el generador de contratos (Etapa 6).
+ * Leituras de apoio para o gerador de contratos (Etapa 6).
  *
- * El módulo de contratos NO importa servicios de clientes, inmuebles ni
- * corredores: lee directamente los campos que necesita de esas tablas
- * (bajo el mismo RLS por empresa). Así cada módulo sigue siendo autónomo
- * y el generador solo ve datos reales del sistema.
+ * O módulo de contratos NÃO importa serviços de clientes, imóveis nem
+ * corretores: lê diretamente os campos de que precisa dessas tabelas
+ * (sob o mesmo RLS por empresa). Assim cada módulo continua autônomo
+ * e o gerador só vê dados reais do sistema.
  */
 
 const PARTY_SELECT =
@@ -22,7 +22,7 @@ const PARTY_SELECT =
 const PROPERTY_SELECT =
   'id, code, title, type, purpose, status, owner_id, address_street, address_number, address_complement, address_neighborhood, address_city, address_state, address_zip_code, bedrooms, bathrooms, total_area_m2, sale_price, rent_price, condo_fee';
 
-/** Contactos de la empresa para los selectores de cliente y propietario. */
+/** Contatos da empresa para os seletores de cliente e proprietário. */
 export async function listContractParties(companyId: string): Promise<ContractParty[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -35,7 +35,7 @@ export async function listContractParties(companyId: string): Promise<ContractPa
   return (data ?? []) as ContractParty[];
 }
 
-/** Un contacto de la empresa con todos sus datos, o null. */
+/** Um contato da empresa com todos os seus dados, ou null. */
 export async function getContractParty(
   companyId: string,
   contactId: string,
@@ -51,7 +51,7 @@ export async function getContractParty(
   return data as ContractParty | null;
 }
 
-/** Inmuebles de la empresa para el selector del generador. */
+/** Imóveis da empresa para o seletor do gerador. */
 export async function listContractProperties(companyId: string): Promise<ContractProperty[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -65,7 +65,7 @@ export async function listContractProperties(companyId: string): Promise<Contrac
   return (data ?? []) as ContractProperty[];
 }
 
-/** Un inmueble de la empresa con todos sus datos, o null. */
+/** Um imóvel da empresa com todos os seus dados, ou null. */
 export async function getContractProperty(
   companyId: string,
   propertyId: string,
@@ -81,7 +81,7 @@ export async function getContractProperty(
   return data as ContractProperty | null;
 }
 
-/** Corredores activos de la empresa (opcional en el generador). */
+/** Corretores ativos da empresa (opcional no gerador). */
 export async function listContractBrokers(companyId: string): Promise<ContractBroker[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -107,11 +107,11 @@ export async function listContractBrokers(companyId: string): Promise<ContractBr
     id: broker.id,
     creci: broker.creci,
     creci_state: broker.creci_state,
-    full_name: names.get(broker.user_id) ?? 'Usuario sin perfil',
+    full_name: names.get(broker.user_id) ?? 'Usuário sem perfil',
   }));
 }
 
-/** Datos de la empresa para rellenar {{empresa_*}}. */
+/** Dados da empresa para preencher {{empresa_*}}. */
 export async function getContractCompany(companyId: string): Promise<ContractCompany | null> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -123,7 +123,7 @@ export async function getContractCompany(companyId: string): Promise<ContractCom
   return data as ContractCompany | null;
 }
 
-/** Nombre de un perfil de la empresa (para mostrar quién aprobó), o null. */
+/** Nome de um perfil da empresa (para mostrar quem aprovou), ou null. */
 export async function getProfileName(
   companyId: string,
   profileId: string,

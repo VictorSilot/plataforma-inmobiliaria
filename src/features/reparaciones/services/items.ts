@@ -5,16 +5,16 @@ import type { RepairItem, RepairItemStatus } from '../types';
 import type { RepairItemFormValues } from '../validation';
 
 /**
- * Servicio de ítems de reparación/inversión (Etapa 9).
+ * Serviço de itens de reparação/investimento (Etapa 9).
  *
- * El total de la línea se calcula en la aplicación (cantidad × valor
- * unitario, cuando hay valor unitario) y se guarda en `total_value`.
- * La suma de los ítems es el presupuesto detallado del proyecto y, si
- * el proyecto no tiene valor estimado, la inversión inicial prevista
+ * O total da linha é calculado na aplicação (quantidade × valor
+ * unitário, quando há valor unitário) e é salvo em `total_value`.
+ * A soma dos itens é o orçamento detalhado do projeto e, se
+ * o projeto não tem valor estimado, o investimento inicial prevista
  * (ver services/totals.ts).
  */
 
-/** Ítems de un proyecto, en orden de creación. */
+/** Itens de um projeto, em ordem de criação. */
 export async function listRepairItems(
   companyId: string,
   repairProjectId: string,
@@ -30,7 +30,7 @@ export async function listRepairItems(
   return (data ?? []) as RepairItem[];
 }
 
-/** Crea un ítem del proyecto (estado inicial 'pending'). */
+/** Cria um item do projeto (estado inicial 'pending'). */
 export async function createRepairItem(
   companyId: string,
   repairProjectId: string,
@@ -59,7 +59,7 @@ export async function createRepairItem(
   return data as RepairItem;
 }
 
-/** Cambia el estado de un ítem (pendiente → concluido/cancelado). */
+/** Altera o estado de um item (pendente → concluído/cancelado). */
 export async function setRepairItemStatus(
   companyId: string,
   itemId: string,

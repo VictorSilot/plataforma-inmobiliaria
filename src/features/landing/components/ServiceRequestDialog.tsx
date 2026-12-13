@@ -8,21 +8,21 @@ import { AGENCY_PHONE_DIGITS, type AgencyService } from '../content';
 import { SendIcon } from './icons';
 
 /**
- * Diálogo de solicitud de servicio (Etapa 17).
+ * Diálogo de solicitação de serviço (Etapa 17).
  *
- * Copia el diálogo del sitio de referencia (su ServiceRequestDialog):
- * Nombre completo, Email, WhatsApp y Mensaje opcional, con la misma
- * validación (nombre ≥ 2 caracteres, email válido, WhatsApp de 10 a
- * 15 dígitos y caracteres de teléfono, mensaje ≤ 500 caracteres).
- * Al enviar, abre WhatsApp con el mismo mensaje formateado del sitio
- * de referencia.
+ * Copia o diálogo do site de referência (seu ServiceRequestDialog):
+ * Nome completo, Email, WhatsApp e Mensagem opcional, com a mesma
+ * validação (nome ≥ 2 caracteres, e-mail válido, WhatsApp de 10 a
+ * 15 dígitos e caracteres de telefone, mensagem ≤ 500 caracteres).
+ * Ao enviar, abre o WhatsApp com a mesma mensagem formatada do site
+ * de referência.
  *
- * Diferencia con la referencia (adaptación, no cambio de diseño):
- * el sitio de referencia también crea un lead en su tabla `leads` de
- * Supabase; esta plataforma no tiene ese formulario público y la
- * Etapa 17 no toca el esquema, así que aquí la solicitud llega solo
- * por WhatsApp. El cliente puede registrar el contacto después en el
- * CRM, como con cualquier otro contacto de WhatsApp.
+ * Diferença em relação à referência (adaptação, não mudança de design):
+ * o site de referência também cria um lead em sua tabela `leads` do
+ * Supabase; esta plataforma não tem esse formulário público e a
+ * Etapa 17 não toca o esquema, então aqui a solicitação chega apenas
+ * pelo WhatsApp. O cliente pode registrar o contato depois no
+ * CRM, como com qualquer outro contato de WhatsApp.
  */
 
 const requestSchema = z.object({

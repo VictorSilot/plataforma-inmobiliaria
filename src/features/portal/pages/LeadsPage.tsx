@@ -11,13 +11,13 @@ import {
 import { useInquiries, useSetInquiryStatus } from '../hooks';
 
 /**
- * Leads del portal (Etapa 13, con sesión).
+ * Leads do portal (Etapa 13, com sessão).
  *
- * Consultas recibidas desde el portal público. Cada consulta ya tiene
- * su lead en el CRM (contacto con origin = 'portal' + interacción en
- * el historial): aquí se gestiona el estado de la consulta y se salta
- * al contacto para atenderla. Cambiar el estado no crea ni borra nada
- * en el CRM.
+ * Consultas recebidas pelo portal público. Cada consulta já tem
+ * seu lead no CRM (contato com origin = 'portal' + interação no
+ * histórico): aqui se gerencia o status da consulta e se vai
+ * ao contato para atendê-la. Alterar o status não cria nem exclui nada
+ * no CRM.
  */
 export function LeadsPage() {
   const { company, companyId } = useCurrentCompany();
@@ -33,7 +33,7 @@ export function LeadsPage() {
     try {
       await setStatusMutation.mutateAsync({ inquiryId, status });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo actualizar la consulta.');
+      setError(err instanceof Error ? err.message : 'Não foi possível atualizar a consulta.');
     }
   }
 
@@ -41,21 +41,21 @@ export function LeadsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Leads del portal</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Leads do portal</h1>
           <p className="text-slate-600">
-            {company?.trade_name ?? company?.legal_name ?? ''} · Consultas recibidas desde el
+            {company?.trade_name ?? company?.legal_name ?? ''} · Consultas recebidas pelo
             portal público.
           </p>
         </div>
         <Select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as InquiryStatus | '')}
-          aria-label="Filtrar por estado"
+          aria-label="Filtrar por status"
         >
-          <option value="">Todos los estados</option>
-          <option value="new">Nueva</option>
-          <option value="contacted">Contactado</option>
-          <option value="qualified">Cualificado</option>
+          <option value="">Todos os status</option>
+          <option value="new">Nova</option>
+          <option value="contacted">Contatado</option>
+          <option value="qualified">Qualificado</option>
           <option value="converted">Convertido</option>
           <option value="discarded">Descartado</option>
         </Select>
@@ -63,32 +63,32 @@ export function LeadsPage() {
 
       {error && <Alert variant="error">{error}</Alert>}
       {inquiriesQuery.isError && (
-        <Alert variant="error">No se pudieron cargar las consultas.</Alert>
+        <Alert variant="error">Não foi possível carregar as consultas.</Alert>
       )}
 
       <Card>
         <CardHeader
-          title="Consultas recibidas"
-          subtitle="Cada consulta tiene su contacto en el CRM (origen: portal). Atiéndela desde la ficha del cliente."
+          title="Consultas recebidas"
+          subtitle="Cada consulta tem seu contato no CRM (origem: portal). Atenda-a pela ficha do cliente."
         />
         <CardBody className="px-0 py-0">
           {inquiriesQuery.isLoading ? (
-            <p className="px-5 py-4 text-sm text-slate-500">Cargando…</p>
+            <p className="px-5 py-4 text-sm text-slate-500">Carregando…</p>
           ) : inquiries.length === 0 ? (
             <p className="px-5 py-4 text-sm text-slate-500">
-              Todavía no hay consultas del portal.
+              Ainda não há consultas do portal.
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[560px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500">
                     <th className="px-5 py-3 font-medium">Visitante</th>
-                    <th className="px-5 py-3 font-medium">Anuncio</th>
-                    <th className="px-5 py-3 font-medium">Mensaje</th>
-                    <th className="px-5 py-3 font-medium">Recibida</th>
-                    <th className="px-5 py-3 font-medium">Estado</th>
-                    <th className="px-5 py-3 font-medium">Acciones</th>
+                    <th className="px-5 py-3 font-medium">Anúncio</th>
+                    <th className="px-5 py-3 font-medium">Mensagem</th>
+                    <th className="px-5 py-3 font-medium">Recebida</th>
+                    <th className="px-5 py-3 font-medium">Status</th>
+                    <th className="px-5 py-3 font-medium">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -100,10 +100,10 @@ export function LeadsPage() {
                         <p className="text-xs text-slate-500">{inquiry.visitor_phone ?? '—'}</p>
                       </td>
                       <td className="px-5 py-3 text-slate-700">
-                        {inquiry.listing_title ?? 'Anuncio sin título'}
+                        {inquiry.listing_title ?? 'Anúncio sem título'}
                         {inquiry.listing_status && inquiry.listing_status !== 'published' && (
                           <p className="text-xs text-amber-700">
-                            Anuncio{' '}
+                            Anúncio{' '}
                             {LISTING_STATUS_LABELS[
                               inquiry.listing_status as keyof typeof LISTING_STATUS_LABELS
                             ] ?? inquiry.listing_status}
@@ -114,7 +114,7 @@ export function LeadsPage() {
                         {inquiry.message ?? '—'}
                       </td>
                       <td className="px-5 py-3 whitespace-nowrap text-slate-700">
-                        {new Date(inquiry.created_at).toLocaleDateString('es-ES')}
+                        {new Date(inquiry.created_at).toLocaleDateString('pt-BR')}
                       </td>
                       <td className="px-5 py-3">
                         <Badge variant={INQUIRY_STATUS_BADGE[inquiry.status]}>
@@ -126,7 +126,7 @@ export function LeadsPage() {
                           {inquiry.contact_id && (
                             <Link to={`/clientes/${inquiry.contact_id}`}>
                               <Button variant="secondary" size="sm">
-                                Ver en CRM
+                                Ver no CRM
                               </Button>
                             </Link>
                           )}
@@ -137,7 +137,7 @@ export function LeadsPage() {
                               onClick={() => handleStatusChange(inquiry.id, 'contacted')}
                               loading={setStatusMutation.isPending}
                             >
-                              Marcar contactado
+                              Marcar como contatado
                             </Button>
                           )}
                           {inquiry.status !== 'discarded' && inquiry.status !== 'converted' && (

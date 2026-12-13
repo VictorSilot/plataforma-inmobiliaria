@@ -55,11 +55,11 @@ const DEMO_PROPERTY = {
   address_state: 'MS',
 };
 
-const DEMO_CLIENT = { id: 'contact-1', full_name: 'María Compradora', phone: '+55 67 99999-0001' };
+const DEMO_CLIENT = { id: 'contact-1', full_name: 'Maria Compradora', phone: '+55 67 99999-0001' };
 const DEMO_BROKER = { id: 'broker-1', user_id: 'user-carlos', creci: '012345', creci_state: 'MS' };
 const DEMO_BROKER_PROFILE = { id: 'user-carlos', full_name: 'Carlos Corretor' };
 
-/** Resultados por defecto para enriquecer visitas en las pruebas. */
+/** Resultados padrão para enriquecer visitas nos testes. */
 function seedEnrichment() {
   results.set('properties', { default: { data: [DEMO_PROPERTY], error: null } });
   results.set('contacts', { default: { data: [DEMO_CLIENT], error: null } });
@@ -67,7 +67,7 @@ function seedEnrichment() {
   results.set('profiles', { default: { data: [DEMO_BROKER_PROFILE], error: null } });
 }
 
-describe('createVisit / setVisitStatus (agendamiento, Etapa 5)', () => {
+describe('createVisit / setVisitStatus (agendamento, Etapa 5)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -78,7 +78,7 @@ describe('createVisit / setVisitStatus (agendamiento, Etapa 5)', () => {
     });
   });
 
-  it('agenda una visita con inmueble, cliente, corredor, fecha, hora y duración', async () => {
+  it('agenda uma visita com imóvel, cliente, corretor, data, hora e duração', async () => {
     const visit = await createVisit(
       'comp-1',
       {
@@ -108,9 +108,9 @@ describe('createVisit / setVisitStatus (agendamiento, Etapa 5)', () => {
     });
   });
 
-  it('propaga el error si el agendamiento falla', async () => {
+  it('propaga o erro se o agendamento falhar', async () => {
     results.set('visits', {
-      single: { data: null, error: { message: 'el inmueble no existe' } },
+      single: { data: null, error: { message: 'o imóvel não existe' } },
     });
     await expect(
       createVisit(
@@ -127,10 +127,10 @@ describe('createVisit / setVisitStatus (agendamiento, Etapa 5)', () => {
         },
         'user-ana',
       ),
-    ).rejects.toThrow('el inmueble no existe');
+    ).rejects.toThrow('o imóvel não existe');
   });
 
-  it('cambia el estado de una visita (confirmar)', async () => {
+  it('altera o status de uma visita (confirmar)', async () => {
     await setVisitStatus('visit-1', 'confirmed');
     const update = calls.find((c) => c.table === 'visits' && c.method === 'update');
     expect(update?.args[0]).toEqual({ status: 'confirmed' });
@@ -145,13 +145,13 @@ describe('recordVisitResult (resultado, Etapa 5)', () => {
     results.set('visits', { default: { data: null, error: null } });
   });
 
-  it('marca la visita como realizada y guarda resultado, interés y próxima acción', async () => {
+  it('marca a visita como realizada e salva resultado, interesse e próxima ação', async () => {
     await recordVisitResult('visit-1', {
       outcome: 'interested',
       interest_level: 'high',
       proposal_value: null,
-      feedback: 'Le gustó el apartamento.',
-      next_action: 'Enviar propuesta por escrito',
+      feedback: 'Ele gostou do apartamento.',
+      next_action: 'Enviar proposta por escrito',
       next_action_at: '2026-12-12T09:00',
     });
 
@@ -160,18 +160,18 @@ describe('recordVisitResult (resultado, Etapa 5)', () => {
       status: 'done',
       outcome: 'interested',
       interest_level: 'high',
-      feedback: 'Le gustó el apartamento.',
-      next_action: 'Enviar propuesta por escrito',
+      feedback: 'Ele gostou do apartamento.',
+      next_action: 'Enviar proposta por escrito',
       next_action_at: '2026-12-12T09:00',
     });
   });
 
-  it('registra un descarte con su motivo', async () => {
+  it('registra um descarte com seu motivo', async () => {
     await recordVisitResult('visit-1', {
       outcome: 'not_interested',
       interest_level: 'low',
       proposal_value: null,
-      feedback: 'El valor está por encima de su presupuesto.',
+      feedback: 'O valor está acima do orçamento dele.',
       next_action: null,
       next_action_at: null,
     });
@@ -180,16 +180,16 @@ describe('recordVisitResult (resultado, Etapa 5)', () => {
     expect(update?.args[0]).toMatchObject({
       status: 'done',
       outcome: 'not_interested',
-      feedback: 'El valor está por encima de su presupuesto.',
+      feedback: 'O valor está acima do orçamento dele.',
     });
   });
 
-  it('registra una propuesta con su valor', async () => {
+  it('registra uma proposta com seu valor', async () => {
     await recordVisitResult('visit-1', {
       outcome: 'proposal',
       interest_level: 'high',
       proposal_value: 340000,
-      feedback: 'Quiere hacer una propuesta.',
+      feedback: 'Quer fazer uma proposta.',
       next_action: 'Preparar contrato',
       next_action_at: null,
     });
@@ -203,7 +203,7 @@ describe('recordVisitResult (resultado, Etapa 5)', () => {
   });
 });
 
-describe('listVisits / listUpcomingVisits (agenda y recordatorios, Etapa 5)', () => {
+describe('listVisits / listUpcomingVisits (agenda e lembretes, Etapa 5)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -211,7 +211,7 @@ describe('listVisits / listUpcomingVisits (agenda y recordatorios, Etapa 5)', ()
     seedEnrichment();
   });
 
-  it('lista las visitas de la empresa con inmueble, cliente y corredor resueltos', async () => {
+  it('lista as visitas da empresa com imóvel, cliente e corretor resolvidos', async () => {
     results.set('visits', { default: { data: [DEMO_VISIT], error: null } });
     const visits = await listVisits('comp-1');
 
@@ -221,13 +221,13 @@ describe('listVisits / listUpcomingVisits (agenda y recordatorios, Etapa 5)', ()
       property_code: 'APT-0001',
       property_title: 'Apartamento centro',
       property_address: 'Rua Brasil 616 · Centro · Campo Grande/MS',
-      client_name: 'María Compradora',
+      client_name: 'Maria Compradora',
       broker_name: 'Carlos Corretor',
       broker_creci: '012345 · MS',
     });
   });
 
-  it('filtra la agenda por corredor y estado', async () => {
+  it('filtra a agenda por corretor e status', async () => {
     results.set('visits', { default: { data: [], error: null } });
     await listVisits('comp-1', { brokerId: 'broker-1', status: 'confirmed' });
 
@@ -237,7 +237,7 @@ describe('listVisits / listUpcomingVisits (agenda y recordatorios, Etapa 5)', ()
     expect(eqCalls).toContainEqual({ table: 'visits', method: 'eq', args: ['status', 'confirmed'] });
   });
 
-  it('las próximas visitas son solo agendadas o confirmadas en los próximos 7 días', async () => {
+  it('as próximas visitas são apenas agendadas ou confirmadas nos próximos 7 dias', async () => {
     results.set('visits', { default: { data: [DEMO_VISIT], error: null } });
     const upcoming = await listUpcomingVisits('comp-1', 7);
 
@@ -247,7 +247,7 @@ describe('listVisits / listUpcomingVisits (agenda y recordatorios, Etapa 5)', ()
   });
 });
 
-describe('listVisitsByProperty / listVisitsByClient (historial, Etapa 5)', () => {
+describe('listVisitsByProperty / listVisitsByClient (histórico, Etapa 5)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -256,14 +256,14 @@ describe('listVisitsByProperty / listVisitsByClient (historial, Etapa 5)', () =>
     results.set('visits', { default: { data: [DEMO_VISIT], error: null } });
   });
 
-  it('historial por inmueble', async () => {
+  it('histórico por imóvel', async () => {
     const visits = await listVisitsByProperty('comp-1', 'prop-1');
     expect(visits).toHaveLength(1);
     const eqCalls = calls.filter((c) => c.table === 'visits' && c.method === 'eq');
     expect(eqCalls).toContainEqual({ table: 'visits', method: 'eq', args: ['property_id', 'prop-1'] });
   });
 
-  it('historial por cliente', async () => {
+  it('histórico por cliente', async () => {
     const visits = await listVisitsByClient('comp-1', 'contact-1');
     expect(visits).toHaveLength(1);
     const eqCalls = calls.filter((c) => c.table === 'visits' && c.method === 'eq');
@@ -271,7 +271,7 @@ describe('listVisitsByProperty / listVisitsByClient (historial, Etapa 5)', () =>
   });
 });
 
-describe('findOverlappingVisitsForScheduling (advertencia, Etapa 5)', () => {
+describe('findOverlappingVisitsForScheduling (aviso, Etapa 5)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -279,7 +279,7 @@ describe('findOverlappingVisitsForScheduling (advertencia, Etapa 5)', () => {
     seedEnrichment();
   });
 
-  it('devuelve solo las visitas que se solapan con el horario propuesto', async () => {
+  it('retorna apenas as visitas que se sobrepõem ao horário proposto', async () => {
     const overlapping = { ...DEMO_VISIT, id: 'visit-overlap', scheduled_at: '2026-12-10T10:00:00.000Z' };
     const later = { ...DEMO_VISIT, id: 'visit-later', scheduled_at: '2026-12-10T14:00:00.000Z' };
     const cancelled = {
@@ -300,7 +300,7 @@ describe('findOverlappingVisitsForScheduling (advertencia, Etapa 5)', () => {
     expect(conflicts[0]).toMatchObject({ property_title: 'Apartamento centro' });
   });
 
-  it('devuelve lista vacía cuando no hay solapamiento', async () => {
+  it('retorna lista vazia quando não há sobreposição', async () => {
     results.set('visits', { default: { data: [], error: null } });
     const conflicts = await findOverlappingVisitsForScheduling('comp-1', {
       broker_id: 'broker-1',
@@ -318,7 +318,7 @@ describe('listVisitOptions (Etapa 5)', () => {
     mockFrom.mockClear();
   });
 
-  it('devuelve inmuebles disponibles, clientes y corredores activos', async () => {
+  it('retorna imóveis disponíveis, clientes e corretores ativos', async () => {
     results.set('properties', {
       default: { data: [{ id: 'prop-1', code: 'APT-0001', title: 'Apartamento centro', status: 'available' }], error: null },
     });

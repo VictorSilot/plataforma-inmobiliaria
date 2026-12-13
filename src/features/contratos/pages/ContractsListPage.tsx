@@ -27,9 +27,9 @@ export function ContractsListPage() {
 
   const { data: contracts, isLoading, isError, error } = useContracts(companyId, filters);
 
-  if (companyLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía. Crea una empresa para gestionar tus contratos.</Alert>;
+    return <Alert variant="warning">Você ainda não tem empresa. Crie uma empresa para gerenciar seus contratos.</Alert>;
   }
 
   const applySearch = (event: React.FormEvent) => {
@@ -47,11 +47,11 @@ export function ContractsListPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Contratos</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Contratos generados desde plantillas, con su PDF y su historial de versiones.
+            Contratos gerados a partir de modelos, com seu PDF e seu histórico de versões.
           </p>
         </div>
         <Link to="/contratos/nuevo">
-          <Button>Generar contrato</Button>
+          <Button>Gerar contrato</Button>
         </Link>
       </div>
 
@@ -87,13 +87,13 @@ export function ContractsListPage() {
             </Field>
           </div>
 
-          {isError && <Alert variant="error">{error instanceof Error ? error.message : 'No se pudieron cargar los contratos.'}</Alert>}
+          {isError && <Alert variant="error">{error instanceof Error ? error.message : 'Não foi possível carregar os contratos.'}</Alert>}
           {isLoading ? (
-            <p className="text-sm text-slate-500">Cargando contratos…</p>
+            <p className="text-sm text-slate-500">Carregando contratos…</p>
           ) : (
             <Table
-              headers={['Título', 'Estado', 'Plantilla (versión)', 'Actualizado', 'Acciones']}
-              emptyMessage={contracts?.length ? undefined : 'Todavía no hay contratos. Genera el primero con el botón de arriba.'}
+              headers={['Título', 'Estado', 'Modelo (versão)', 'Atualizado', 'Ações']}
+              emptyMessage={contracts?.length ? undefined : 'Ainda não há contratos. Gere o primeiro com o botão acima.'}
             >
               {(contracts ?? []).map((contract) => (
                 <TableRow key={contract.id}>
@@ -108,7 +108,7 @@ export function ContractsListPage() {
                   <TableCell>
                     {contract.template_id
                       ? `v${contract.template_version ?? '—'}`
-                      : 'Contrato libre'}
+                      : 'Contrato livre'}
                   </TableCell>
                   <TableCell>{formatDate(contract.updated_at)}</TableCell>
                   <TableCell>

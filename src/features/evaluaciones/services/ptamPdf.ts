@@ -10,28 +10,28 @@ import {
 import type { PtamData } from './ptam';
 
 /**
- * Generación del PTAM en PDF con pdf-lib (Etapa 10).
+ * Geração do PTAM em PDF com pdf-lib (Etapa 10).
  *
- * El PDF se compone en el cliente a partir de los datos reales del
- * sistema (services/ptam.ts). Usa la fuente estándar Helvetica
- * (WinAnsi): cubre los acentos del español y del portugués. Sin
- * renderizador externo ni servicio de terceros.
+ * O PDF é composto no cliente a partir dos dados reais do
+ * sistema (services/ptam.ts). Usa a fonte padrão Helvetica
+ * (WinAnsi): cobre os acentos do espanhol e do português. Sem
+ * renderizador externo nem serviço de terceiros.
  *
- * BORRADOR vs FINAL: si la evaluación no tiene aprobación registrada
- * (approved_at NULL), el PDF lleva "BORRADOR — PENDIENTE DE
- * APROBACIÓN" en la primera página y una nota al pie en cada página:
- * nunca se presenta como PTAM final. Si está aprobada, muestra
- * "PTAM APROBADO" con el nombre del aprobador y la fecha. La IA nunca
- * aprueba: la aprobación solo la registra un humano en la aplicación.
+ * RASCUNHO vs FINAL: se a avaliação não tem aprovação registrada
+ * (approved_at NULL), o PDF leva "RASCUNHO — PENDENTE DE
+ * APROVAÇÃO" na primeira página e uma nota de rodapé em cada página:
+ * nunca se apresenta como PTAM final. Se está aprovada, mostra
+ * "PTAM APROVADO" com o nome do aprovador e a data. A IA nunca
+ * aprova: a aprovação só um humano a registra na aplicação.
  *
- * NOTA DE ARQUITECTURA (docs/arquitectura.md §9): la arquitectura
- * prefiere generar el PDF en una Edge Function y no en el navegador.
- * Todavía no existe infraestructura de Edge Functions en este proyecto,
- * así que la Etapa 10 genera en el cliente según lo asignado; mover la
- * generación al servidor es un pendiente de endurecimiento (Etapa 15).
- * El PTAM generado aún no se sube a Storage (pdf_storage_path queda
- * NULL); el archivo se archiva con el endurecimiento de la Etapa 15,
- * como en las etapas 6–9.
+ * NOTA DE ARQUITETURA (docs/arquitectura.md §9): a arquitetura
+ * prefere gerar o PDF em uma Edge Function e não no navegador.
+ * Ainda não existe infraestrutura de Edge Functions neste projeto,
+ * por isso a Etapa 10 gera no cliente conforme o atribuído; mover a
+ * geração ao servidor é um pendente de endurecimento (Etapa 15).
+ * O PTAM gerado ainda não é enviado ao Storage (pdf_storage_path fica
+ * NULL); o arquivo é arquivado com o endurecimento da Etapa 15,
+ * como nas etapas 6–9.
  */
 
 const PAGE_WIDTH = 595.28;
@@ -90,105 +90,105 @@ function formatMoney(value: number | null | undefined): string {
   return formatBRL(value);
 }
 
-/** Construye las secciones de texto del PTAM a partir de los datos reales. */
+/** Constrói as seções de texto do PTAM a partir dos dados reais. */
 export function buildPtamSections(data: PtamData): Section[] {
   const { valuation: v } = data;
   const sections: Section[] = [];
 
   sections.push({
-    title: 'Datos de la evaluación',
+    title: 'Dados da avaliação',
     lines: [
       `Solicitante: ${v.requester_name}`,
-      `Finalidad: ${VALUATION_PURPOSE_LABELS[v.purpose]}`,
+      `Finalidade: ${VALUATION_PURPOSE_LABELS[v.purpose]}`,
       `Método: ${VALUATION_METHOD_LABELS[v.method]}`,
-      `Fecha de solicitud: ${formatDate(v.requested_at)}`,
+      `Data de solicitação: ${formatDate(v.requested_at)}`,
       v.market_data.indice_referencia
-        ? `Índice de referencia: ${v.market_data.indice_referencia}`
+        ? `Índice de referência: ${v.market_data.indice_referencia}`
         : '',
       v.market_data.fuente_datos_mercado
-        ? `Fuente de los datos de mercado: ${v.market_data.fuente_datos_mercado}`
+        ? `Fonte dos dados de mercado: ${v.market_data.fuente_datos_mercado}`
         : '',
     ].filter(Boolean),
   });
 
   sections.push({
-    title: 'Inmueble evaluado',
+    title: 'Imóvel avaliado',
     lines: [
-      v.property_title ? `${v.property_code ?? ''} — ${v.property_title}`.trim() : 'Inmueble sin vincular',
-      `Dirección: ${v.property_address}`,
+      v.property_title ? `${v.property_code ?? ''} — ${v.property_title}`.trim() : 'Imóvel sem vínculo',
+      `Endereço: ${v.property_address}`,
       v.property_type ? `Tipo: ${VALUATION_PROPERTY_TYPE_LABELS[v.property_type]}` : '',
       v.property_condition
-        ? `Estado de conservación: ${VALUATION_PROPERTY_CONDITION_LABELS[v.property_condition]}`
+        ? `Estado de conservação: ${VALUATION_PROPERTY_CONDITION_LABELS[v.property_condition]}`
         : '',
-      `Área total: ${formatArea(v.property_total_area_m2)}  ·  Área construida: ${formatArea(v.property_built_area_m2)}`,
-      v.property_bedrooms !== null ? `Dormitorios: ${v.property_bedrooms}` : '',
+      `Área total: ${formatArea(v.property_total_area_m2)}  ·  Área construída: ${formatArea(v.property_built_area_m2)}`,
+      v.property_bedrooms !== null ? `Quartos: ${v.property_bedrooms}` : '',
       data.photos.length > 0
-        ? `Fotos registradas del inmueble: ${data.photos.length} (ver ficha del inmueble en la plataforma).`
-        : 'Fotos registradas del inmueble: ninguna.',
+        ? `Fotos registradas do imóvel: ${data.photos.length} (ver ficha do imóvel na plataforma).`
+        : 'Fotos registradas do imóvel: nenhuma.',
     ].filter(Boolean),
   });
 
   sections.push({
-    title: 'Evaluador',
+    title: 'Avaliador',
     lines: [
-      v.appraiser_name ? `Evaluador: ${v.appraiser_name}` : 'Evaluador: no asignado',
+      v.appraiser_name ? `Avaliador: ${v.appraiser_name}` : 'Avaliador: não atribuído',
       v.appraiser_creci ? `CRECI: ${v.appraiser_creci}` : '',
     ].filter(Boolean),
   });
 
   if (data.rows.length === 0) {
     sections.push({
-      title: 'Comparables',
-      lines: ['Sin comparables vinculados todavía. Sin comparables no hay cálculo ni valor estimado.'],
+      title: 'Comparáveis',
+      lines: ['Sem comparáveis vinculados ainda. Sem comparáveis não há cálculo nem valor estimado.'],
     });
   } else {
     const comparableLines: string[] = [];
     data.rows.forEach((row, index) => {
       const c = row.comparable;
       comparableLines.push(
-        `Comparable ${index + 1} — ${c.address_neighborhood ?? 'Barrio no informado'} · ${c.address_city ?? ''}`.trim(),
-        `  Fuente: ${COMPARABLE_SOURCE_LABELS[c.source]}${c.source_url ? ` — ${c.source_url}` : ''}`,
-        `  Tipo: ${c.type ? VALUATION_PROPERTY_TYPE_LABELS[c.type] : '—'}  ·  Área total: ${formatArea(c.total_area_m2)}  ·  Dormitorios: ${c.bedrooms ?? '—'}  ·  Estado: ${c.condition ? VALUATION_PROPERTY_CONDITION_LABELS[c.condition] : '—'}`,
-        `  Valor: ${formatMoney(c.value)}${c.value_per_m2 !== null ? `  (${formatMoney(c.value_per_m2)}/m²)` : ''}  ·  Fecha del dato: ${formatDate(c.reference_date)}`,
+        `Comparável ${index + 1} — ${c.address_neighborhood ?? 'Bairro não informado'} · ${c.address_city ?? ''}`.trim(),
+        `  Fonte: ${COMPARABLE_SOURCE_LABELS[c.source]}${c.source_url ? ` — ${c.source_url}` : ''}`,
+        `  Tipo: ${c.type ? VALUATION_PROPERTY_TYPE_LABELS[c.type] : '—'}  ·  Área total: ${formatArea(c.total_area_m2)}  ·  Quartos: ${c.bedrooms ?? '—'}  ·  Estado: ${c.condition ? VALUATION_PROPERTY_CONDITION_LABELS[c.condition] : '—'}`,
+        `  Valor: ${formatMoney(c.value)}${c.value_per_m2 !== null ? `  (${formatMoney(c.value_per_m2)}/m²)` : ''}  ·  Data do dado: ${formatDate(c.reference_date)}`,
         c.notes ? `  Notas: ${c.notes}` : '',
       );
     });
-    sections.push({ title: 'Comparables (con fuente)', lines: comparableLines.filter(Boolean) });
+    sections.push({ title: 'Comparáveis (com fonte)', lines: comparableLines.filter(Boolean) });
   }
 
   const memoryLines: string[] = [];
   if (data.rows.length === 0 || data.totalAdjusted === null) {
-    memoryLines.push('Sin memoria de cálculo guardada todavía.');
+    memoryLines.push('Sem memória de cálculo salva ainda.');
   } else {
     data.rows.forEach((row, index) => {
       const c = row.comparable;
       memoryLines.push(
-        `Comparable ${index + 1}: valor ${formatMoney(c.value)} + ajuste ${formatMoney(row.adjustmentAmount ?? 0)} = ajustado ${formatMoney(row.adjustedValue)}`,
+        `Comparável ${index + 1}: valor ${formatMoney(c.value)} + ajuste ${formatMoney(row.adjustmentAmount ?? 0)} = ajustado ${formatMoney(row.adjustedValue)}`,
         row.item ? `  ${row.item.description}` : '',
       );
     });
     memoryLines.push(
-      `Suma de valores ajustados: ${formatMoney(data.totalAdjusted)}`,
-      `Valor estimado (promedio de ${data.rows.length} comparables ajustados): ${formatMoney(data.averageAdjusted)}`,
+      `Soma de valores ajustados: ${formatMoney(data.totalAdjusted)}`,
+      `Valor estimado (média de ${data.rows.length} comparáveis ajustados): ${formatMoney(data.averageAdjusted)}`,
     );
   }
-  sections.push({ title: 'Memoria de cálculo', lines: memoryLines.filter(Boolean) });
+  sections.push({ title: 'Memória de cálculo', lines: memoryLines.filter(Boolean) });
 
   sections.push({
-    title: 'Valor concluido',
+    title: 'Valor concluído',
     lines: [
-      `Valor concluido: ${data.conclusionFormatted}`,
-      v.conclusion_notes ? `Fundamentación: ${v.conclusion_notes}` : '',
+      `Valor concluído: ${data.conclusionFormatted}`,
+      v.conclusion_notes ? `Fundamentação: ${v.conclusion_notes}` : '',
       data.isApproved
-        ? `Aprobado por: ${v.approved_by_name ?? '—'} el ${formatDateTime(v.approved_at)}`
-        : 'Sin aprobación registrada: este documento es un BORRADOR y no es un PTAM final.',
+        ? `Aprovado por: ${v.approved_by_name ?? '—'} em ${formatDateTime(v.approved_at)}`
+        : 'Sem aprovação registrada: este documento é um RASCUNHO e não é um PTAM final.',
     ].filter(Boolean),
   });
 
   return sections;
 }
 
-/** Genera el PDF del PTAM y devuelve sus bytes. */
+/** Gera o PDF do PTAM e retorna seus bytes. */
 export async function generatePtamPdf(data: PtamData, generatedAt: Date = new Date()): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
@@ -197,7 +197,7 @@ export async function generatePtamPdf(data: PtamData, generatedAt: Date = new Da
   const sections = buildPtamSections(data);
   const { valuation: v } = data;
 
-  // Aplana las secciones en líneas con su altura, para paginar.
+  // Aplana as seções em linhas com seu altura, para paginar.
   interface FlatLine {
     text: string;
     bold: boolean;
@@ -213,14 +213,14 @@ export async function generatePtamPdf(data: PtamData, generatedAt: Date = new Da
     }
   }
 
-  // Altura que ocupa cada línea una vez envuelta (puede ser más de una
-  // línea física). La paginación se simula con posiciones Y reales:
-  // una página nueva empieza cuando la próxima línea no cabe antes del
-  // pie. Así el contenido nunca se sale de la página.
+  // Altura que ocupa cada linha depois da quebra de linha (pode ser mais de uma
+  // linha física). A paginação se simula com posições Y reais:
+  // uma página nova começa quando a próxima linha não cabe antes do
+  // rodapé. Assim o conteúdo nunca sai da página.
   const footerHeight = 52;
   const contentBottom = MARGIN + footerHeight;
-  // Altura real del encabezado de la primera página (suma de los
-  // saltos de línea del dibujo de abajo): aprobado 106, borrador 122.
+  // Altura real do cabeçalho da primeira página (soma dos
+  // quebras de linha do desenho abaixo): aprovado 106, rascunho 122.
   const headerHeight = data.isApproved ? 106 : 122;
   const firstPageTop = PAGE_HEIGHT - MARGIN - headerHeight;
   const otherPageTop = PAGE_HEIGHT - MARGIN;
@@ -230,7 +230,7 @@ export async function generatePtamPdf(data: PtamData, generatedAt: Date = new Da
     return line.gapBefore + Math.max(1, wrapped.length) * line.leading;
   }
 
-  // Simulación: reparte las líneas en páginas.
+  // Simulação: distribui as linhas em páginas.
   const pages: FlatLine[][] = [[]];
   let y = firstPageTop;
   for (const line of flat) {
@@ -244,7 +244,7 @@ export async function generatePtamPdf(data: PtamData, generatedAt: Date = new Da
   }
 
   const totalPages = pages.length;
-  const footerText = `Generado el ${formatDateTime(generatedAt)}`;
+  const footerText = `Gerado em ${formatDateTime(generatedAt)}`;
 
   pages.forEach((lines, pageIndex) => {
     const page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
@@ -259,7 +259,7 @@ export async function generatePtamPdf(data: PtamData, generatedAt: Date = new Da
         color: GREEN,
       });
       drawY -= 20;
-      page.drawText(v.property_title ?? 'Evaluación inmobiliaria', {
+      page.drawText(v.property_title ?? 'Avaliação imobiliária', {
         x: MARGIN,
         y: drawY,
         size: 16,
@@ -281,15 +281,15 @@ export async function generatePtamPdf(data: PtamData, generatedAt: Date = new Da
       drawY -= 20;
 
       if (data.isApproved) {
-        page.drawText('PTAM APROBADO', { x: MARGIN, y: drawY, size: 13, font: boldFont, color: GREEN });
+        page.drawText('PTAM APROVADO', { x: MARGIN, y: drawY, size: 13, font: boldFont, color: GREEN });
         drawY -= 16;
         page.drawText(
-          `Aprobado por ${v.approved_by_name ?? '—'} el ${formatDateTime(v.approved_at)}`,
+          `Aprovado por ${v.approved_by_name ?? '—'} em ${formatDateTime(v.approved_at)}`,
           { x: MARGIN, y: drawY, size: 10, font, color: DARK },
         );
         drawY -= 8;
       } else {
-        page.drawText('BORRADOR — PENDIENTE DE APROBACIÓN', {
+        page.drawText('RASCUNHO — PENDENTE DE APROVAÇÃO', {
           x: MARGIN,
           y: drawY,
           size: 13,
@@ -297,7 +297,7 @@ export async function generatePtamPdf(data: PtamData, generatedAt: Date = new Da
           color: RED,
         });
         drawY -= 16;
-        page.drawText('Este documento es un borrador y no es un PTAM final.', {
+        page.drawText('Este documento é um rascunho e não é um PTAM final.', {
           x: MARGIN,
           y: drawY,
           size: 10,
@@ -305,7 +305,7 @@ export async function generatePtamPdf(data: PtamData, generatedAt: Date = new Da
           color: RED,
         });
         drawY -= 16;
-        page.drawText('Solo es final cuando un profesional cualificado lo aprueba en la plataforma.', {
+        page.drawText('Só é final quando um profissional qualificado o aprova na plataforma.', {
           x: MARGIN,
           y: drawY,
           size: 10,
@@ -349,8 +349,8 @@ export async function generatePtamPdf(data: PtamData, generatedAt: Date = new Da
     if (pageIndex === totalPages - 1) {
       page.drawText(
         data.isApproved
-          ? 'Documento generado por la Plataforma Inmobiliaria con los datos reales del sistema.'
-          : 'BORRADOR: documento no final. La aprobación y la validez corresponden al profesional responsable.',
+          ? 'Documento gerado pela Plataforma Imobiliária com os dados reais do sistema.'
+          : 'RASCUNHO: documento não final. A aprovação e a validade correspondem ao profissional responsável.',
         {
           x: MARGIN,
           y: footerY - 14,
@@ -365,7 +365,7 @@ export async function generatePtamPdf(data: PtamData, generatedAt: Date = new Da
   return doc.save();
 }
 
-/** Descarga unos bytes de PDF en el navegador con el nombre indicado. */
+/** Baixa os bytes de PDF no navegador com o nome indicado. */
 export function downloadPdfBytes(bytes: Uint8Array, fileName: string): void {
   const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);

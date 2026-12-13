@@ -14,13 +14,13 @@ import { VISIT_INTEREST_LABELS, VISIT_OUTCOME_LABELS, type VisitWithRelations } 
 import { visitResultSchema, type VisitResultFormValues } from '../validation';
 
 /**
- * Registro del resultado de una visita (Etapa 5).
+ * Registro do resultado de uma visita (Etapa 5).
  *
- * Marca la visita como realizada y guarda: resultado (interesado, sin
- * interés, quiere propuesta, indeciso, sin respuesta), nivel de
- * interés, valor de propuesta si lo hubo, comentario, próxima acción y
- * su fecha. Si el resultado es "sin interés" (descarte), el comentario
- * con el motivo es obligatorio.
+ * Marca a visita como realizada e salva: resultado (interessado, sem
+ * interesse, quer proposta, indeciso, sem resposta), nível de
+ * interesse, valor da proposta se houver, comentário, próxima ação e
+ * sua data. Se o resultado for "sem interesse" (descarte), o comentário
+ * com o motivo é obrigatório.
  */
 export function VisitResultForm({
   visit,
@@ -60,10 +60,10 @@ export function VisitResultForm({
   return (
     <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4" noValidate>
       {error && <Alert variant="error">{error}</Alert>}
-      {saved && <Alert variant="success">Resultado registrado: la visita queda como realizada.</Alert>}
+      {saved && <Alert variant="success">Resultado registrado: a visita fica como realizada.</Alert>}
       {visit.status === 'done' && (
         <Alert variant="info">
-          Esta visita ya tiene un resultado registrado. Puedes corregirlo aquí; se guarda el último
+          Esta visita já tem um resultado registrado. Você pode corrigi-lo aqui; é salvo o último
           valor.
         </Alert>
       )}
@@ -80,13 +80,13 @@ export function VisitResultForm({
             )}
           </Select>
         </Field>
-        <Field label="Nivel de interés" error={form.formState.errors.interest_level?.message}>
+        <Field label="Nível de interesse" error={form.formState.errors.interest_level?.message}>
           <Select
             {...form.register('interest_level', {
               setValueAs: (value) => (value === '' ? null : value),
             })}
           >
-            <option value="">Sin definir</option>
+            <option value="">Não definido</option>
             {(Object.keys(VISIT_INTEREST_LABELS) as Array<keyof typeof VISIT_INTEREST_LABELS>).map(
               (key) => (
                 <option key={key} value={key}>
@@ -100,9 +100,9 @@ export function VisitResultForm({
 
       {outcome === 'proposal' && (
         <Field
-          label="Valor de la propuesta (R$)"
+          label="Valor da proposta (R$)"
           error={form.formState.errors.proposal_value?.message}
-          hint={`Valor en reales. Ejemplo: ${formatBRL(340000)}`}
+          hint={`Valor em reais. Exemplo: ${formatBRL(340000)}`}
         >
           <Input
             type="number"
@@ -121,29 +121,29 @@ export function VisitResultForm({
       )}
 
       <Field
-        label={outcome === 'not_interested' ? 'Motivo del descarte *' : 'Comentario / opinión del cliente'}
+        label={outcome === 'not_interested' ? 'Motivo do descarte *' : 'Comentário / opinião do cliente'}
         error={form.formState.errors.feedback?.message}
         hint={
           outcome === 'not_interested'
-            ? 'El motivo es obligatorio cuando el cliente queda descartado.'
+            ? 'O motivo é obrigatório quando o cliente é descartado.'
             : undefined
         }
       >
         <Textarea
           placeholder={
             outcome === 'not_interested'
-              ? 'P. ej. el valor está por encima de su presupuesto.'
-              : 'Qué le pareció el inmueble, qué pidió, qué le faltó…'
+              ? 'Ex.: o valor está acima do orçamento dele.'
+              : 'O que ele achou do imóvel, o que pediu, o que faltou…'
           }
           {...form.register('feedback')}
         />
       </Field>
 
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Próxima acción" error={form.formState.errors.next_action?.message}>
-          <Input placeholder="Enviar propuesta por escrito" {...form.register('next_action')} />
+        <Field label="Próxima ação" error={form.formState.errors.next_action?.message}>
+          <Input placeholder="Enviar proposta por escrito" {...form.register('next_action')} />
         </Field>
-        <Field label="Fecha de la próxima acción">
+        <Field label="Data da próxima ação">
           <Input type="datetime-local" {...form.register('next_action_at')} />
         </Field>
       </div>

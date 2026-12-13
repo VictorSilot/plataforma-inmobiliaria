@@ -35,14 +35,14 @@ import { listCapturesForProperty } from '../services/captures';
 import { PhotoGallery } from '../components/PhotoGallery';
 
 const HISTORY_EVENT_LABELS: Record<string, string> = {
-  price_change: 'Cambio de precio',
-  status_change: 'Cambio de estado',
-  owner_change: 'Cambio de propietario',
+  price_change: 'Alteração de preço',
+  status_change: 'Alteração de status',
+  owner_change: 'Alteração de proprietário',
   note: 'Nota',
-  other: 'Otro',
+  other: 'Outro',
 };
 
-/** Ficha del inmueble: datos, galería de fotos, captaciones e historial. */
+/** Ficha do imóvel: dados, galeria de fotos, captações e histórico. */
 export function PropertyDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { companyId } = useCurrentCompany();
@@ -75,7 +75,7 @@ export function PropertyDetailPage() {
     mutationFn: (status: PropertyStatus) =>
       changePropertyStatus(companyId as string, id as string, status, user?.id),
     onSuccess: () => {
-      setMessage({ type: 'success', text: 'Estado actualizado y registrado en el historial.' });
+      setMessage({ type: 'success', text: 'Status atualizado e registrado no histórico.' });
       setNewStatus('');
       void queryClient.invalidateQueries({ queryKey: ['properties', companyId, id] });
     },
@@ -83,10 +83,10 @@ export function PropertyDetailPage() {
   });
 
   if (propertyQuery.isLoading) {
-    return <p className="text-sm text-slate-500">Cargando inmueble…</p>;
+    return <p className="text-sm text-slate-500">Carregando imóvel…</p>;
   }
   if (propertyQuery.isError || !property) {
-    return <Alert variant="error">No se pudo cargar el inmueble.</Alert>;
+    return <Alert variant="error">Não foi possível carregar o imóvel.</Alert>;
   }
 
   const activeFeatures = (Object.entries(property.features ?? {}) as Array<
@@ -105,7 +105,7 @@ export function PropertyDetailPage() {
             {PROPERTY_TYPE_LABELS[property.type]} · {PROPERTY_PURPOSE_LABELS[property.purpose]} ·{' '}
             {[property.address_neighborhood, property.address_city, property.address_state]
               .filter(Boolean)
-              .join(', ') || 'Sin dirección registrada'}
+              .join(', ') || 'Sem endereço cadastrado'}
           </p>
         </div>
         <div className="flex gap-2">
@@ -113,7 +113,7 @@ export function PropertyDetailPage() {
             <Button variant="secondary">Editar</Button>
           </Link>
           <Link to="/inmuebles">
-            <Button variant="secondary">Volver a la lista</Button>
+            <Button variant="secondary">Voltar para a lista</Button>
           </Link>
         </div>
       </div>
@@ -124,22 +124,22 @@ export function PropertyDetailPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Datos del inmueble" />
+          <CardHeader title="Dados do imóvel" />
           <CardBody className="space-y-2 text-sm">
             <p>
-              <strong>Estado:</strong>{' '}
+              <strong>Status:</strong>{' '}
               <Badge variant={PROPERTY_STATUS_BADGE[property.status]}>
                 {PROPERTY_STATUS_LABELS[property.status]}
               </Badge>
             </p>
             <p>
-              <strong>Condición:</strong>{' '}
+              <strong>Condição:</strong>{' '}
               {property.condition ? PROPERTY_CONDITION_LABELS[property.condition] : '—'}
             </p>
             <p>
-              <strong>Venta:</strong> {property.sale_price !== null ? formatBRL(property.sale_price) : '—'}
+              <strong>Venda:</strong> {property.sale_price !== null ? formatBRL(property.sale_price) : '—'}
               {' · '}
-              <strong>Alquiler:</strong>{' '}
+              <strong>Aluguel:</strong>{' '}
               {property.rent_price !== null ? formatBRL(property.rent_price) : '—'}
               {' · '}
               <strong>Condomínio:</strong>{' '}
@@ -149,16 +149,16 @@ export function PropertyDetailPage() {
               <strong>Área total:</strong>{' '}
               {property.total_area_m2 !== null ? `${property.total_area_m2} m²` : '—'}
               {' · '}
-              <strong>Construida:</strong>{' '}
+              <strong>Construída:</strong>{' '}
               {property.built_area_m2 !== null ? `${property.built_area_m2} m²` : '—'}
             </p>
             <p>
-              <strong>Dormitorios:</strong> {property.bedrooms} · <strong>Suites:</strong>{' '}
-              {property.suites} · <strong>Baños:</strong> {property.bathrooms} ·{' '}
+              <strong>Quartos:</strong> {property.bedrooms} · <strong>Suites:</strong>{' '}
+              {property.suites} · <strong>Banheiros:</strong> {property.bathrooms} ·{' '}
               <strong>Vagas:</strong> {property.garages}
             </p>
             <p>
-              <strong>Dirección:</strong>{' '}
+              <strong>Endereço:</strong>{' '}
               {[
                 property.address_street,
                 property.address_number,
@@ -179,30 +179,30 @@ export function PropertyDetailPage() {
             </p>
             {property.description && (
               <p>
-                <strong>Descripción:</strong> {property.description}
+                <strong>Descrição:</strong> {property.description}
               </p>
             )}
             <p>
               <strong>Características:</strong>{' '}
-              {activeFeatures.length > 0 ? activeFeatures.join(', ') : 'Ninguna registrada'}
+              {activeFeatures.length > 0 ? activeFeatures.join(', ') : 'Nenhuma cadastrada'}
             </p>
             <p className="text-xs text-slate-500">
-              Creado el {formatDateTime(property.created_at)} · Actualizado el{' '}
+              Criado em {formatDateTime(property.created_at)} · Atualizado em{' '}
               {formatDateTime(property.updated_at)}
             </p>
           </CardBody>
         </Card>
 
         <Card>
-          <CardHeader title="Cambiar estado" subtitle="El cambio queda registrado en el historial del inmueble." />
+          <CardHeader title="Alterar status" subtitle="A alteração fica registrada no histórico do imóvel." />
           <CardBody className="space-y-3">
             <div className="flex gap-2">
               <Select
                 value={newStatus}
                 onChange={(event) => setNewStatus(event.target.value as PropertyStatus | '')}
-                aria-label="Nuevo estado"
+                aria-label="Novo status"
               >
-                <option value="">Selecciona el nuevo estado…</option>
+                <option value="">Selecione o novo status…</option>
                 {Object.entries(PROPERTY_STATUS_LABELS).map(([value, label]) => (
                   <option key={value} value={value} disabled={value === property.status}>
                     {label}
@@ -214,40 +214,40 @@ export function PropertyDetailPage() {
                 loading={statusMutation.isPending}
                 onClick={() => newStatus && statusMutation.mutate(newStatus)}
               >
-                Cambiar estado
+                Alterar status
               </Button>
             </div>
             <p className="text-xs text-slate-500">
-              Archivar es el borrado lógico del inmueble: no se borra físicamente y se puede
-              recuperar cambiando su estado.
+              Arquivar é a exclusão lógica do imóvel: não é apagado fisicamente e pode ser
+              recuperado alterando seu status.
             </p>
           </CardBody>
         </Card>
       </div>
 
       <Card>
-        <CardHeader title="Fotos" subtitle="Sube fotos a Supabase Storage. La primera foto marcada como portada es la principal." />
+        <CardHeader title="Fotos" subtitle="Envie fotos ao Supabase Storage. A primeira foto marcada como capa é a principal." />
         <CardBody>
           <PhotoGallery companyId={companyId as string} propertyId={property.id} canEdit />
         </CardBody>
       </Card>
 
       <Card>
-        <CardHeader title="Captaciones de este inmueble" />
+        <CardHeader title="Captações deste imóvel" />
         <CardBody className="px-0 py-0">
           <Table
-            headers={['Fecha', 'Estado', 'Exclusividad', 'Comisión %']}
+            headers={['Data', 'Status', 'Exclusividade', 'Comissão %']}
             emptyMessage={
-              captures.length === 0 ? 'Este inmueble todavía no tiene captaciones.' : undefined
+              captures.length === 0 ? 'Este imóvel ainda não tem captações.' : undefined
             }
           >
             {captures.map((capture) => (
               <TableRow key={capture.id}>
                 <TableCell>{formatDate(capture.capture_date)}</TableCell>
                 <TableCell>{capture.status}</TableCell>
-                <TableCell>{capture.exclusivity === 'exclusive' ? 'Exclusiva' : 'No exclusiva'}</TableCell>
+                <TableCell>{capture.exclusivity === 'exclusive' ? 'Exclusiva' : 'Não exclusiva'}</TableCell>
                 <TableCell>
-                  {capture.commission_percent !== null ? `${capture.commission_percent} %` : 'No pactada'}
+                  {capture.commission_percent !== null ? `${capture.commission_percent} %` : 'Não combinada'}
                 </TableCell>
               </TableRow>
             ))}
@@ -256,16 +256,16 @@ export function PropertyDetailPage() {
       </Card>
 
       <Card>
-        <CardHeader title="Historial de cambios" subtitle="Precio, estado y propietario." />
+        <CardHeader title="Histórico de alterações" subtitle="Preço, status e proprietário." />
         <CardBody className="px-0 py-0">
           {historyQuery.isLoading ? (
-            <p className="px-5 py-6 text-sm text-slate-500">Cargando historial…</p>
+            <p className="px-5 py-6 text-sm text-slate-500">Carregando histórico…</p>
           ) : history.length === 0 ? (
             <p className="px-5 py-6 text-sm text-slate-500">
-              Todavía no hay cambios registrados para este inmueble.
+              Ainda não há alterações registradas para este imóvel.
             </p>
           ) : (
-            <Table headers={['Fecha', 'Evento', 'Descripción', 'Anterior', 'Nuevo']}>
+            <Table headers={['Data', 'Evento', 'Descrição', 'Anterior', 'Novo']}>
               {history.map((event) => (
                 <TableRow key={event.id}>
                   <TableCell>{formatDateTime(event.occurred_at)}</TableCell>

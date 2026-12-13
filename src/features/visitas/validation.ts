@@ -1,42 +1,42 @@
 import { z } from 'zod';
 
 /**
- * Validación de visitas (Etapa 5).
+ * Validação de visitas (Etapa 5).
  *
- * El formulario recoge fecha y hora por separado (inputs date y time)
- * y duración prevista; el servicio los combina en scheduled_at. El
- * resultado se registra en un formulario aparte: si el resultado es
- * "sin interés" (descarte), el motivo es obligatorio.
+ * O formulário coleta data e hora separadamente (inputs date e time)
+ * e duração prevista; o serviço os combina em scheduled_at. O
+ * resultado é registrado em um formulário separado: se o resultado for
+ * "sem interesse" (descarte), o motivo é obrigatório.
  *
- * Nota de tipos: el esquema no usa .default() ni z.coerce para que el
- * tipo de entrada y el de salida coincidan (React Hook Form valida con
- * el tipo de entrada). La duración por defecto (60 minutos) vive en el
- * formulario y los campos numéricos se convierten con valueAsNumber /
- * setValueAs al registrarlos.
+ * Nota de tipos: o esquema não usa .default() nem z.coerce para que o
+ * tipo de entrada e o de saída coincidam (React Hook Form valida com
+ * o tipo de entrada). A duração padrão (60 minutos) vive no
+ * formulário e os campos numéricos são convertidos com valueAsNumber /
+ * setValueAs ao registrá-los.
  */
 
 export const visitScheduleSchema = z.object({
-  property_id: z.string().uuid('Selecciona el inmueble.'),
-  client_id: z.string().uuid('Selecciona el cliente.'),
-  broker_id: z.string().uuid('Selecciona el corredor.'),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha es obligatoria.'),
-  time: z.string().regex(/^\d{2}:\d{2}$/, 'La hora es obligatoria.'),
+  property_id: z.string().uuid('Selecione o imóvel.'),
+  client_id: z.string().uuid('Selecione o cliente.'),
+  broker_id: z.string().uuid('Selecione o corretor.'),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A data é obrigatória.'),
+  time: z.string().regex(/^\d{2}:\d{2}$/, 'A hora é obrigatória.'),
   duration_minutes: z
     .number()
-    .int('La duración debe ser un número entero de minutos.')
-    .min(1, 'La duración debe ser mayor que 0.')
-    .max(480, 'La duración no puede superar 480 minutos (8 horas).'),
+    .int('A duração deve ser um número inteiro de minutos.')
+    .min(1, 'A duração deve ser maior que 0.')
+    .max(480, 'A duração não pode passar de 480 minutos (8 horas).'),
   status: z.enum(['scheduled', 'confirmed', 'done', 'cancelled', 'no_show', 'rescheduled']),
 });
 
 export type VisitScheduleFormValues = z.infer<typeof visitScheduleSchema>;
 
-/** Combina fecha (yyyy-MM-dd) y hora (HH:mm) locales en un ISO UTC. */
+/** Combina data (yyyy-MM-dd) e hora (HH:mm) locais em um ISO UTC. */
 export function combineDateTime(date: string, time: string): string {
   return new Date(`${date}T${time}:00`).toISOString();
 }
 
-/** Parte de fecha (yyyy-MM-dd) de un ISO, en hora local. */
+/** Parte da data (yyyy-MM-dd) de um ISO, em hora local. */
 export function isoToDatePart(iso: string): string {
   const date = new Date(iso);
   const year = date.getFullYear();
@@ -45,7 +45,7 @@ export function isoToDatePart(iso: string): string {
   return `${year}-${month}-${day}`;
 }
 
-/** Parte de hora (HH:mm) de un ISO, en hora local. */
+/** Parte da hora (HH:mm) de um ISO, em hora local. */
 export function isoToTimePart(iso: string): string {
   const date = new Date(iso);
   const hours = String(date.getHours()).padStart(2, '0');
@@ -59,17 +59,17 @@ export const visitResultSchema = z
     interest_level: z.enum(['low', 'medium', 'high']).optional().nullable(),
     proposal_value: z
       .number()
-      .nonnegative('La propuesta no puede ser negativa.')
+      .nonnegative('A proposta não pode ser negativa.')
       .optional()
       .nullable(),
-    feedback: z.string().max(2000, 'El comentario no puede superar 2000 caracteres.').optional().nullable(),
-    next_action: z.string().max(500, 'La próxima acción no puede superar 500 caracteres.').optional().nullable(),
+    feedback: z.string().max(2000, 'O comentário não pode passar de 2000 caracteres.').optional().nullable(),
+    next_action: z.string().max(500, 'A próxima ação não pode passar de 500 caracteres.').optional().nullable(),
     next_action_at: z.string().optional().nullable(),
   })
   .refine(
     (values) => values.outcome !== 'not_interested' || (values.feedback ?? '').trim().length > 0,
     {
-      message: 'Indica el motivo del descarte en el comentario.',
+      message: 'Informe o motivo do descarte no comentário.',
       path: ['feedback'],
     },
   );

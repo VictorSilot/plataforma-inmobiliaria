@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { captureFormSchema, propertyFormSchema } from '@/features/inmuebles/services/schemas';
 
 describe('propertyFormSchema', () => {
-  it('acepta un inmueble mínimo válido', () => {
+  it('aceita um imóvel mínimo válido', () => {
     const result = propertyFormSchema.safeParse({
-      title: 'Casa de prueba',
+      title: 'Casa de teste',
       type: 'house',
       purpose: 'sale',
       status: 'capture',
@@ -13,7 +13,7 @@ describe('propertyFormSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('rechaza título vacío y valores negativos', () => {
+  it('rejeita título vazio e valores negativos', () => {
     const result = propertyFormSchema.safeParse({
       title: '',
       type: 'house',
@@ -30,10 +30,10 @@ describe('propertyFormSchema', () => {
     }
   });
 
-  it('rechaza un tipo fuera del enum', () => {
+  it('rejeita um tipo fora do enum', () => {
     const result = propertyFormSchema.safeParse({
       title: 'Casa',
-      type: 'castillo',
+      type: 'castelo',
       purpose: 'sale',
       status: 'capture',
       features: {},
@@ -51,13 +51,13 @@ describe('captureFormSchema', () => {
     exclusivity: 'non_exclusive' as const,
   };
 
-  it('acepta una captación válida sin comisión (sin valor por defecto)', () => {
+  it('aceita uma captação válida sem comissão (sem valor padrão)', () => {
     const result = captureFormSchema.safeParse(valid);
     expect(result.success).toBe(true);
     if (result.success) expect(result.data.commission_percent).toBeUndefined();
   });
 
-  it('rechaza fin de vigencia anterior al inicio', () => {
+  it('rejeita fim de vigência anterior ao início', () => {
     const result = captureFormSchema.safeParse({
       ...valid,
       start_date: '2026-12-10',
@@ -66,12 +66,12 @@ describe('captureFormSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rechaza comisión mayor que 100', () => {
+  it('rejeita comissão maior que 100', () => {
     const result = captureFormSchema.safeParse({ ...valid, commission_percent: 120 });
     expect(result.success).toBe(false);
   });
 
-  it('rechaza captación sin corredor ni propietario', () => {
+  it('rejeita captação sem corretor nem proprietário', () => {
     const result = captureFormSchema.safeParse({ ...valid, broker_id: '', owner_id: '' });
     expect(result.success).toBe(false);
   });

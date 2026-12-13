@@ -3,16 +3,16 @@ import { buildReceiptBreakdown } from '@/features/alquileres/services/money';
 import { buildReceiptPdf } from '@/features/alquileres/services/receipts';
 
 /**
- * Recibo en PDF (Etapa 7): el desglose se verifica en money.test.ts;
- * aquí se verifica que el PDF se genera con pdf-lib y que el desglose
- * que alimenta al PDF es el del seed 007 (diciembre, con mora).
+ * Recibo em PDF (Etapa 7): o detalhamento é verificado em money.test.ts;
+ * aqui verifica-se que o PDF é gerado com pdf-lib e que o detalhamento
+ * que alimenta o PDF é o do seed 007 (dezembro, com mora).
  */
 
 const DECEMBER_BREAKDOWN = buildReceiptBreakdown({
   receiptNumber: 'REC-2025-0001',
   referenceMonth: '2025-12',
-  tenantName: 'João Inquilino de Prueba',
-  propertyTitle: 'Casa de prueba en alquiler',
+  tenantName: 'João Locatário de Teste',
+  propertyTitle: 'Casa de teste em locação',
   charge: {
     expectedValue: 2000,
     fineValue: 40,
@@ -28,15 +28,15 @@ const DECEMBER_BREAKDOWN = buildReceiptBreakdown({
 });
 
 describe('buildReceiptPdf (pdf-lib, Etapa 7)', () => {
-  it('genera un PDF válido (cabecera %PDF) con el desglose del seed', async () => {
-    const bytes = await buildReceiptPdf(DECEMBER_BREAKDOWN, 'Inmobiliaria Demo (DATOS DE PRUEBA)');
+  it('gera um PDF válido (cabeçalho %PDF) com o detalhamento do seed', async () => {
+    const bytes = await buildReceiptPdf(DECEMBER_BREAKDOWN, 'Imobiliária Demo (DADOS DE TESTE)');
     expect(bytes).toBeInstanceOf(Uint8Array);
     expect(bytes.length).toBeGreaterThan(500);
     const header = new TextDecoder().decode(bytes.slice(0, 5));
     expect(header).toBe('%PDF-');
   });
 
-  it('el desglose del PDF es el verificado a mano del seed 007', () => {
+  it('o detalhamento do PDF é o verificado manualmente do seed 007', () => {
     expect(DECEMBER_BREAKDOWN).toMatchObject({
       originalValue: 2000,
       fineValue: 40,
@@ -47,12 +47,12 @@ describe('buildReceiptPdf (pdf-lib, Etapa 7)', () => {
     });
   });
 
-  it('genera el PDF también sin regla de mora (recibo de enero, a tiempo)', async () => {
+  it('gera o PDF também sem regra de mora (recibo de janeiro, em dia)', async () => {
     const january = buildReceiptBreakdown({
       receiptNumber: 'REC-2026-0001',
       referenceMonth: '2026-01',
-      tenantName: 'João Inquilino de Prueba',
-      propertyTitle: 'Casa de prueba en alquiler',
+      tenantName: 'João Locatário de Teste',
+      propertyTitle: 'Casa de teste em locação',
       charge: {
         expectedValue: 2000,
         fineValue: 0,
@@ -66,7 +66,7 @@ describe('buildReceiptPdf (pdf-lib, Etapa 7)', () => {
       paidAt: '2026-01-09T12:00:00.000Z',
       late: { daysLate: 0, fineValue: 0, interestValue: 0, hasLateRule: true },
     });
-    const bytes = await buildReceiptPdf(january, 'Inmobiliaria Demo (DATOS DE PRUEBA)');
+    const bytes = await buildReceiptPdf(january, 'Imobiliária Demo (DADOS DE TESTE)');
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
     expect(january.totalDue).toBe(2000);
     expect(january.pendingBalance).toBe(0);

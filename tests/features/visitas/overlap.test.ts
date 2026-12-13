@@ -15,14 +15,14 @@ function slot(overrides: Partial<VisitSlot> & { scheduled_at: string }): VisitSl
   };
 }
 
-describe('findOverlappingVisits (advertencia de agenda, Etapa 5)', () => {
-  it('detecta una visita del mismo corredor en el mismo horario', () => {
+describe('findOverlappingVisits (aviso de agenda, Etapa 5)', () => {
+  it('detecta uma visita do mesmo corretor no mesmo horário', () => {
     const existing = [slot({ id: 'v-1', scheduled_at: '2026-12-10T10:00:00.000Z' })];
     const candidate = slot({ scheduled_at: '2026-12-10T10:30:00.000Z' });
     expect(findOverlappingVisits(candidate, existing)).toEqual(existing);
   });
 
-  it('no advierte si es otro corredor a la misma hora', () => {
+  it('não avisa se for outro corretor no mesmo horário', () => {
     const existing = [
       slot({ id: 'v-1', scheduled_at: '2026-12-10T10:00:00.000Z', broker_id: 'broker-2' }),
     ];
@@ -30,14 +30,14 @@ describe('findOverlappingVisits (advertencia de agenda, Etapa 5)', () => {
     expect(findOverlappingVisits(candidate, existing)).toEqual([]);
   });
 
-  it('no advierte si una visita termina justo cuando empieza la otra', () => {
+  it('não avisa se uma visita terminar bem quando a outra começa', () => {
     const existing = [slot({ id: 'v-1', scheduled_at: '2026-12-10T09:00:00.000Z' })];
-    // La existente termina a las 10:00; la candidata empieza a las 10:00.
+    // A existente termina às 10:00; a candidata começa às 10:00.
     const candidate = slot({ scheduled_at: '2026-12-10T10:00:00.000Z' });
     expect(findOverlappingVisits(candidate, existing)).toEqual([]);
   });
 
-  it('no advierte por visitas canceladas ni por "no asistió"', () => {
+  it('não avisa por visitas canceladas nem por "não compareceu"', () => {
     const existing = [
       slot({ id: 'v-1', scheduled_at: '2026-12-10T10:00:00.000Z', status: 'cancelled' }),
       slot({ id: 'v-2', scheduled_at: '2026-12-10T10:00:00.000Z', status: 'no_show' }),
@@ -46,26 +46,26 @@ describe('findOverlappingVisits (advertencia de agenda, Etapa 5)', () => {
     expect(findOverlappingVisits(candidate, existing)).toEqual([]);
   });
 
-  it('respeta la duración prevista de cada visita', () => {
-    // Existente de 30 minutos (10:00–10:30); candidata a las 10:45: no se solapa.
+  it('respeita a duração prevista de cada visita', () => {
+    // Existente de 30 minutos (10:00–10:30); candidata às 10:45: não se sobrepõe.
     const existing = [
       slot({ id: 'v-1', scheduled_at: '2026-12-10T10:00:00.000Z', duration_minutes: 30 }),
     ];
     const candidate = slot({ scheduled_at: '2026-12-10T10:45:00.000Z', duration_minutes: 30 });
     expect(findOverlappingVisits(candidate, existing)).toEqual([]);
 
-    // La misma existente sí se solapa con una candidata a las 10:15.
+    // A mesma existente se sobrepõe a uma candidata às 10:15.
     const earlier = slot({ scheduled_at: '2026-12-10T10:15:00.000Z', duration_minutes: 30 });
     expect(findOverlappingVisits(earlier, existing)).toHaveLength(1);
   });
 
-  it('al editar, excluye la propia visita', () => {
+  it('ao editar, exclui a própria visita', () => {
     const existing = [slot({ id: 'v-1', scheduled_at: '2026-12-10T10:00:00.000Z' })];
     const candidate = slot({ id: 'v-1', scheduled_at: '2026-12-10T10:30:00.000Z' });
     expect(findOverlappingVisits(candidate, existing)).toEqual([]);
   });
 
-  it('devuelve todas las visitas en conflicto, no solo la primera', () => {
+  it('retorna todas as visitas em conflito, não só a primeira', () => {
     const existing = [
       slot({ id: 'v-1', scheduled_at: '2026-12-10T10:00:00.000Z' }),
       slot({ id: 'v-2', scheduled_at: '2026-12-10T11:00:00.000Z' }),
@@ -76,13 +76,13 @@ describe('findOverlappingVisits (advertencia de agenda, Etapa 5)', () => {
 });
 
 describe('visitEndAt', () => {
-  it('suma la duración prevista a la hora de inicio', () => {
+  it('soma a duração prevista ao horário de início', () => {
     expect(visitEndAt('2026-12-10T10:00:00.000Z', 90).toISOString()).toBe(
       '2026-12-10T11:30:00.000Z',
     );
   });
 
-  it('usa 60 minutos cuando la duración no está informada', () => {
+  it('usa 60 minutos quando a duração não é informada', () => {
     expect(DEFAULT_VISIT_DURATION_MINUTES).toBe(60);
     expect(visitEndAt('2026-12-10T10:00:00.000Z', null).toISOString()).toBe(
       '2026-12-10T11:00:00.000Z',

@@ -66,7 +66,7 @@ export function BrokersPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (values: BrokerFormValues) => {
-      if (!companyId) throw new Error('Falta la empresa.');
+      if (!companyId) throw new Error('Empresa não informada.');
       if (editing) {
         await updateBroker(editing.id, {
           creci: values.creci,
@@ -83,7 +83,7 @@ export function BrokersPage() {
     onSuccess: () => {
       setMessage({
         type: 'success',
-        text: editing ? 'Corredor actualizado.' : 'Corredor creado.',
+        text: editing ? 'Corretor atualizado.' : 'Corretor criado.',
       });
       setModalOpen(false);
       setEditing(null);
@@ -114,34 +114,34 @@ export function BrokersPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Corredores</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Corretores</h1>
             <p className="text-slate-600">
-              {company?.trade_name ?? company?.legal_name ?? ''} · {brokers.length} corredor(es)
+              {company?.trade_name ?? company?.legal_name ?? ''} · {brokers.length} corretor(es)
             </p>
           </div>
-          {isAdmin && <Button onClick={openCreate}>Nuevo corredor</Button>}
+          {isAdmin && <Button onClick={openCreate}>Novo corretor</Button>}
         </div>
 
         {message && (
           <Alert variant={message.type === 'success' ? 'success' : 'error'}>{message.text}</Alert>
         )}
         {brokersQuery.isError && (
-          <Alert variant="error">No se pudieron cargar los corredores de la empresa.</Alert>
+          <Alert variant="error">Não foi possível carregar os corretores da empresa.</Alert>
         )}
 
         <Card>
           <CardHeader
-            title="Equipo de corredores"
-            subtitle="Cada corredor es un usuario de la empresa con CRECI. Desactivar un corredor no borra su historial: sus captaciones y visitas se conservan."
+            title="Equipe de corretores"
+            subtitle="Cada corretor é um usuário da empresa com CRECI. Desativar um corretor não apaga seu histórico: suas captações e visitas são mantidas."
           />
           <CardBody className="px-0 py-0">
             {brokersQuery.isLoading ? (
-              <p className="px-5 py-6 text-sm text-slate-500">Cargando…</p>
+              <p className="px-5 py-6 text-sm text-slate-500">Carregando…</p>
             ) : (
               <Table
-                headers={['Corredor', 'CRECI', 'Especialidades', 'Estado', 'Acciones']}
+                headers={['Corretor', 'CRECI', 'Especialidades', 'Status', 'Ações']}
                 emptyMessage={
-                  brokers.length === 0 ? 'Todavía no hay corredores en la empresa.' : undefined
+                  brokers.length === 0 ? 'Ainda não há corretores na empresa.' : undefined
                 }
               >
                 {brokers.map((broker) => (
@@ -192,7 +192,7 @@ export function BrokersPage() {
                                 })
                               }
                             >
-                              {broker.status === 'active' ? 'Desactivar' : 'Activar'}
+                              {broker.status === 'active' ? 'Desativar' : 'Ativar'}
                             </Button>
                           </>
                         )}
@@ -208,7 +208,7 @@ export function BrokersPage() {
 
       <Modal
         open={modalOpen}
-        title={editing ? 'Editar corredor' : 'Nuevo corredor'}
+        title={editing ? 'Editar corretor' : 'Novo corretor'}
         onClose={() => {
           setModalOpen(false);
           setEditing(null);

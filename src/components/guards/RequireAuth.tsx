@@ -3,10 +3,10 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 /**
- * Exige sesion. Sin sesion redirige a /login (guardando la ruta a la que
- * se queria entrar). Si el usuario inicio sesion pero no tiene perfil
- * todavia, lo envia al alta de empresa (/empresas/nueva), salvo que ya
- * este alli.
+ * Exige sessão. Sem sessão, redireciona para /login (guardando a rota que
+ * se queria acessar). Se o usuário entrou mas ainda não tem perfil,
+ * envia para o cadastro da empresa (/empresas/nueva), salvo se já
+ * estiver lá.
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -15,7 +15,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <p className="text-sm text-slate-500">Cargando…</p>
+        <p className="text-sm text-slate-500">Carregando…</p>
       </div>
     );
   }

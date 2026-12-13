@@ -11,28 +11,28 @@ import type {
 import type { ReimbursementAgreementFormValues, RepairPaymentFormValues } from '../validation';
 
 /**
- * Servicio de pagos de reparación y de reembolsos (Etapa 9).
+ * Serviço de pagamentos de reparação e de reembolsos (Etapa 9).
  *
- * Pagos: registro MANUAL. La plataforma NUNCA simula ni ejecuta un
- * pago. Al registrar un pago, el `actual_value` del proyecto se
- * actualiza a la suma de los pagos (lo realmente invertido).
+ * Pagamentos: registro MANUAL. A plataforma NUNCA simula nem executa um
+ * pagamento. Ao registrar um pagamento, o `actual_value` do projeto é
+ * atualizado para a soma dos pagamentos (o realmente investido).
  *
- * Reembolsos: un acuerdo registra cuánto se invirtió, cuánto se
- * reembolsó y cuánto falta. La regla central, aplicada en el servicio
- * Y en la base (CHECK de la migración 009), es:
+ * Reembolsos: um acordo registra quanto se investiu, quanto se
+ * reembolsou e quanto falta. A regra central, aplicada no serviço
+ * E na base (CHECK da migração 009), é:
  *
- *   NUNCA se puede reembolsar más que el gasto aprobado / invertido.
+ *   NUNCA é possível reembolsar mais que o gasto aprovado / investido.
  *
- * - Al crear el acuerdo, `invested_value` no puede superar el valor
- *   aprobado del proyecto (si el proyecto tiene uno).
- * - Al registrar un reembolso, el monto no puede superar el saldo
- *   pendiente del acuerdo (`balance_value`).
- * - Cuando el saldo llega a cero, el acuerdo pasa a
- *   'fully_reimbursed' y el proyecto concluido se muestra como
+ * - Ao criar o acordo, `invested_value` não pode ultrapassar o valor
+ *   aprovado do projeto (se o projeto tem um).
+ * - Ao registrar um reembolso, o valor não pode ultrapassar o saldo
+ *   pendente do acordo (`balance_value`).
+ * - Quando o saldo chega a zero, o acordo passa a
+ *   'fully_reimbursed' e o projeto concluído é mostrado como
  *   "Reembolsada".
  */
 
-/** Pagos de un proyecto, del más antiguo al más reciente. */
+/** Pagamentos de um projeto, do mais antigo ao mais recente. */
 export async function listRepairPayments(
   companyId: string,
   repairProjectId: string,
@@ -49,10 +49,9 @@ export async function listRepairPayments(
 }
 
 /**
- * Registra un pago manual de reparación. Si se adjunta un
- * comprobante (foto o PDF), se sube al bucket `repair-documents` con
- * degradación a "pendiente/..." si Storage falla. Actualiza el
- * `actual_value` del proyecto a la suma de sus pagos.
+ * Registra um pagamento manual de reparação. Se um comprovante (foto ou PDF) é anexado, é enviado ao bucket `repair-documents` com
+ * degradação para "pendiente/..." se Storage falha. Atualiza o
+ * `actual_value` do projeto para a soma dos seus pagamentos.
  */
 export async function registerRepairPayment(
   companyId: string,
@@ -87,7 +86,7 @@ export async function registerRepairPayment(
     .single();
   if (error) throw new Error(errorMessage(error));
 
-  // Mantiene actual_value = suma de los pagos del proyecto.
+  // Mantém actual_value = soma dos pagamentos do projeto.
   const payments = await listRepairPayments(companyId, repairProjectId);
   const totalPaid = roundMoney(payments.reduce((acc, payment) => acc + payment.value, 0));
   const { error: projectError } = await supabase
@@ -100,7 +99,7 @@ export async function registerRepairPayment(
   return { payment: data as RepairPayment, receiptUploaded };
 }
 
-/** Acuerdos de reembolso de un proyecto, del más antiguo al más reciente. */
+/** Acordos de reembolso de um projeto, do mais antigo ao mais recente. */
 export async function listReimbursementAgreements(
   companyId: string,
   repairProjectId: string,
@@ -140,9 +139,9 @@ export async function listReimbursementAgreements(
 }
 
 /**
- * Crea un acuerdo de reembolso. El valor a reembolsar no puede
- * superar el valor aprobado del proyecto (si el proyecto tiene uno):
- * nunca se reembolsa más que el gasto aprobado.
+ * Cria um acordo de reembolso. O valor a reembolsar não pode
+ * ultrapassar o valor aprovado do projeto (se o projeto tem um):
+ * nunca se reembolsa mais que o gasto aprovado.
  */
 export async function createReimbursementAgreement(
   companyId: string,
@@ -157,10 +156,10 @@ export async function createReimbursementAgreement(
     .eq('id', repairProjectId)
     .maybeSingle();
   if (projectError) throw new Error(errorMessage(projectError));
-  if (!project) throw new Error('Reparación no encontrada o no pertenece a tu empresa.');
+  if (!project) throw new Error('Reparação não encontrada ou não pertence à sua empresa.');
   const repair = project as RepairProject;
   if (repair.approved_value !== null && input.invested_value > repair.approved_value) {
-    throw new Error('El valor a reembolsar no puede superar el valor aprobado del gasto.');
+    throw new Error('O valor a reembolsar não pode ultrapassar o valor aprovado do gasto.');
   }
 
   const { data, error } = await supabase
@@ -184,9 +183,9 @@ export async function createReimbursementAgreement(
 }
 
 /**
- * Registra un reembolso parcial contra un acuerdo. BLOQUEA el
- * reembolso cuando el monto supera el saldo pendiente del acuerdo.
- * Cuando el saldo llega a cero, el acuerdo pasa a 'fully_reimbursed'.
+ * Registra um reembolso parcial contra um acordo. BLOQUEIA o
+ * reembolso quando o valor supera o saldo pendente do acordo.
+ * Quando o saldo chega a zero, o acordo passa a 'fully_reimbursed'.
  */
 export async function registerReimbursement(
   companyId: string,
@@ -195,7 +194,7 @@ export async function registerReimbursement(
 ): Promise<ReimbursementAgreement> {
   const supabase = requireSupabase();
   if (amount <= 0) {
-    throw new Error('El valor del reembolso debe ser mayor que 0.');
+    throw new Error('O valor do reembolso deve ser maior que 0.');
   }
 
   const { data: current, error: readError } = await supabase
@@ -205,14 +204,14 @@ export async function registerReimbursement(
     .eq('id', agreementId)
     .maybeSingle();
   if (readError) throw new Error(errorMessage(readError));
-  if (!current) throw new Error('Acuerdo de reembolso no encontrado o no pertenece a tu empresa.');
+  if (!current) throw new Error('Acordo de reembolso não encontrado ou não pertence à sua empresa.');
   const agreement = current as ReimbursementAgreement;
   if (agreement.status !== 'active') {
-    throw new Error('Solo se puede reembolsar un acuerdo activo.');
+    throw new Error('Só é possível reembolsar um acordo ativo.');
   }
   if (amount > agreement.balance_value) {
     throw new Error(
-      `El reembolso no puede superar el saldo pendiente de ${agreement.balance_value}.`,
+      `O reembolso não pode ultrapassar o saldo pendente de ${agreement.balance_value}.`,
     );
   }
 

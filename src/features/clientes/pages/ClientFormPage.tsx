@@ -18,7 +18,7 @@ import type { ContactOrigin, ContactStatus, ContactType, MaritalStatus } from '.
 
 const contactSchema = z.object({
   type: z.enum(['person', 'company']),
-  full_name: z.string().trim().min(2, 'Introduce el nombre o la razón social.'),
+  full_name: z.string().trim().min(2, 'Informe o nome ou a razão social.'),
   cpf: z.string().optional(),
   cnpj: z.string().optional(),
   rg: z.string().optional(),
@@ -27,13 +27,13 @@ const contactSchema = z.object({
   profession: z.string().optional(),
   phone: z.string().optional(),
   whatsapp: z.string().optional(),
-  email: z.union([z.literal(''), z.string().email('Introduce un correo válido.')]).optional(),
+  email: z.union([z.literal(''), z.string().email('Informe um e-mail válido.')]).optional(),
   address_street: z.string().optional(),
   address_number: z.string().optional(),
   address_complement: z.string().optional(),
   address_neighborhood: z.string().optional(),
   address_city: z.string().optional(),
-  address_state: z.string().max(2, 'Usa la sigla del estado (p. ej. MS).').optional(),
+  address_state: z.string().max(2, 'Use a sigla do estado (ex.: MS).').optional(),
   address_zip_code: z.string().optional(),
   origin: z.string().optional(),
   status: z.enum(['active', 'prospect', 'inactive', 'archived', 'blocked']),
@@ -98,13 +98,13 @@ export function ClientFormPage() {
   const error = createMutation.error ?? updateMutation.error;
 
   if (companyLoading || (isEdit && contactLoading)) {
-    return <p className="text-sm text-slate-500">Cargando…</p>;
+    return <p className="text-sm text-slate-500">Carregando…</p>;
   }
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía. Crea una empresa para gestionar tus clientes.</Alert>;
+    return <Alert variant="warning">Você ainda não tem uma empresa. Crie uma empresa para gerenciar seus clientes.</Alert>;
   }
   if (isEdit && !contact) {
-    return <Alert variant="error">Cliente no encontrado o no pertenece a tu empresa.</Alert>;
+    return <Alert variant="error">Cliente não encontrado ou não pertence à sua empresa.</Alert>;
   }
 
   const onSubmit = async (values: ContactForm) => {
@@ -141,33 +141,33 @@ export function ClientFormPage() {
         navigate(`/clientes/${created.id}`);
       }
     } catch {
-      // El error queda visible en el Alert inferior.
+      // O erro fica visível no Alert abaixo.
     }
   };
 
   return (
     <div className="max-w-2xl space-y-6">
       <h1 className="text-2xl font-bold text-slate-900">
-        {isEdit ? 'Editar cliente' : 'Nuevo cliente'}
+        {isEdit ? 'Editar cliente' : 'Novo cliente'}
       </h1>
 
       {error && <Alert variant="error">{errorMessage(error)}</Alert>}
 
       <Card>
         <CardHeader
-          title="Datos del cliente"
-          subtitle="Solo el nombre es obligatorio. Los datos personales se tratan según la LGPD."
+          title="Dados do cliente"
+          subtitle="Apenas o nome é obrigatório. Os dados pessoais são tratados conforme a LGPD."
         />
         <CardBody>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Tipo *" error={errors.type?.message}>
                 <Select {...register('type')}>
-                  <option value="person">Persona</option>
+                  <option value="person">Pessoa</option>
                   <option value="company">Empresa</option>
                 </Select>
               </Field>
-              <Field label="Estado" error={errors.status?.message}>
+              <Field label="Status" error={errors.status?.message}>
                 <Select {...register('status')}>
                   {(Object.keys(CONTACT_STATUS_LABELS) as ContactStatus[]).map((status) => (
                     <option key={status} value={status}>
@@ -179,7 +179,7 @@ export function ClientFormPage() {
             </div>
 
             <Field
-              label={type === 'company' ? 'Razón social *' : 'Nombre completo *'}
+              label={type === 'company' ? 'Razão social *' : 'Nome completo *'}
               error={errors.full_name?.message}
             >
               <Input {...register('full_name')} />
@@ -200,9 +200,9 @@ export function ClientFormPage() {
                   <Input {...register('rg')} />
                 </Field>
               ) : (
-                <Field label="Origen" error={errors.origin?.message}>
+                <Field label="Origem" error={errors.origin?.message}>
                   <Select {...register('origin')}>
-                    <option value="">Sin origen</option>
+                    <option value="">Sem origem</option>
                     {(Object.keys(CONTACT_ORIGIN_LABELS) as ContactOrigin[]).map((origin) => (
                       <option key={origin} value={origin}>
                         {CONTACT_ORIGIN_LABELS[origin]}
@@ -216,12 +216,12 @@ export function ClientFormPage() {
             {type === 'person' && (
               <>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Fecha de nacimiento" error={errors.birth_date?.message}>
+                  <Field label="Data de nascimento" error={errors.birth_date?.message}>
                     <Input type="date" {...register('birth_date')} />
                   </Field>
                   <Field label="Estado civil" error={errors.marital_status?.message}>
                     <Select {...register('marital_status')}>
-                      <option value="">Sin informar</option>
+                      <option value="">Não informado</option>
                       {(Object.keys(MARITAL_STATUS_LABELS) as MaritalStatus[]).map((status) => (
                         <option key={status} value={status}>
                           {MARITAL_STATUS_LABELS[status]}
@@ -231,12 +231,12 @@ export function ClientFormPage() {
                   </Field>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Profesión" error={errors.profession?.message}>
+                  <Field label="Profissão" error={errors.profession?.message}>
                     <Input {...register('profession')} />
                   </Field>
-                  <Field label="Origen" error={errors.origin?.message}>
+                  <Field label="Origem" error={errors.origin?.message}>
                     <Select {...register('origin')}>
-                      <option value="">Sin origen</option>
+                      <option value="">Sem origem</option>
                       {(Object.keys(CONTACT_ORIGIN_LABELS) as ContactOrigin[]).map((origin) => (
                         <option key={origin} value={origin}>
                           {CONTACT_ORIGIN_LABELS[origin]}
@@ -249,19 +249,19 @@ export function ClientFormPage() {
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Teléfono" error={errors.phone?.message}>
+              <Field label="Telefone" error={errors.phone?.message}>
                 <Input {...register('phone')} />
               </Field>
               <Field label="WhatsApp" error={errors.whatsapp?.message}>
                 <Input {...register('whatsapp')} />
               </Field>
             </div>
-            <Field label="Correo" error={errors.email?.message}>
+            <Field label="E-mail" error={errors.email?.message}>
               <Input type="email" {...register('email')} />
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Calle" error={errors.address_street?.message}>
+              <Field label="Rua" error={errors.address_street?.message}>
                 <Input {...register('address_street')} />
               </Field>
               <Field label="Número" error={errors.address_number?.message}>
@@ -272,15 +272,15 @@ export function ClientFormPage() {
               <Field label="Complemento" error={errors.address_complement?.message}>
                 <Input {...register('address_complement')} />
               </Field>
-              <Field label="Barrio" error={errors.address_neighborhood?.message}>
+              <Field label="Bairro" error={errors.address_neighborhood?.message}>
                 <Input {...register('address_neighborhood')} />
               </Field>
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Ciudad" error={errors.address_city?.message}>
+              <Field label="Cidade" error={errors.address_city?.message}>
                 <Input {...register('address_city')} />
               </Field>
-              <Field label="Estado (sigla)" error={errors.address_state?.message}>
+              <Field label="Estado (UF)" error={errors.address_state?.message}>
                 <Input maxLength={2} {...register('address_state')} />
               </Field>
               <Field label="CEP" error={errors.address_zip_code?.message}>
@@ -288,7 +288,7 @@ export function ClientFormPage() {
               </Field>
             </div>
 
-            <Field label="Papeles del cliente" error={errors.roles?.message}>
+            <Field label="Perfis do cliente" error={errors.roles?.message}>
               <div className="flex flex-wrap gap-2">
                 {ALL_CONTACT_ROLES.map((role) => (
                   <label
@@ -302,13 +302,13 @@ export function ClientFormPage() {
               </div>
             </Field>
 
-            <Field label="Notas" error={errors.notes?.message}>
+            <Field label="Observações" error={errors.notes?.message}>
               <Textarea {...register('notes')} />
             </Field>
 
             <div className="flex gap-2">
               <Button type="submit" loading={isSubmitting}>
-                {isEdit ? 'Guardar cambios' : 'Crear cliente'}
+                {isEdit ? 'Salvar alterações' : 'Criar cliente'}
               </Button>
               <Button
                 type="button"

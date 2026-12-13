@@ -1,10 +1,10 @@
 /**
- * Hooks del módulo de IA (Etapa 14).
+ * Hooks do módulo de IA (Etapa 14).
  *
- * El asistente local carga el snapshot de datos reales una vez por
- * empresa (React Query) y responde en el cliente con el motor
- * determinista. El modo LLM está deshabilitado hasta que se configure
- * el proveedor (ver llm/provider.ts).
+ * O assistente local carrega o snapshot de dados reais uma vez por
+ * empresa (React Query) e responde no cliente com o motor
+ * determinístico. O modo LLM está desativado até o provedor ser
+ * configurado (ver llm/provider.ts).
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { answerLocally } from './services/localAssistant';
@@ -22,7 +22,7 @@ export function useCompanyDataSnapshot(companyId: string | null) {
   });
 }
 
-/** Estado del proveedor LLM (configurado o no) — solo lectura de entorno. */
+/** Estado do provedor LLM (configurado ou não) — somente leitura de ambiente. */
 export function useLlmStatus() {
   return useQuery({
     queryKey: ['ia', 'llm-status'],
@@ -41,7 +41,7 @@ export interface AskLocalInput {
   actorId: string | null;
 }
 
-/** Pregunta al asistente local y registra la interacción (mejor esfuerzo). */
+/** Pergunta ao assistente local e registra a interação (melhor esforço). */
 export function useAskLocalAssistant() {
   const queryClient = useQueryClient();
   return useMutation<AssistantAnswer, Error, AskLocalInput>({

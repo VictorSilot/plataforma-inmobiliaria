@@ -7,25 +7,25 @@ import { LeadsPage } from './pages/LeadsPage';
 
 /**
  * Módulo de portal público (Etapa 13).
- * Rutas descubiertas automáticamente por src/routes.tsx: no se edita
- * routes.tsx para enchufar este módulo.
+ * Rotas descobertas automaticamente por src/routes.tsx: não se edita
+ * routes.tsx para conectar este módulo.
  *
- * RUTAS PÚBLICAS — ACCIÓN PENDIENTE DEL COORDINADOR (fuera del alcance
- * de esta etapa: src/routes.tsx no se puede editar desde aquí):
+ * ROTAS PÚBLICAS — AÇÃO PENDENTE DO COORDENADOR (fora do escopo
+ * desta etapa: src/routes.tsx não pode ser editado daqui):
  * ------------------------------------------------------------------
- * src/routes.tsx hoy solo trata como públicas las rutas de AUTH_PATHS
- * (/login, /registro, /recuperar, /restablecer, /auth/callback); el
- * resto va dentro de RequireAuth + AppLayout. Para que /portal y
- * /portal/:listingId rendericen SIN sesión, hay que añadirlas a
- * AUTH_PATHS en src/routes.tsx (o, mejor, admitir una marca de ruta
- * pública en FeatureModule). Sin ese cambio, el portal público queda
- * montado pero exige sesión, y la visita sin login se redirige a
- * /login. Las páginas ya están escritas para funcionar sin sesión
- * (cliente anónimo, sin useCurrentUser ni AppLayout): no necesitan
- * ningún cambio, solo el enchufe en routes.tsx.
+ * Hoje, src/routes.tsx só trata como públicas as rotas de AUTH_PATHS
+ * (/login, /registro, /recuperar, /restablecer, /auth/callback); o
+ * restante fica dentro de RequireAuth + AppLayout. Para que /portal e
+ * /portal/:listingId renderizem SEM sessão, é preciso adicioná-las a
+ * AUTH_PATHS em src/routes.tsx (ou, melhor, admitir uma marca de rota
+ * pública em FeatureModule). Sem essa alteração, o portal público fica
+ * montado, mas exige sessão, e a visita sem login é redirecionada para
+ * /login. As páginas já foram escritas para funcionar sem sessão
+ * (cliente anônimo, sem useCurrentUser nem AppLayout): elas não precisam de
+ * nenhuma alteração, apenas a conexão em routes.tsx.
  *
- * RUTAS DE ADMINISTRACIÓN (con sesión, dentro de AppLayout):
- * /portal-admin (panel de publicación) y /portal-admin/leads.
+ * ROTAS DE ADMINISTRAÇÃO (com sessão, dentro de AppLayout):
+ * /portal-admin (painel de publicação) e /portal-admin/leads.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/portal', element: <PortalListPage /> },
@@ -34,8 +34,8 @@ export const featureRoutes: RouteObject[] = [
   { path: '/portal-admin/leads', element: <LeadsPage /> },
 ];
 
-/** Solo las rutas de administración aparecen en el menú lateral. */
+/** Apenas as rotas de administração aparecem no menu lateral. */
 export const navItems: NavItem[] = [
   { to: '/portal-admin', label: 'Portal público' },
-  { to: '/portal-admin/leads', label: 'Leads del portal' },
+  { to: '/portal-admin/leads', label: 'Leads do portal' },
 ];

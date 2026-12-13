@@ -3,28 +3,28 @@ import { errorMessage } from '@/lib/utils';
 import type { PropertyMedia } from '../types';
 
 /**
- * Fotos del inmueble (Etapa 4).
+ * Fotos do imóvel (Etapa 4).
  *
- * Bucket de Storage: `property-photos` (privado; las URLs se firman por
- * acceso). El bucket debe crearse en el proyecto de Supabase antes de
- * subir fotos reales — todavía no existe proyecto de Supabase (ver
- * STAGE_LOG, bloqueos externos) — por eso la subida degrada con gracia:
+ * Bucket do Storage: `property-photos` (privado; as URLs são assinadas por
+ * acesso). O bucket deve ser criado no projeto do Supabase antes de
+ * enviar fotos reais — ainda não existe projeto do Supabase (ver
+ * STAGE_LOG, bloqueios externos) — por isso o upload degrada com graça:
  *
- * - Si Supabase no está configurado o la subida a Storage falla, el
- *   metadato se guarda igualmente en `property_media` con
- *   `storage_path = "pendiente/<nombre-del-archivo>"`. La galería muestra
- *   ese registro como "foto pendiente de subir" y no inventa una URL.
- *   La foto debe volver a subirse cuando Storage esté disponible.
- * - Si la subida funciona, `storage_path` es la ruta real
- *   `<company_id>/properties/<property_id>/<archivo>` y la galería pide
- *   una URL firmada.
+ * - Se o Supabase não estiver configurado ou o upload ao Storage falhar, o
+ *   metadado é salvo mesmo assim em `property_media` com
+ *   `storage_path = "pendiente/<nome-do-arquivo>"`. A galeria exibe
+ *   esse registro como "foto pendente de envio" e não inventa uma URL.
+ *   A foto deve ser enviada novamente quando o Storage estiver disponível.
+ * - Se o upload funcionar, `storage_path` é o caminho real
+ *   `<company_id>/properties/<property_id>/<arquivo>` e a galeria pede
+ *   uma URL assinada.
  *
- * En la base solo se guarda la ruta, nunca el binario (modelo §1.1).
+ * No banco só é salvo o caminho, nunca o binário (modelo §1.1).
  */
 
 export const PROPERTY_PHOTOS_BUCKET = 'property-photos';
 
-/** Prefijo de las rutas cuyo archivo aún no está en Storage. */
+/** Prefixo dos caminhos cujo arquivo ainda não está no Storage. */
 export const PENDING_PHOTO_PREFIX = 'pendiente/';
 
 export function isPendingPhoto(media: PropertyMedia): boolean {
@@ -46,7 +46,7 @@ export async function listPropertyMedia(
   return (data ?? []) as PropertyMedia[];
 }
 
-/** URL firmada de corta duración para ver una foto (null si no hay archivo). */
+/** URL assinada de curta duração para ver uma foto (null se não houver arquivo). */
 export async function getPhotoSignedUrl(media: PropertyMedia): Promise<string | null> {
   if (isPendingPhoto(media)) return null;
   const supabase = requireSupabase();
@@ -59,7 +59,7 @@ export async function getPhotoSignedUrl(media: PropertyMedia): Promise<string | 
 
 export interface UploadPhotoResult {
   media: PropertyMedia;
-  /** false cuando el archivo no llegó a Storage (ver encabezado). */
+  /** false quando o arquivo não chegou ao Storage (ver cabeçalho). */
   uploaded: boolean;
 }
 
@@ -81,8 +81,8 @@ export async function uploadPhoto(
     if (error) throw error;
     uploaded = true;
   } catch {
-    // Degradación con gracia: `uploaded` sigue en false y se guarda
-    // el metadato con ruta pendiente (ver el insert de abajo).
+    // Degradação com graça: `uploaded` continua false e o metadado é salvo
+    // com caminho pendente (ver o insert abaixo).
   }
 
   const { data, error: insertError } = await supabase
@@ -104,7 +104,7 @@ export async function uploadPhoto(
   return { media: data as PropertyMedia, uploaded };
 }
 
-/** Marca una foto como portada (y quita la marca de las demás). */
+/** Marca uma foto como capa (e remove a marca das demais). */
 export async function setCoverPhoto(
   companyId: string,
   propertyId: string,
@@ -128,7 +128,7 @@ export async function setCoverPhoto(
 
 export async function deletePhoto(companyId: string, media: PropertyMedia): Promise<void> {
   const supabase = requireSupabase();
-  // Borra el archivo de Storage solo si llegó a subirse.
+  // Apaga o arquivo do Storage apenas se ele chegou a ser enviado.
   if (!isPendingPhoto(media)) {
     await supabase.storage.from(PROPERTY_PHOTOS_BUCKET).remove([media.storage_path]);
   }

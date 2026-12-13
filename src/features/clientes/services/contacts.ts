@@ -11,25 +11,25 @@ import type {
 } from '../types';
 
 /**
- * Servicio de contactos (Etapa 3).
+ * Serviço de contatos (Etapa 3).
  *
- * Todo pasa por RLS: las consultas solo ven contactos de la empresa del
- * usuario. `contacts.responsible_broker_id` sigue siendo un uuid sin FK
- * (la FK a brokers llega en la migración 005); aquí no se escribe.
+ * Tudo passa por RLS: as consultas só veem contatos da empresa do
+ * usuário. `contacts.responsible_broker_id` continua sendo um uuid sem FK
+ * (a FK para brokers chega na migração 005); aqui não é escrito.
  *
- * Consentimiento LGPD: no existe una tabla de historial de
- * consentimientos en el modelo, así que registrar o revocar el
- * consentimiento deja constancia en dos sitios: los campos
- * `consent_lgpd_at` / `consent_lgpd_source` del contacto y una nota en
- * `contact_interactions` (tipo `note`) con fecha, usuario y motivo. La
- * revocación no borra la nota: el historial queda.
+ * Consentimento LGPD: não existe uma tabela de histórico de
+ * consentimentos no modelo, então registrar ou revogar o
+ * consentimento deixa registro em dois lugares: os campos
+ * `consent_lgpd_at` / `consent_lgpd_source` do contato e uma nota em
+ * `contact_interactions` (tipo `note`) com data, usuário e motivo. A
+ * revogação não apaga a nota: o histórico permanece.
  *
- * Anonimización LGPD: enmascara los datos personales del contacto
- * (nombre, documentos, correo, teléfonos, dirección, nacimiento) y lo
- * archiva, SIN borrar los registros vinculados (perfiles, interacciones,
- * tareas, documentos), que se conservan para la trazabilidad del negocio.
- * Los archivos subidos a Storage no se borran aquí: su eliminación es
- * tarea del administrador en Supabase (ver informe de la Etapa 3).
+ * Anonimização LGPD: mascara os dados pessoais do contato
+ * (nome, documentos, e-mail, telefones, endereço, nascimento) e o
+ * arquiva, SEM apagar os registros vinculados (perfis, interações,
+ * tarefas, documentos), que são mantidos para a rastreabilidade do negócio.
+ * Os arquivos enviados ao Storage não são apagados aqui: a exclusão é
+ * tarefa do administrador no Supabase (ver relatório da Etapa 3).
  */
 
 export interface ContactFilters {
@@ -62,7 +62,7 @@ export interface CreateContactInput {
   origin?: ContactOrigin;
   status?: ContactStatus;
   notes?: string;
-  /** Papeles del contacto (contact_profiles). */
+  /** Perfis do contato (contact_profiles). */
   roles: ContactRole[];
 }
 
@@ -127,14 +127,14 @@ async function syncContactRoles(
   if (insertError) throw new Error(errorMessage(insertError));
 }
 
-/** Lista de contactos de la empresa, con búsqueda y filtros. */
+/** Lista de contatos da empresa, com busca e filtros. */
 export async function listContacts(
   companyId: string,
   filters: ContactFilters = {},
 ): Promise<ContactWithRoles[]> {
   const supabase = requireSupabase();
 
-  // Filtro por papel: primero los contact_id con ese papel.
+  // Filtro por perfil: primeiro os contact_id com esse perfil.
   let roleContactIds: string[] | null = null;
   if (filters.role) {
     const { data, error } = await supabase
@@ -172,7 +172,7 @@ export async function listContacts(
   return ((data ?? []) as Contact[]).map(toContactWithRoles);
 }
 
-/** Un contacto con sus papeles, o null si no existe / no es de la empresa. */
+/** Um contato com seus perfis, ou null se não existe / não é da empresa. */
 export async function getContact(
   companyId: string,
   contactId: string,
@@ -189,7 +189,7 @@ export async function getContact(
   return toContactWithRoles(data as Contact);
 }
 
-/** Crea un contacto y sus papeles. */
+/** Cria um contato e seus perfis. */
 export async function createContact(
   companyId: string,
   input: CreateContactInput,
@@ -211,7 +211,7 @@ export async function createContact(
   return { ...contact, roles: input.roles, contact_profiles: [] };
 }
 
-/** Actualiza un contacto; si se pasan `roles`, se sincronizan sus papeles. */
+/** Atualiza um contato; se `roles` for passado, seus perfis são sincronizados. */
 export async function updateContact(
   companyId: string,
   contactId: string,
@@ -235,7 +235,7 @@ export async function updateContact(
   return toContactWithRoles(contact);
 }
 
-/** Cambia el estado de un contacto (activo, inactivo, archivado, bloqueado). */
+/** Altera o status de um contato (ativo, inativo, arquivado, bloqueado). */
 export async function setContactStatus(
   companyId: string,
   contactId: string,
@@ -251,11 +251,11 @@ export async function setContactStatus(
 }
 
 /**
- * Registra el consentimiento LGPD: fecha + origen en el contacto y una
- * nota en el historial con el usuario que lo registró. `source` lo
- * escribe el usuario (p. ej. "formulario presencial", "WhatsApp"); no
- * hay un texto legal inventado: el texto de consentimiento lo aporta
- * Victor o su asesor (ver plan-de-ejecucion, Etapa 3).
+ * Registra o consentimento LGPD: data + origem no contato e uma
+ * nota no histórico com o usuário que o registrou. `source` é
+ * escrito pelo usuário (ex.: "formulário presencial", "WhatsApp"); não
+ * há texto legal inventado: o texto de consentimento é fornecido por
+ * Victor ou seu assessor (ver plan-de-ejecucion, Etapa 3).
  */
 export async function grantConsent(
   companyId: string,
@@ -277,17 +277,17 @@ export async function grantConsent(
     contact_id: contactId,
     user_id: userId,
     type: 'note',
-    subject: 'Consentimiento LGPD registrado',
-    notes: `Consentimiento para contacto/comunicación registrado (${source}) el ${now}.`,
+    subject: 'Consentimento LGPD registrado',
+    notes: `Consentimento para contato/comunicação registrado (${source}) em ${now}.`,
     occurred_at: now,
   });
   if (noteError) throw new Error(errorMessage(noteError));
 }
 
 /**
- * Revoca el consentimiento LGPD: limpia fecha y origen en el contacto y
- * deja constancia en el historial con fecha y usuario. La revocación no
- * borra el registro previo: el historial conserva ambas notas.
+ * Revoga o consentimento LGPD: limpa data e origem no contato e
+ * deixa registro no histórico com data e usuário. A revogação não
+ * apaga o registro anterior: o histórico mantém ambas as notas.
  */
 export async function revokeConsent(
   companyId: string,
@@ -308,17 +308,17 @@ export async function revokeConsent(
     contact_id: contactId,
     user_id: userId,
     type: 'note',
-    subject: 'Consentimiento LGPD revocado',
-    notes: `Consentimiento para contacto/comunicación revocado el ${now}.`,
+    subject: 'Consentimento LGPD revogado',
+    notes: `Consentimento para contato/comunicação revogado em ${now}.`,
     occurred_at: now,
   });
   if (noteError) throw new Error(errorMessage(noteError));
 }
 
 /**
- * Anonimiza un contacto (LGPD): enmascara los datos personales y lo
- * archiva. Los registros vinculados (papeles, interacciones, tareas,
- * documentos) se conservan intactos para no romper la trazabilidad.
+ * Anonimiza um contato (LGPD): mascara os dados pessoais e o
+ * arquiva. Os registros vinculados (perfis, interações, tarefas,
+ * documentos) são mantidos intactos para não quebrar a rastreabilidade.
  */
 export async function anonymizeContact(
   companyId: string,
@@ -362,7 +362,7 @@ export async function anonymizeContact(
     user_id: userId,
     type: 'note',
     subject: 'Cliente anonimizado (LGPD)',
-    notes: `Datos personales anonimizados el ${now}. Los registros vinculados se conservan.`,
+    notes: `Dados pessoais anonimizados em ${now}. Os registros vinculados são mantidos.`,
     occurred_at: now,
   });
   if (noteError) throw new Error(errorMessage(noteError));

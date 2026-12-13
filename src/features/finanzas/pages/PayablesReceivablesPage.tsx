@@ -20,13 +20,13 @@ import { daysOverdue, isOverdueTransaction } from '../services/money';
 import { MONEY_TYPE_LABELS, type FinancialTransactionWithRelations } from '../types';
 
 /**
- * Cuentas por cobrar y por pagar (Etapa 12).
+ * Contas a receber e a pagar (Etapa 12).
  *
- * Por cobrar: movimientos 'receivable' pendientes, parcialmente
- * pagados o vencidos. Por pagar: movimientos 'payable' y 'expense'
- * en los mismos estados. Un movimiento vencido se marca como tal
- * cuando su vencimiento ya pasó (derivado, no guardado) y muestra
- * sus días de atraso. El dinero de terceros se distingue siempre.
+ * A receber: movimentações 'receivable' pendentes, parcialmente
+ * pagos ou vencidos. A pagar: movimentações 'payable' e 'expense'
+ * nos mesmos status. Uma movimentação vencida é marcada como tal
+ * quando seu vencimento já passou (derivado, não guardado) e mostra
+ * seus dias de atraso. O dinheiro de terceiros se distingue sempre.
  */
 export function PayablesReceivablesPage() {
   const { company, companyId } = useCurrentCompany();
@@ -94,7 +94,7 @@ export function PayablesReceivablesPage() {
           <TableCell>
             <span className="font-medium text-slate-900">{tx.description}</span>
             <span className="block text-xs text-slate-500">
-              {tx.category_name ?? 'Sin categoría'}
+              {tx.category_name ?? 'Sem categoria'}
               {tx.contact_name ? ` · ${tx.contact_name}` : ''}
             </span>
           </TableCell>
@@ -107,11 +107,11 @@ export function PayablesReceivablesPage() {
           <TableCell>{formatBRL(tx.value)}</TableCell>
           <TableCell>
             {formatDate(tx.due_date)}
-            {overdue && <span className="block text-xs font-medium text-red-700">{days} día(s) de atraso</span>}
+            {overdue && <span className="block text-xs font-medium text-red-700">{days} dia(s) de atraso</span>}
           </TableCell>
           <TableCell>
             <Badge variant={overdue ? 'danger' : 'warning'}>
-              {overdue ? 'Vencido' : 'Pendiente'}
+              {overdue ? 'Vencido' : 'Pendente'}
             </Badge>
           </TableCell>
           <TableCell>
@@ -122,14 +122,14 @@ export function PayablesReceivablesPage() {
                 loading={markPaidMutation.isPending}
                 onClick={() => markPaidMutation.mutate(tx.id)}
               >
-                Marcar pagado hoy
+                Marcar como pago hoje
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
                 loading={cancelMutation.isPending}
                 onClick={() => {
-                  if (window.confirm('¿Cancelar este movimiento? No se borra: queda como cancelado.')) {
+                  if (window.confirm('Cancelar esta movimentação? Ela não é apagada: fica como cancelada.')) {
                     cancelMutation.mutate(tx.id);
                   }
                 }}
@@ -151,14 +151,14 @@ export function PayablesReceivablesPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Cuentas por cobrar y por pagar</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Contas a receber e a pagar</h1>
             <p className="text-slate-600">
-              {company?.trade_name ?? company?.legal_name ?? ''} · Por cobrar{' '}
-              {formatBRL(receivablesTotal)} · Por pagar {formatBRL(payablesTotal)}
+              {company?.trade_name ?? company?.legal_name ?? ''} · A receber{' '}
+              {formatBRL(receivablesTotal)} · A pagar {formatBRL(payablesTotal)}
             </p>
           </div>
           <Link to="/finanzas/movimientos/nuevo">
-            <Button>Nuevo movimiento</Button>
+            <Button>Nova movimentação</Button>
           </Link>
         </div>
 
@@ -166,14 +166,14 @@ export function PayablesReceivablesPage() {
 
         <Card>
           <CardHeader
-            title="Por cobrar"
-            subtitle="Movimientos 'receivable' pendientes o vencidos. Un cobro de alquiler es dinero de terceros, nunca ingreso propio."
+            title="A receber"
+            subtitle="Movimentações 'receivable' pendentes ou vencidas. Um recebimento de aluguel é dinheiro de terceiros, nunca receita própria."
           />
           <CardBody>
             <Table
-              headers={['Movimiento', 'Cuenta', 'Dinero', 'Valor', 'Vencimiento', 'Estado', '']}
+              headers={['Movimentação', 'Conta', 'Dinheiro', 'Valor', 'Vencimento', 'Status', '']}
               emptyMessage={
-                receivablesQuery.isLoading ? 'Cargando…' : 'No hay cuentas por cobrar pendientes.'
+                receivablesQuery.isLoading ? 'Carregando…' : 'Não há contas a receber pendentes.'
               }
             >
               {renderRows(receivables)}
@@ -183,14 +183,14 @@ export function PayablesReceivablesPage() {
 
         <Card>
           <CardHeader
-            title="Por pagar"
-            subtitle="Movimientos 'payable' y 'expense' pendientes o vencidos: repasses a propietarios, gastos y comisiones."
+            title="A pagar"
+            subtitle="Movimentações 'payable' e 'expense' pendentes ou vencidas: repasses a proprietários, gastos e comissões."
           />
           <CardBody>
             <Table
-              headers={['Movimiento', 'Cuenta', 'Dinero', 'Valor', 'Vencimiento', 'Estado', '']}
+              headers={['Movimentação', 'Conta', 'Dinheiro', 'Valor', 'Vencimento', 'Status', '']}
               emptyMessage={
-                payablesQuery.isLoading ? 'Cargando…' : 'No hay cuentas por pagar pendientes.'
+                payablesQuery.isLoading ? 'Carregando…' : 'Não há contas a pagar pendentes.'
               }
             >
               {renderRows(payables)}

@@ -9,20 +9,20 @@ import type {
 import { CASE_STATUS_TRANSITIONS, LAUDO_STATUS_TRANSITIONS } from '../types';
 
 /**
- * Servicio de expedientes judiciales (Etapa 11, modelo §13.1).
+ * Serviço de processos judiciais (Etapa 11, modelo §13.1).
  *
- * SEPARACIÓN JUDICIAL / COMERCIAL: este servicio consulta
- * ÚNICAMENTE la tabla `judicial_cases`. Las evaluaciones comerciales
- * (PTAM) viven en `valuations` (Etapa 10) y ningún listado de este
- * módulo las toca: un expediente judicial nunca aparece en un listado
- * de evaluaciones ni viceversa (ver tests/features/pericias/cases.test.ts).
+ * SEPARAÇÃO JUDICIAL / COMERCIAL: este serviço consulta
+ * UNICAMENTE a tabela `judicial_cases`. As avaliações comerciais
+ * (PTAM) vivem em `valuations` (Etapa 10) e nenhuma listagem deste
+ * módulo as toca: um processo judicial nunca aparece em uma listagem
+ * de avaliações nem vice-versa (ver tests/features/pericias/cases.test.ts).
  *
- * Estados (modelo §2): active → suspended → active; active/suspended →
- * closed → archived; active → archived | cancelled. Las transiciones
- * inválidas se rechazan antes de tocar la base (CASE_STATUS_TRANSITIONS).
+ * Status (modelo §2): active → suspended → active; active/suspended →
+ * closed → archived; active → archived | cancelled. As transições
+ * inválidas se rejeitam antes de tocar o banco (CASE_STATUS_TRANSITIONS).
  *
- * Honorarios: fees_value / fees_status son SOLO los valores que el
- * usuario introduce. No hay cálculo ni valor por defecto.
+ * Honorários: fees_value / fees_status são APENAS os valores que o
+ * usuário informa. Não há cálculo nem valor padrão.
  */
 
 export interface JudicialCaseFilters {
@@ -50,7 +50,7 @@ export type UpdateJudicialCaseInput = Partial<
   Omit<CreateJudicialCaseInput, 'case_number'> & { case_number?: string }
 >;
 
-/** Expedientes de la empresa, con búsqueda por número de proceso y filtro por estado. */
+/** Processos da empresa, com busca por número de processo e filtro por status. */
 export async function listJudicialCases(
   companyId: string,
   filters: JudicialCaseFilters = {},
@@ -74,7 +74,7 @@ export async function listJudicialCases(
   return (data ?? []) as JudicialCase[];
 }
 
-/** Un expediente de la empresa, o null si no existe / no es de la empresa. */
+/** Um processo da empresa, ou null se não existe / não é da empresa. */
 export async function getJudicialCase(
   companyId: string,
   caseId: string,
@@ -90,7 +90,7 @@ export async function getJudicialCase(
   return data as JudicialCase | null;
 }
 
-/** Crea un expediente en estado activo, con el laudo en borrador. */
+/** Cria um processo em status ativo, com o laudo em rascunho. */
 export async function createJudicialCase(
   companyId: string,
   input: CreateJudicialCaseInput,
@@ -122,7 +122,7 @@ export async function createJudicialCase(
   return data as JudicialCase;
 }
 
-/** Edita los datos de un expediente activo o suspendido. */
+/** Edita os dados de um processo ativo ou suspenso. */
 export async function updateJudicialCase(
   companyId: string,
   caseId: string,
@@ -130,10 +130,10 @@ export async function updateJudicialCase(
 ): Promise<JudicialCase> {
   const supabase = requireSupabase();
   const current = await getJudicialCase(companyId, caseId);
-  if (!current) throw new Error('Expediente no encontrado.');
+  if (!current) throw new Error('Processo não encontrado.');
   if (current.status !== 'active' && current.status !== 'suspended') {
     throw new Error(
-      `Solo se pueden editar los datos de un expediente activo o suspendido (estado actual: "${current.status}").`,
+      `Só é possível editar os dados de um processo ativo ou suspenso (status atual: "${current.status}").`,
     );
   }
   const patch: Record<string, unknown> = {};
@@ -161,7 +161,7 @@ export async function updateJudicialCase(
   return data as JudicialCase;
 }
 
-/** Actualiza solo los honorarios (valor y estado, tal como los introduce el usuario). */
+/** Atualiza apenas os honorários (valor e status, tal como informados pelo usuário). */
 export async function updateCaseFees(
   companyId: string,
   caseId: string,
@@ -170,7 +170,7 @@ export async function updateCaseFees(
   return updateJudicialCase(companyId, caseId, fees);
 }
 
-/** Cambia el estado del expediente según las transiciones permitidas. */
+/** Muda o status do processo segundo as transições permitidas. */
 export async function changeCaseStatus(
   companyId: string,
   caseId: string,
@@ -178,10 +178,10 @@ export async function changeCaseStatus(
 ): Promise<JudicialCase> {
   const supabase = requireSupabase();
   const current = await getJudicialCase(companyId, caseId);
-  if (!current) throw new Error('Expediente no encontrado.');
+  if (!current) throw new Error('Processo não encontrado.');
   if (!CASE_STATUS_TRANSITIONS[current.status].includes(to)) {
     throw new Error(
-      `No se puede pasar un expediente de "${current.status}" a "${to}".`,
+      `Não é possível mudar um processo de "${current.status}" a "${to}".`,
     );
   }
   const { data, error } = await supabase
@@ -195,7 +195,7 @@ export async function changeCaseStatus(
   return data as JudicialCase;
 }
 
-/** Guarda las secciones del laudo redactadas por el perito (borrador). */
+/** Guardàs seções do laudo redigidas pelo perito (rascunho). */
 export async function updateLaudoDraft(
   companyId: string,
   caseId: string,
@@ -203,10 +203,10 @@ export async function updateLaudoDraft(
 ): Promise<JudicialCase> {
   const supabase = requireSupabase();
   const current = await getJudicialCase(companyId, caseId);
-  if (!current) throw new Error('Expediente no encontrado.');
+  if (!current) throw new Error('Processo não encontrado.');
   if (current.laudo_status === 'approved' || current.laudo_status === 'delivered') {
     throw new Error(
-      'El laudo ya fue aprobado: para cambiarlo hay que volver a ponerlo en revisión.',
+      'O laudo já foi aprovado: para alterá-lo é preciso colocá-lo novamente em revisão.',
     );
   }
   const { data, error } = await supabase
@@ -221,12 +221,12 @@ export async function updateLaudoDraft(
 }
 
 /**
- * Aprueba el laudo (borrador o en revisión → aprobado).
+ * Aprova o laudo (rascunho ou em revisão → aprovado).
  *
- * EXIGE confirmación explícita: `options.confirmed` debe ser `true`.
- * Sin ella lanza un error y NO toca el expediente. Registra quién
- * aprobó y cuándo. Solo un humano aprueba un laudo; la plataforma
- * nunca lo aprueba por sí misma.
+ * EXIGE confirmação explícita: `options.confirmed` deve ser `true`.
+ * Sem ela lança um erro e NÃO toca o processo. Registra quem
+ * aprovou e quando. Apenas um humano aprova um laudo; a plataforma
+ * nunca o aprova por ela mesma.
  */
 export async function approveLaudo(
   companyId: string,
@@ -236,15 +236,15 @@ export async function approveLaudo(
 ): Promise<JudicialCase> {
   if (!options.confirmed) {
     throw new Error(
-      'La aprobación del laudo requiere confirmación explícita: un borrador no se aprueba sin revisarlo.',
+      'A aprovação do laudo requer confirmação explícita: um rascunho não é aprovado sem revisão.',
     );
   }
   const supabase = requireSupabase();
   const current = await getJudicialCase(companyId, caseId);
-  if (!current) throw new Error('Expediente no encontrado.');
+  if (!current) throw new Error('Processo não encontrado.');
   if (!LAUDO_STATUS_TRANSITIONS[current.laudo_status].includes('approved')) {
     throw new Error(
-      `No se puede aprobar un laudo en estado "${current.laudo_status}".`,
+      `Não é possível aprovar um laudo com status "${current.laudo_status}".`,
     );
   }
   const { data, error } = await supabase
@@ -262,17 +262,17 @@ export async function approveLaudo(
   return data as JudicialCase;
 }
 
-/** Marca el laudo como en revisión (borrador → en revisión, o aprobado → en revisión). */
+/** Marca o laudo como em revisão (rascunho → em revisão, ou aprovado → em revisão). */
 export async function markLaudoUnderReview(
   companyId: string,
   caseId: string,
 ): Promise<JudicialCase> {
   const supabase = requireSupabase();
   const current = await getJudicialCase(companyId, caseId);
-  if (!current) throw new Error('Expediente no encontrado.');
+  if (!current) throw new Error('Processo não encontrado.');
   if (!LAUDO_STATUS_TRANSITIONS[current.laudo_status].includes('under_review')) {
     throw new Error(
-      `No se puede poner en revisión un laudo en estado "${current.laudo_status}".`,
+      `Não é possível colocar em revisão um laudo com status "${current.laudo_status}".`,
     );
   }
   const { data, error } = await supabase
@@ -286,17 +286,17 @@ export async function markLaudoUnderReview(
   return data as JudicialCase;
 }
 
-/** Marca un laudo aprobado como entregado. */
+/** Marca um laudo aprovado como entregue. */
 export async function markLaudoDelivered(
   companyId: string,
   caseId: string,
 ): Promise<JudicialCase> {
   const supabase = requireSupabase();
   const current = await getJudicialCase(companyId, caseId);
-  if (!current) throw new Error('Expediente no encontrado.');
+  if (!current) throw new Error('Processo não encontrado.');
   if (!LAUDO_STATUS_TRANSITIONS[current.laudo_status].includes('delivered')) {
     throw new Error(
-      `Solo se puede entregar un laudo aprobado (estado actual: "${current.laudo_status}").`,
+      `Só é possível entregar um laudo aprovado (status atual: "${current.laudo_status}").`,
     );
   }
   const { data, error } = await supabase
@@ -310,7 +310,7 @@ export async function markLaudoDelivered(
   return data as JudicialCase;
 }
 
-/** Registra la ruta del PDF del laudo en Storage (o "pendiente/…" si no se subió). */
+/** Registra o caminho do PDF do laudo no Storage (o "pendiente/…" se não foi enviado). */
 export async function setCaseReportPath(
   companyId: string,
   caseId: string,

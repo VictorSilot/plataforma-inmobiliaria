@@ -17,19 +17,19 @@ import { combineDateTime, type PortalInquiryFormValues, type PortalVisitFormValu
 import type { PropertyType } from '@/features/inmuebles/types';
 
 /**
- * Servicio público del portal (Etapa 13).
+ * Serviço público do portal (Etapa 13).
  *
- * Lo consume un visitante SIN sesión, con la clave anónima (rol `anon`).
- * La seguridad pública tiene dos capas (ver db/migrations/013_portal.sql):
+ * É consumido por um visitante SEM sessão, com a chave anônima (papel `anon`).
+ * A segurança pública tem duas camadas (ver db/migrations/013_portal.sql):
  *
- *   1. FILAS (RLS en la migración): `anon` solo lee anuncios con
- *      status = 'published' y los inmuebles/fotos de esos anuncios.
- *   2. COLUMNAS (aquí): este servicio selecciona SOLO las columnas de
- *      las listas blancas PUBLIC_*_COLUMNS. NUNCA se hace `select('*')`
- *      desde el portal, y ningún servicio público lee `companies`,
- *      `contacts`, `captures` ni `visits` directamente.
+ *   1. LINHAS (RLS na migração): `anon` só lê anúncios com
+ *      status = 'published' e os imóveis/fotos desses anúncios.
+ *   2. COLUNAS (aqui): este serviço seleciona APENAS as colunas das
+ *      listas brancas PUBLIC_*_COLUMNS. NUNCA se faz `select('*')`
+ *      pelo portal, e nenhum serviço público lê `companies`,
+ *      `contacts`, `captures` nem `visits` diretamente.
  *
- * LISTA BLANCA DE COLUMNAS PÚBLICAS — lo que un visitante puede ver:
+ * LISTA BRANCA DE COLUNAS PÚBLICAS — o que um visitante pode ver:
  *   listings:  id, company_id, property_id, status, is_featured,
  *              priority, public_title, public_description, published_at,
  *              created_at, updated_at. NUNCA seo_data.
@@ -38,22 +38,22 @@ import type { PropertyType } from '@/features/inmuebles/types';
  *              address_state, total_area_m2, built_area_m2, bedrooms,
  *              suites, bathrooms, garages, features, sale_price,
  *              rent_price, condo_fee.
- *              NUNCA: owner_id, dirección exacta (calle, número,
+ *              NUNCA: owner_id, endereço exato (rua, número,
  *              complemento, CEP), coordenadas, matrícula/IPTU,
- *              negotiation_terms ni ningún valor interno.
+ *              negotiation_terms nem qualquer valor interno.
  *   property_media: id, property_id, media_type, storage_path,
  *              file_name, sort_order, is_cover, caption.
- *              NUNCA company_id (no lo necesita el visitante).
+ *              NUNCA company_id (o visitante não precisa dele).
  *
- * Un anuncio publicado solo aparece si su inmueble sigue disponible:
- * la búsqueda filtra listings.status = 'published' Y
- * properties.status = 'available'. Despublicar (pasar el anuncio a
- * borrador) lo retira del portal de inmediato, porque la consulta ya
- * no lo devuelve; la política RLS `listings_public_read` lo refuerza.
+ * Um anúncio publicado só aparece se seu imóvel continuar disponível:
+ * a busca filtra listings.status = 'published' E
+ * properties.status = 'available'. Despublicar (passar o anúncio para
+ * rascunho) o retira do portal imediatamente, porque a consulta já
+ * não o retorna; a política RLS `listings_public_read` reforça isso.
  */
 
 // ---------------------------------------------------------------------------
-// Listas blancas de columnas públicas (ver encabezado del archivo)
+// Listas brancas de colunas públicas (ver cabeçalho do arquivo)
 // ---------------------------------------------------------------------------
 
 export const PUBLIC_LISTING_COLUMNS =
@@ -65,7 +65,7 @@ export const PUBLIC_PROPERTY_COLUMNS =
 export const PUBLIC_MEDIA_COLUMNS =
   'id, property_id, media_type, storage_path, file_name, sort_order, is_cover, caption';
 
-/** Tipo mínimo del constructor de consultas de Supabase que usa este módulo. */
+/** Tipo mínimo do construtor de consultas do Supabase usado por este módulo. */
 export interface PortalPropertyQueryBuilder {
   eq: (column: string, value: unknown) => PortalPropertyQueryBuilder;
   ilike: (column: string, value: string) => PortalPropertyQueryBuilder;
@@ -75,9 +75,9 @@ export interface PortalPropertyQueryBuilder {
 }
 
 /**
- * Palabras en portugués que la búsqueda libre reconoce como tipo de
- * inmueble (Etapa 17): la página principal busca por «cidade, bairro ou
- * tipo», así que «casa» también filtra por el tipo casa.
+ * Palavras em português que a busca livre reconhece como tipo de
+ * imóvel (Etapa 17): a página inicial busca por «cidade, bairro ou
+ * tipo», então «casa» também filtra pelo tipo casa.
  */
 const TYPE_WORDS: Record<string, PropertyType> = {
   casa: 'house',
@@ -92,12 +92,12 @@ const TYPE_WORDS: Record<string, PropertyType> = {
 };
 
 /**
- * Aplica los filtros de la búsqueda pública a una consulta de
- * `properties`. El rango de valor se aplica a venta y a alquiler a la
- * vez: basta con que uno de los dos esté en rango. La finalidad
- * ('sale' | 'rent') acepta los inmuebles de venta y alquiler
- * (purpose = 'sale_and_rent' sirve para ambas). Función pura y
- * testeable.
+ * Aplica os filtros da busca pública a uma consulta de
+ * `properties`. A faixa de valor se aplica a venda e aluguel ao mesmo
+ * tempo: basta um dos dois estar na faixa. A finalidade
+ * ('sale' | 'rent') aceita os imóveis de venda e aluguel
+ * (purpose = 'sale_and_rent' serve para ambas). Função pura e
+ * testável.
  */
 export function applyPortalFilters(
   query: PortalPropertyQueryBuilder,
@@ -110,9 +110,9 @@ export function applyPortalFilters(
   if (filters.neighborhood) q = q.ilike('address_neighborhood', `%${filters.neighborhood}%`);
   if (filters.city) q = q.ilike('address_city', `%${filters.city}%`);
   if (filters.text) {
-    // La búsqueda libre coincide con barrio, ciudad o título, y con el
-    // tipo si el texto es una palabra de tipo conocida. Los caracteres
-    // que romperían la sintaxis del filtro OR de PostgREST se quitan.
+    // A busca livre corresponde a bairro, cidade ou título, e ao
+    // tipo, se o texto for uma palavra de tipo conhecida. Os caracteres
+    // que quebrariam a sintaxe do filtro OR do PostgREST são removidos.
     const text = filters.text.replace(/[,()%]/g, ' ').trim();
     if (text) {
       const orParts = [
@@ -135,10 +135,10 @@ export function applyPortalFilters(
 }
 
 // ---------------------------------------------------------------------------
-// Lectura pública
+// Leitura pública
 // ---------------------------------------------------------------------------
 
-/** Un anuncio publicado por id, o null si no existe o no está publicado. */
+/** Um anúncio publicado por id, ou null se não existir ou não estiver publicado. */
 export async function getPublishedListing(listingId: string): Promise<Listing | null> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -152,11 +152,11 @@ export async function getPublishedListing(listingId: string): Promise<Listing | 
 }
 
 /**
- * Búsqueda pública: solo anuncios publicados de inmuebles disponibles.
- * Los filtros se aplican en la base sobre `properties`; la unión con
- * `listings` se hace en JavaScript (como enrichVisits en la Etapa 5)
- * para no depender del nombre generado de la clave foránea. El orden
- * es el del anuncio: destacados primero, luego por prioridad.
+ * Busca pública: apenas anúncios publicados de imóveis disponíveis.
+ * Os filtros são aplicados no banco sobre `properties`; a junção com
+ * `listings` é feita em JavaScript (como enrichVisits na Etapa 5)
+ * para não depender do nome gerado da chave estrangeira. A ordem
+ * é a do anúncio: destaques primeiro, depois por prioridade.
  */
 export async function listPublicListings(
   filters: PortalFilters = {},
@@ -200,8 +200,8 @@ export async function listPublicListings(
     ((mediaRows ?? []) as PublicPropertyPhoto[]).map((m) => [m.property_id, m.storage_path]),
   );
 
-  // Solo sobreviven los anuncios cuyo inmueble sigue disponible y pasa
-  // los filtros: despublicar o alquilar/vender retira el anuncio aquí.
+  // Só sobrevivem os anúncios cujo imóvel continua disponível e passa
+  // nos filtros: despublicar ou alugar/vender retira o anúncio aqui.
   return listings
     .filter((listing) => propertyById.has(listing.property_id))
     .map((listing) => ({
@@ -211,7 +211,7 @@ export async function listPublicListings(
     }));
 }
 
-/** Ficha pública completa de un anuncio, o null si no está publicado. */
+/** Ficha pública completa de um anúncio, ou null se não estiver publicado. */
 export async function getPublicListing(listingId: string): Promise<PublicListingDetail | null> {
   const supabase = requireSupabase();
   const listing = await getPublishedListing(listingId);
@@ -240,7 +240,7 @@ export async function getPublicListing(listingId: string): Promise<PublicListing
   };
 }
 
-/** Datos públicos de contacto de la empresa (nombre y teléfono). */
+/** Dados públicos de contato da empresa (nome e telefone). */
 export async function getCompanyPublicContact(
   companyId: string,
 ): Promise<CompanyPublicContact | null> {
@@ -254,12 +254,12 @@ export async function getCompanyPublicContact(
 }
 
 // ---------------------------------------------------------------------------
-// Estadísticas (eventos del portal)
+// Estatísticas (eventos do portal)
 // ---------------------------------------------------------------------------
 
 export type ListingEvent = 'view' | 'click' | 'inquiry';
 
-/** Registra un evento del portal en listing_stats (vía record_listing_event). */
+/** Registra um evento do portal em listing_stats (via record_listing_event). */
 export async function recordListingEvent(listingId: string, event: ListingEvent): Promise<void> {
   const supabase = requireSupabase();
   const { error } = await supabase.rpc('record_listing_event', {
@@ -270,15 +270,15 @@ export async function recordListingEvent(listingId: string, event: ListingEvent)
 }
 
 /**
- * Registra una vista sin romper la página si falla: las estadísticas
- * son "best effort" y nunca deben impedir que el visitante vea el
- * inmueble.
+ * Registra uma visualização sem quebrar a página se falhar: as estatísticas
+ * são "best effort" e nunca devem impedir o visitante de ver o
+ * imóvel.
  */
 export async function recordListingViewBestEffort(listingId: string): Promise<void> {
   try {
     await recordListingEvent(listingId, 'view');
   } catch {
-    // Intencionado: la vista no se pudo registrar; la ficha ya se mostró.
+    // Intencional: a visualização não pôde ser registrada; a ficha já foi exibida.
   }
 }
 
@@ -287,11 +287,11 @@ export async function recordListingViewBestEffort(listingId: string): Promise<vo
 // ---------------------------------------------------------------------------
 
 /**
- * URL firmada de corta duración para ver una foto del portal (null si
- * no hay archivo todavía: rutas `pendiente/...`). El bucket
- * `property-photos` debe permitir la creación de URLs firmadas con la
- * clave anónima para las fotos de anuncios publicados; si no, la
- * galería muestra el marcador de "foto pendiente" (ver STAGE_LOG).
+ * URL assinada de curta duração para ver uma foto do portal (null se
+ * ainda não houver arquivo: caminhos `pendiente/...`). O bucket
+ * `property-photos` deve permitir a criação de URLs assinadas com a
+ * chave anônima para as fotos de anúncios publicados; se não, a
+ * galeria mostra o marcador de "foto pendente" (ver STAGE_LOG).
  */
 export async function getPublicPhotoUrl(storagePath: string | null): Promise<string | null> {
   if (!storagePath || storagePath.startsWith(PENDING_PHOTO_PREFIX)) return null;
@@ -304,25 +304,25 @@ export async function getPublicPhotoUrl(storagePath: string | null): Promise<str
 }
 
 // ---------------------------------------------------------------------------
-// WhatsApp (solo enlace wa.me — el envío es de la Etapa 14)
+// WhatsApp (apenas link wa.me — o envio é da Etapa 14)
 // ---------------------------------------------------------------------------
 
 /**
- * Enlace wa.me con el teléfono público de la empresa y un mensaje
- * prellenado. Solo construye el enlace: no envía nada (el envío por
- * WhatsApp Business API es de la Etapa 14). Devuelve null sin teléfono.
+ * Link wa.me com o telefone público da empresa e uma mensagem
+ * preenchida. Apenas constrói o link: não envia nada (o envio por
+ * WhatsApp Business API é da Etapa 14). Retorna null sem telefone.
  */
 export function whatsappLink(phone: string | null | undefined, message: string): string | null {
   if (!phone) return null;
   const digits = phone.replace(/\D/g, '');
   if (digits.length === 0) return null;
-  // Teléfonos brasileños sin código de país: se asume Brasil (+55).
+  // Telefones brasileiros sem código do país: assume-se Brasil (+55).
   const international = digits.startsWith('55') ? digits : `55${digits}`;
   return `https://wa.me/${international}?text=${encodeURIComponent(message)}`;
 }
 
 // ---------------------------------------------------------------------------
-// Formulario de contacto / solicitud de visita (crean el lead en el CRM)
+// Formulário de contato / solicitação de visita (criam o lead no CRM)
 // ---------------------------------------------------------------------------
 
 export interface PortalLeadResult {
@@ -331,13 +331,13 @@ export interface PortalLeadResult {
 }
 
 /**
- * Crea el lead en el CRM a partir de una consulta del portal: un
- * contacto con origin = 'portal' (sin papeles todavía: los asigna el
- * equipo al atenderlo) + una interacción en su historial (canal
- * 'portal') + la consulta en listing_inquiries vinculada al contacto.
- * Reutiliza las tablas del CRM de la Etapa 3: no hay tabla paralela
- * de leads. Las políticas `*_portal_insert` de la migración 013 son
- * las que permiten estas escrituras como `anon`.
+ * Cria o lead no CRM a partir de uma consulta do portal: um
+ * contato com origin = 'portal' (sem perfis ainda: a equipe os atribui
+ * ao atendê-lo) + uma interação em seu histórico (canal
+ * 'portal') + a consulta em listing_inquiries vinculada ao contato.
+ * Reutiliza as tabelas do CRM da Etapa 3: não há tabela paralela
+ * de leads. As políticas `*_portal_insert` da migração 013 são
+ * as que permitem essas escritas como `anon`.
  */
 async function createPortalLead(
   listing: Listing,
@@ -347,11 +347,11 @@ async function createPortalLead(
 ): Promise<PortalLeadResult> {
   const supabase = requireSupabase();
 
-  // Los ids se generan en el cliente: `anon` no tiene (ni debe tener)
-  // permiso SELECT sobre contacts/listing_inquiries, así que un
-  // `.select('id')` tras el insert fallaría con "permission denied"
-  // aunque el insert en sí esté permitido por las políticas
-  // `*_portal_insert` de la migración 013.
+  // Os ids são gerados no cliente: `anon` não tem (nem deve ter)
+  // permissão SELECT sobre contacts/listing_inquiries, então um
+  // `.select('id')` após o insert falharia com "permission denied"
+  // mesmo que o insert em si seja permitido pelas políticas
+  // `*_portal_insert` da migração 013.
   const contactId = crypto.randomUUID();
   const inquiryId = crypto.randomUUID();
 
@@ -396,46 +396,46 @@ async function createPortalLead(
 }
 
 /**
- * Envía el formulario de contacto del portal. Falla si el anuncio no
- * está publicado (la política RLS también lo impediría). Registra el
- * evento 'inquiry' en las estadísticas (best effort).
+ * Envia o formulário de contato do portal. Falha se o anúncio não
+ * estiver publicado (a política RLS também o impediria). Registra o
+ * evento 'inquiry' nas estatísticas (best effort).
  */
 export async function submitPortalInquiry(
   listingId: string,
   input: PortalInquiryFormValues,
 ): Promise<PortalLeadResult> {
   const listing = await getPublishedListing(listingId);
-  if (!listing) throw new Error('Este anuncio ya no está publicado.');
+  if (!listing) throw new Error('Este anúncio não está mais publicado.');
 
-  const title = listing.public_title ?? 'este inmueble';
+  const title = listing.public_title ?? 'este imóvel';
   const result = await createPortalLead(
     listing,
     input,
-    'Consulta desde el portal',
-    `Consulta del portal sobre "${title}"${input.message ? `: ${input.message.trim()}` : ' (sin mensaje)'}.`,
+    'Consulta pelo portal',
+    `Consulta do portal sobre "${title}"${input.message ? `: ${input.message.trim()}` : ' (sem mensagem)'}.`,
   );
   try {
     await recordListingEvent(listingId, 'inquiry');
   } catch {
-    // Intencionado: la consulta ya quedó guardada; la estadística es secundaria.
+    // Intencional: a consulta já foi salva; a estatística é secundária.
   }
   return result;
 }
 
 export interface PortalVisitResult extends PortalLeadResult {
-  /** Id de la visita creada, o null si no había corredor asignable: la
-   * solicitud queda registrada como consulta y el equipo agenda la
-   * visita desde el panel. */
+  /** Id da visita criada, ou null se não havia corretor atribuível: a
+   * solicitação fica registrada como consulta e a equipe agenda a
+   * visita pelo painel. */
   visitId: string | null;
 }
 
 /**
- * Solicita una visita desde la ficha pública. Crea el lead y la
- * consulta (como submitPortalInquiry) y además una visita con el
- * estado inicial del modelo: 'scheduled' (el modelo no tiene
- * 'requested'; ver migración 005). El corredor lo resuelve
- * portal_visit_broker(): el captador activo del inmueble, o si no lo
- * hay, cualquier corredor activo de la empresa.
+ * Solicita uma visita pela ficha pública. Cria o lead e a
+ * consulta (como submitPortalInquiry) e também uma visita com o
+ * status inicial do modelo: 'scheduled' (o modelo não tem
+ * 'requested'; ver migração 005). O corretor é resolvido por
+ * portal_visit_broker(): o captador ativo do imóvel, ou, se não houver,
+ * qualquer corretor ativo da empresa.
  */
 export async function requestPortalVisit(
   listingId: string,
@@ -443,21 +443,21 @@ export async function requestPortalVisit(
 ): Promise<PortalVisitResult> {
   const supabase = requireSupabase();
   const listing = await getPublishedListing(listingId);
-  if (!listing) throw new Error('Este anuncio ya no está publicado.');
+  if (!listing) throw new Error('Este anúncio não está mais publicado.');
 
   const scheduledAt = combineDateTime(input.date, input.time);
-  const title = listing.public_title ?? 'este inmueble';
+  const title = listing.public_title ?? 'este imóvel';
   const result = await createPortalLead(
     listing,
     input,
-    'Solicitud de visita desde el portal',
-    `Solicita visita a "${title}" el ${input.date} a las ${input.time}` +
+    'Solicitação de visita pelo portal',
+    `Solicita visita a "${title}" em ${input.date} às ${input.time}` +
       `${input.message ? `: ${input.message.trim()}` : '.'}`,
   );
   try {
     await recordListingEvent(listingId, 'inquiry');
   } catch {
-    // Intencionado: la solicitud ya quedó guardada; la estadística es secundaria.
+    // Intencional: a solicitação já foi salva; a estatística é secundária.
   }
 
   const { data: brokerId, error: brokerError } = await supabase.rpc('portal_visit_broker', {
@@ -467,8 +467,8 @@ export async function requestPortalVisit(
 
   if (!brokerId) return { ...result, visitId: null };
 
-  // Id generado en el cliente (mismo motivo que en createPortalLead:
-  // `anon` no tiene SELECT sobre visits y un `.select('id')` fallaría).
+  // Id gerado no cliente (mesmo motivo de createPortalLead:
+  // `anon` não tem SELECT sobre visits e um `.select('id')` falharia).
   const visitId = crypto.randomUUID();
   const { error: visitError } = await supabase.from('visits').insert({
     id: visitId,
@@ -479,7 +479,7 @@ export async function requestPortalVisit(
     scheduled_at: scheduledAt,
     duration_minutes: 60,
     status: 'scheduled',
-    next_action: 'Confirmar visita solicitada desde el portal',
+    next_action: 'Confirmar visita solicitada pelo portal',
     created_by: null,
   });
   if (visitError) throw new Error(errorMessage(visitError));

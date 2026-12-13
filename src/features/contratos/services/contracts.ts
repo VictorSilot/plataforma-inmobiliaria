@@ -3,19 +3,19 @@ import { errorMessage } from '@/lib/utils';
 import type { Contract, ContractData, ContractStatus, ContractVersion } from '../types';
 
 /**
- * Servicio de contratos (Etapa 6, modelo §6.2 y §6.3).
+ * Serviço de contratos (Etapa 6, modelo §6.2 e §6.3).
  *
  * Estados (modelo §2): draft → pending_signature → active → expired /
- * terminated; draft → cancelled. REGLA: un borrador NUNCA pasa a
- * vigente sin confirmación explícita. `activateContract` exige el
- * parámetro `confirmed: true` y registra quién aprobó y cuándo
- * (`approved_by` / `approved_at`); sin esa confirmación lanza un error
- * y el contrato sigue en borrador.
+ * terminated; draft → cancelled. REGRA: um rascunho NUNCA passa a
+ * vigente sem confirmação explícita. `activateContract` exige o
+ * parâmetro `confirmed: true` e registra quem aprovou e quando
+ * (`approved_by` / `approved_at`); sem essa confirmação, lança um erro
+ * e o contrato continua em rascunho.
  *
- * Los datos editables (`data`) solo se pueden cambiar mientras el
- * contrato es borrador: cambiar un dato de un contrato vigente exige
- * regenerar el documento, que crea una versión nueva (ver
- * services/generate.ts) en lugar de reescribir el historial.
+ * Os dados editáveis (`data`) só podem ser alterados enquanto o
+ * contrato é rascunho: alterar um dado de um contrato vigente exige
+ * regenerar o documento, que cria uma nova versão (ver
+ * services/generate.ts) em vez de reescrever o histórico.
  */
 
 export interface ContractFilters {
@@ -34,7 +34,7 @@ export interface CreateContractInput {
   data: ContractData;
 }
 
-/** Contratos de la empresa, con búsqueda por título y filtro por estado. */
+/** Contratos da empresa, com busca por título e filtro por estado. */
 export async function listContracts(
   companyId: string,
   filters: ContractFilters = {},
@@ -58,7 +58,7 @@ export async function listContracts(
   return (data ?? []) as Contract[];
 }
 
-/** Un contrato de la empresa, o null si no existe / no es de la empresa. */
+/** Um contrato da empresa, ou null se não existir / não for da empresa. */
 export async function getContract(
   companyId: string,
   contractId: string,
@@ -74,7 +74,7 @@ export async function getContract(
   return data as Contract | null;
 }
 
-/** Crea un contrato en borrador. El PDF y la versión 1 se generan aparte. */
+/** Cria um contrato em rascunho. O PDF e a versão 1 são gerados à parte. */
 export async function createContract(
   companyId: string,
   input: CreateContractInput,
@@ -102,7 +102,7 @@ export async function createContract(
   return data as Contract;
 }
 
-/** Cambia los datos de un contrato en borrador. */
+/** Altera os dados de um contrato em rascunho. */
 export async function updateContractData(
   companyId: string,
   contractId: string,
@@ -110,9 +110,9 @@ export async function updateContractData(
 ): Promise<Contract> {
   const supabase = requireSupabase();
   const current = await getContract(companyId, contractId);
-  if (!current) throw new Error('Contrato no encontrado.');
+  if (!current) throw new Error('Contrato não encontrado.');
   if (current.status !== 'draft') {
-    throw new Error('Solo se pueden editar los datos de un contrato en borrador.');
+    throw new Error('Só é possível editar os dados de um contrato em rascunho.');
   }
   const { data: updated, error } = await supabase
     .from('contracts')
@@ -126,11 +126,11 @@ export async function updateContractData(
 }
 
 /**
- * Activa un contrato (borrador o pendiente de firma → vigente).
+ * Ativa um contrato (rascunho ou pendente de assinatura → vigente).
  *
- * EXIGE confirmación explícita: `options.confirmed` debe ser `true`.
- * Sin ella lanza un error y NO toca el contrato. Registra quién aprobó
- * y cuándo.
+ * EXIGE confirmação explícita: `options.confirmed` deve ser `true`.
+ * Sem ela, lança um erro e NÃO toca no contrato. Registra quem aprovou
+ * e quando.
  */
 export async function activateContract(
   companyId: string,
@@ -140,14 +140,14 @@ export async function activateContract(
 ): Promise<Contract> {
   if (!options.confirmed) {
     throw new Error(
-      'La activación de un contrato requiere confirmación explícita: un borrador no se marca como vigente sin confirmarlo.',
+      'A ativação de um contrato requer confirmação explícita: um rascunho não é marcado como vigente sem confirmação.',
     );
   }
   const supabase = requireSupabase();
   const current = await getContract(companyId, contractId);
-  if (!current) throw new Error('Contrato no encontrado.');
+  if (!current) throw new Error('Contrato não encontrado.');
   if (current.status !== 'draft' && current.status !== 'pending_signature') {
-    throw new Error(`No se puede activar un contrato en estado "${current.status}".`);
+    throw new Error(`Não é possível ativar um contrato no estado "${current.status}".`);
   }
   const { data, error } = await supabase
     .from('contracts')
@@ -164,16 +164,16 @@ export async function activateContract(
   return data as Contract;
 }
 
-/** Marca un borrador como pendiente de firma. */
+/** Marca um rascunho como pendente de assinatura. */
 export async function markPendingSignature(
   companyId: string,
   contractId: string,
 ): Promise<Contract> {
   const supabase = requireSupabase();
   const current = await getContract(companyId, contractId);
-  if (!current) throw new Error('Contrato no encontrado.');
+  if (!current) throw new Error('Contrato não encontrado.');
   if (current.status !== 'draft') {
-    throw new Error(`No se puede marcar como pendiente de firma un contrato en estado "${current.status}".`);
+    throw new Error(`Não é possível marcar como pendente de assinatura um contrato no estado "${current.status}".`);
   }
   const { data, error } = await supabase
     .from('contracts')
@@ -186,13 +186,13 @@ export async function markPendingSignature(
   return data as Contract;
 }
 
-/** Rescinde un contrato vigente o pendiente de firma. */
+/** Rescinde um contrato vigente ou pendente de assinatura. */
 export async function terminateContract(companyId: string, contractId: string): Promise<Contract> {
   const supabase = requireSupabase();
   const current = await getContract(companyId, contractId);
-  if (!current) throw new Error('Contrato no encontrado.');
+  if (!current) throw new Error('Contrato não encontrado.');
   if (current.status !== 'active' && current.status !== 'pending_signature') {
-    throw new Error(`No se puede rescindir un contrato en estado "${current.status}".`);
+    throw new Error(`Não é possível rescindir um contrato no estado "${current.status}".`);
   }
   const { data, error } = await supabase
     .from('contracts')
@@ -205,13 +205,13 @@ export async function terminateContract(companyId: string, contractId: string): 
   return data as Contract;
 }
 
-/** Cancela un contrato en borrador. */
+/** Cancela um contrato em rascunho. */
 export async function cancelContract(companyId: string, contractId: string): Promise<Contract> {
   const supabase = requireSupabase();
   const current = await getContract(companyId, contractId);
-  if (!current) throw new Error('Contrato no encontrado.');
+  if (!current) throw new Error('Contrato não encontrado.');
   if (current.status !== 'draft') {
-    throw new Error(`Solo se puede cancelar un contrato en borrador (estado actual: "${current.status}").`);
+    throw new Error(`Só é possível cancelar um contrato em rascunho (estado atual: "${current.status}").`);
   }
   const { data, error } = await supabase
     .from('contracts')
@@ -224,7 +224,7 @@ export async function cancelContract(companyId: string, contractId: string): Pro
   return data as Contract;
 }
 
-/** Historial de versiones de un contrato, de la más reciente a la más antigua. */
+/** Histórico de versões de um contrato, da mais recente à mais antiga. */
 export async function listContractVersions(
   companyId: string,
   contractId: string,
@@ -240,7 +240,7 @@ export async function listContractVersions(
   return (data ?? []) as ContractVersion[];
 }
 
-/** Una versión concreta del contrato, o null si no existe. */
+/** Uma versão concreta do contrato, ou null se não existir. */
 export async function getContractVersion(
   companyId: string,
   contractId: string,

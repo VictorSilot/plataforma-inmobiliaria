@@ -1,25 +1,25 @@
 /**
- * Tipos del módulo de evaluaciones inmobiliarias y PTAM (Etapa 10).
+ * Tipos do módulo de avaliações imobiliárias e PTAM (Etapa 10).
  *
- * Espejan las columnas de `valuations`, `comparables` y
- * `valuation_items` (migración 010, modelo §12). La aprobación del
- * PTAM (`approved_by`/`approved_at`) es una ampliación documentada en
- * la migración 010: el plan de la Etapa 10 exige que el PTAM sea
- * BORRADOR hasta que un profesional lo apruebe en la aplicación.
+ * Espelham as colunas de `valuations`, `comparables` e
+ * `valuation_items` (migração 010, modelo §12). A aprovação do
+ * PTAM (`approved_by`/`approved_at`) é uma ampliação documentada na
+ * migração 010: o plano da Etapa 10 exige que o PTAM seja
+ * RASCUNHO até que um profissional o aprove na aplicação.
  *
- * REGLAS DE ORO DE ESTE MÓDULO:
- * - Ningún comparable entra en el cálculo sin fuente registrada.
- * - Ningún valor de mercado se inventa: los comparables los aporta
- *   el usuario o se cargan desde fuentes que él indique.
- * - El método de cálculo es el promedio simple de los valores
- *   ajustados (decisión 10 del plan, PENDIENTE de confirmación por
- *   Victor). No hay ponderación inventada. La función vive aislada
- *   en services/calculation.ts para poder sustituirla.
- * - El valor concluido solo es final cuando un profesional lo aprueba
- *   en la aplicación (approved_by/approved_at). La IA nunca aprueba.
+ * REGRAS DE OURO DE ESTE MÓDULO:
+ * - Nenhum comparável entra no cálculo sem fonte registrada.
+ * - Nenhum valor de mercado se inventa: os comparáveis são fornecidos pelo
+ *   usuário ou carregados a partir de fontes que ele indique.
+ * - O método de cálculo é a média simples dos valores
+ *   ajustados (decisão 10 do plano, PENDENTE de confirmação por
+ *   Victor). Não há ponderação inventada. A função fica isolada
+ *   em services/calculation.ts para poder substituí-la.
+ * - O valor concluído só é final quando um profissional o aprove
+ *   na aplicação (approved_by/approved_at). A IA nunca aprova.
  */
 
-/** Finalidad de la evaluación (modelo §2, enum valuation_purpose). */
+/** Finalidade da avaliação (modelo §2, enum valuation_purpose). */
 export type ValuationPurpose =
   | 'sale'
   | 'purchase'
@@ -30,16 +30,16 @@ export type ValuationPurpose =
   | 'inventory'
   | 'other';
 
-/** Método de evaluación (modelo §2, enum valuation_method). */
+/** Método de avaliação (modelo §2, enum valuation_method). */
 export type ValuationMethod = 'comparative' | 'income' | 'cost' | 'mixed';
 
-/** Estado de la evaluación (modelo §2, enum valuation_status). */
+/** Estado da avaliação (modelo §2, enum valuation_status). */
 export type ValuationStatus = 'requested' | 'in_progress' | 'done' | 'delivered' | 'cancelled';
 
-/** Fuente de un comparable (modelo §2, enum comparable_source). */
+/** Fonte de um comparável (modelo §2, enum comparable_source). */
 export type ComparableSource = 'portal' | 'internal' | 'registry' | 'broker' | 'other';
 
-/** Tipo de inmueble (enum property_type, modelo §2). */
+/** Tipo de imóvel (enum property_type, modelo §2). */
 export type PropertyType =
   | 'house'
   | 'apartment'
@@ -50,14 +50,14 @@ export type PropertyType =
   | 'townhouse'
   | 'other';
 
-/** Estado de conservación (enum property_condition, modelo §2). */
+/** Estado de conservação (enum property_condition, modelo §2). */
 export type PropertyCondition = 'new' | 'excellent' | 'good' | 'regular' | 'needs_renovation';
 
-/** Datos de mercado de referencia (columna `market_data`, jsonb). */
+/** Dados de mercado de referência (coluna `market_data`, jsonb). */
 export interface ValuationMarketData {
-  /** Nombre del índice de referencia usado, si lo hay. */
+  /** Nome do índice de referência usado, se houver. */
   indice_referencia?: string;
-  /** Fuente de los datos de mercado, si la hay. */
+  /** Fonte dos dados de mercado, se houver. */
   fuente_datos_mercado?: string;
 }
 
@@ -117,7 +117,7 @@ export interface ValuationItem {
   updated_at: string;
 }
 
-/** Evaluación con sus relaciones resueltas para la interfaz. */
+/** Avaliação com suas relações resueltas para a interface. */
 export interface ValuationWithRelations extends Valuation {
   property_code: string | null;
   property_title: string | null;
@@ -134,7 +134,7 @@ export interface ValuationWithRelations extends Valuation {
   comparables_count: number;
 }
 
-/** Opciones para los desplegables del formulario de evaluación. */
+/** Opciones para os listas suspensas do formulário de avaliação. */
 export interface ValuationOptions {
   properties: Array<{
     id: string;
@@ -152,7 +152,7 @@ export interface ValuationOptions {
   appraisers: Array<{ id: string; full_name: string; creci: string; creci_state: string }>;
 }
 
-/** Foto del inmueble (property_media) para mostrar en la evaluación. */
+/** Foto do imóvel (property_media) para mostrar na avaliação. */
 export interface ValuationPropertyPhoto {
   id: string;
   storage_path: string;
@@ -161,7 +161,7 @@ export interface ValuationPropertyPhoto {
   is_cover: boolean;
 }
 
-/** Filtros de la biblioteca de comparables. */
+/** Filtros da biblioteca de comparáveis. */
 export interface ComparableFilters {
   neighborhood?: string;
   type?: PropertyType;
@@ -173,82 +173,82 @@ export interface ComparableFilters {
   maxValue?: number;
   referenceDateFrom?: string;
   referenceDateTo?: string;
-  /** Si es true, solo comparables de la biblioteca (sin evaluación). */
+  /** Se é true, só comparáveis da biblioteca (sem avaliação). */
   libraryOnly?: boolean;
 }
 
 export const VALUATION_PURPOSE_LABELS: Record<ValuationPurpose, string> = {
-  sale: 'Venta',
+  sale: 'Venda',
   purchase: 'Compra',
-  rent: 'Alquiler',
+  rent: 'Locação',
   judicial: 'Judicial',
-  financing: 'Financiación',
+  financing: 'Financiamento',
   insurance: 'Seguro',
-  inventory: 'Inventario',
-  other: 'Otra',
+  inventory: 'Inventário',
+  other: 'Outra',
 };
 
 export const VALUATION_METHOD_LABELS: Record<ValuationMethod, string> = {
   comparative: 'Comparativo de mercado',
-  income: 'Renta (capitalización)',
-  cost: 'Costo de reposición',
-  mixed: 'Mixto',
+  income: 'Renda (capitalização)',
+  cost: 'Custo de reposição',
+  mixed: 'Misto',
 };
 
 export const VALUATION_STATUS_LABELS: Record<ValuationStatus, string> = {
   requested: 'Solicitada',
-  in_progress: 'En curso',
-  done: 'Concluida',
-  delivered: 'Entregada',
+  in_progress: 'Em andamento',
+  done: 'Concluída',
+  delivered: 'Entregue',
   cancelled: 'Cancelada',
 };
 
 export const COMPARABLE_SOURCE_LABELS: Record<ComparableSource, string> = {
-  portal: 'Portal inmobiliario',
+  portal: 'Portal imobiliário',
   internal: 'Base interna',
   registry: 'Registro / Cartório',
   broker: 'Corretor colega',
-  other: 'Otra fuente',
+  other: 'Outra fonte',
 };
 
 export const VALUATION_PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   house: 'Casa',
   apartment: 'Apartamento',
   land: 'Terreno',
-  commercial: 'Local comercial',
+  commercial: 'Comercial',
   rural: 'Rural',
-  studio: 'Estudio',
-  townhouse: 'Casa adosada',
-  other: 'Otro',
+  studio: 'Estúdio',
+  townhouse: 'Casa geminada',
+  other: 'Outro',
 };
 
 export const VALUATION_PROPERTY_CONDITION_LABELS: Record<PropertyCondition, string> = {
-  new: 'Nuevo',
+  new: 'Novo',
   excellent: 'Excelente',
-  good: 'Bueno',
+  good: 'Bom',
   regular: 'Regular',
-  needs_renovation: 'Necesita reforma',
+  needs_renovation: 'Precisa de reforma',
 };
 
-/** Estado del PTAM derivado de la aprobación (no es una columna). */
+/** Estado do PTAM derivado da aprovação (não é uma coluna). */
 export type PtamStatus = 'draft' | 'approved';
 
 /**
- * El PTAM es BORRADOR mientras no haya aprobación registrada
- * (approved_at NULL). Solo es final cuando un profesional lo aprueba
- * en la aplicación. Esta función es la única que decide si un PTAM se
- * presenta como final.
+ * O PTAM é RASCUNHO enquanto não houver aprovação registrada
+ * (approved_at NULL). Só é final quando um profissional o aprove
+ * na aplicação. Esta função é a única que decide se um PTAM é
+ * apresentado como final.
  */
 export function ptamStatus(valuation: Pick<Valuation, 'approved_at'>): PtamStatus {
   return valuation.approved_at ? 'approved' : 'draft';
 }
 
-/** ¿El PTAM de esta evaluación es final (aprobado por un humano)? */
+/** O PTAM de esta avaliação é final (aprovado por um humano)? */
 export function isPtamApproved(valuation: Pick<Valuation, 'approved_at'>): boolean {
   return ptamStatus(valuation) === 'approved';
 }
 
 export const PTAM_STATUS_LABELS: Record<PtamStatus, string> = {
-  draft: 'BORRADOR — pendiente de aprobación',
-  approved: 'Aprobado',
+  draft: 'RASCUNHO — pendente de aprovação',
+  approved: 'Aprovado',
 };

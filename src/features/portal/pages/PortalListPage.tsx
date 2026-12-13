@@ -12,7 +12,7 @@ import { publicMainPrice } from '../types';
 import { useCompanyPublicContact, usePublicListings } from '../hooks';
 import { PublicPhoto } from '../components/PublicPhoto';
 
-/** Tipos de inmueble válidos para el parámetro `type` de la URL. */
+/** Tipos de imóvel válidos para o parâmetro `type` da URL. */
 const URL_PROPERTY_TYPES: readonly PropertyType[] = [
   'house',
   'apartment',
@@ -25,10 +25,10 @@ const URL_PROPERTY_TYPES: readonly PropertyType[] = [
 ];
 
 /**
- * Palabras en portugués que el pie de la página principal usa en
- * `/portal?type=...` (las mismas que el pie del sitio de referencia:
- * casa, apartamento, comercial). Se aceptan además de los valores de
- * enum en inglés; el filtro interno sigue siendo el enum.
+ * Palavras em português que o rodapé da página inicial usa em
+ * `/portal?type=...` (as mesmas do rodapé do site de referência:
+ * casa, apartamento, comercial). Elas são aceitas além dos valores de
+ * enum em inglês; o filtro interno continua sendo o enum.
  */
 const PORTUGUESE_TYPE_WORDS: Record<string, PropertyType> = {
   casa: 'house',
@@ -44,10 +44,10 @@ const PORTUGUESE_TYPE_WORDS: Record<string, PropertyType> = {
 };
 
 /**
- * Filtros iniciales desde la URL (Etapa 17): la búsqueda de la página
- * principal navega a `/portal?q=...` y los enlaces del pie de la
- * página principal a `/portal?type=...`. Sin parámetros, sin filtros.
- * Función pura y testeable.
+ * Filtros iniciais a partir da URL (Etapa 17): a busca da página
+ * inicial navega para `/portal?q=...` e os links do rodapé da página
+ * inicial para `/portal?type=...`. Sem parâmetros, sem filtros.
+ * Função pura e testável.
  */
 export function portalFiltersFromSearchParams(params: URLSearchParams): PortalFilters {
   const filters: PortalFilters = {};
@@ -63,12 +63,12 @@ export function portalFiltersFromSearchParams(params: URLSearchParams): PortalFi
 }
 
 /**
- * Portal público: lista de inmuebles publicados (Etapa 13).
+ * Portal público: lista de imóveis publicados (Etapa 13).
  *
- * Página PÚBLICA: renderiza sin sesión (cliente anónimo). No usa
- * AppLayout ni useCurrentUser: la empresa se resuelve desde el primer
- * anuncio (v1: una sola empresa; el portal multi-empresa con slug es
- * trabajo posterior, ver routes.tsx).
+ * Página PÚBLICA: renderiza sem sessão (cliente anônimo). Não usa
+ * AppLayout nem useCurrentUser: a empresa é resolvida a partir do primeiro
+ * anúncio (v1: uma única empresa; o portal multiempresa com slug é
+ * trabalho posterior, ver routes.tsx).
  */
 export function PortalListPage() {
   const [searchParams] = useSearchParams();
@@ -80,10 +80,10 @@ export function PortalListPage() {
   const cards = listingsQuery.data ?? [];
   const companyId = cards[0]?.listing.company_id ?? null;
   const companyQuery = useCompanyPublicContact(companyId);
-  const companyName = companyQuery.data?.trade_name ?? 'Portal inmobiliario';
+  const companyName = companyQuery.data?.trade_name ?? 'Portal imobiliário';
 
-  // Si se navega a /portal con otros parámetros (p. ej. desde la
-  // búsqueda de la página principal), los filtros siguen a la URL.
+  // Se navegar para /portal com outros parâmetros (ex.: a partir da
+  // busca da página inicial), os filtros acompanham a URL.
   useEffect(() => {
     const next = portalFiltersFromSearchParams(searchParams);
     setDraft(next);
@@ -105,10 +105,10 @@ export function PortalListPage() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <div>
             <h1 className="text-xl font-bold text-slate-900">{companyName}</h1>
-            <p className="text-sm text-slate-600">Inmuebles disponibles</p>
+            <p className="text-sm text-slate-600">Imóveis disponíveis</p>
           </div>
           <Link to="/login" className="text-sm text-emerald-700 hover:underline">
-            Acceso del equipo
+            Acesso da equipe
           </Link>
         </div>
       </header>
@@ -117,7 +117,7 @@ export function PortalListPage() {
         <Card>
           <CardBody>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <Field label="Tipo de inmueble">
+              <Field label="Tipo de imóvel">
                 <Select
                   value={draft.type ?? ''}
                   onChange={(e) =>
@@ -128,14 +128,14 @@ export function PortalListPage() {
                   <option value="house">Casa</option>
                   <option value="apartment">Apartamento</option>
                   <option value="land">Terreno</option>
-                  <option value="commercial">Local comercial</option>
-                  <option value="studio">Estudio</option>
-                  <option value="townhouse">Casa adosada</option>
+                  <option value="commercial">Comercial</option>
+                  <option value="studio">Estúdio</option>
+                  <option value="townhouse">Casa geminada</option>
                   <option value="rural">Rural</option>
-                  <option value="other">Otro</option>
+                  <option value="other">Outro</option>
                 </Select>
               </Field>
-              <Field label="Operación">
+              <Field label="Operação">
                 <Select
                   value={draft.purpose ?? ''}
                   onChange={(e) =>
@@ -145,23 +145,23 @@ export function PortalListPage() {
                     })
                   }
                 >
-                  <option value="">Venta y alquiler</option>
-                  <option value="sale">Venta</option>
-                  <option value="rent">Alquiler</option>
+                  <option value="">Venda e aluguel</option>
+                  <option value="sale">Venda</option>
+                  <option value="rent">Aluguel</option>
                 </Select>
               </Field>
-              <Field label="Barrio">
+              <Field label="Bairro">
                 <Input
                   value={draft.neighborhood ?? ''}
                   onChange={(e) => setDraft({ ...draft, neighborhood: e.target.value || undefined })}
-                  placeholder="Barrio"
+                  placeholder="Bairro"
                 />
               </Field>
-              <Field label="Ciudad">
+              <Field label="Cidade">
                 <Input
                   value={draft.city ?? ''}
                   onChange={(e) => setDraft({ ...draft, city: e.target.value || undefined })}
-                  placeholder="Ciudad"
+                  placeholder="Cidade"
                 />
               </Field>
               <Field label="Valor mínimo (R$)">
@@ -189,34 +189,34 @@ export function PortalListPage() {
                       maxValue: e.target.value ? Number(e.target.value) : undefined,
                     })
                   }
-                  placeholder="Sin límite"
+                  placeholder="Sem limite"
                 />
               </Field>
             </div>
             <div className="mt-4 flex gap-2">
               <Button onClick={applyFilters}>Buscar</Button>
               <Button variant="secondary" onClick={clearFilters}>
-                Limpiar filtros
+                Limpar filtros
               </Button>
             </div>
           </CardBody>
         </Card>
 
         {listingsQuery.isError && (
-          <Alert variant="error">No se pudieron cargar los inmuebles publicados.</Alert>
+          <Alert variant="error">Não foi possível carregar os imóveis publicados.</Alert>
         )}
 
         {listingsQuery.isLoading ? (
-          <p className="text-sm text-slate-500">Cargando inmuebles…</p>
+          <p className="text-sm text-slate-500">Carregando imóveis…</p>
         ) : cards.length === 0 ? (
           <Alert variant="info">
-            No hay inmuebles publicados que coincidan con la búsqueda. Prueba con otros filtros.
+            Não há imóveis publicados que correspondam à busca. Tente outros filtros.
           </Alert>
         ) : (
           <>
             <p className="text-sm text-slate-600">
-              {cards.length} inmueble(s) publicado(s)
-              {filters.text ? ` — búsqueda: «${filters.text}»` : ''}
+              {cards.length} imóvel(is) publicado(s)
+              {filters.text ? ` — busca: «${filters.text}»` : ''}
             </p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {cards.map(({ listing, property, coverPhotoPath }) => {
@@ -235,7 +235,7 @@ export function PortalListPage() {
                           <Badge variant="info">
                             {PROPERTY_PURPOSE_LABELS[property.purpose]}
                           </Badge>
-                          {listing.is_featured && <Badge variant="warning">Destacado</Badge>}
+                          {listing.is_featured && <Badge variant="warning">Destaque</Badge>}
                         </div>
                         <h2 className="font-semibold text-slate-900">
                           {listing.public_title ?? property.title}
@@ -246,15 +246,15 @@ export function PortalListPage() {
                             .join(' · ') || 'Campo Grande'}
                         </p>
                         <p className="mt-1 text-sm text-slate-600">
-                          {property.bedrooms > 0 && `${property.bedrooms} dorm. · `}
-                          {property.bathrooms} baño(s) · {property.garages} vaga(s)
+                          {property.bedrooms > 0 && `${property.bedrooms} quartos · `}
+                          {property.bathrooms} banheiro(s) · {property.garages} vaga(s)
                           {property.total_area_m2 ? ` · ${property.total_area_m2} m²` : ''}
                         </p>
                         <p className="mt-2 text-lg font-bold text-emerald-700">
                           {price !== null ? formatBRL(price) : 'Consultar valor'}
                         </p>
                         {property.purpose === 'rent' && (
-                          <p className="text-xs text-slate-500">alquiler mensual</p>
+                          <p className="text-xs text-slate-500">aluguel mensal</p>
                         )}
                       </CardBody>
                     </Card>

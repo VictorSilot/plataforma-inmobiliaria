@@ -1,21 +1,21 @@
 /**
- * Tipos del módulo de formularios públicos (Etapa 16).
+ * Tipos do módulo de formulários públicos (Etapa 16).
  *
- * Los nombres y columnas coinciden con docs/modelo-de-datos.md §16 y con
+ * Os nomes e colunas coincidem com docs/modelo-de-datos.md §16 e com
  * db/migrations/016_formularios_publicos.sql (public_forms,
- * form_submissions, form_documents). Las divergencias respecto a §2
- * (form_type `valuation_request`, submission_status con los estados del
- * flujo del prompt original) están documentadas en el encabezado de la
- * migración 016.
+ * form_submissions, form_documents). As divergências em relação ao §2
+ * (form_type `valuation_request`, submission_status com os estados do
+ * fluxo do prompt original) estão documentadas no cabeçalho da
+ * migração 016.
  *
- * REGLA DE DECISIÓN — NINGUNA decisión sobre una persona es automática:
- * no existe ningún código en este módulo que ponga `approved` o
- * `rejected` sin que un usuario autenticado lo haga explícitamente en
- * la página de revisión (recordDecision). La marca de "documentos que
- * faltan" (missingDocuments) es determinista — campo de tipo file
- * obligatorio sin documento adjunto — y solo informa: no aprueba, no
- * rechaza y no bloquea nada por sí sola. SIN criterios
- * discriminatorios: el esquema no guarda ni evalúa ningún atributo
+ * REGRA DE DECISÃO — NENHUMA decisão sobre uma pessoa é automática:
+ * não existe nenhum código neste módulo que defina `approved` ou
+ * `rejected` sem que um usuário autenticado o faça explicitamente na
+ * página de revisão (recordDecision). A marca de "documentos que
+ * faltam" (missingDocuments) é determinística — campo do tipo file
+ * obrigatório sem documento anexado — e apenas informa: não aprova, não
+ * rejeita e não bloqueia nada por si só. SEM critérios
+ * discriminatórios: o esquema não guarda nem avalia nenhum atributo
  * protegido.
  */
 
@@ -39,15 +39,15 @@ export type SubmissionStatus =
 
 export type FormFieldType = 'text' | 'email' | 'phone' | 'date' | 'number' | 'select' | 'file';
 
-/** Un campo de la definición de un formulario (public_forms.fields_schema). */
+/** Um campo da definição de um formulário (public_forms.fields_schema). */
 export interface FormFieldDefinition {
-  /** Clave estable (slug); es la clave de la respuesta en payload. */
+  /** Chave estável (slug); é a chave da resposta no payload. */
   key: string;
-  /** Etiqueta que ve el cliente. */
+  /** Rótulo que o cliente vê. */
   label: string;
   type: FormFieldType;
   required: boolean;
-  /** Opciones cuando type = 'select'. */
+  /** Opções quando type = 'select'. */
   options?: string[];
   placeholder?: string;
 }
@@ -75,7 +75,7 @@ export interface FormSubmission {
   company_id: string;
   public_form_id: string;
   contact_id: string | null;
-  /** Respuestas del formulario (la estructura varía por formulario). */
+  /** Respostas do formulário (a estrutura varia por formulário). */
   payload: Record<string, unknown>;
   status: SubmissionStatus;
   reviewed_by: string | null;
@@ -89,7 +89,7 @@ export interface FormDocument {
   id: string;
   company_id: string;
   form_submission_id: string;
-  /** Clave del campo file del formulario (p. ej. 'proof_of_income'). */
+  /** Chave do campo file do formulário (p. ex. 'proof_of_income'). */
   document_type: string;
   file_name: string;
   storage_path: string;
@@ -98,14 +98,14 @@ export interface FormDocument {
   updated_at: string;
 }
 
-/** Envío con su formulario (página de revisión). */
+/** Envio com seu formulário (página de revisão). */
 export interface SubmissionDetail {
   submission: FormSubmission;
   form: PublicForm;
   documents: FormDocument[];
 }
 
-/** Fila del listado de envíos (con título del formulario y nº de documentos). */
+/** Linha da lista de envios (com título do formulário e nº de documentos). */
 export interface SubmissionListItem {
   submission: FormSubmission;
   form_title: string;
@@ -114,29 +114,29 @@ export interface SubmissionListItem {
 }
 
 export const FORM_TYPE_LABELS: Record<FormType, string> = {
-  rental_candidate: 'Candidato a alquiler',
+  rental_candidate: 'Candidato a aluguel',
   buyer: 'Comprador',
-  owner: 'Propietario',
-  capture: 'Captación',
-  valuation_request: 'Solicitud de tasación',
+  owner: 'Proprietário',
+  capture: 'Captação',
+  valuation_request: 'Solicitação de avaliação',
 };
 
 export const FORM_STATUS_LABELS: Record<FormStatus, string> = {
-  open: 'Abierto',
+  open: 'Aberto',
   submitted: 'Enviado',
-  under_review: 'En revisión',
-  approved: 'Aprobado',
-  rejected: 'Rechazado',
-  expired: 'Caducado',
+  under_review: 'Em revisão',
+  approved: 'Aprovado',
+  rejected: 'Rejeitado',
+  expired: 'Expirado',
 };
 
 export const SUBMISSION_STATUS_LABELS: Record<SubmissionStatus, string> = {
-  pending: 'Pendiente',
+  pending: 'Pendente',
   received: 'Recibido',
-  in_review: 'En revisión',
+  in_review: 'Em revisão',
   incomplete_docs: 'Documentos incompletos',
-  approved: 'Aprobado',
-  rejected: 'Rechazado',
+  approved: 'Aprovado',
+  rejected: 'Rejeitado',
   cancelled: 'Cancelado',
 };
 
@@ -155,15 +155,15 @@ export const SUBMISSION_STATUS_BADGE: Record<
 
 export const FORM_FIELD_TYPE_LABELS: Record<FormFieldType, string> = {
   text: 'Texto',
-  email: 'Correo',
-  phone: 'Teléfono',
-  date: 'Fecha',
+  email: 'E-mail',
+  phone: 'Telefone',
+  date: 'Data',
   number: 'Número',
   select: 'Lista',
-  file: 'Archivo',
+  file: 'Arquivo',
 };
 
-/** Estados que no son una decisión: el equipo puede mover el envío entre ellos. */
+/** Estados que não são uma decisão: a equipe pode mover o envio entre eles. */
 export const TRIAGE_STATUSES: SubmissionStatus[] = [
   'pending',
   'received',
@@ -172,13 +172,13 @@ export const TRIAGE_STATUSES: SubmissionStatus[] = [
   'cancelled',
 ];
 
-/** Solo estos tipos de formulario pueden generar un contacto en el CRM al aprobarse. */
+/** Somente estes tipos de formulário podem gerar um contato no CRM ao serem aprovados. */
 export const CONTACT_CREATING_FORM_TYPES: FormType[] = ['rental_candidate', 'buyer'];
 
 /**
- * Campos de tipo file obligatorios del formulario que NO tienen ningún
- * documento adjunto en el envío. Marca determinista e informativa:
- * no aprueba ni rechaza nada; la revisión la hace siempre una persona.
+ * Campos do tipo file obrigatórios do formulário que NÃO têm nenhum
+ * documento anexado no envio. Marca determinística e informativa:
+ * não aprova nem rejeita nada; a revisão é sempre feita por uma pessoa.
  */
 export function missingDocuments(
   form: PublicForm,
@@ -189,10 +189,10 @@ export function missingDocuments(
 }
 
 /**
- * Datos de contacto que se pueden extraer del payload de un envío
- * (nombre, correo, teléfono), buscando las claves habituales. Devuelve
- * null cuando el envío no trae un nombre usable: sin nombre no se
- * puede crear el contacto.
+ * Dados de contato que podem ser extraídos do payload de um envio
+ * (nome, e-mail, telefone), buscando as chaves habituais. Retorna
+ * null quando o envio não traz um nome utilizável: sem nome não é
+ * possível criar o contato.
  */
 export function extractContactCandidate(payload: Record<string, unknown>): {
   fullName: string;
@@ -206,7 +206,7 @@ export function extractContactCandidate(payload: Record<string, unknown>): {
     }
     return null;
   };
-  const fullName = findString(['full_name', 'name', 'nombre', 'nombre_completo']);
+  const fullName = findString(['full_name', 'name', 'nome', 'nome_completo', 'nombre', 'nombre_completo']);
   if (!fullName) return null;
   return {
     fullName,
@@ -215,12 +215,12 @@ export function extractContactCandidate(payload: Record<string, unknown>): {
   };
 }
 
-/** Etiqueta de un campo del formulario (para mostrar las respuestas). */
+/** Rótulo de um campo do formulário (para mostrar as respostas). */
 export function fieldLabel(form: PublicForm, key: string): string {
   return form.fields_schema.find((f) => f.key === key)?.label ?? key;
 }
 
-/** Valor de una respuesta como texto para mostrarlo en la revisión. */
+/** Valor de uma resposta como texto para mostrá-lo na revisão. */
 export function payloadValueText(value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';
   if (typeof value === 'string') return value;

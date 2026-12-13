@@ -19,25 +19,25 @@ import type {
 } from '../validation';
 
 /**
- * Servicio de liquidaciones, reglas de comisión y comisiones (Etapa 7).
+ * Serviço de repasses, regras de comissão e comissões (Etapa 7).
  *
- * Dinero de terceros (§1.4 del modelo): el alquiler cobrado al
- * inquilino NO es ingreso propio. La liquidación registra lo
- * transferido al propietario menos la comisión retenida y los gastos
- * autorizados. La transacción financiera única del repasse se crea en
- * la Etapa 12 y referencia la liquidación (owner_settlements.
- * financial_transaction_id); aquí ese campo queda en NULL.
+ * Dinheiro de terceiros (§1.4 do modelo): o aluguel cobrado do
+ * locatário NÃO é receita própria. O repasse registra o valor
+ * transferido ao proprietário menos a comissão retida e as despesas
+ * autorizadas. A transação financeira única do repasse é criada na
+ * Etapa 12 e referencia o repasse (owner_settlements.
+ * financial_transaction_id); aqui esse campo fica em NULL.
  *
- * Reglas de comisión: configurables por empresa, SIN valores por
- * defecto. La interfaz exige definir el porcentaje al crear la regla;
- * el seed solo trae UNA regla de EJEMPLO DE PRUEBA.
+ * Regras de comissão: configuráveis por empresa, SEM valores
+ * padrão. A interface exige definir a porcentagem ao criar a regra;
+ * o seed traz apenas UMA regra de EXEMPLO DE TESTE.
  */
 
 // ---------------------------------------------------------------------------
-// Reglas de comisión
+// Regras de comissão
 // ---------------------------------------------------------------------------
 
-/** Reglas de comisión de la empresa (activas primero). */
+/** Regras de comissão da empresa (ativas primeiro). */
 export async function listCommissionRules(companyId: string): Promise<CommissionRule[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -50,7 +50,7 @@ export async function listCommissionRules(companyId: string): Promise<Commission
   return (data ?? []) as CommissionRule[];
 }
 
-/** Una regla de comisión, o null si no existe en esta empresa. */
+/** Uma regra de comissão, ou null se não existir nesta empresa. */
 export async function getCommissionRule(
   companyId: string,
   ruleId: string,
@@ -67,8 +67,8 @@ export async function getCommissionRule(
 }
 
 /**
- * Crea una regla de comisión. El porcentaje es obligatorio y lo define
- * la empresa: no hay ningún valor por defecto en el sistema.
+ * Cria uma regra de comissão. A porcentagem é obrigatória e é definida
+ * pela empresa: não há nenhum valor padrão no sistema.
  */
 export async function createCommissionRule(
   companyId: string,
@@ -92,7 +92,7 @@ export async function createCommissionRule(
   return data as CommissionRule;
 }
 
-/** Activa o desactiva una regla (borrado lógico: la regla se conserva). */
+/** Ativa ou desativa uma regra (exclusão lógica: a regra é conservada). */
 export async function setCommissionRuleActive(ruleId: string, isActive: boolean): Promise<void> {
   const supabase = requireSupabase();
   const { error } = await supabase
@@ -103,7 +103,7 @@ export async function setCommissionRuleActive(ruleId: string, isActive: boolean)
 }
 
 // ---------------------------------------------------------------------------
-// Liquidaciones al propietario
+// Repasses ao proprietário
 // ---------------------------------------------------------------------------
 
 export interface SettlementComputation {
@@ -115,10 +115,10 @@ export interface SettlementComputation {
 }
 
 /**
- * Calcula la liquidación de un mes a partir de los pagos reales del
- * alquiler en ese mes (paid_at dentro del mes) y del porcentaje de
- * comisión del contrato. Los gastos autorizados los informa el usuario.
- * Si el contrato no tiene comisión configurada, la comisión es 0.
+ * Calcula o repasse de um mês a partir dos pagamentos reais da
+ * locação nesse mês (paid_at dentro do mês) e da porcentagem de
+ * comissão do contrato. As despesas autorizadas são informadas pelo usuário.
+ * Se o contrato não tiver comissão configurada, a comissão é 0.
  */
 export function computeMonthlySettlement(
   payments: RentPayment[],
@@ -139,8 +139,8 @@ export function computeMonthlySettlement(
 }
 
 /**
- * Crea la liquidación mensual de un alquiler resolviendo el propietario
- * desde el contrato. Es la variante que usa la interfaz.
+ * Cria o repasse mensal de uma locação resolvendo o proprietário
+ * a partir do contrato. É a variante que a interface usa.
  */
 export async function createSettlementForRental(
   companyId: string,
@@ -175,7 +175,7 @@ export async function createSettlementForRental(
   return data as OwnerSettlement;
 }
 
-/** Liquidaciones de un mes, con el propietario y el inmueble resueltos. */
+/** Repasses de um mês, com o proprietário e o imóvel resolvidos. */
 export async function listSettlementsByMonth(
   companyId: string,
   referenceMonth: string,
@@ -221,14 +221,14 @@ export async function listSettlementsByMonth(
 
   return settlements.map((settlement) => ({
     ...settlement,
-    owner_name: contactById.get(settlement.owner_id)?.full_name ?? 'Propietario sin nombre',
+    owner_name: contactById.get(settlement.owner_id)?.full_name ?? 'Proprietário sem nome',
     property_title:
       propertyById.get(rentalById.get(settlement.rental_contract_id)?.property_id ?? '')?.title ??
-      'Inmueble sin título',
+      'Imóvel sem título',
   }));
 }
 
-/** Liquidaciones de un alquiler (todas los meses, las más recientes primero). */
+/** Repasses de uma locação (todos os meses, os mais recentes primeiro). */
 export async function listSettlementsByRental(
   companyId: string,
   rentalId: string,
@@ -245,9 +245,9 @@ export async function listSettlementsByRental(
 }
 
 /**
- * Marca una liquidación como pagada (transferencia al propietario) con
- * su fecha de transferencia. No crea la transacción financiera: eso es
- * de la Etapa 12 (el campo financial_transaction_id queda en NULL).
+ * Marca um repasse como pago (transferência ao proprietário) com
+ * sua data de transferência. Não cria a transação financeira: isso é
+ * da Etapa 12 (o campo financial_transaction_id fica em NULL).
  */
 export async function markSettlementPaid(
   settlementId: string,
@@ -261,7 +261,7 @@ export async function markSettlementPaid(
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Cambia el estado de una liquidación (p. ej. cancelar). */
+/** Muda o estado de um repasse (ex.: cancelar). */
 export async function setSettlementStatus(
   settlementId: string,
   status: SettlementStatus,
@@ -275,12 +275,12 @@ export async function setSettlementStatus(
 }
 
 // ---------------------------------------------------------------------------
-// Comisiones de corredores
+// Comissões de corretores
 // ---------------------------------------------------------------------------
 
 /**
- * Registra la comisión de un corredor según una regla configurada: el
- * valor se calcula con la regla (base × % con piso/techo), nunca a mano.
+ * Registra a comissão de um corretor segundo uma regra configurada: o
+ * valor é calculado com a regra (base × % com piso/teto), nunca manualmente.
  */
 export async function createCommission(
   companyId: string,
@@ -288,8 +288,8 @@ export async function createCommission(
 ): Promise<Commission> {
   const supabase = requireSupabase();
   const rule = await getCommissionRule(companyId, input.commission_rule_id);
-  if (!rule) throw new Error('La regla de comisión seleccionada no existe.');
-  if (!rule.is_active) throw new Error('La regla de comisión seleccionada está inactiva.');
+  if (!rule) throw new Error('A regra de comissão selecionada não existe.');
+  if (!rule.is_active) throw new Error('A regra de comissão selecionada está inativa.');
   const value = computeCommission(input.base_value, {
     percent: rule.percent,
     minValue: rule.min_value,
@@ -314,7 +314,7 @@ export async function createCommission(
   return data as Commission;
 }
 
-/** Comisiones de un corredor, con la regla resuelta, las más recientes primero. */
+/** Comissões de um corretor, com a regra resolvida, as mais recentes primeiro. */
 export async function listCommissionsByBroker(
   companyId: string,
   brokerId: string,
@@ -330,7 +330,7 @@ export async function listCommissionsByBroker(
   return enrichCommissions(companyId, (data ?? []) as Commission[]);
 }
 
-/** Comisiones de la empresa en un mes (por fecha de creación), con la regla resuelta. */
+/** Comissões da empresa em um mês (por data de criação), com a regra resolvida. */
 export async function listCommissionsByMonth(
   companyId: string,
   referenceMonth: string,
@@ -374,7 +374,7 @@ async function enrichCommissions(
     ((profiles ?? []) as Array<{ id: string; full_name: string }>).map((p) => [p.id, p]),
   );
   const brokerNameById = new Map(
-    brokerRows.map((b) => [b.id, profileById.get(b.user_id)?.full_name ?? 'Corredor sin nombre']),
+    brokerRows.map((b) => [b.id, profileById.get(b.user_id)?.full_name ?? 'Corretor sem nome']),
   );
 
   let ruleNameById = new Map<string, string>();
@@ -392,14 +392,14 @@ async function enrichCommissions(
 
   return commissions.map((commission) => ({
     ...commission,
-    broker_name: brokerNameById.get(commission.broker_id) ?? 'Corredor sin nombre',
+    broker_name: brokerNameById.get(commission.broker_id) ?? 'Corretor sem nome',
     rule_name: commission.commission_rule_id
-      ? (ruleNameById.get(commission.commission_rule_id) ?? 'Regla sin nombre')
+      ? (ruleNameById.get(commission.commission_rule_id) ?? 'Regra sem nome')
       : null,
   }));
 }
 
-/** Cambia el estado de una comisión (aprobar, pagar, cancelar). */
+/** Muda o estado de uma comissão (aprovar, pagar, cancelar). */
 export async function setCommissionStatus(
   commissionId: string,
   status: CommissionStatus,

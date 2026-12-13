@@ -1,10 +1,10 @@
 import { vi } from 'vitest';
 
 /**
- * Mock del cliente de Supabase para los tests de inmuebles.
- * Sigue el patrón de src/features/empresas/services/companies.test.ts:
- * constructor encadenable (insert/select/update/eq/...) que registra las
- * llamadas en `calls` y resuelve con lo configurado en `results` por tabla.
+ * Mock do cliente do Supabase para os testes de imóveis.
+ * Segue o padrão de src/features/empresas/services/companies.test.ts:
+ * construtor encadeável (insert/select/update/eq/...) que registra as
+ * chamadas em `calls` e resolve com o configurado em `results` por tabela.
  */
 
 export interface TableResult {
@@ -57,7 +57,7 @@ export function createMockSupabase(): MockSupabase {
   }));
   const storageRemove = vi.fn(async (..._args: unknown[]) => ({ data: null, error: null }));
   const storageCreateSignedUrl = vi.fn(async (..._args: unknown[]) => ({
-    data: { signedUrl: 'https://firmada.ejemplo/foto.jpg' },
+    data: { signedUrl: 'https://assinada.exemplo/foto.jpg' },
     error: null,
   }));
 
@@ -128,10 +128,10 @@ export function createMockSupabase(): MockSupabase {
   };
 }
 
-/** Singleton para los tests: se crea al importar este módulo. */
+/** Singleton para os testes: é criado ao importar este módulo. */
 export const mockSupabase: MockSupabase = createMockSupabase();
 
-/** Busca las llamadas a un método de una tabla (p. ej. insert en captures). */
+/** Busca as chamadas a um método de uma tabela (ex.: insert em captures). */
 export function callsTo(
   mock: MockSupabase,
   table: string,

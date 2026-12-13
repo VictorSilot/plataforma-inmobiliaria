@@ -4,14 +4,14 @@ import type { FormFieldDefinition, FormFieldType } from '../types';
 import { FORM_FIELD_TYPE_LABELS } from '../types';
 
 /**
- * Editor de la definición de campos de un formulario (constructor admin).
+ * Editor da definição de campos de um formulário (construtor admin).
  *
- * Gestiona el array de FormFieldDefinition: añadir, editar y quitar
- * campos. La clave se genera a partir de la etiqueta (slug) y se
- * garantiza única dentro del formulario; es la clave de la respuesta
- * en form_submissions.payload, así que no se regenera al editar la
- * etiqueta de un campo que ya existe (para no romper los envíos
- * recibidos: la clave solo se edita en el campo de texto dedicado).
+ * Gerencia o array de FormFieldDefinition: adicionar, editar e remover
+ * campos. A chave é gerada a partir do rótulo (slug) e é
+ * garantida única dentro do formulário; é a chave da resposta
+ * em form_submissions.payload, então não é regenerada ao editar o
+ * rótulo de um campo que já existe (para não quebrar os envios
+ * recebidos: a chave só é editada no campo de texto dedicado).
  */
 
 function slugify(label: string): string {
@@ -60,7 +60,7 @@ export function FormFieldsEditor({
   function addField() {
     const label = newLabel.trim();
     if (!label) {
-      setError('Escribe la etiqueta del campo.');
+      setError('Digite o rótulo do campo.');
       return;
     }
     const key = uniqueKey(fields, slugify(label));
@@ -69,7 +69,7 @@ export function FormFieldsEditor({
       label,
       type: newType,
       required: newRequired,
-      ...(newType === 'select' ? { options: ['Opción 1'] } : {}),
+      ...(newType === 'select' ? { options: ['Opção 1'] } : {}),
     };
     onChange([...fields, field]);
     setNewLabel('');
@@ -82,21 +82,21 @@ export function FormFieldsEditor({
     <div className="space-y-4">
       {fields.length === 0 && (
         <p className="text-sm text-slate-500">
-          Todavía no hay campos. Añade al menos uno para que el formulario se pueda rellenar.
+          Ainda não há campos. Adicione pelo menos um para que o formulário possa ser preenchido.
         </p>
       )}
 
       {fields.map((field, index) => (
         <div key={field.key} className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Etiqueta">
+            <Field label="Rótulo">
               <Input
                 value={field.label}
                 onChange={(e) => updateField(index, { label: e.target.value })}
-                placeholder="Nombre completo"
+                placeholder="Nome completo"
               />
             </Field>
-            <Field label="Clave (en las respuestas)">
+            <Field label="Chave (nas respostas)">
               <Input
                 value={field.key}
                 onChange={(e) => {
@@ -126,13 +126,13 @@ export function FormFieldsEditor({
                 onChange={(e) => updateField(index, { required: e.target.checked })}
                 className="h-4 w-4 accent-emerald-700"
               />
-              Obligatorio
+              Obrigatório
             </label>
           </div>
           {field.type === 'select' && (
             <Field
-              label="Opciones (separadas por coma)"
-              hint="El visitante elige una de estas opciones."
+              label="Opções (separadas por vírgula)"
+              hint="O visitante escolhe uma destas opções."
             >
               <Input
                 value={(field.options ?? []).join(', ')}
@@ -150,20 +150,20 @@ export function FormFieldsEditor({
           )}
           <div className="flex justify-end">
             <Button variant="ghost" size="sm" onClick={() => removeField(index)}>
-              Quitar campo
+              Remover campo
             </Button>
           </div>
         </div>
       ))}
 
       <div className="rounded-lg border border-dashed border-slate-300 p-4">
-        <p className="mb-3 text-sm font-medium text-slate-700">Añadir campo</p>
+        <p className="mb-3 text-sm font-medium text-slate-700">Adicionar campo</p>
         <div className="grid gap-3 sm:grid-cols-3">
-          <Field label="Etiqueta">
+          <Field label="Rótulo">
             <Input
               value={newLabel}
               onChange={(e) => setNewLabel(e.target.value)}
-              placeholder="Comprobante de ingresos"
+              placeholder="Comprovante de renda"
             />
           </Field>
           <Field label="Tipo">
@@ -182,7 +182,7 @@ export function FormFieldsEditor({
               onChange={(e) => setNewRequired(e.target.checked)}
               className="h-4 w-4 accent-emerald-700"
             />
-            Obligatorio
+            Obrigatório
           </label>
         </div>
         {error && (
@@ -192,7 +192,7 @@ export function FormFieldsEditor({
         )}
         <div className="mt-3">
           <Button variant="secondary" size="sm" onClick={addField}>
-            Añadir campo
+            Adicionar campo
           </Button>
         </div>
       </div>

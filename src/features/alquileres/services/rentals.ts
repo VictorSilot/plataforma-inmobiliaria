@@ -11,14 +11,14 @@ import type {
 import type { RentChargeFormValues, RentalContractFormValues } from '../validation';
 
 /**
- * Servicio de alquileres (Etapa 7).
+ * Serviço de locações (Etapa 7).
  *
- * Las consultas unen inmueble, contactos y corredor en JavaScript (como
- * en visitas/services/visits.ts) en lugar de usar incrustaciones de
- * PostgREST, para no depender del nombre generado de la clave foránea.
+ * As consultas unem imóvel, contatos e corretor em JavaScript (como
+ * em visitas/services/visits.ts) em vez de usar incorporações do
+ * PostgREST, para não depender do nome gerado da chave estrangeira.
  *
- * Borrado: no hay borrado físico; un alquiler se termina o se cancela
- * cambiando su estado. Los cargos, pagos y liquidaciones se conservan.
+ * Exclusão: não há exclusão física; uma locação é encerrada ou cancelada
+ * mudando seu estado. As cobranças, pagamentos e repasses são conservados.
  */
 
 interface PropertyRow {
@@ -103,11 +103,11 @@ async function enrichRentals(rentals: RentalContract[]): Promise<RentalContractW
     return {
       ...rental,
       property_code: property?.code ?? '—',
-      property_title: property?.title ?? 'Inmueble sin título',
+      property_title: property?.title ?? 'Imóvel sem título',
       property_address: propertyAddress(property),
-      owner_name: contactById.get(rental.owner_id)?.full_name ?? 'Propietario sin nombre',
-      tenant_name: contactById.get(rental.tenant_id)?.full_name ?? 'Inquilino sin nombre',
-      broker_name: broker ? (profileById.get(broker.user_id)?.full_name ?? 'Corredor sin nombre') : null,
+      owner_name: contactById.get(rental.owner_id)?.full_name ?? 'Proprietário sem nome',
+      tenant_name: contactById.get(rental.tenant_id)?.full_name ?? 'Locatário sem nome',
+      broker_name: broker ? (profileById.get(broker.user_id)?.full_name ?? 'Corretor sem nome') : null,
     };
   });
 }
@@ -119,7 +119,7 @@ export interface RentalFilters {
   brokerId?: string;
 }
 
-/** Alquileres de la empresa, con propietario, inquilino e inmueble resueltos. */
+/** Locações da empresa, com proprietário, locatário e imóvel resolvidos. */
 export async function listRentals(
   companyId: string,
   filters: RentalFilters = {},
@@ -140,7 +140,7 @@ export async function listRentals(
   return enrichRentals((data ?? []) as RentalContract[]);
 }
 
-/** Un alquiler con sus relaciones, o null si no existe en esta empresa. */
+/** Uma locação com suas relações, ou null se não existir nesta empresa. */
 export async function getRental(
   companyId: string,
   rentalId: string,
@@ -158,7 +158,7 @@ export async function getRental(
   return enriched;
 }
 
-/** Crea un contrato de alquiler (estado inicial según el formulario). */
+/** Cria um contrato de locação (estado inicial segundo o formulário). */
 export async function createRental(
   companyId: string,
   input: RentalContractFormValues,
@@ -191,7 +191,7 @@ export async function createRental(
   return data as RentalContract;
 }
 
-/** Cambia el estado de un alquiler (activar, rescindir, cancelar, renovar). */
+/** Muda o estado de uma locação (ativar, rescindir, cancelar, renovar). */
 export async function setRentalStatus(
   rentalId: string,
   status: RentalContractStatus,
@@ -201,7 +201,7 @@ export async function setRentalStatus(
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Cargos de un alquiler, del mes más antiguo al más reciente. */
+/** Cobranças de uma locação, do mês mais antigo ao mais recente. */
 export async function listChargesByRental(
   companyId: string,
   rentalId: string,
@@ -217,7 +217,7 @@ export async function listChargesByRental(
   return (data ?? []) as RentCharge[];
 }
 
-/** Un cargo, o null si no existe en esta empresa. */
+/** Uma cobrança, ou null se não existir nesta empresa. */
 export async function getCharge(
   companyId: string,
   chargeId: string,
@@ -234,10 +234,10 @@ export async function getCharge(
 }
 
 /**
- * Calendario de vencimientos de un mes (AAAA-MM): todos los cargos de
- * la empresa con ese mes de referencia, ordenados por vencimiento.
- * Es la vista mensual de "quién debe pagar, qué inmueble, cuánto,
- * cuándo y en qué estado".
+ * Calendário de vencimentos de um mês (AAAA-MM): todas as cobranças da
+ * empresa com esse mês de referência, ordenadas por vencimento.
+ * É a visão mensal de "quem deve pagar, qual imóvel, quanto,
+ * quando e em que estado".
  */
 export async function listChargesByMonth(
   companyId: string,
@@ -255,11 +255,11 @@ export async function listChargesByMonth(
 }
 
 /**
- * Genera el cargo mensual de un alquiler (un cargo por mes; la base
- * impone UNIQUE (rental_contract_id, reference_month)).
- * El valor esperado es el valor mensual del contrato salvo que se
- * indique otro (reajuste o acuerdo). La fecha de vencimiento se calcula
- * con el día de vencimiento del contrato, limitada al último día del mes.
+ * Gera a cobrança mensal de uma locação (uma cobrança por mês; o banco
+ * impõe UNIQUE (rental_contract_id, reference_month)).
+ * O valor esperado é o valor mensal do contrato, salvo se outro for
+ * indicado (reajuste ou acordo). A data de vencimento é calculada
+ * com o dia de vencimento do contrato, limitada ao último dia do mês.
  */
 export async function createMonthlyCharge(
   companyId: string,
@@ -285,7 +285,7 @@ export async function createMonthlyCharge(
   return data as RentCharge;
 }
 
-/** Fecha de vencimiento de un mes dado el día de vencimiento del contrato. */
+/** Data de vencimento de um mês dado o dia de vencimento do contrato. */
 export function dueDateForMonth(referenceMonth: string, dueDay: number): string {
   const [year, month] = referenceMonth.split('-').map(Number);
   const lastDay = new Date(year, month, 0).getDate();
@@ -293,7 +293,7 @@ export function dueDateForMonth(referenceMonth: string, dueDay: number): string 
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-/** Pagos de un cargo, del más antiguo al más reciente. */
+/** Pagamentos de uma cobrança, do mais antigo ao mais recente. */
 export async function listPaymentsByCharge(
   companyId: string,
   chargeId: string,
@@ -309,7 +309,7 @@ export async function listPaymentsByCharge(
   return (data ?? []) as RentPayment[];
 }
 
-/** Pagos de un alquiler, del más antiguo al más reciente. */
+/** Pagamentos de uma locação, do mais antigo ao mais recente. */
 export async function listPaymentsByRental(
   companyId: string,
   rentalId: string,
@@ -325,7 +325,7 @@ export async function listPaymentsByRental(
   return (data ?? []) as RentPayment[];
 }
 
-/** Datos para los desplegables del formulario de alquiler. */
+/** Dados para os seletores do formulário de locação. */
 export async function listRentalOptions(companyId: string): Promise<RentalOptions> {
   const supabase = requireSupabase();
   const { data: properties, error: propertiesError } = await supabase
@@ -370,7 +370,7 @@ export async function listRentalOptions(companyId: string): Promise<RentalOption
     })),
     brokers: brokerRows.map((b) => ({
       id: b.id,
-      full_name: profileById.get(b.user_id)?.full_name ?? 'Corredor sin nombre',
+      full_name: profileById.get(b.user_id)?.full_name ?? 'Corretor sem nome',
       creci: b.creci,
       creci_state: b.creci_state,
     })),

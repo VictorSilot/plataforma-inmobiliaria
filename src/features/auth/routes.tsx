@@ -7,8 +7,8 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { AuthCallbackPage } from './pages/AuthCallbackPage';
 
 /**
- * Módulo de autenticación (Etapa 2).
- * Las rutas son públicas (no van dentro del layout con menú lateral).
+ * Módulo de autenticação (Etapa 2).
+ * As rotas são públicas (não ficam dentro do layout com menu lateral).
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
@@ -18,5 +18,5 @@ export const featureRoutes: RouteObject[] = [
   { path: '/auth/callback', element: <AuthCallbackPage /> },
 ];
 
-/** La autenticación no añade elementos al menú lateral. */
+/** A autenticação não adiciona itens ao menu lateral. */
 export const navItems: NavItem[] = [];

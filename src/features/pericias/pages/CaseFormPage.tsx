@@ -16,14 +16,14 @@ import { judicialCaseFormSchema, type JudicialCaseForm } from '../schemas';
 import { FINANCIAL_STATUS_LABELS } from '../types';
 
 /**
- * Formulario de expediente judicial (alta y edición).
+ * Formulário de processo judicial (criação e edição).
  *
- * Los honorarios son solo los valores que el usuario introduce: no hay
- * cálculo ni valor por defecto. Las partes y los abogados se eligen
- * entre los contactos reales de la empresa; el perito, entre los
- * corredores activos.
+ * Os honorários são apenas os valores que o usuário informa: não há
+ * cálculo nem valor padrão. As partes e os advogados se escolhem
+ * entre os contatos reais da empresa; o perito, entre os
+ * corretores ativos.
  */
-/** Convierte una cadena vacía en null (los campos anulables del esquema). */
+/** Converte uma string vazia em null (os campos anuláveis do esquema). */
 const emptyToNull = (value: string) => (value === '' ? null : value);
 
 export function CaseFormPage() {
@@ -86,13 +86,13 @@ export function CaseFormPage() {
   if (!company || !companyId) {
     return (
       <Alert variant="warning">
-        No tienes empresa todavía. Crea una empresa para gestionar tus pericias judiciales.
+        Você ainda não tem empresa. Crie uma empresa para gerenciar suas perícias judiciais.
       </Alert>
     );
   }
-  if (isEdit && caseLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (isEdit && caseLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (isEdit && !existingCase) {
-    return <Alert variant="error">Expediente no encontrado.</Alert>;
+    return <Alert variant="error">Processo não encontrado.</Alert>;
   }
 
   const onSubmit = async (values: JudicialCaseForm) => {
@@ -105,7 +105,7 @@ export function CaseFormPage() {
         navigate(`/pericias/${created.id}`);
       }
     } catch {
-      // El error se muestra debajo del formulario.
+      // O erro é mostrado abaixo do formulário.
     }
   };
 
@@ -113,11 +113,11 @@ export function CaseFormPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">
-          {isEdit ? 'Editar expediente' : 'Nuevo expediente'}
+          {isEdit ? 'Editar processo' : 'Novo processo'}
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          Expediente de pericia vinculado a un proceso judicial. Los datos del proceso los
-          introduces tú; la plataforma no los inventa.
+          Processo de perícia vinculado a um processo judicial. Os dados do processo são
+          informados por você; a plataforma não os inventa.
         </p>
       </div>
 
@@ -125,10 +125,10 @@ export function CaseFormPage() {
         <CardBody>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Número del proceso" error={errors.case_number?.message}>
+              <Field label="Número do processo" error={errors.case_number?.message}>
                 <Input {...register('case_number')} placeholder="0001234-56.2026.8.12.0001" />
               </Field>
-              <Field label="Fecha de nombramiento" error={errors.appointment_date?.message}>
+              <Field label="Data de nomeação" error={errors.appointment_date?.message}>
                 <Input
                   type="date"
                   {...register('appointment_date', { setValueAs: emptyToNull })}
@@ -158,9 +158,9 @@ export function CaseFormPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Demandante" error={errors.plaintiff_id?.message}>
+              <Field label="Autor" error={errors.plaintiff_id?.message}>
                 <Select {...register('plaintiff_id', { setValueAs: emptyToNull })}>
-                  <option value="">Sin demandante registrado</option>
+                  <option value="">Sem autor registrado</option>
                   {(contacts ?? []).map((contact) => (
                     <option key={contact.id} value={contact.id}>
                       {contact.full_name}
@@ -168,9 +168,9 @@ export function CaseFormPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Demandado" error={errors.defendant_id?.message}>
+              <Field label="Réu" error={errors.defendant_id?.message}>
                 <Select {...register('defendant_id', { setValueAs: emptyToNull })}>
-                  <option value="">Sin demandado registrado</option>
+                  <option value="">Sem réu registrado</option>
                   {(contacts ?? []).map((contact) => (
                     <option key={contact.id} value={contact.id}>
                       {contact.full_name}
@@ -178,9 +178,9 @@ export function CaseFormPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Abogado/a demandante" error={errors.plaintiff_lawyer_id?.message}>
+              <Field label="Advogado(a) do autor" error={errors.plaintiff_lawyer_id?.message}>
                 <Select {...register('plaintiff_lawyer_id', { setValueAs: emptyToNull })}>
-                  <option value="">Sin abogado registrado</option>
+                  <option value="">Sem advogado registrado</option>
                   {(contacts ?? []).map((contact) => (
                     <option key={contact.id} value={contact.id}>
                       {contact.full_name}
@@ -188,9 +188,9 @@ export function CaseFormPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Abogado/a demandado" error={errors.defendant_lawyer_id?.message}>
+              <Field label="Advogado(a) do réu" error={errors.defendant_lawyer_id?.message}>
                 <Select {...register('defendant_lawyer_id', { setValueAs: emptyToNull })}>
-                  <option value="">Sin abogado registrado</option>
+                  <option value="">Sem advogado registrado</option>
                   {(contacts ?? []).map((contact) => (
                     <option key={contact.id} value={contact.id}>
                       {contact.full_name}
@@ -202,7 +202,7 @@ export function CaseFormPage() {
 
             <Field label="Perito designado" error={errors.expert_id?.message}>
               <Select {...register('expert_id', { setValueAs: emptyToNull })}>
-                <option value="">Sin perito designado</option>
+                <option value="">Sem perito designado</option>
                 {(experts ?? []).map((expert) => (
                   <option key={expert.id} value={expert.id}>
                     {expert.full_name} (CRECI {expert.creci}-{expert.creci_state})
@@ -211,18 +211,18 @@ export function CaseFormPage() {
               </Select>
             </Field>
 
-            <Field label="Objeto de la pericia" error={errors.object?.message}>
+            <Field label="Objeto da perícia" error={errors.object?.message}>
               <Textarea
                 {...register('object')}
                 rows={3}
-                placeholder="Qué debe evaluar la pericia…"
+                placeholder="O que a perícia deve avaliar…"
               />
             </Field>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <Field
-                label="Honorarios (R$)"
-                hint="Valor introducido por ti; la plataforma no calcula honorarios."
+                label="Honorários (R$)"
+                hint="Valor informado por você; a plataforma não calcula honorários."
                 error={errors.fees_value?.message}
               >
                 <Input
@@ -235,9 +235,9 @@ export function CaseFormPage() {
                   placeholder="0,00"
                 />
               </Field>
-              <Field label="Estado de los honorarios" error={errors.fees_status?.message}>
+              <Field label="Status dos honorários" error={errors.fees_status?.message}>
                 <Select {...register('fees_status', { setValueAs: emptyToNull })}>
-                  <option value="">Sin estado</option>
+                  <option value="">Sem status</option>
                   {Object.entries(FINANCIAL_STATUS_LABELS).map(([value, label]) => (
                     <option key={value} value={value}>
                       {label}
@@ -253,7 +253,7 @@ export function CaseFormPage() {
 
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={isSubmitting}>
-                {isEdit ? 'Guardar cambios' : 'Crear expediente'}
+                {isEdit ? 'Salvar alterações' : 'Criar processo'}
               </Button>
               <Button type="button" variant="secondary" onClick={() => navigate(-1)}>
                 Cancelar

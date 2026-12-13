@@ -1,12 +1,12 @@
 /**
- * Plantillas de mensajes (Etapa 14).
+ * Modelos de mensagens (Etapa 14).
  *
- * Las plantillas usan variables con la forma {{nombre}}, {{inmueble}},
- * {{valor}}… que se sustituyen con datos reales del sistema al enviar.
- * Solo plantillas aprobadas por Meta se usan para mensajes iniciados
- * por la empresa fuera de la ventana de 24 h (arquitectura §10.3);
- * mientras no haya cuenta de WhatsApp Business, las plantillas solo
- * se usan en modo simulación.
+ * Os modelos usam variáveis na forma {{nombre}}, {{inmueble}},
+ * {{valor}}… que são substituídas por dados reais do sistema ao enviar.
+ * Somente modelos aprovados pela Meta são usados para mensagens iniciadas
+ * pela empresa fora da janela de 24 h (arquitetura §10.3);
+ * enquanto não houver conta do WhatsApp Business, os modelos só
+ * são usados em modo simulação.
  */
 import { requireSupabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/utils';
@@ -16,7 +16,7 @@ type SupabaseClient = ReturnType<typeof requireSupabase>;
 
 const VARIABLE_PATTERN = /\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/g;
 
-/** Extrae las variables {{...}} de un cuerpo de plantilla (sin duplicados, en orden). */
+/** Extrai as variáveis {{...}} de um corpo de modelo (sem duplicados, em ordem). */
 export function extractVariables(body: string): string[] {
   const found: string[] = [];
   for (const match of body.matchAll(VARIABLE_PATTERN)) {
@@ -27,14 +27,14 @@ export function extractVariables(body: string): string[] {
 
 export interface RenderResult {
   text: string;
-  /** Variables de la plantilla que no recibieron valor. */
+  /** Variáveis do modelo que não receberam valor. */
   missing: string[];
 }
 
 /**
- * Sustituye las variables de una plantilla con valores reales.
- * Las variables sin valor se dejan como {{variable}} y se devuelven
- * en `missing`: nunca se inventa un valor para rellenarlas.
+ * Substitui as variáveis de um modelo por valores reais.
+ * As variáveis sem valor são mantidas como {{variable}} e retornadas
+ * em `missing`: nunca se inventa um valor para preenchê-las.
  */
 export function renderTemplate(
   body: string,
@@ -52,10 +52,10 @@ export function renderTemplate(
   return { text, missing };
 }
 
-/** Valores de ejemplo (claramente de prueba) para la vista previa de una plantilla. */
+/** Valores de exemplo (claramente de teste) para a prévia de um modelo. */
 export const TEMPLATE_PREVIEW_VALUES: Record<string, string> = {
-  nombre: 'Cliente de Prueba',
-  inmueble: 'APT-9001 — Apartamento de prueba en el centro',
+  nombre: 'Cliente de Teste',
+  inmueble: 'APT-9001 — Apartamento de teste no centro',
   valor: 'R$ 2.000,00',
   vencimiento: '10/03/2026',
   referencia: '2026-03',
@@ -77,7 +77,7 @@ export async function listTemplates(companyId: string): Promise<MessageTemplate[
     .select('*')
     .eq('company_id', companyId)
     .order('name', { ascending: true });
-  if (error) throw new Error(`No se pudieron cargar las plantillas: ${errorMessage(error)}`);
+  if (error) throw new Error(`Não foi possível carregar os modelos: ${errorMessage(error)}`);
   return (data ?? []) as MessageTemplate[];
 }
 
@@ -87,8 +87,8 @@ export async function createTemplate(
 ): Promise<MessageTemplate> {
   const name = input.name.trim();
   const body = input.body.trim();
-  if (!name) throw new Error('El nombre de la plantilla es obligatorio.');
-  if (!body) throw new Error('El cuerpo de la plantilla es obligatorio.');
+  if (!name) throw new Error('O nome do modelo é obrigatório.');
+  if (!body) throw new Error('O corpo do modelo é obrigatório.');
   const supabase: SupabaseClient = requireSupabase();
   const { data, error } = await supabase
     .from('message_templates')
@@ -102,7 +102,7 @@ export async function createTemplate(
     })
     .select('*')
     .single();
-  if (error) throw new Error(`No se pudo crear la plantilla: ${errorMessage(error)}`);
+  if (error) throw new Error(`Não foi possível criar o modelo: ${errorMessage(error)}`);
   return data as MessageTemplate;
 }
 
@@ -117,7 +117,7 @@ export async function setTemplateActive(
     .update({ is_active: isActive })
     .eq('company_id', companyId)
     .eq('id', templateId);
-  if (error) throw new Error(`No se pudo actualizar la plantilla: ${errorMessage(error)}`);
+  if (error) throw new Error(`Não foi possível atualizar o modelo: ${errorMessage(error)}`);
 }
 
 export async function getTemplate(
@@ -131,6 +131,6 @@ export async function getTemplate(
     .eq('company_id', companyId)
     .eq('id', templateId)
     .maybeSingle();
-  if (error) throw new Error(`No se pudo cargar la plantilla: ${errorMessage(error)}`);
+  if (error) throw new Error(`Não foi possível carregar o modelo: ${errorMessage(error)}`);
   return (data as MessageTemplate | null) ?? null;
 }

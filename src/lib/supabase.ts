@@ -1,15 +1,15 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * Cliente de Supabase (Auth + PostgREST + Storage).
+ * Cliente do Supabase (Auth + PostgREST + Storage).
  *
- * Lee UNICAMENTE las variables de entorno VITE_SUPABASE_URL y
- * VITE_SUPABASE_ANON_KEY. No hay ninguna URL ni clave escrita en el
- * codigo. La clave service_role NUNCA se usa en el frontend.
+ * Lê SOMENTE as variáveis de ambiente VITE_SUPABASE_URL e
+ * VITE_SUPABASE_ANON_KEY. Não há nenhuma URL nem chave escrita no
+ * código. A chave service_role NUNCA é usada no frontend.
  *
- * Si las variables no estan configuradas (todavia no existe el proyecto
- * de Supabase), `supabase` es null y la aplicacion muestra la pantalla
- * "Supabase no configurado" en lugar de fallar. Ver App.tsx.
+ * Se as variáveis não estiverem configuradas (ainda não existe o projeto
+ * do Supabase), `supabase` é null e a aplicação mostra a tela
+ * "Supabase não configurado" em vez de falhar. Ver App.tsx.
  */
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -26,11 +26,11 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
     })
   : null;
 
-/** Devuelve el cliente o lanza un error claro si Supabase no esta configurado. */
+/** Devolve o cliente ou lança um erro claro se o Supabase não estiver configurado. */
 export function requireSupabase(): SupabaseClient {
   if (!supabase) {
     throw new Error(
-      'Supabase no configurado: faltan VITE_SUPABASE_URL y/o VITE_SUPABASE_ANON_KEY en .env.local.',
+      'Supabase não configurado: faltam VITE_SUPABASE_URL e/ou VITE_SUPABASE_ANON_KEY no .env.local.',
     );
   }
   return supabase;

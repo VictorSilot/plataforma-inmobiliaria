@@ -76,12 +76,12 @@ export function ClientDetailPage() {
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [rolesError, setRolesError] = useState<string | null>(null);
 
-  if (companyLoading || contactLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading || contactLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía.</Alert>;
+    return <Alert variant="warning">Você ainda não tem uma empresa.</Alert>;
   }
   if (!contact) {
-    return <Alert variant="error">Cliente no encontrado o no pertenece a tu empresa.</Alert>;
+    return <Alert variant="error">Cliente não encontrado ou não pertence à sua empresa.</Alert>;
   }
 
   const contactRoles = (contact.contact_profiles ?? []).map((p) => p.role);
@@ -112,7 +112,7 @@ export function ClientDetailPage() {
       await anonymizeMutation.mutateAsync();
       setConfirmAnonymize(false);
     } catch {
-      // El error queda visible en el Alert de la ficha.
+      // O erro fica visível no Alert da ficha.
     }
   };
 
@@ -131,7 +131,7 @@ export function ClientDetailPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link to="/clientes" className="text-sm text-emerald-700 hover:underline">
-            ← Volver a clientes
+            ← Voltar para clientes
           </Link>
           <h1 className="mt-1 text-2xl font-bold text-slate-900">{contact.full_name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm">
@@ -140,7 +140,7 @@ export function ClientDetailPage() {
             </Badge>
             <span className="text-slate-500">{CONTACT_TYPE_LABELS[contact.type]}</span>
             {contact.origin && (
-              <span className="text-slate-500">· Origen: {CONTACT_ORIGIN_LABELS[contact.origin]}</span>
+              <span className="text-slate-500">· Origem: {CONTACT_ORIGIN_LABELS[contact.origin]}</span>
             )}
           </p>
         </div>
@@ -163,9 +163,9 @@ export function ClientDetailPage() {
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Datos del cliente */}
+        {/* Dados do cliente */}
         <Card>
-          <CardHeader title="Datos del cliente" />
+          <CardHeader title="Dados do cliente" />
           <CardBody>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between gap-4">
@@ -192,7 +192,7 @@ export function ClientDetailPage() {
               )}
               {contact.birth_date && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">Nacimiento</dt>
+                  <dt className="text-slate-500">Nascimento</dt>
                   <dd className="text-right text-slate-900">{formatDate(contact.birth_date)}</dd>
                 </div>
               )}
@@ -204,12 +204,12 @@ export function ClientDetailPage() {
               )}
               {contact.profession && (
                 <div className="flex justify-between gap-4">
-                  <dt className="text-slate-500">Profesión</dt>
+                  <dt className="text-slate-500">Profissão</dt>
                   <dd className="text-right text-slate-900">{contact.profession}</dd>
                 </div>
               )}
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Teléfono</dt>
+                <dt className="text-slate-500">Telefone</dt>
                 <dd className="text-right text-slate-900">{contact.phone ?? '—'}</dd>
               </div>
               <div className="flex justify-between gap-4">
@@ -217,23 +217,23 @@ export function ClientDetailPage() {
                 <dd className="text-right text-slate-900">{contact.whatsapp ?? '—'}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Correo</dt>
+                <dt className="text-slate-500">E-mail</dt>
                 <dd className="text-right text-slate-900">{contact.email ?? '—'}</dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Dirección</dt>
+                <dt className="text-slate-500">Endereço</dt>
                 <dd className="text-right text-slate-900">{addressParts.join(', ') || '—'}</dd>
               </div>
               {contact.notes && (
                 <div className="pt-2">
-                  <dt className="text-slate-500">Notas</dt>
+                  <dt className="text-slate-500">Observações</dt>
                   <dd className="mt-0.5 whitespace-pre-wrap text-slate-900">{contact.notes}</dd>
                 </div>
               )}
             </dl>
             <div className="mt-4 border-t border-slate-200 pt-4">
               <label className="mb-1 block text-sm font-medium text-slate-700" htmlFor="contact-status">
-                Cambiar estado
+                Alterar status
               </label>
               <Select
                 id="contact-status"
@@ -252,10 +252,10 @@ export function ClientDetailPage() {
           </CardBody>
         </Card>
 
-        {/* Papeles + consentimiento */}
+        {/* Perfis + consentimento */}
         <div className="space-y-6">
           <Card>
-            <CardHeader title="Papeles" subtitle="Un contacto puede tener varios papeles a la vez." />
+            <CardHeader title="Perfis" subtitle="Um contato pode ter vários perfis ao mesmo tempo." />
             <CardBody>
               {rolesError && <Alert variant="error">{rolesError}</Alert>}
               <div className="flex flex-wrap gap-2">
@@ -278,7 +278,7 @@ export function ClientDetailPage() {
           </Card>
 
           <Card>
-            <CardHeader title="Consentimiento LGPD" subtitle="Registro y revocación del consentimiento para contacto/comunicación." />
+            <CardHeader title="Consentimento LGPD" subtitle="Registro e revogação do consentimento para contato/comunicação." />
             <CardBody>
               <ConsentSection companyId={companyId} contact={contact} />
             </CardBody>
@@ -286,18 +286,18 @@ export function ClientDetailPage() {
         </div>
       </div>
 
-      {/* Historial de interacciones */}
+      {/* Histórico de interações */}
       <Card>
         <CardHeader
-          title="Historial de interacciones"
-          subtitle="Llamadas, mensajes y reuniones en orden cronológico, con el próximo contacto programado."
+          title="Histórico de interações"
+          subtitle="Ligações, mensagens e reuniões em ordem cronológica, com o próximo contato agendado."
         />
         <CardBody className="space-y-6">
           <InteractionForm companyId={companyId} contactId={contact.id} />
           {interactionsLoading ? (
-            <p className="text-sm text-slate-500">Cargando historial…</p>
+            <p className="text-sm text-slate-500">Carregando histórico…</p>
           ) : (interactions ?? []).length === 0 ? (
-            <p className="text-sm text-slate-500">Todavía no hay interacciones registradas con este cliente.</p>
+            <p className="text-sm text-slate-500">Ainda não há interações registradas com este cliente.</p>
           ) : (
             <ul className="space-y-4">
               {(interactions ?? []).map((interaction) => (
@@ -312,7 +312,7 @@ export function ClientDetailPage() {
                   <p className="mt-1 whitespace-pre-wrap text-sm text-slate-800">{interaction.notes}</p>
                   {interaction.next_contact_at && (
                     <p className="mt-1 text-xs text-amber-800">
-                      Próximo contacto: {formatDateTime(interaction.next_contact_at)}
+                      Próximo contato: {formatDateTime(interaction.next_contact_at)}
                       {interaction.next_contact_reason ? ` — ${interaction.next_contact_reason}` : ''}
                     </p>
                   )}
@@ -323,13 +323,13 @@ export function ClientDetailPage() {
         </CardBody>
       </Card>
 
-      {/* Tareas de seguimiento */}
+      {/* Tarefas de acompanhamento */}
       <Card>
-        <CardHeader title="Tareas de seguimiento" subtitle="Seguimiento pendiente y completado de este cliente." />
+        <CardHeader title="Tarefas de acompanhamento" subtitle="Acompanhamento pendente e concluído deste cliente." />
         <CardBody className="space-y-6">
           <TaskForm companyId={companyId} contactId={contact.id} />
           {(tasks ?? []).length === 0 ? (
-            <p className="text-sm text-slate-500">No hay tareas para este cliente.</p>
+            <p className="text-sm text-slate-500">Não há tarefas para este cliente.</p>
           ) : (
             <ul className="space-y-3">
               {(tasks ?? []).map((task) => (
@@ -343,10 +343,10 @@ export function ClientDetailPage() {
                       <Badge variant={TASK_STATUS_BADGE_VARIANT[task.status]}>
                         {TASK_STATUS_LABELS[task.status]}
                       </Badge>
-                      <span className="text-slate-500">Prioridad: {TASK_PRIORITY_LABELS[task.priority]}</span>
+                      <span className="text-slate-500">Prioridade: {TASK_PRIORITY_LABELS[task.priority]}</span>
                       {task.due_at && <span className="text-slate-500">Vence: {formatDateTime(task.due_at)}</span>}
                       {task.completed_at && (
-                        <span className="text-slate-500">Completada: {formatDateTime(task.completed_at)}</span>
+                        <span className="text-slate-500">Concluída: {formatDateTime(task.completed_at)}</span>
                       )}
                     </p>
                   </div>
@@ -358,7 +358,7 @@ export function ClientDetailPage() {
                         loading={updateTaskMutation.isPending}
                         onClick={() => updateTaskMutation.mutate({ taskId: task.id, status: 'done' })}
                       >
-                        Completar
+                        Concluir
                       </Button>
                     )}
                     {task.status === 'done' && (
@@ -377,7 +377,7 @@ export function ClientDetailPage() {
                       loading={deleteTaskMutation.isPending}
                       onClick={() => deleteTaskMutation.mutate(task.id)}
                     >
-                      Eliminar
+                      Excluir
                     </Button>
                   </div>
                 </li>
@@ -389,12 +389,12 @@ export function ClientDetailPage() {
 
       {/* Documentos */}
       <Card>
-        <CardHeader title="Documentos" subtitle="Documentos adjuntos del cliente (RG, CPF, comprobantes…). Se guardan en Supabase Storage." />
+        <CardHeader title="Documentos" subtitle="Documentos anexados do cliente (RG, CPF, comprovantes…). São salvos no Supabase Storage." />
         <CardBody className="space-y-6">
           <DocumentUploadForm companyId={companyId} contactId={contact.id} />
           {downloadError && <Alert variant="error">{downloadError}</Alert>}
           {(documents ?? []).length === 0 ? (
-            <p className="text-sm text-slate-500">No hay documentos adjuntos.</p>
+            <p className="text-sm text-slate-500">Não há documentos anexados.</p>
           ) : (
             <ul className="space-y-3">
               {(documents ?? []).map((document) => (
@@ -407,12 +407,12 @@ export function ClientDetailPage() {
                       {formatFileSize(document.file_size_bytes)}
                       {' · '}
                       {formatDate(document.created_at)}
-                      {document.verified_at ? ` · Verificado el ${formatDate(document.verified_at)}` : ''}
+                      {document.verified_at ? ` · Verificado em ${formatDate(document.verified_at)}` : ''}
                     </p>
                   </div>
                   <div className="flex gap-2">
                     <Button variant="secondary" size="sm" onClick={() => void onDownload(document.storage_path)}>
-                      Descargar
+                      Baixar
                     </Button>
                     <Button
                       variant="ghost"
@@ -425,7 +425,7 @@ export function ClientDetailPage() {
                         })
                       }
                     >
-                      Eliminar
+                      Excluir
                     </Button>
                   </div>
                 </li>
@@ -441,14 +441,14 @@ export function ClientDetailPage() {
         onClose={() => setConfirmAnonymize(false)}
       >
         <p className="text-sm text-slate-700">
-          Se enmascararán los datos personales de {contact.full_name} (nombre, CPF/CNPJ, RG, correo,
-          teléfonos, dirección, fecha de nacimiento y notas) y el contacto quedará archivado. Los
-          registros vinculados (papeles, interacciones, tareas y documentos) se conservan para no
-          romper la trazabilidad del negocio. Esta acción no se puede deshacer.
+          Os dados pessoais de {contact.full_name} serão mascarados (nome, CPF/CNPJ, RG, e-mail,
+          telefones, endereço, data de nascimento e observações) e o contato ficará arquivado. Os
+          registros vinculados (perfis, interações, tarefas e documentos) são mantidos para não
+          quebrar a rastreabilidade do negócio. Esta ação não pode ser desfeita.
         </p>
         <p className="mt-2 text-sm text-slate-700">
-          Los archivos subidos a Storage no se borran con esta acción: su eliminación la hace un
-          administrador en Supabase.
+          Os arquivos enviados ao Storage não são apagados com esta ação: a exclusão é feita por um
+          administrador no Supabase.
         </p>
         <div className="mt-4 flex gap-2">
           <Button variant="danger" size="sm" loading={anonymizeMutation.isPending} onClick={onAnonymize}>

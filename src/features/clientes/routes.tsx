@@ -7,9 +7,9 @@ import { ConsentsPage } from './pages/ConsentsPage';
 
 /**
  * Módulo CRM / clientes (Etapa 3).
- * Todas las rutas van dentro del layout protegido (RequireAuth + menú).
- * Las rutas estáticas (/clientes/nuevo, /clientes/consentimientos) las
- * resuelve React Router antes que la dinámica /clientes/:id.
+ * Todas as rotas ficam dentro do layout protegido (RequireAuth + menu).
+ * As rotas estáticas (/clientes/nuevo, /clientes/consentimientos) são
+ * resolvidas pelo React Router antes da dinâmica /clientes/:id.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/clientes', element: <ClientsListPage /> },
@@ -21,5 +21,5 @@ export const featureRoutes: RouteObject[] = [
 
 export const navItems: NavItem[] = [
   { to: '/clientes', label: 'Clientes' },
-  { to: '/clientes/consentimientos', label: 'Consentimientos LGPD' },
+  { to: '/clientes/consentimientos', label: 'Consentimentos LGPD' },
 ];

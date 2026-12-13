@@ -1,56 +1,56 @@
 import { z } from 'zod';
 
 /**
- * Validación de reparaciones, inversiones y reembolsos (Etapa 9).
+ * Validação de reparações, investimentos e reembolsos (Etapa 9).
  *
- * Los campos numéricos se convierten con valueAsNumber al registrarlos
- * (sin .default() ni z.coerce, para que el tipo de entrada y el de
- * salida coincidan, como en alquileres/validation.ts).
+ * Os campos numéricos são convertidos com valueAsNumber ao registrá-los
+ * (sem .default() nem z.coerce, para que o tipo de entrada e o de
+ * saída coincidam, como em alquileres/validation.ts).
  *
- * Ningún campo financiero tiene valor por defecto inventado: el valor
- * estimado es opcional y el valor aprobado lo fija quien aprueba el
- * gasto. Un reembolso nunca puede superar el saldo pendiente: esa
- * regla se valida en el servicio (services/payments.ts) contra el
- * acuerdo guardado, además del CHECK de la base.
+ * Nenhum campo financeiro tem valor padrão inventado: o valor
+ * estimado é opcional e o valor aprovado é definido por quem aprova o
+ * gasto. Um reembolso nunca pode ultrapassar o saldo pendente: essa
+ * regra é validada no serviço (services/payments.ts) contra o
+ * acordo salvo, além do CHECK da base.
  */
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
 export const repairProjectSchema = z
   .object({
-    property_id: z.string().uuid('Selecciona el inmueble.'),
-    owner_id: z.string().uuid('Selecciona el propietario.').optional().nullable(),
-    rental_contract_id: z.string().uuid('Selecciona el alquiler.').optional().nullable(),
+    property_id: z.string().uuid('Selecione o imóvel.'),
+    owner_id: z.string().uuid('Selecione o proprietário.').optional().nullable(),
+    rental_contract_id: z.string().uuid('Selecione a locação.').optional().nullable(),
     title: z
       .string()
       .trim()
-      .min(3, 'El título debe tener al menos 3 caracteres.')
-      .max(200, 'El título no puede superar 200 caracteres.'),
+      .min(3, 'O título deve ter pelo menos 3 caracteres.')
+      .max(200, 'O título não pode ultrapassar 200 caracteres.'),
     description: z
       .string()
-      .max(2000, 'La descripción no puede superar 2000 caracteres.')
+      .max(2000, 'A descrição não pode ultrapassar 2000 caracteres.')
       .optional()
       .nullable(),
     kind: z.enum(['repair', 'investment']),
     estimated_value: z
       .number()
-      .positive('El valor estimado debe ser mayor que 0.')
+      .positive('O valor estimado deve ser maior que 0.')
       .optional()
       .nullable(),
     start_date: z
       .string()
-      .regex(datePattern, 'La fecha de inicio debe tener el formato AAAA-MM-DD.')
+      .regex(datePattern, 'A data de início deve ter o formato AAAA-MM-DD.')
       .optional()
       .nullable(),
     end_date: z
       .string()
-      .regex(datePattern, 'La fecha de fin debe tener el formato AAAA-MM-DD.')
+      .regex(datePattern, 'A data de término deve ter o formato AAAA-MM-DD.')
       .optional()
       .nullable(),
   })
   .refine(
     (values) => !values.start_date || !values.end_date || values.start_date <= values.end_date,
-    { message: 'La fecha de fin no puede ser anterior a la fecha de inicio.', path: ['end_date'] },
+    { message: 'A data de término não pode ser anterior à data de início.', path: ['end_date'] },
   );
 
 export type RepairProjectFormValues = z.infer<typeof repairProjectSchema>;
@@ -59,28 +59,28 @@ export const repairItemSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(3, 'La descripción debe tener al menos 3 caracteres.')
-    .max(500, 'La descripción no puede superar 500 caracteres.'),
-  quantity: z.number().positive('La cantidad debe ser mayor que 0.'),
+    .min(3, 'A descrição deve ter pelo menos 3 caracteres.')
+    .max(500, 'A descrição não pode ultrapassar 500 caracteres.'),
+  quantity: z.number().positive('A quantidade deve ser maior que 0.'),
   unit_value: z
     .number()
-    .nonnegative('El valor unitario no puede ser negativo.')
+    .nonnegative('O valor unitário não pode ser negativo.')
     .optional()
     .nullable(),
-  supplier_id: z.string().uuid('Selecciona el proveedor.').optional().nullable(),
+  supplier_id: z.string().uuid('Selecione o fornecedor.').optional().nullable(),
 });
 
 export type RepairItemFormValues = z.infer<typeof repairItemSchema>;
 
 export const repairQuoteSchema = z.object({
-  supplier_id: z.string().uuid('Selecciona el proveedor.').optional().nullable(),
-  value: z.number().positive('El valor del presupuesto debe ser mayor que 0.'),
+  supplier_id: z.string().uuid('Selecione o fornecedor.').optional().nullable(),
+  value: z.number().positive('O valor do orçamento deve ser maior que 0.'),
   valid_until: z
     .string()
-    .regex(datePattern, 'La fecha de validez debe tener el formato AAAA-MM-DD.')
+    .regex(datePattern, 'A data de validade deve ter o formato AAAA-MM-DD.')
     .optional()
     .nullable(),
-  notes: z.string().max(1000, 'Las notas no pueden superar 1000 caracteres.').optional().nullable(),
+  notes: z.string().max(1000, 'As notas não podem ultrapassar 1000 caracteres.').optional().nullable(),
 });
 
 export type RepairQuoteFormValues = z.infer<typeof repairQuoteSchema>;
@@ -88,9 +88,9 @@ export type RepairQuoteFormValues = z.infer<typeof repairQuoteSchema>;
 export const repairPaymentSchema = z.object({
   paid_at: z
     .string()
-    .min(1, 'La fecha de pago es obligatoria.')
-    .regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha de pago debe tener el formato AAAA-MM-DD.'),
-  value: z.number().positive('El valor del pago debe ser mayor que 0.'),
+    .min(1, 'A data de pagamento é obrigatória.')
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'A data de pagamento deve ter o formato AAAA-MM-DD.'),
+  value: z.number().positive('O valor do pagamento deve ser maior que 0.'),
   payment_method: z
     .enum(['pix', 'bank_transfer', 'boleto', 'cash', 'card', 'other'])
     .optional()
@@ -99,34 +99,34 @@ export const repairPaymentSchema = z.object({
 
 export type RepairPaymentFormValues = z.infer<typeof repairPaymentSchema>;
 
-/** Aprobar el gasto: el monto aprobado lo fija quien aprueba. */
+/** Aprovar o gasto: o valor aprovado é definido por quem aprova. */
 export const repairApprovalSchema = z.object({
-  approved_value: z.number().positive('El valor aprobado debe ser mayor que 0.'),
+  approved_value: z.number().positive('O valor aprovado deve ser maior que 0.'),
 });
 
 export type RepairApprovalFormValues = z.infer<typeof repairApprovalSchema>;
 
 export const reimbursementAgreementSchema = z.object({
-  rental_contract_id: z.string().uuid('Selecciona el alquiler.').optional().nullable(),
-  recipient_id: z.string().uuid('Selecciona quién recibe el reembolso.'),
-  invested_value: z.number().positive('El valor a reembolsar debe ser mayor que 0.'),
+  rental_contract_id: z.string().uuid('Selecione a locação.').optional().nullable(),
+  recipient_id: z.string().uuid('Selecione quem recebe o reembolso.'),
+  invested_value: z.number().positive('O valor a reembolsar deve ser maior que 0.'),
   expected_recovery_date: z
     .string()
-    .regex(datePattern, 'La fecha prevista debe tener el formato AAAA-MM-DD.')
+    .regex(datePattern, 'A data prevista deve ter o formato AAAA-MM-DD.')
     .optional()
     .nullable(),
   terms: z
     .string()
-    .max(2000, 'Las condiciones no pueden superar 2000 caracteres.')
+    .max(2000, 'As condições não podem ultrapassar 2000 caracteres.')
     .optional()
     .nullable(),
 });
 
 export type ReimbursementAgreementFormValues = z.infer<typeof reimbursementAgreementSchema>;
 
-/** Registrar un reembolso parcial contra un acuerdo existente. */
+/** Registrar um reembolso parcial de um acordo existente. */
 export const reimbursementSchema = z.object({
-  amount: z.number().positive('El valor del reembolso debe ser mayor que 0.'),
+  amount: z.number().positive('O valor do reembolso deve ser maior que 0.'),
 });
 
 export type ReimbursementFormValues = z.infer<typeof reimbursementSchema>;

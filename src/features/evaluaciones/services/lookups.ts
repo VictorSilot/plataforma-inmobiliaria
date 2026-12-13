@@ -3,11 +3,11 @@ import { errorMessage } from '@/lib/utils';
 import type { ValuationOptions, ValuationPropertyPhoto } from '../types';
 
 /**
- * Datos de apoyo del módulo de evaluaciones (Etapa 10).
+ * Dados de apoio do módulo de avaliações (Etapa 10).
  *
- * El módulo NO importa servicios de inmuebles, clientes ni corredores:
- * lee solo los campos que usa, como en contratos/services/lookups.ts.
- * Así cada módulo sigue siendo autónomo.
+ * O módulo NÃO importa serviços de imóveis, clientes nem corretores:
+ * lê só os campos que usa, como em contratos/services/lookups.ts.
+ * Assim cada módulo continua sendo autônomo.
  */
 
 interface PropertyRow {
@@ -36,7 +36,7 @@ interface BrokerRow {
   creci_state: string;
 }
 
-/** Datos para los desplegables del formulario de evaluación. */
+/** Dados para os listas suspensas do formulário de avaliação. */
 export async function listValuationOptions(companyId: string): Promise<ValuationOptions> {
   const supabase = requireSupabase();
 
@@ -94,7 +94,7 @@ export async function listValuationOptions(companyId: string): Promise<Valuation
     })),
     appraisers: brokerRows.map((b) => ({
       id: b.id,
-      full_name: profileById.get(b.user_id)?.full_name ?? 'Corredor sin nombre',
+      full_name: profileById.get(b.user_id)?.full_name ?? 'Corretor sem nome',
       creci: b.creci,
       creci_state: b.creci_state,
     })),
@@ -102,10 +102,10 @@ export async function listValuationOptions(companyId: string): Promise<Valuation
 }
 
 /**
- * Fotos del inmueble (property_media) para mostrarlas en la ficha de
- * la evaluación. Solo metadatos: la foto en sí vive en Storage y la
- * galería la muestra como pendiente si la ruta empieza por
- * "pendiente/" (mismo patrón que la Etapa 4).
+ * Fotos do imóvel (property_media) para mostrá-las na ficha de
+ * a avaliação. Só metadados: a foto em si vive em Storage e a
+ * galeria a mostra como pendente se o caminho começa por
+ * "pendiente/" (mesmo padrão que a Etapa 4).
  */
 export async function listPropertyPhotos(
   companyId: string,

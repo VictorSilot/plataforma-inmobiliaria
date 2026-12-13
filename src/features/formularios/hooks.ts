@@ -26,15 +26,15 @@ import type { FormSubmission, PublicForm } from './types';
 import type { PublicFormFormValues } from './services/schemas';
 
 /**
- * Hooks de datos del módulo de formularios públicos (Etapa 16).
+ * Hooks de dados do módulo de formulários públicos (Etapa 16).
  *
- * Los hooks públicos (usePublicForm, useSubmitPublicForm) no exigen
- * sesión: usan el cliente anónimo. Los de administración exigen
- * companyId del usuario actual.
+ * Os hooks públicos (usePublicForm, useSubmitPublicForm) não exigem
+ * sessão: usam o cliente anônimo. Os de administração exigem o
+ * companyId do usuário atual.
  */
 
 // ---------------------------------------------------------------------------
-// Formulario público (sin sesión)
+// Formulário público (sem sessão)
 // ---------------------------------------------------------------------------
 
 export function usePublicForm(token: string | undefined) {
@@ -60,7 +60,7 @@ export function useSubmitPublicForm() {
 }
 
 // ---------------------------------------------------------------------------
-// Administración de formularios (con sesión)
+// Administração de formulários (com sessão)
 // ---------------------------------------------------------------------------
 
 export function usePublicForms(companyId: string | null, filters: FormFilters = {}) {
@@ -114,7 +114,7 @@ export function useSetFormActive(companyId: string | null) {
 }
 
 // ---------------------------------------------------------------------------
-// Administración de envíos (con sesión)
+// Administração de envios (com sessão)
 // ---------------------------------------------------------------------------
 
 export function useSubmissions(companyId: string | null, filters: SubmissionFilters = {}) {

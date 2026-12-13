@@ -30,7 +30,7 @@ const statusBadge: Record<VisitStatus, 'success' | 'info' | 'default' | 'warning
   rescheduled: 'warning',
 };
 
-/** Agrupa visitas por fecha (yyyy-MM-dd) para la vista de agenda. */
+/** Agrupa visitas por data (yyyy-MM-dd) para a tela de agenda. */
 function groupByDay<T extends { scheduled_at: string }>(
   visits: T[],
 ): Array<{ day: string; items: T[] }> {
@@ -111,23 +111,23 @@ export function VisitsPage() {
         </div>
 
         {visitsQuery.isError && (
-          <Alert variant="error">No se pudieron cargar las visitas de la empresa.</Alert>
+          <Alert variant="error">Não foi possível carregar as visitas da empresa.</Alert>
         )}
 
         <Card>
           <CardHeader
-            title="Próximas visitas (recordatorios)"
-            subtitle="Agendadas o confirmadas en los próximos 7 días. Los recordatorios por WhatsApp llegan en la Etapa 14."
+            title="Próximas visitas (lembretes)"
+            subtitle="Agendadas ou confirmadas nos próximos 7 dias. Os lembretes por WhatsApp chegam na Etapa 14."
           />
           <CardBody className="px-0 py-0">
             {remindersQuery.isLoading ? (
-              <p className="px-5 py-6 text-sm text-slate-500">Cargando…</p>
+              <p className="px-5 py-6 text-sm text-slate-500">Carregando…</p>
             ) : (
               <Table
-                headers={['Fecha y hora', 'Inmueble', 'Cliente', 'Corredor']}
+                headers={['Data e hora', 'Imóvel', 'Cliente', 'Corretor']}
                 emptyMessage={
                   reminders.length === 0
-                    ? 'No hay visitas próximas en los próximos 7 días.'
+                    ? 'Não há visitas próximas nos próximos 7 dias.'
                     : undefined
                 }
               >
@@ -152,10 +152,10 @@ export function VisitsPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Agenda" subtitle="Filtra por corredor, estado o fecha." />
+          <CardHeader title="Agenda" subtitle="Filtre por corretor, status ou data." />
           <CardBody className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Corredor">
+              <Field label="Corretor">
                 <Select
                   value={brokerFilter}
                   onChange={(event) => {
@@ -171,7 +171,7 @@ export function VisitsPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Estado">
+              <Field label="Status">
                 <Select
                   value={statusFilter}
                   onChange={(event) => {
@@ -187,7 +187,7 @@ export function VisitsPage() {
                   ))}
                 </Select>
               </Field>
-              <Field label="Fecha">
+              <Field label="Data">
                 <Input
                   type="date"
                   value={dateFilter}
@@ -200,10 +200,10 @@ export function VisitsPage() {
             </div>
 
             {visitsQuery.isLoading ? (
-              <p className="text-sm text-slate-500">Cargando…</p>
+              <p className="text-sm text-slate-500">Carregando…</p>
             ) : visits.length === 0 ? (
               <p className="py-4 text-center text-sm text-slate-500">
-                No hay visitas con estos filtros.
+                Não há visitas com estes filtros.
               </p>
             ) : (
               grouped.map((group) => (
@@ -212,7 +212,7 @@ export function VisitsPage() {
                     {formatDate(group.day)}
                   </h3>
                   <Table
-                    headers={['Hora', 'Inmueble', 'Cliente', 'Corredor', 'Estado', 'Resultado']}
+                    headers={['Hora', 'Imóvel', 'Cliente', 'Corretor', 'Status', 'Resultado']}
                   >
                     {group.items.map((visit) => (
                       <TableRow key={visit.id}>

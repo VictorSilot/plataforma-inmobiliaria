@@ -4,12 +4,12 @@ import { buildPtamSections } from '../../../src/features/evaluaciones/services/p
 import type { PtamData } from '../../../src/features/evaluaciones/services/ptam';
 
 /**
- * Borrador nunca final sin aprobación (Etapa 10).
+ * Rascunho nunca final sem aprovação (Etapa 10).
  *
- * El estado del PTAM se deriva únicamente de `approved_at`: NULL es
- * borrador, con fecha es aprobado. No existe ningún camino de código
- * que presente un borrador como final: ni la vista previa, ni el PDF,
- * ni la entrega.
+ * O estado do PTAM se deriva unicamente de `approved_at`: NULL é
+ * rascunho, com data é aprovado. Não existe nenhum caminho de código
+ * que apresente um rascunho como final: nem a pré-visualização, nem o PDF,
+ * nem a entrega.
  */
 
 function makePtamData(approved: boolean): PtamData {
@@ -34,15 +34,15 @@ function makePtamData(approved: boolean): PtamData {
       created_at: '2026-12-08T10:00:00Z',
       updated_at: '2026-12-08T10:00:00Z',
       property_code: 'APT-0001',
-      property_title: 'Apartamento 2 dormitorios en el Centro',
+      property_title: 'Apartamento 2 quartos no Centro',
       property_address: 'Rua 14 de Julho 1000 · Centro · Campo Grande/MS',
       property_type: 'apartment',
       property_condition: 'good',
       property_total_area_m2: 85,
       property_built_area_m2: 78,
       property_bedrooms: 2,
-      requester_name: 'Propietaria de Prueba Uno',
-      appraiser_name: 'Carlos Corredor',
+      requester_name: 'Proprietária de Teste Um',
+      appraiser_name: 'Carlos Corretor',
       appraiser_creci: '012345/MS',
       approved_by_name: approved ? 'Mariel Lopez' : null,
       comparables_count: 0,
@@ -58,17 +58,17 @@ function makePtamData(approved: boolean): PtamData {
 }
 
 describe('ptamStatus / isPtamApproved', () => {
-  it('sin aprobación registrada, el PTAM es borrador', () => {
+  it('sem aprovação registrada, o PTAM é rascunho', () => {
     expect(ptamStatus({ approved_at: null })).toBe('draft');
     expect(isPtamApproved({ approved_at: null })).toBe(false);
   });
 
-  it('con aprobación registrada, el PTAM es final', () => {
+  it('com aprovação registrada, o PTAM é final', () => {
     expect(ptamStatus({ approved_at: '2026-12-08T15:00:00Z' })).toBe('approved');
     expect(isPtamApproved({ approved_at: '2026-12-08T15:00:00Z' })).toBe(true);
   });
 
-  it('el estado concluido (done) no basta: sin aprobación sigue siendo borrador', () => {
+  it('o estado concluído (done) não basta: sem aprovação continua sendo rascunho', () => {
     const data = makePtamData(false);
     expect(data.valuation.status).toBe('done');
     expect(data.isApproved).toBe(false);
@@ -77,18 +77,18 @@ describe('ptamStatus / isPtamApproved', () => {
 });
 
 describe('buildPtamSections', () => {
-  it('el borrador dice explícitamente que no es un PTAM final', () => {
+  it('o rascunho diz explicitamente que não é um PTAM final', () => {
     const sections = buildPtamSections(makePtamData(false));
-    const concluded = sections.find((s) => s.title === 'Valor concluido');
+    const concluded = sections.find((s) => s.title === 'Valor concluído');
     expect(concluded).toBeDefined();
-    expect(concluded?.lines.join('\n')).toContain('BORRADOR');
-    expect(concluded?.lines.join('\n')).not.toContain('Aprobado por');
+    expect(concluded?.lines.join('\n')).toContain('RASCUNHO');
+    expect(concluded?.lines.join('\n')).not.toContain('Aprovado por');
   });
 
-  it('el aprobado muestra quién aprobó y cuándo', () => {
+  it('o aprovado mostra quem aprovou e quando', () => {
     const sections = buildPtamSections(makePtamData(true));
-    const concluded = sections.find((s) => s.title === 'Valor concluido');
-    expect(concluded?.lines.join('\n')).toContain('Aprobado por: Mariel Lopez');
-    expect(concluded?.lines.join('\n')).not.toContain('BORRADOR');
+    const concluded = sections.find((s) => s.title === 'Valor concluído');
+    expect(concluded?.lines.join('\n')).toContain('Aprovado por: Mariel Lopez');
+    expect(concluded?.lines.join('\n')).not.toContain('RASCUNHO');
   });
 });

@@ -5,17 +5,17 @@ import { BackupsPage } from './pages/BackupsPage';
 import { LgpdPage } from './pages/LgpdPage';
 
 /**
- * Módulo de auditoría, respaldos y LGPD (Etapa 15).
+ * Módulo de auditoria, backups e LGPD (Etapa 15).
  *
- * El visor de auditoría y el panel de respaldos son solo para
- * administrador y financiero (RequireRole en cada página); la barrera
- * real es RLS en la base de datos.
+ * O visualizador de auditoria e o painel de backups são apenas para
+ * administrador e financeiro (RequireRole em cada página); a barreira
+ * real é RLS no banco de dados.
  *
- * NOTA DE INTEGRACIÓN: estas rutas existen en el módulo pero todavía
- * no están registradas en src/routes.tsx (fuera del alcance de la
- * Etapa 15). El coordinador debe añadir `featureRoutes` y `navItems`
- * de este módulo a src/routes.tsx, como se hizo con los módulos de
- * las etapas anteriores.
+ * NOTA DE INTEGRAÇÃO: estes caminhos existem no módulo mas ainda
+ * não estão registrados em src/routes.tsx (fora do alcance da
+ * Etapa 15). O coordenador deve adicionar `featureRoutes` e `navItems`
+ * deste módulo a src/routes.tsx, como se fez com os módulos de
+ * as etapas anteriores.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/auditoria', element: <AuditPage /> },
@@ -24,7 +24,7 @@ export const featureRoutes: RouteObject[] = [
 ];
 
 export const navItems: NavItem[] = [
-  { to: '/auditoria', label: 'Auditoría' },
-  { to: '/auditoria/respaldos', label: 'Respaldos' },
-  { to: '/auditoria/lgpd', label: 'Herramientas LGPD' },
+  { to: '/auditoria', label: 'Auditoria' },
+  { to: '/auditoria/respaldos', label: 'Backups' },
+  { to: '/auditoria/lgpd', label: 'Ferramentas LGPD' },
 ];

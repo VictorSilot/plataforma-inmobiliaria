@@ -4,7 +4,7 @@ import { Button, Field, Input, Select } from '@/components/ui';
 import { ACCOUNT_TYPE_LABELS } from '../types';
 import { accountSchema, type AccountFormValues } from '../validation';
 
-/** Formulario inline para crear una cuenta (caja, banco, billetera u otra). */
+/** Formulário inline para criar uma conta (caixa, banco, carteira ou outra). */
 export function AccountForm({
   onSubmit,
   submitting,
@@ -36,8 +36,8 @@ export function AccountForm({
       className="space-y-4"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nombre de la cuenta" error={errors.name?.message}>
-          <Input {...register('name')} placeholder="Caja, Banco — Cuenta corriente…" />
+        <Field label="Nome da conta" error={errors.name?.message}>
+          <Input {...register('name')} placeholder="Caixa, Banco — Conta corrente…" />
         </Field>
         <Field label="Tipo" error={errors.type?.message}>
           <Select {...register('type')}>
@@ -50,13 +50,13 @@ export function AccountForm({
         </Field>
         {type === 'bank' && (
           <Field label="Banco" error={errors.bank_name?.message}>
-            <Input {...register('bank_name')} placeholder="Nombre del banco" />
+            <Input {...register('bank_name')} placeholder="Nome do banco" />
           </Field>
         )}
         <Field
           label="Saldo inicial (R$)"
           error={errors.initial_balance?.message}
-          hint="Saldo de la empresa al empezar a usar el sistema. Se considera dinero propio."
+          hint="Saldo da empresa ao começar a usar o sistema. É considerado dinheiro próprio."
         >
           <Input
             type="number"
@@ -73,7 +73,7 @@ export function AccountForm({
         </p>
       )}
       <Button type="submit" loading={submitting} size="sm">
-        Crear cuenta
+        Criar conta
       </Button>
     </form>
   );

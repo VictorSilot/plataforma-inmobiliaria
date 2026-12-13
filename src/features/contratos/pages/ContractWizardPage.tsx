@@ -23,31 +23,31 @@ import type { ContractData, TemplateField } from '../types';
 
 const STEPS = [
   'Cliente',
-  'Propietario',
-  'Inmueble',
-  'Plantilla',
-  'Datos',
-  'Vista previa',
+  'Proprietário',
+  'Imóvel',
+  'Modelo',
+  'Dados',
+  'Prévia',
 ];
 
-/** Campos de contrato que el usuario puede escribir aunque no estén en fields_schema. */
+/** Campos de contrato que o usuário pode escrever mesmo que não estejam em fields_schema. */
 const STANDARD_CONTRACT_FIELDS: TemplateField[] = [
-  { key: 'fecha_inicio', label: 'Fecha de inicio', type: 'date', required: true },
-  { key: 'fecha_fin', label: 'Fecha de fin', type: 'date', required: false },
-  { key: 'plazo_meses', label: 'Plazo (meses)', type: 'number', required: false },
-  { key: 'dia_vencimiento', label: 'Día de vencimiento', type: 'number', required: false },
+  { key: 'fecha_inicio', label: 'Data de início', type: 'date', required: true },
+  { key: 'fecha_fin', label: 'Data de término', type: 'date', required: false },
+  { key: 'plazo_meses', label: 'Prazo (meses)', type: 'number', required: false },
+  { key: 'dia_vencimiento', label: 'Dia de vencimento', type: 'number', required: false },
 ];
 
 /**
- * Generador de contrato paso a paso (Etapa 6).
+ * Gerador de contrato passo a passo (Etapa 6).
  *
- * 1–4: se eligen cliente, propietario, inmueble y plantilla (datos reales
- * del sistema). 5: los datos se rellenan solos; el usuario solo escribe
- * o corrige los campos autorizados (los de fields_schema y los
- * estándar de contrato). 6: vista previa completa y generación del PDF,
- * que crea el contrato en borrador con su primera versión.
+ * 1–4: escolhem-se cliente, proprietário, imóvel e modelo (dados reais
+ * do sistema). 5: os dados são preenchidos automaticamente; o usuário só escreve
+ * ou corrige os campos autorizados (os de fields_schema e os
+ * padrão de contrato). 6: prévia completa e geração do PDF,
+ * que cria o contrato em rascunho com sua primeira versão.
  *
- * El contrato nace en borrador: nunca se activa desde aquí.
+ * O contrato nasce em rascunho: nunca é ativado a partir daqui.
  */
 export function ContractWizardPage() {
   const navigate = useNavigate();
@@ -62,7 +62,7 @@ export function ContractWizardPage() {
   const [brokerId, setBrokerId] = useState('');
   const [title, setTitle] = useState('');
   const [titleTouched, setTitleTouched] = useState(false);
-  /** Valores que el usuario escribe o corrige (tienen prioridad sobre lo autocompletado). */
+  /** Valores que o usuário escreve ou corrige (têm prioridade sobre o preenchido automaticamente). */
   const [overrides, setOverrides] = useState<ContractData>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -84,7 +84,7 @@ export function ContractWizardPage() {
     [brokers, brokerId],
   );
 
-  /** Datos autocompletados con las entidades elegidas + lo que el usuario escribió. */
+  /** Dados preenchidos automaticamente com as entidades escolhidas + o que o usuário escreveu. */
   const effectiveData = useMemo<ContractData>(() => {
     if (!template) return { ...overrides };
     return buildContractData({
@@ -104,7 +104,7 @@ export function ContractWizardPage() {
 
   const displayTitle = titleTouched ? title : suggestedTitle;
 
-  /** Campos editables: fields_schema de la plantilla + estándar no repetidos. */
+  /** Campos editáveis: fields_schema do modelo + padrão não repetidos. */
   const editableFields = useMemo<TemplateField[]>(() => {
     if (!template) return [];
     const schemaKeys = new Set(template.fields_schema.map((field) => field.key));
@@ -130,9 +130,9 @@ export function ContractWizardPage() {
       .map((field) => field.label);
   }, [template, editableFields, effectiveData]);
 
-  if (companyLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía. Crea una empresa para generar contratos.</Alert>;
+    return <Alert variant="warning">Você ainda não tem empresa. Crie uma empresa para gerar contratos.</Alert>;
   }
 
   const setOverride = (key: string, value: string | number | null) => {
@@ -209,14 +209,14 @@ export function ContractWizardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Generar contrato</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Gerar contrato</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Paso {step + 1} de {STEPS.length}: {STEPS[step]}. Los datos se rellenan con información
-          real del sistema; el contrato nace en borrador.
+          Passo {step + 1} de {STEPS.length}: {STEPS[step]}. Os dados são preenchidos com informações
+          reais do sistema; o contrato nasce em rascunho.
         </p>
       </div>
 
-      <ol className="flex flex-wrap gap-2" aria-label="Progreso del generador">
+      <ol className="flex flex-wrap gap-2" aria-label="Progresso do gerador">
         {STEPS.map((label, index) => (
           <li
             key={label}
@@ -237,11 +237,11 @@ export function ContractWizardPage() {
 
       {step === 0 && (
         <Card>
-          <CardHeader title="Cliente" subtitle="¿Para quién es el contrato? (comprador o inquilino)." />
+          <CardHeader title="Cliente" subtitle="Para quem é o contrato? (comprador ou locatário)." />
           <CardBody>
             <Field label="Cliente">
               <Select value={clientId} onChange={(event) => setClientId(event.target.value)}>
-                <option value="">Selecciona un cliente…</option>
+                <option value="">Selecione um cliente…</option>
                 {(parties ?? []).map((party) => (
                   <option key={party.id} value={party.id}>
                     {party.full_name}
@@ -251,9 +251,9 @@ export function ContractWizardPage() {
               </Select>
             </Field>
             <p className="mt-3 text-sm text-slate-500">
-              ¿El cliente no está en la lista?{' '}
+              O cliente não está na lista?{' '}
               <Link to="/clientes/nuevo" className="text-emerald-700 hover:underline">
-                Créalo primero en Clientes
+                Crie-o primeiro em Clientes
               </Link>
               .
             </p>
@@ -263,11 +263,11 @@ export function ContractWizardPage() {
 
       {step === 1 && (
         <Card>
-          <CardHeader title="Propietario" subtitle="¿Quién es el propietario del inmueble?" />
+          <CardHeader title="Proprietário" subtitle="Quem é o proprietário do imóvel?" />
           <CardBody>
-            <Field label="Propietario">
+            <Field label="Proprietário">
               <Select value={ownerId} onChange={(event) => setOwnerId(event.target.value)}>
-                <option value="">Selecciona un propietario…</option>
+                <option value="">Selecione um proprietário…</option>
                 {(parties ?? []).map((party) => (
                   <option key={party.id} value={party.id}>
                     {party.full_name}
@@ -282,11 +282,11 @@ export function ContractWizardPage() {
 
       {step === 2 && (
         <Card>
-          <CardHeader title="Inmueble" subtitle="¿Sobre qué inmueble es el contrato?" />
+          <CardHeader title="Imóvel" subtitle="Sobre qual imóvel é o contrato?" />
           <CardBody>
-            <Field label="Inmueble">
+            <Field label="Imóvel">
               <Select value={propertyId} onChange={(event) => setPropertyId(event.target.value)}>
-                <option value="">Selecciona un inmueble…</option>
+                <option value="">Selecione um imóvel…</option>
                 {(properties ?? []).map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.code} — {item.title}
@@ -296,17 +296,17 @@ export function ContractWizardPage() {
             </Field>
             {property && property.owner_id && property.owner_id !== ownerId && (
               <p className="mt-3 text-sm text-amber-700">
-                Aviso: este inmueble tiene otro propietario registrado. Revisa la selección del
-                paso anterior antes de generar.
+                Aviso: este imóvel tem outro proprietário cadastrado. Revise a seleção do
+                passo anterior antes de gerar.
               </p>
             )}
             {property && (
               <p className="mt-3 text-sm text-slate-500">
-                Dirección: {property.address_neighborhood ?? '—'}, {property.address_city ?? '—'}
+                Endereço: {property.address_neighborhood ?? '—'}, {property.address_city ?? '—'}
                 {' · '}
-                Alquiler: {property.rent_price !== null ? `R$ ${property.rent_price}` : '—'}
+                Aluguel: {property.rent_price !== null ? `R$ ${property.rent_price}` : '—'}
                 {' · '}
-                Venta: {property.sale_price !== null ? `R$ ${property.sale_price}` : '—'}
+                Venda: {property.sale_price !== null ? `R$ ${property.sale_price}` : '—'}
               </p>
             )}
           </CardBody>
@@ -315,24 +315,24 @@ export function ContractWizardPage() {
 
       {step === 3 && (
         <Card>
-          <CardHeader title="Plantilla" subtitle="El texto legal de la plantilla lo aporta Victor o su asesor jurídico." />
+          <CardHeader title="Modelo" subtitle="O texto legal do modelo é fornecido por Victor ou seu assessor jurídico." />
           <CardBody>
             {(templates ?? []).length === 0 ? (
               <Alert variant="warning">
-                No hay plantillas activas.{' '}
+                Não há modelos ativos.{' '}
                 <Link to="/plantillas/nueva" className="text-emerald-700 hover:underline">
-                  Crea la primera plantilla
+                  Crie o primeiro modelo
                 </Link>{' '}
-                antes de generar un contrato.
+                antes de gerar um contrato.
               </Alert>
             ) : (
-              <Field label="Plantilla">
+              <Field label="Modelo">
                 <Select value={templateId} onChange={(event) => setTemplateId(event.target.value)}>
-                  <option value="">Selecciona una plantilla…</option>
+                  <option value="">Selecione um modelo…</option>
                   {(templates ?? []).map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name} (v{item.version} · {TEMPLATE_CATEGORY_LABELS[item.category]} ·{' '}
-                      {item.language === 'pt' ? 'portugués' : 'español'})
+                      {item.language === 'pt' ? 'português' : 'espanhol'})
                     </option>
                   ))}
                 </Select>
@@ -340,8 +340,8 @@ export function ContractWizardPage() {
             )}
             {template && (
               <p className="mt-3 text-sm text-slate-500">
-                Esta plantilla se generará en {template.language === 'pt' ? 'portugués' : 'español'}.
-                Si el idioma no es el correcto, corrígelo en la plantilla antes de generar.
+                Este modelo será gerado em {template.language === 'pt' ? 'português' : 'espanhol'}.
+                Se o idioma não estiver correto, corrija-o no modelo antes de gerar.
               </p>
             )}
           </CardBody>
@@ -351,11 +351,11 @@ export function ContractWizardPage() {
       {step === 4 && template && (
         <Card>
           <CardHeader
-            title="Datos del contrato"
-            subtitle="Los datos del cliente, propietario e inmueble ya vienen rellenados. Escribe o corrige solo los campos de abajo."
+            title="Dados do contrato"
+            subtitle="Os dados do cliente, proprietário e imóvel já vêm preenchidos. Escreva ou corrija apenas os campos abaixo."
           />
           <CardBody className="space-y-4">
-            <Field label="Título del contrato">
+            <Field label="Título do contrato">
               <Input
                 value={displayTitle}
                 onChange={(event) => {
@@ -364,9 +364,9 @@ export function ContractWizardPage() {
                 }}
               />
             </Field>
-            <Field label="Corredor responsable (opcional)">
+            <Field label="Corretor responsável (opcional)">
               <Select value={brokerId} onChange={(event) => setBrokerId(event.target.value)}>
-                <option value="">Sin corredor asignado</option>
+                <option value="">Sem corretor atribuído</option>
                 {(brokers ?? []).map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.full_name} — CRECI {item.creci} {item.creci_state}
@@ -381,7 +381,7 @@ export function ContractWizardPage() {
                   label={`${field.label}${field.required ? ' *' : ''}`}
                   hint={
                     field.key === 'fecha_fin'
-                      ? 'Si la dejas vacía, se calcula desde la fecha de inicio y el plazo.'
+                      ? 'Se você a deixar vazia, ela é calculada a partir da data de início e do prazo.'
                       : undefined
                   }
                 >
@@ -391,14 +391,14 @@ export function ContractWizardPage() {
             </div>
             {requiredMissing.length > 0 && (
               <Alert variant="warning">
-                Faltan campos obligatorios: {requiredMissing.join(', ')}.
+                Faltam campos obrigatórios: {requiredMissing.join(', ')}.
               </Alert>
             )}
             <div className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-600">
-              <p className="font-medium text-slate-800">Datos autocompletados</p>
+              <p className="font-medium text-slate-800">Dados preenchidos automaticamente</p>
               <p className="mt-1">
-                Cliente: {client?.full_name ?? '—'} · Propietario: {owner?.full_name ?? '—'} ·
-                Inmueble: {property ? `${property.code} — ${property.title}` : '—'}
+                Cliente: {client?.full_name ?? '—'} · Proprietário: {owner?.full_name ?? '—'} ·
+                Imóvel: {property ? `${property.code} — ${property.title}` : '—'}
               </p>
             </div>
           </CardBody>
@@ -408,8 +408,8 @@ export function ContractWizardPage() {
       {step === 5 && template && preview && (
         <Card>
           <CardHeader
-            title="Vista previa"
-            subtitle="Revisa el documento completo antes de generar. El contrato se crea en borrador."
+            title="Prévia"
+            subtitle="Revise o documento completo antes de gerar. O contrato é criado em rascunho."
           />
           <CardBody>
             <DocumentPreview
@@ -425,7 +425,7 @@ export function ContractWizardPage() {
       <div className="flex flex-wrap gap-2">
         {step > 0 && (
           <Button variant="secondary" disabled={isBusy} onClick={() => setStep(step - 1)}>
-            Atrás
+            Voltar
           </Button>
         )}
         {step < STEPS.length - 1 && (
@@ -435,7 +435,7 @@ export function ContractWizardPage() {
         )}
         {step === STEPS.length - 1 && (
           <Button loading={isBusy} disabled={!canContinue()} onClick={() => void handleGenerate()}>
-            Generar contrato (borrador)
+            Gerar contrato (rascunho)
           </Button>
         )}
         <Link to="/contratos">
@@ -445,8 +445,8 @@ export function ContractWizardPage() {
         </Link>
       </div>
       <p className="text-xs text-slate-500">
-        Usuario: {userId ?? 'sin sesión'} · El contrato generado queda en borrador y solo se activa
-        con confirmación explícita desde su ficha.
+        Usuário: {userId ?? 'sem sessão'} · O contrato gerado fica em rascunho e só é ativado
+        com confirmação explícita a partir da sua ficha.
       </p>
     </div>
   );

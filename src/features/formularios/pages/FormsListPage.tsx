@@ -7,11 +7,11 @@ import { usePublicForms, useSetFormActive } from '../hooks';
 import { publicFormPath } from '../services/publicForms';
 
 /**
- * Lista de formularios públicos (Etapa 16, con sesión).
+ * Lista de formulários públicos (Etapa 16, com sessão).
  *
- * Cada formulario muestra su enlace público (/formularios/<token>),
- * que se puede copiar para compartirlo con el cliente. Activar o
- * desactivar retira el formulario del público de inmediato.
+ * Cada formulário mostra seu link público (/formularios/<token>),
+ * que pode ser copiado para compartilhá-lo com o cliente. Ativar ou
+ * desativar retira o formulário do público imediatamente.
  */
 export function FormsListPage() {
   const { company, companyId } = useCurrentCompany();
@@ -32,7 +32,7 @@ export function FormsListPage() {
     try {
       await setActiveMutation.mutateAsync({ formId, isActive });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo cambiar el estado del formulario.');
+      setError(err instanceof Error ? err.message : 'Não foi possível alterar o estado do formulário.');
     }
   }
 
@@ -43,7 +43,7 @@ export function FormsListPage() {
       setCopiedToken(token);
       window.setTimeout(() => setCopiedToken((current) => (current === token ? null : current)), 3000);
     } catch {
-      setError('No se pudo copiar el enlace. Cópialo de la barra de direcciones.');
+      setError('Não foi possível copiar o link. Copie-o da barra de endereços.');
     }
   }
 
@@ -51,14 +51,14 @@ export function FormsListPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Formularios públicos</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Formulários públicos</h1>
           <p className="text-slate-600">
-            {company?.trade_name ?? company?.legal_name ?? ''} · Formularios sin login para
-            clientes: el enlace público es /formularios/&lt;token&gt;.
+            {company?.trade_name ?? company?.legal_name ?? ''} · Formulários sem login para
+            clientes: o link público é /formularios/&lt;token&gt;.
           </p>
         </div>
         <Link to="/formularios/nuevo">
-          <Button>Nuevo formulario</Button>
+          <Button>Novo formulário</Button>
         </Link>
       </div>
 
@@ -68,7 +68,7 @@ export function FormsListPage() {
           onChange={(e) => setTypeFilter(e.target.value as FormType | '')}
           aria-label="Filtrar por tipo"
         >
-          <option value="">Todos los tipos</option>
+          <option value="">Todos os tipos</option>
           {(Object.keys(FORM_TYPE_LABELS) as FormType[]).map((type) => (
             <option key={type} value={type}>
               {FORM_TYPE_LABELS[type]}
@@ -80,30 +80,30 @@ export function FormsListPage() {
           onChange={(e) => setActiveFilter(e.target.value as 'all' | 'active' | 'inactive')}
           aria-label="Filtrar por estado"
         >
-          <option value="all">Activos e inactivos</option>
-          <option value="active">Solo activos</option>
-          <option value="inactive">Solo inactivos</option>
+          <option value="all">Ativos e inativos</option>
+          <option value="active">Somente ativos</option>
+          <option value="inactive">Somente inativos</option>
         </Select>
         <Link to="/formularios/envios">
-          <Button variant="secondary">Ver envíos recibidos</Button>
+          <Button variant="secondary">Ver envios recebidos</Button>
         </Link>
       </div>
 
       {error && <Alert variant="error">{error}</Alert>}
-      {formsQuery.isError && <Alert variant="error">No se pudieron cargar los formularios.</Alert>}
+      {formsQuery.isError && <Alert variant="error">Não foi possível carregar os formulários.</Alert>}
 
       <Card>
         <CardHeader
-          title="Formularios"
-          subtitle="Desactivar un formulario lo retira del público de inmediato; los envíos ya recibidos se conservan."
+          title="Formulários"
+          subtitle="Desativar um formulário o retira do público imediatamente; os envios já recebidos são mantidos."
         />
         <CardBody className="px-0 py-0">
           {formsQuery.isLoading ? (
-            <p className="px-5 py-4 text-sm text-slate-500">Cargando…</p>
+            <p className="px-5 py-4 text-sm text-slate-500">Carregando…</p>
           ) : (
             <Table
-              headers={['Título', 'Tipo', 'Estado', 'Enlace público', 'Acciones']}
-              emptyMessage={forms.length === 0 ? 'Todavía no hay formularios.' : undefined}
+              headers={['Título', 'Tipo', 'Estado', 'Link público', 'Ações']}
+              emptyMessage={forms.length === 0 ? 'Ainda não há formulários.' : undefined}
             >
               {forms.map((form) => (
                 <TableRow key={form.id}>
@@ -117,19 +117,19 @@ export function FormsListPage() {
                     <p className="text-xs text-slate-500">
                       {form.fields_schema.length} campo(s)
                       {form.expires_at
-                        ? ` · caduca ${new Date(form.expires_at).toLocaleDateString()}`
+                        ? ` · expira em ${new Date(form.expires_at).toLocaleDateString()}`
                         : ''}
                     </p>
                   </TableCell>
                   <TableCell>{FORM_TYPE_LABELS[form.type]}</TableCell>
                   <TableCell>
                     <Badge variant={form.is_active ? 'success' : 'default'}>
-                      {form.is_active ? 'Activo' : 'Inactivo'}
+                      {form.is_active ? 'Ativo' : 'Inativo'}
                     </Badge>
                   </TableCell>
                   <TableCell>
                     <Button variant="ghost" size="sm" onClick={() => void handleCopyLink(form.secure_token)}>
-                      {copiedToken === form.secure_token ? '¡Copiado!' : 'Copiar enlace'}
+                      {copiedToken === form.secure_token ? 'Copiado!' : 'Copiar link'}
                     </Button>
                   </TableCell>
                   <TableCell>
@@ -145,7 +145,7 @@ export function FormsListPage() {
                         loading={setActiveMutation.isPending}
                         onClick={() => void handleToggleActive(form.id, !form.is_active)}
                       >
-                        {form.is_active ? 'Desactivar' : 'Activar'}
+                        {form.is_active ? 'Desativar' : 'Ativar'}
                       </Button>
                     </div>
                   </TableCell>

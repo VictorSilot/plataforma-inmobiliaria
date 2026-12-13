@@ -1,20 +1,20 @@
 /**
- * Tipos del módulo de portal público (Etapa 13).
+ * Tipos do módulo de portal público (Etapa 13).
  *
- * Los nombres y columnas coinciden con docs/modelo-de-datos.md §15 y con
+ * Os nomes e as colunas coincidem com docs/modelo-de-datos.md §15 e com
  * db/migrations/013_portal.sql (listings, listing_stats,
- * listing_inquiries). Los tipos de inmuebles se reutilizan de
- * src/features/inmuebles/types.ts, pero el portal NUNCA expone un
- * Property completo: solo PublicProperty, el subconjunto de columnas
- * de la lista blanca (ver services/publicPortal.ts).
+ * listing_inquiries). Os tipos de imóveis são reutilizados de
+ * src/features/inmuebles/types.ts, mas o portal NUNCA expõe um
+ * Property completo: apenas PublicProperty, o subconjunto de colunas
+ * da lista branca (ver services/publicPortal.ts).
  *
- * NOTA — rutas públicas: las páginas del portal (/portal y
- * /portal/:listingId) deben renderizar SIN sesión. src/routes.tsx hoy
- * solo trata como públicas las rutas de AUTH_PATHS (ver routes.tsx de
- * este módulo): hasta que el coordinador añada '/portal' y
- * '/portal/:listingId' a AUTH_PATHS, estas rutas quedan bajo
- * RequireAuth. Las páginas ya están escritas para funcionar sin
- * sesión (cliente anónimo, sin useCurrentUser).
+ * NOTA — rotas públicas: as páginas do portal (/portal e
+ * /portal/:listingId) devem renderizar SEM sessão. Hoje, src/routes.tsx
+ * só trata como públicas as rotas de AUTH_PATHS (ver routes.tsx deste
+ * módulo): até que o coordenador adicione '/portal' e
+ * '/portal/:listingId' a AUTH_PATHS, essas rotas ficam sob
+ * RequireAuth. As páginas já foram escritas para funcionar sem
+ * sessão (cliente anônimo, sem useCurrentUser).
  */
 
 import type {
@@ -37,7 +37,7 @@ export interface Listing {
   priority: number;
   public_title: string | null;
   public_description: string | null;
-  /** Solo metadatos SEO públicos; el portal NO lo selecciona (ver lista blanca). */
+  /** Apenas metadados SEO públicos; o portal NÃO os seleciona (ver lista branca). */
   seo_data: Record<string, unknown>;
   published_at: string | null;
   created_at: string;
@@ -51,7 +51,7 @@ export interface ListingStats {
   views_count: number;
   contacts_count: number;
   favorites_count: number;
-  /** Extensión documentada en la migración 013 (la ficha pide clics). */
+  /** Extensão documentada na migração 013 (a ficha pede cliques). */
   clicks_count: number;
   last_viewed_at: string | null;
   created_at: string;
@@ -73,12 +73,12 @@ export interface ListingInquiry {
 }
 
 /**
- * Subconjunto público y seguro de un inmueble: EXACTAMENTE las columnas
- * de PUBLIC_PROPERTY_COLUMNS (services/publicPortal.ts). Nunca incluye:
- * owner_id, dirección exacta (calle, número, complemento, CEP),
- * coordenadas, matrícula/IPTU, condiciones de negociación ni ningún
- * valor interno. Si se añade una columna aquí, hay que añadirla a la
- * lista blanca del servicio y justificarla.
+ * Subconjunto público e seguro de um imóvel: EXATAMENTE as colunas
+ * de PUBLIC_PROPERTY_COLUMNS (services/publicPortal.ts). Nunca inclui:
+ * owner_id, endereço exato (rua, número, complemento, CEP),
+ * coordenadas, matrícula/IPTU, condições de negociação nem qualquer
+ * valor interno. Se uma coluna for adicionada aqui, ela deve ser adicionada à
+ * lista branca do serviço e justificada.
  */
 export interface PublicProperty {
   id: string;
@@ -104,7 +104,7 @@ export interface PublicProperty {
   condo_fee: number | null;
 }
 
-/** Foto pública de un inmueble (subconjunto seguro de property_media). */
+/** Foto pública de um imóvel (subconjunto seguro de property_media). */
 export interface PublicPropertyPhoto {
   id: string;
   property_id: string;
@@ -116,50 +116,50 @@ export interface PublicPropertyPhoto {
   caption: string | null;
 }
 
-/** Tarjeta del portal: anuncio + inmueble público + foto de portada. */
+/** Card do portal: anúncio + imóvel público + foto de capa. */
 export interface PublicListingCard {
   listing: Listing;
   property: PublicProperty;
   coverPhotoPath: string | null;
 }
 
-/** Ficha pública completa: anuncio + inmueble + todas sus fotos. */
+/** Ficha pública completa: anúncio + imóvel + todas as suas fotos. */
 export interface PublicListingDetail {
   listing: Listing;
   property: PublicProperty;
   photos: PublicPropertyPhoto[];
 }
 
-/** Datos públicos de contacto de la empresa (botón de WhatsApp). */
+/** Dados públicos de contato da empresa (botão de WhatsApp). */
 export interface CompanyPublicContact {
   trade_name: string | null;
   phone: string | null;
 }
 
-/** Filtros de la búsqueda pública. */
+/** Filtros da busca pública. */
 export interface PortalFilters {
   type?: PropertyType;
-  /** 'sale' = venta, 'rent' = alquiler. */
+  /** 'sale' = venda, 'rent' = aluguel. */
   purpose?: 'sale' | 'rent';
   neighborhood?: string;
   city?: string;
   minValue?: number;
   maxValue?: number;
   /**
-   * Búsqueda libre (Etapa 17): texto de la búsqueda de la página
-   * principal (`/portal?q=...`). Coincide con barrio, ciudad o título,
-   * y con el tipo si el texto es una palabra de tipo conocida.
+   * Busca livre (Etapa 17): texto da busca da página
+   * inicial (`/portal?q=...`). Corresponde a bairro, cidade ou título,
+   * e ao tipo, se o texto for uma palavra de tipo conhecida.
    */
   text?: string;
 }
 
 export const LISTING_STATUS_LABELS: Record<ListingStatus, string> = {
-  draft: 'Borrador',
+  draft: 'Rascunho',
   published: 'Publicado',
   paused: 'Pausado',
   sold: 'Vendido',
-  rented: 'Alquilado',
-  archived: 'Archivado',
+  rented: 'Alugado',
+  archived: 'Arquivado',
 };
 
 export const LISTING_STATUS_BADGE: Record<
@@ -175,9 +175,9 @@ export const LISTING_STATUS_BADGE: Record<
 };
 
 export const INQUIRY_STATUS_LABELS: Record<InquiryStatus, string> = {
-  new: 'Nueva',
-  contacted: 'Contactado',
-  qualified: 'Cualificado',
+  new: 'Nova',
+  contacted: 'Contatado',
+  qualified: 'Qualificado',
   discarded: 'Descartado',
   converted: 'Convertido',
 };
@@ -193,7 +193,7 @@ export const INQUIRY_STATUS_BADGE: Record<
   converted: 'success',
 };
 
-/** Precio principal del anuncio público según su finalidad. */
+/** Preço principal do anúncio público conforme sua finalidade. */
 export function publicMainPrice(property: PublicProperty, purpose?: 'sale' | 'rent'): number | null {
   if (purpose === 'sale') return property.sale_price;
   if (purpose === 'rent') return property.rent_price;

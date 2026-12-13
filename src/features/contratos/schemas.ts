@@ -1,30 +1,30 @@
 import { z } from 'zod';
 
 /**
- * Validación de formularios del módulo de contratos (Etapa 6).
+ * Validação de formulários do módulo de contratos (Etapa 6).
  *
- * La validación cubre la estructura (nombres, categorías, marcadores);
- * el CONTENIDO legal del cuerpo de la plantilla lo aporta Victor o su
- * asesor jurídico y la plataforma no lo valida ni lo redacta.
+ * A validação cobre a estrutura (nomes, categorias, marcadores);
+ * o CONTEÚDO legal do corpo do modelo é fornecido por Victor ou seu
+ * assessor jurídico, e a plataforma não o valida nem o redige.
  */
 
 export const templateFieldSchema = z.object({
   key: z
     .string()
     .trim()
-    .min(1, 'La clave no puede estar vacía.')
-    .regex(/^[a-z][a-z0-9_]*$/, 'Usa solo minúsculas, números y guion bajo, empezando por una letra.'),
-  label: z.string().trim().min(1, 'La etiqueta no puede estar vacía.'),
+    .min(1, 'A chave não pode estar vazia.')
+    .regex(/^[a-z][a-z0-9_]*$/, 'Use apenas letras minúsculas, números e sublinhado, começando por uma letra.'),
+  label: z.string().trim().min(1, 'O rótulo não pode estar vazio.'),
   type: z.enum(['text', 'number', 'date', 'money']),
   required: z.boolean(),
 });
 
 export const templateFormSchema = z
   .object({
-    name: z.string().trim().min(2, 'Introduce el nombre de la plantilla.'),
+    name: z.string().trim().min(2, 'Informe o nome do modelo.'),
     category: z.enum(['sale', 'rent', 'administration', 'capture', 'service', 'other']),
     language: z.enum(['es', 'pt']),
-    body: z.string().min(1, 'El cuerpo de la plantilla no puede estar vacío.'),
+    body: z.string().min(1, 'O corpo do modelo não pode estar vazio.'),
     fields_schema: z.array(templateFieldSchema),
   })
   .refine(
@@ -32,14 +32,14 @@ export const templateFormSchema = z
       const keys = values.fields_schema.map((field) => field.key);
       return new Set(keys).size === keys.length;
     },
-    { message: 'Las claves de los campos no pueden repetirse.', path: ['fields_schema'] },
+    { message: 'As chaves dos campos não podem se repetir.', path: ['fields_schema'] },
   );
 
 export type TemplateForm = z.infer<typeof templateFormSchema>;
 
-/** Título del contrato en el generador paso a paso. */
+/** Título do contrato no gerador passo a passo. */
 export const contractWizardTitleSchema = z.object({
-  title: z.string().trim().min(2, 'Introduce el título del contrato.'),
+  title: z.string().trim().min(2, 'Informe o título do contrato.'),
 });
 
 export type ContractWizardTitle = z.infer<typeof contractWizardTitleSchema>;

@@ -19,18 +19,18 @@ import {
 import { parseFieldsSchema } from './forms';
 
 /**
- * Servicio de administración de envíos (Etapa 16, con sesión).
+ * Serviço de administração de envios (Etapa 16, com sessão).
  *
- * Todo pasa por RLS: las consultas solo ven envíos de la empresa del
- * usuario. `anon` NUNCA lee envíos ni documentos: ningún servicio
- * público toca estas tablas.
+ * Tudo passa por RLS: as consultas só veem envios da empresa do
+ * usuário. `anon` NUNCA lê envios nem documentos: nenhum serviço
+ * público toca nessas tabelas.
  *
- * DECISIÓN HUMANA (recordDecision): solo un usuario autenticado
- * registra aprobado/rechazado, con su id (reviewed_by), la fecha
- * (reviewed_at) y el motivo (decision_reason). No existe ninguna vía
- * automática hacia `approved` o `rejected` en este módulo: ni
- * trigger, ni función, ni job. La marca de documentos que faltan es
- * informativa (ver types.missingDocuments) y nunca decide nada.
+ * DECISÃO HUMANA (recordDecision): somente um usuário autenticado
+ * registra aprovado/rejeitado, com seu id (reviewed_by), a data
+ * (reviewed_at) e o motivo (decision_reason). Não existe nenhuma via
+ * automática para `approved` ou `rejected` neste módulo: nem
+ * trigger, nem função, nem job. A marca de documentos que faltam é
+ * informativa (ver types.missingDocuments) e nunca decide nada.
  */
 
 const SUBMISSION_SELECT =
@@ -94,7 +94,7 @@ export async function listSubmissions(
     const form = formById.get(submission.public_form_id);
     return {
       submission,
-      form_title: form?.title ?? 'Formulario eliminado',
+      form_title: form?.title ?? 'Formulário excluído',
       form_type: form?.type ?? 'rental_candidate',
       documents_count: documentsCount.get(submission.id) ?? 0,
     };
@@ -144,9 +144,9 @@ export async function getSubmission(
 }
 
 /**
- * Mueve un envío entre estados de triaje (pendiente, recibido, en
- * revisión, documentos incompletos, cancelado). NUNCA aprueba ni
- * rechaza: para decidir se usa recordDecision.
+ * Move um envio entre estados de triagem (pendente, recebido, em
+ * revisão, documentos incompletos, cancelado). NUNCA aprova nem
+ * rejeita: para decidir usa-se recordDecision.
  */
 export async function setSubmissionStatus(
   companyId: string,
@@ -155,7 +155,7 @@ export async function setSubmissionStatus(
 ): Promise<FormSubmission> {
   if (!TRIAGE_STATUSES.includes(status)) {
     throw new Error(
-      'Ese estado es una decisión: usa la revisión con motivo para aprobar o rechazar.',
+      'Esse estado é uma decisão: use a revisão com motivo para aprovar ou rejeitar.',
     );
   }
   const supabase = requireSupabase();
@@ -173,9 +173,9 @@ export async function setSubmissionStatus(
 export type SubmissionDecision = 'approved' | 'rejected';
 
 /**
- * Registra la decisión HUMANA sobre un envío: aprobado o rechazado,
- * con quién decidió, cuándo y por qué motivo. El motivo es
- * obligatorio. No hay ninguna decisión automática en este módulo.
+ * Registra a decisão HUMANA sobre um envio: aprovado ou rejeitado,
+ * com quem decidiu, quando e por qual motivo. O motivo é
+ * obrigatório. Não há nenhuma decisão automática neste módulo.
  */
 export async function recordDecision(
   companyId: string,
@@ -185,7 +185,7 @@ export async function recordDecision(
   reason: string,
 ): Promise<FormSubmission> {
   if (!reason.trim()) {
-    throw new Error('Escribe el motivo de la decisión.');
+    throw new Error('Digite o motivo da decisão.');
   }
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -204,7 +204,7 @@ export async function recordDecision(
   return data as FormSubmission;
 }
 
-/** Papel en el CRM del contacto creado desde un envío aprobado. */
+/** Papel no CRM do contato criado a partir de um envio aprovado. */
 export function contactRoleForFormType(formType: FormType): ContactRole {
   if (formType === 'buyer') return 'buyer';
   return 'future_tenant';
@@ -215,12 +215,12 @@ export interface CreateContactFromSubmissionResult {
 }
 
 /**
- * Crea el contacto en el CRM a partir de un envío APROBADO de tipo
- * candidato a alquiler o comprador. Es una OFERTA, no una obligación:
- * la página de revisión muestra el botón solo tras la aprobación y el
- * equipo decide si lo usa. Falla si el envío no está aprobado, si ya
- * tiene un contacto vinculado, si el tipo de formulario no es de los
- * dos previstos o si el payload no trae un nombre usable.
+ * Cria o contato no CRM a partir de um envio APROVADO do tipo
+ * candidato a aluguel ou comprador. É uma OFERTA, não uma obrigação:
+ * a página de revisão mostra o botão somente após a aprovação e a
+ * equipe decide se o usa. Falha se o envio não estiver aprovado, se já
+ * tiver um contato vinculado, se o tipo de formulário não for um dos
+ * dois previstos ou se o payload não trouxer um nome utilizável.
  */
 export async function createContactFromSubmission(
   companyId: string,
@@ -228,17 +228,17 @@ export async function createContactFromSubmission(
   form: PublicForm,
 ): Promise<CreateContactFromSubmissionResult> {
   if (submission.status !== 'approved') {
-    throw new Error('Solo un envío aprobado puede crear un contacto en el CRM.');
+    throw new Error('Somente um envio aprovado pode criar um contato no CRM.');
   }
   if (submission.contact_id) {
-    throw new Error('Este envío ya tiene un contacto vinculado en el CRM.');
+    throw new Error('Este envio já tem um contato vinculado no CRM.');
   }
   if (!CONTACT_CREATING_FORM_TYPES.includes(form.type)) {
-    throw new Error('Este tipo de formulario no crea contactos desde el envío.');
+    throw new Error('Este tipo de formulário não cria contatos a partir do envio.');
   }
   const candidate = extractContactCandidate(submission.payload);
   if (!candidate) {
-    throw new Error('El envío no trae un nombre usable para crear el contacto.');
+    throw new Error('O envio não traz um nome utilizável para criar o contato.');
   }
 
   const input: CreateContactInput = {
@@ -249,7 +249,7 @@ export async function createContactFromSubmission(
     whatsapp: candidate.phone ?? undefined,
     origin: 'portal',
     status: 'prospect',
-    notes: `Creado desde el formulario público "${form.title}" (envío ${submission.id}).`,
+    notes: `Criado a partir do formulário público "${form.title}" (envio ${submission.id}).`,
     roles: [contactRoleForFormType(form.type)],
   };
   const contact = await createContact(companyId, input);

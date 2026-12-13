@@ -10,11 +10,11 @@ import { SettlementsPage } from './pages/SettlementsPage';
 import { CommissionRulesPage } from './pages/CommissionRulesPage';
 
 /**
- * Módulo de alquileres (Etapa 7).
- * Todas las rutas van dentro del layout protegido (RequireAuth + menú).
- * Las rutas estáticas (/nuevo, /vencimientos, /liquidaciones,
- * /reglas-comision) van antes que las dinámicas (/:id, /recibos/:id)
- * para que no se confundan.
+ * Módulo de locações (Etapa 7).
+ * Todas as rotas ficam dentro do layout protegido (RequireAuth + menu).
+ * As rotas estáticas (/nuevo, /vencimientos, /liquidaciones,
+ * /reglas-comision) vêm antes das dinâmicas (/:id, /recibos/:id)
+ * para não se confundirem.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/alquileres', element: <RentalsListPage /> },
@@ -28,8 +28,8 @@ export const featureRoutes: RouteObject[] = [
 ];
 
 export const navItems: NavItem[] = [
-  { to: '/alquileres', label: 'Alquileres', roles: ['admin', 'assistant', 'broker', 'financial'] },
-  { to: '/alquileres/vencimientos', label: 'Vencimientos', roles: ['admin', 'assistant', 'broker', 'financial'] },
-  { to: '/alquileres/liquidaciones', label: 'Liquidaciones', roles: ['admin', 'assistant', 'financial'] },
-  { to: '/alquileres/reglas-comision', label: 'Reglas de comisión', roles: ['admin', 'financial'] },
+  { to: '/alquileres', label: 'Locações', roles: ['admin', 'assistant', 'broker', 'financial'] },
+  { to: '/alquileres/vencimientos', label: 'Vencimentos', roles: ['admin', 'assistant', 'broker', 'financial'] },
+  { to: '/alquileres/liquidaciones', label: 'Repasses', roles: ['admin', 'assistant', 'financial'] },
+  { to: '/alquileres/reglas-comision', label: 'Regras de comissão', roles: ['admin', 'financial'] },
 ];

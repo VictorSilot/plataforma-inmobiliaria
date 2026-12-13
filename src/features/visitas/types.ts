@@ -1,9 +1,9 @@
 /**
  * Tipos de visitas (Etapa 5).
  *
- * Coinciden con la tabla public.visits de la migración 005 y con el
- * modelo de datos §7.1. El estado inicial es 'scheduled' (agendada):
- * el modelo no define un estado 'requested'.
+ * Coincidem com a tabela public.visits da migração 005 e com o
+ * modelo de dados §7.1. O status inicial é 'scheduled' (agendada):
+ * o modelo não define um status 'requested'.
  */
 
 export type VisitStatus =
@@ -23,21 +23,21 @@ export const VISIT_STATUS_LABELS: Record<VisitStatus, string> = {
   confirmed: 'Confirmada',
   done: 'Realizada',
   cancelled: 'Cancelada',
-  no_show: 'No asistió',
+  no_show: 'Não compareceu',
   rescheduled: 'Reagendada',
 };
 
 export const VISIT_OUTCOME_LABELS: Record<VisitOutcome, string> = {
-  interested: 'Interesado',
-  not_interested: 'Sin interés (descartado)',
-  proposal: 'Quiere propuesta',
+  interested: 'Interessado',
+  not_interested: 'Sem interesse (descartado)',
+  proposal: 'Quer proposta',
   undecided: 'Indeciso',
-  no_answer: 'Sin respuesta',
+  no_answer: 'Sem resposta',
 };
 
 export const VISIT_INTEREST_LABELS: Record<VisitInterestLevel, string> = {
-  low: 'Bajo',
-  medium: 'Medio',
+  low: 'Baixo',
+  medium: 'Médio',
   high: 'Alto',
 };
 
@@ -61,7 +61,7 @@ export interface Visit {
   updated_at: string;
 }
 
-/** Visita con los datos de inmueble, cliente y corredor resueltos. */
+/** Visita com os dados de imóvel, cliente e corretor resolvidos. */
 export interface VisitWithRelations extends Visit {
   property_code: string;
   property_title: string;
@@ -72,7 +72,7 @@ export interface VisitWithRelations extends Visit {
   broker_creci: string;
 }
 
-/** Opciones de los desplegables del formulario de visita. */
+/** Opções dos seletores do formulário de visita. */
 export interface VisitOptions {
   properties: Array<{ id: string; code: string; title: string; status: string }>;
   clients: Array<{ id: string; full_name: string; phone: string | null }>;

@@ -8,10 +8,10 @@ import { ReportPage } from './pages/ReportPage';
 
 /**
  * Módulo de vistorias (Etapa 8).
- * Todas las rutas van dentro del layout protegido (RequireAuth + menú).
- * Las rutas estáticas (/nuevo) van antes que las dinámicas (/:id) para
- * que no se confundan. El comparador lleva los dos ids en la ruta
- * (entrada primero, salida después).
+ * Todos os caminhos vão dentro do layout protegido (RequireAuth + menu).
+ * Os caminhos estáticos (/nuevo) vão antes que os dinâmicos (/:id) para
+ * que não se confundam. O comparador leva os dois ids no caminho
+ * (entrada primeiro, saída depois).
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/vistorias', element: <InspectionsListPage /> },

@@ -259,10 +259,10 @@ export class FakeQueryBuilder {
     if (error) return { data: null, error };
     const rows = data as Row[];
     if (rows.length === 0) {
-      return { data: null, error: { message: 'No se encontró ninguna fila (PGRST116).' } };
+      return { data: null, error: { message: 'Nenhuma linha encontrada (PGRST116).' } };
     }
     if (rows.length > 1) {
-      return { data: null, error: { message: 'Se encontró más de una fila (PGRST112).' } };
+      return { data: null, error: { message: 'Mais de uma linha encontrada (PGRST112).' } };
     }
     return { data: rows[0], error: null };
   }
@@ -273,7 +273,7 @@ export class FakeQueryBuilder {
     const rows = data as Row[];
     if (rows.length === 0) return { data: null, error: null };
     if (rows.length > 1) {
-      return { data: null, error: { message: 'Se encontró más de una fila (PGRST112).' } };
+      return { data: null, error: { message: 'Mais de uma linha encontrada (PGRST112).' } };
     }
     return { data: rows[0], error: null };
   }

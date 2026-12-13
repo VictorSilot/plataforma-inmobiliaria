@@ -8,7 +8,7 @@ import { TASK_PRIORITY_LABELS } from '../types';
 import type { TaskPriority } from '../types';
 
 const taskSchema = z.object({
-  title: z.string().trim().min(2, 'Introduce el título de la tarea.'),
+  title: z.string().trim().min(2, 'Informe o título da tarefa.'),
   description: z.string().optional(),
   due_at: z.string().optional(),
   priority: z.enum(['low', 'medium', 'high', 'urgent']),
@@ -39,7 +39,7 @@ export function TaskForm({ companyId, contactId }: { companyId: string; contactI
       });
       reset({ priority: 'medium' });
     } catch {
-      // El error queda visible en el Alert inferior.
+      // O erro fica visível no Alert abaixo.
     }
   };
 
@@ -47,13 +47,13 @@ export function TaskForm({ companyId, contactId }: { companyId: string; contactI
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
       {createMutation.error && <Alert variant="error">{errorMessage(createMutation.error)}</Alert>}
       <Field label="Título *" error={errors.title?.message}>
-        <Input {...register('title')} placeholder="p. ej. Llamar para agendar la visita" />
+        <Input {...register('title')} placeholder="ex.: Ligar para agendar a visita" />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Vencimiento" error={errors.due_at?.message}>
+        <Field label="Vencimento" error={errors.due_at?.message}>
           <Input type="datetime-local" {...register('due_at')} />
         </Field>
-        <Field label="Prioridad" error={errors.priority?.message}>
+        <Field label="Prioridade" error={errors.priority?.message}>
           <Select {...register('priority')}>
             {(Object.keys(TASK_PRIORITY_LABELS) as TaskPriority[]).map((priority) => (
               <option key={priority} value={priority}>
@@ -63,11 +63,11 @@ export function TaskForm({ companyId, contactId }: { companyId: string; contactI
           </Select>
         </Field>
       </div>
-      <Field label="Descripción" error={errors.description?.message}>
+      <Field label="Descrição" error={errors.description?.message}>
         <Textarea {...register('description')} />
       </Field>
       <Button type="submit" loading={isSubmitting} size="sm">
-        Crear tarea
+        Criar tarefa
       </Button>
     </form>
   );

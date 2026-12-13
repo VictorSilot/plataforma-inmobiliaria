@@ -16,10 +16,10 @@ const documentSchema = z.object({
 type DocumentFormValues = z.infer<typeof documentSchema>;
 
 /**
- * Subida de documento de contacto.
+ * Upload de documento do contato.
  *
- * Si Supabase no está configurado, la subida se desactiva con un aviso
- * claro (degradación graceful): el resto del CRM sigue funcionando.
+ * Se o Supabase não estiver configurado, o upload é desativado com um aviso
+ * claro (degradação graciosa): o restante do CRM continua funcionando.
  */
 export function DocumentUploadForm({
   companyId,
@@ -44,15 +44,15 @@ export function DocumentUploadForm({
   if (!canUploadDocuments()) {
     return (
       <Alert variant="info">
-        La subida de documentos requiere Supabase configurado. Cuando el proyecto de Supabase esté
-        conectado y exista el bucket «contact-documents», podrás adjuntar documentos aquí.
+        O upload de documentos requer o Supabase configurado. Quando o projeto do Supabase estiver
+        conectado e existir o bucket «contact-documents», você poderá anexar documentos aqui.
       </Alert>
     );
   }
 
   const onSubmit = async (values: DocumentFormValues) => {
     if (!file) {
-      setFileError('Elige un archivo para subir.');
+      setFileError('Escolha um arquivo para enviar.');
       return;
     }
     setFileError(null);
@@ -63,7 +63,7 @@ export function DocumentUploadForm({
       });
       setFile(null);
     } catch {
-      // El error queda visible en el Alert inferior.
+      // O erro fica visível no Alert abaixo.
     }
   };
 
@@ -80,7 +80,7 @@ export function DocumentUploadForm({
             ))}
           </Select>
         </Field>
-        <Field label="Archivo *" error={fileError ?? undefined}>
+        <Field label="Arquivo *" error={fileError ?? undefined}>
           <Input
             type="file"
             onChange={(event) => {
@@ -91,7 +91,7 @@ export function DocumentUploadForm({
         </Field>
       </div>
       <Button type="submit" loading={isSubmitting} size="sm">
-        Subir documento
+        Enviar documento
       </Button>
     </form>
   );

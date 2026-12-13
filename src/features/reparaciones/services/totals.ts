@@ -7,30 +7,30 @@ import type {
 } from '../types';
 
 /**
- * Totales de una reparación/inversión (Etapa 9) — funciones puras, sin
- * Supabase. Todos los totales se calculan desde los registros reales
- * del proyecto; ninguno es un valor guardado a mano.
+ * Totais de uma reparação/investimento (Etapa 9) — funções puras, sem
+ * Supabase. Todos os totais são calculados a partir dos registros reais
+ * do projeto; nenhum é um valor salvo à mão.
  *
- * Definiciones (documentadas, sin reglas financieras inventadas):
+ * Definições (documentadas, sem regras financeiras inventadas):
  *
- * - Inversión inicial: el valor estimado del proyecto
- *   (`estimated_value`). Si el proyecto no tiene estimado, la suma de
- *   los ítems. Si tampoco hay ítems, 0.
- * - Gastos adicionales: lo pagado por encima de la inversión inicial
- *   (sobrecosto). 0 cuando lo pagado no supera el estimado.
- * - Total invertido: inversión inicial + gastos adicionales. Es igual
- *   a lo pagado cuando lo pagado supera el estimado; en caso contrario
- *   es el estimado (la inversión comprometida).
- * - Reembolsado: suma de `reimbursed_value` de los acuerdos del
- *   proyecto.
- * - Saldo pendiente: total invertido − reembolsado (nunca negativo;
- *   la base y el servicio impiden reembolsar más que lo invertido).
- * - Fecha prevista de recuperación: la fecha más próxima entre los
- *   acuerdos activos con fecha informada; null si no hay ninguno.
+ * - Investimento inicial: o valor estimado do projeto
+ *   (`estimated_value`). Se o projeto não tem estimado, a soma dos
+ *   itens. Se também não há itens, 0.
+ * - Gastos adicionais: o pago acima do investimento inicial
+ *   (sobrecusto). 0 quando o pago não supera o estimado.
+ * - Total investido: investimento inicial + gastos adicionais. É igual
+ *   ao valor pago quando ele supera o estimado; caso contrário
+ *   é o estimado (o investimento comprometido).
+ * - Reembolsado: soma de `reimbursed_value` dos acordos do
+ *   projeto.
+ * - Saldo pendente: total investido − reembolsado (nunca negativo;
+ *   a base e o serviço impedem reembolsar mais que o investido).
+ * - Data prevista de recuperação: a data mais próxima entre os
+ *   acordos ativos com data informada; null se não há nenhum.
  *
- * Dinero con 2 decimales, redondeo "medio hacia arriba" (mismo
- * criterio que alquileres/services/money.ts). Nunca float sin
- * redondear para exhibir o persistir.
+ * Dinheiro com 2 decimais, arredondamento "meio para cima" (mesmo
+ * critério que alquileres/services/money.ts). Nunca float sem
+ * arredondar para exibir ou persistir.
  */
 
 export function roundMoney(value: number): number {

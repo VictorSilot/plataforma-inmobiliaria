@@ -12,7 +12,7 @@ describe('repairProjectSchema', () => {
     property_id: '11111111-1111-4111-8111-111111111111',
     owner_id: null,
     rental_contract_id: null,
-    title: 'Reparación del techo',
+    title: 'Reparação do teto',
     description: null,
     kind: 'repair' as const,
     estimated_value: 1000,
@@ -20,17 +20,17 @@ describe('repairProjectSchema', () => {
     end_date: null,
   };
 
-  it('acepta un proyecto válido (reparación o inversión)', () => {
+  it('aceita um projeto válido (reparação ou investimento)', () => {
     expect(repairProjectSchema.safeParse(valid).success).toBe(true);
     expect(repairProjectSchema.safeParse({ ...valid, kind: 'investment' }).success).toBe(true);
   });
 
-  it('exige inmueble y título', () => {
+  it('exige imóvel e título', () => {
     expect(repairProjectSchema.safeParse({ ...valid, property_id: '' }).success).toBe(false);
     expect(repairProjectSchema.safeParse({ ...valid, title: 'ab' }).success).toBe(false);
   });
 
-  it('rechaza valor estimado negativo y fin anterior al inicio', () => {
+  it('rejeita valor estimado negativo e fim anterior ao início', () => {
     expect(repairProjectSchema.safeParse({ ...valid, estimated_value: -1 }).success).toBe(false);
     expect(
       repairProjectSchema.safeParse({ ...valid, start_date: '2026-03-01', end_date: '2026-02-01' })
@@ -40,7 +40,7 @@ describe('repairProjectSchema', () => {
 });
 
 describe('repairItemSchema', () => {
-  it('exige descripción y cantidad mayor que 0', () => {
+  it('exige descrição e quantidade maior que 0', () => {
     expect(
       repairItemSchema.safeParse({
         description: 'Pintura',
@@ -69,7 +69,7 @@ describe('repairItemSchema', () => {
 });
 
 describe('repairQuoteSchema', () => {
-  it('exige valor mayor que 0', () => {
+  it('exige valor maior que 0', () => {
     expect(
       repairQuoteSchema.safeParse({
         supplier_id: null,
@@ -86,7 +86,7 @@ describe('repairQuoteSchema', () => {
 });
 
 describe('reimbursementAgreementSchema', () => {
-  it('exige destinatario y valor mayor que 0', () => {
+  it('exige destinatário e valor maior que 0', () => {
     expect(
       reimbursementAgreementSchema.safeParse({
         rental_contract_id: null,
@@ -118,7 +118,7 @@ describe('reimbursementAgreementSchema', () => {
 });
 
 describe('reimbursementSchema', () => {
-  it('exige un monto mayor que 0', () => {
+  it('exige um valor maior que 0', () => {
     expect(reimbursementSchema.safeParse({ amount: 500 }).success).toBe(true);
     expect(reimbursementSchema.safeParse({ amount: 0 }).success).toBe(false);
     expect(reimbursementSchema.safeParse({ amount: -100 }).success).toBe(false);

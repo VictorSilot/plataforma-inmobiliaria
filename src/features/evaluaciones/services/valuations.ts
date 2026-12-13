@@ -12,23 +12,23 @@ import { calculateEstimate, type ComparableForCalculation } from './calculation'
 import { listComparablesByValuation } from './comparables';
 
 /**
- * Servicio de evaluaciones (Etapa 10).
+ * Serviço de avaliações (Etapa 10).
  *
- * Las consultas unen inmueble, contactos y corredor en JavaScript
- * (como en alquileres/services/rentals.ts) en lugar de usar
- * incrustaciones de PostgREST, para no depender del nombre generado
- * de la clave foránea.
+ * As consultas unem imóvel, contatos e corretor em JavaScript
+ * (como em alquileres/services/rentals.ts) em vez de usar
+ * embeds do PostgREST, para não depender do nome gerado
+ * da chave estrangeira.
  *
- * Borrado: no hay borrado físico; una evaluación se cancela cambiando
- * su estado. Los comparables, la memoria de cálculo y el PTAM se
- * conservan como registro.
+ * Exclusão: não há exclusão física; uma avaliação é cancelada alterando
+ * seu estado. Os comparáveis, a memória de cálculo e o PTAM são
+ * conservados como registro.
  *
- * APROBACIÓN DEL PTAM: solo un humano cualificado aprueba, desde la
- * interfaz, con su perfil registrado (approved_by) y la fecha
- * (approved_at). La aprobación exige un valor concluido y el estado
- * 'done'. Cambiar el valor concluido después de aprobar LIMPIA la
- * aprobación: hay que volver a aprobar. La entrega ('delivered')
- * exige aprobación previa.
+ * APROVAÇÃO DO PTAM: só um humano qualificado aprova, pela
+ * interface, com seu perfil registrado (approved_by) e a data
+ * (approved_at). A aprovação exige um valor concluído e o estado
+ * 'done'. Alterar o valor concluído depois de aprovar LIMPA a
+ * aprovação: é preciso aprovar novamente. A entrega ('delivered')
+ * exige aprovação prévia.
  */
 
 interface PropertyRow {
@@ -125,7 +125,7 @@ async function enrichValuations(valuations: Valuation[]): Promise<ValuationWithR
     }
   }
 
-  // Número de comparables vinculados a cada evaluación.
+  // Número de comparáveis vinculados a cada avaliação.
   const { data: comparables, error: comparablesError } = await supabase
     .from('comparables')
     .select('id, valuation_id')
@@ -153,11 +153,11 @@ async function enrichValuations(valuations: Valuation[]): Promise<ValuationWithR
       property_total_area_m2: property?.total_area_m2 ?? null,
       property_built_area_m2: property?.built_area_m2 ?? null,
       property_bedrooms: property?.bedrooms ?? null,
-      requester_name: contactById.get(valuation.requester_id)?.full_name ?? 'Solicitante sin nombre',
-      appraiser_name: broker ? (profileById.get(broker.user_id)?.full_name ?? 'Evaluador sin nombre') : null,
+      requester_name: contactById.get(valuation.requester_id)?.full_name ?? 'Solicitante sem nome',
+      appraiser_name: broker ? (profileById.get(broker.user_id)?.full_name ?? 'Avaliador sem nome') : null,
       appraiser_creci: broker ? `${broker.creci}/${broker.creci_state}` : null,
       approved_by_name: valuation.approved_by
-        ? (profileById.get(valuation.approved_by)?.full_name ?? 'Aprobador sin nombre')
+        ? (profileById.get(valuation.approved_by)?.full_name ?? 'Aprovador sem nome')
         : null,
       comparables_count: comparablesCount.get(valuation.id) ?? 0,
     };
@@ -170,7 +170,7 @@ export interface ValuationFilters {
   purpose?: string;
 }
 
-/** Evaluaciones de la empresa, con relaciones resueltas. */
+/** Avaliações da empresa, com relações resolvidas. */
 export async function listValuations(
   companyId: string,
   filters: ValuationFilters = {},
@@ -190,7 +190,7 @@ export async function listValuations(
   return enrichValuations((data ?? []) as Valuation[]);
 }
 
-/** Una evaluación con sus relaciones, o null si no existe en esta empresa. */
+/** Uma avaliação com suas relações, ou null se não existe nesta empresa. */
 export async function getValuation(
   companyId: string,
   valuationId: string,
@@ -208,7 +208,7 @@ export async function getValuation(
   return enriched;
 }
 
-/** Historial de evaluaciones de un inmueble, de la más reciente a la más antigua. */
+/** Histórico de avaliações de um imóvel, da mais recente à mais antiga. */
 export async function listValuationsByProperty(
   companyId: string,
   propertyId: string,
@@ -216,7 +216,7 @@ export async function listValuationsByProperty(
   return listValuations(companyId, { propertyId });
 }
 
-/** Crea una evaluación (estado inicial 'requested'). */
+/** Cria uma avaliação (estado inicial 'requested'). */
 export async function createValuation(
   companyId: string,
   input: ValuationFormValues,
@@ -244,7 +244,7 @@ export async function createValuation(
   return data as Valuation;
 }
 
-/** Cambia el estado de una evaluación (sin tocar la aprobación). */
+/** Altera o estado de uma avaliação (sem tocar a aprovação). */
 export async function setValuationStatus(
   valuationId: string,
   status: ValuationStatus,
@@ -254,7 +254,7 @@ export async function setValuationStatus(
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Líneas de memoria de cálculo de una evaluación, en orden. */
+/** Linhas de memória de cálculo de uma avaliação, em ordem. */
 export async function listValuationItems(
   companyId: string,
   valuationId: string,
@@ -277,15 +277,15 @@ export interface AdjustmentInput {
 }
 
 /**
- * Guarda el cálculo de una evaluación: calcula el estimado con el
- * módulo puro (services/calculation.ts), sustituye la memoria de
- * cálculo anterior por la nueva y fija el valor concluido igual al
- * estimado, con estado 'done'.
+ * Salva o cálculo de uma avaliação: calcula o estimado com o
+ * módulo puro (services/calculation.ts), substitui a memória de
+ * cálculo anterior pela nova e define o valor concluído igual ao
+ * estimado, com estado 'done'.
  *
- * RECHAZA el cálculo si algún comparable no tiene fuente registrada
- * (el error de calculateEstimate lo indica). Si la evaluación ya
- * estaba aprobada y el valor concluido cambia, la aprobación se
- * limpia: hay que volver a aprobar el PTAM.
+ * REJEITA o cálculo se algum comparável não tem fonte registrada
+ * (o erro de calculateEstimate o indica). Se a avaliação já
+ * estava aprovada e o valor concluído muda, a aprovação é
+ * limpa: é preciso aprovar novamente o PTAM.
  */
 export async function saveCalculation(
   companyId: string,
@@ -303,8 +303,8 @@ export async function saveCalculation(
       adjustmentReason: adjustment?.adjustmentReason ?? undefined,
     };
   });
-  // calculateEstimate lanza si no hay comparables o si alguno no
-  // tiene fuente: el guardado no llega a tocar la base.
+  // calculateEstimate lança se não há comparáveis ou se algum não
+  // tem fonte: o salvamento não chega a tocar a base.
   const result = calculateEstimate(inputs);
 
   const supabase = requireSupabase();
@@ -320,13 +320,13 @@ export async function saveCalculation(
       const comparable = comparables.find((c) => c.id === line.comparableId);
       const reason = line.adjustmentReason
         ? ` Ajuste: ${line.adjustmentReason}.`
-        : ' Sin ajuste.';
+        : ' Sem ajuste.';
       return {
         company_id: companyId,
         valuation_id: valuation.id,
         comparable_id: line.comparableId,
         description:
-          `Comparable (${comparable?.source ?? 'sin fuente'}): ` +
+          `Comparável (${comparable?.source ?? 'sem fonte'}): ` +
           `valor ${line.value.toFixed(2)} + ajuste ${line.adjustmentAmount.toFixed(2)} = ` +
           `${line.adjustedValue.toFixed(2)}.${reason}`,
         factor: line.factor,
@@ -354,9 +354,9 @@ export async function saveCalculation(
 }
 
 /**
- * Actualiza el valor concluido y su fundamentación (juicio del
- * evaluador; puede diferir del estimado). Si la evaluación ya estaba
- * aprobada y el valor cambia, la aprobación se limpia.
+ * Atualiza o valor concluído e seu fundamentação (julgamento do
+ * avaliador; pode diferir do estimado). Se a avaliação já estava
+ * aprovada e o valor muda, a aprovação é limpa.
  */
 export async function updateConclusion(
   valuation: Valuation,
@@ -377,23 +377,23 @@ export async function updateConclusion(
 }
 
 /**
- * Aprueba el PTAM. Solo la hace un humano cualificado desde la
- * interfaz, con su perfil como aprobador. Exige valor concluido y
- * estado 'done'. La IA nunca aprueba: no hay ningún camino de código
- * que apruebe sin un approverId de un usuario real.
+ * Aprova o PTAM. Só um humano qualificado o faz pela
+ * interface, com seu perfil como aprovador. Exige valor concluído e
+ * estado 'done'. A IA nunca aprova: não há nenhum caminho de código
+ * que aprove sem um approverId de um usuário real.
  */
 export async function approveValuation(
   valuation: Valuation,
   approverProfileId: string,
 ): Promise<void> {
   if (!approverProfileId) {
-    throw new Error('La aprobación del PTAM exige un profesional responsable (aprobador).');
+    throw new Error('A aprovação do PTAM exige um profissional responsável (aprovador).');
   }
   if (valuation.conclusion_value === null || valuation.conclusion_value === undefined) {
-    throw new Error('No se puede aprobar un PTAM sin valor concluido.');
+    throw new Error('Não é possível aprovar um PTAM sem valor concluído.');
   }
   if (valuation.status !== 'done') {
-    throw new Error('Solo se puede aprobar una evaluación concluida (estado "Concluida").');
+    throw new Error('Só é possível aprovar uma avaliação concluída (estado "Concluída").');
   }
   const supabase = requireSupabase();
   const { error } = await supabase
@@ -403,10 +403,10 @@ export async function approveValuation(
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Marca la evaluación como entregada. Exige aprobación previa del PTAM. */
+/** Marca a avaliação como entregue. Exige aprovação prévia do PTAM. */
 export async function markValuationDelivered(valuation: Valuation): Promise<void> {
   if (!valuation.approved_at) {
-    throw new Error('No se puede entregar un PTAM que todavía es borrador: primero debe aprobarlo un profesional.');
+    throw new Error('Não é possível entregar um PTAM que ainda é rascunho: primeiro um profissional deve aprová-lo.');
   }
   const supabase = requireSupabase();
   const { error } = await supabase
@@ -416,7 +416,7 @@ export async function markValuationDelivered(valuation: Valuation): Promise<void
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Comparables vinculados + memoria de cálculo, juntos, para la ficha. */
+/** Comparáveis vinculados + memória de cálculo, juntos, para a ficha. */
 export async function getValuationCalculation(
   companyId: string,
   valuationId: string,

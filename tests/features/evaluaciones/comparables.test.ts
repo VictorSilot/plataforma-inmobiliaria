@@ -47,7 +47,7 @@ beforeEach(() => {
 });
 
 describe('listComparables', () => {
-  it('aplica los filtros de barrio, tipo, área, dormitorios, estado, valor y fecha', async () => {
+  it('aplica os filtros de bairro, tipo, área, quartos, estado, valor e data', async () => {
     mock.results.set('comparables', { default: { data: [DEMO_COMPARABLE], error: null } });
     const comparables = await listComparables('comp-1', {
       neighborhood: 'Centro',
@@ -79,7 +79,7 @@ describe('listComparables', () => {
     expect(has('is', 'valuation_id')).toBe(true);
   });
 
-  it('sin libraryOnly no filtra por valuation_id', async () => {
+  it('sem libraryOnly não filtra por valuation_id', async () => {
     mock.results.set('comparables', { default: { data: [], error: null } });
     await listComparables('comp-1', {});
     const isCall = mock.calls.find((c) => c.table === 'comparables' && c.method === 'is');
@@ -88,7 +88,7 @@ describe('listComparables', () => {
 });
 
 describe('createComparable', () => {
-  it('crea el comparable con fuente y calcula el valor por m²', async () => {
+  it('cria o comparável com fonte e calcula o valor por m²', async () => {
     mock.results.set('comparables', { single: { data: DEMO_COMPARABLE, error: null } });
     const comparable = await createComparable('comp-1', {
       valuation_id: null,
@@ -111,14 +111,14 @@ describe('createComparable', () => {
     const row = insert?.args[0] as Record<string, unknown>;
     expect(row.source).toBe('portal');
     expect(row.value).toBe(430000);
-    // 430000 / 70 = 6.142,86 (área construida)
+    // 430000 / 70 = 6.142,86 (área construída)
     expect(row.value_per_m2).toBe(6142.86);
     expect(row.valuation_id).toBeNull();
   });
 });
 
 describe('updateComparable', () => {
-  it('actualiza sin tocar company_id y recalcula el valor por m²', async () => {
+  it('atualiza sem tocar company_id e recalcula o valor por m²', async () => {
     mock.results.set('comparables', { single: { data: DEMO_COMPARABLE, error: null } });
     await updateComparable('c1', {
       valuation_id: null,
@@ -144,13 +144,13 @@ describe('updateComparable', () => {
 });
 
 describe('linkComparableToValuation / unlinkComparable', () => {
-  it('vincula un comparable de la biblioteca a una evaluación', async () => {
+  it('vincula um comparável da biblioteca a uma avaliação', async () => {
     await linkComparableToValuation('c1', 'val-1');
     const update = mock.calls.find((c) => c.table === 'comparables' && c.method === 'update');
     expect(update?.args[0]).toEqual({ valuation_id: 'val-1' });
   });
 
-  it('desvincula un comparable y lo devuelve a la biblioteca', async () => {
+  it('desvincula um comparável e o devolve à biblioteca', async () => {
     await unlinkComparable('c1');
     const update = mock.calls.find((c) => c.table === 'comparables' && c.method === 'update');
     expect(update?.args[0]).toEqual({ valuation_id: null });
@@ -158,21 +158,21 @@ describe('linkComparableToValuation / unlinkComparable', () => {
 });
 
 describe('deleteComparable', () => {
-  it('borra un comparable de la biblioteca sin uso', async () => {
+  it('exclui um comparável da biblioteca sem uso', async () => {
     await deleteComparable(DEMO_COMPARABLE);
     const del = mock.calls.find((c) => c.table === 'comparables' && c.method === 'delete');
     expect(del).toBeDefined();
   });
 
-  it('rechaza borrar un comparable vinculado a una evaluación', async () => {
+  it('rejeita excluir um comparável vinculado a uma avaliação', async () => {
     const linked = { ...DEMO_COMPARABLE, valuation_id: 'val-1' };
-    await expect(deleteComparable(linked)).rejects.toThrow(/desvincúlalo/);
+    await expect(deleteComparable(linked)).rejects.toThrow(/desvincule-o/);
     expect(mock.calls).toHaveLength(0);
   });
 });
 
 describe('comparableSchema', () => {
-  it('rechaza un comparable sin fuente', () => {
+  it('rejeita um comparável sem fonte', () => {
     const parsed = comparableSchema.safeParse({
       valuation_id: null,
       property_id: null,
@@ -182,12 +182,12 @@ describe('comparableSchema', () => {
     expect(parsed.success).toBe(false);
   });
 
-  it('rechaza un valor menor o igual a 0', () => {
+  it('rejeita um valor menor ou igual a 0', () => {
     const parsed = comparableSchema.safeParse({ source: 'portal', value: 0 });
     expect(parsed.success).toBe(false);
   });
 
-  it('acepta un comparable completo con fuente', () => {
+  it('aceita um comparável completo com fonte', () => {
     const parsed = comparableSchema.safeParse({
       valuation_id: null,
       property_id: null,

@@ -15,10 +15,10 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 /**
- * Constructor de consultas encadenables de Supabase (insert/select/eq/
- * single/maybeSingle...). Cada tabla resuelve con el resultado que se le
- * configure en `results`; todas las llamadas quedan registradas en
- * `calls` para verificar el orden y los datos enviados.
+ * Construtor de consultas encadeáveis do Supabase (insert/select/eq/
+ * single/maybeSingle...). Cada tabela resolve com o resultado que for
+ * configurado em `results`; todas as chamadas ficam registradas em
+ * `calls` para verificar a ordem e os dados enviados.
  */
 interface TableResult {
   single?: { data: unknown; error: unknown };
@@ -62,9 +62,9 @@ function makeBuilder(table: string): Chainable {
     record('maybeSingle', args);
     return results.get(table)?.maybeSingle ?? { data: null, error: null };
   };
-  // Como el cliente real de Supabase, el constructor es "thenable": al
-  // hacer `await builder` resuelve con el resultado por defecto de la
-  // tabla (p. ej. un insert sin .select()).
+  // Como o cliente real do Supabase, o construtor é "thenable": ao
+  // fazer `await builder`, ele resolve com o resultado padrão da
+  // tabela (ex.: um insert sem .select()).
   builder.then = (resolve: (value: { data: unknown; error: unknown }) => void) => {
     const result = results.get(table)?.default ?? { data: null, error: null };
     return Promise.resolve(result).then((value) => {
@@ -77,12 +77,12 @@ function makeBuilder(table: string): Chainable {
 
 const DEMO_COMPANY = {
   id: 'comp-1',
-  legal_name: 'Inmobiliaria Demo LTDA',
+  legal_name: 'Imobiliária Demo LTDA',
   email: 'demo@example.com',
   status: 'active',
 } as Company;
 
-describe('createCompanyWithAdminProfile (alta de empresa, Etapa 2)', () => {
+describe('createCompanyWithAdminProfile (cadastro de empresa, Etapa 2)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -109,24 +109,24 @@ describe('createCompanyWithAdminProfile (alta de empresa, Etapa 2)', () => {
     mockRpc.mockResolvedValue({ error: null });
   });
 
-  it('crea empresa, perfil, siembra roles y asigna administrador, en ese orden', async () => {
+  it('cria empresa, perfil, semeia perfis e atribui administrador, nessa ordem', async () => {
     const company = await createCompanyWithAdminProfile({
-      legalName: 'Inmobiliaria Demo LTDA',
+      legalName: 'Imobiliária Demo LTDA',
       email: 'demo@example.com',
     });
 
     expect(company).toEqual(DEMO_COMPANY);
 
-    // 1. Empresa creada con los datos del formulario.
+    // 1. Empresa criada com os dados do formulário.
     const companyInsert = calls.find((c) => c.table === 'companies' && c.method === 'insert');
     expect(companyInsert?.args[0]).toMatchObject({
-      legal_name: 'Inmobiliaria Demo LTDA',
+      legal_name: 'Imobiliária Demo LTDA',
       email: 'demo@example.com',
       status: 'active',
     });
 
-    // 2. Perfil del creador en su empresa, con estado activo. El id de
-    // empresa se genera en el cliente (INSERT sin RETURNING por RLS).
+    // 2. Perfil do criador em sua empresa, com status ativo. O id da
+    // empresa é gerado no cliente (INSERT sem RETURNING por RLS).
     const insertedId = (companyInsert?.args[0] as { id: string }).id;
     expect(insertedId).toBeTruthy();
     const profileInsert = calls.find((c) => c.table === 'profiles' && c.method === 'insert');
@@ -138,10 +138,10 @@ describe('createCompanyWithAdminProfile (alta de empresa, Etapa 2)', () => {
       status: 'active',
     });
 
-    // 3. Siembra de los 5 roles del sistema.
+    // 3. Semeadura dos 5 perfis do sistema.
     expect(mockRpc).toHaveBeenCalledWith('seed_system_roles', { p_company_id: insertedId });
 
-    // 4. Asignación del rol administrador al creador.
+    // 4. Atribuição do perfil administrador ao criador.
     const roleInsert = calls.find((c) => c.table === 'user_roles' && c.method === 'insert');
     expect(roleInsert?.args[0]).toMatchObject({
       company_id: insertedId,
@@ -151,42 +151,42 @@ describe('createCompanyWithAdminProfile (alta de empresa, Etapa 2)', () => {
     });
   });
 
-  it('falla si no hay sesión autenticada', async () => {
+  it('falha se não houver sessão autenticada', async () => {
     mockAuthGetUser.mockResolvedValue({ data: { user: null } });
     await expect(
       createCompanyWithAdminProfile({ legalName: 'X', email: 'x@example.com' }),
-    ).rejects.toThrow('No hay sesión autenticada.');
+    ).rejects.toThrow('Não há sessão autenticada.');
     expect(mockFrom).not.toHaveBeenCalled();
   });
 
-  it('propaga el error si la creación de la empresa falla', async () => {
+  it('propaga o erro se a criação da empresa falhar', async () => {
     results.set('companies', { default: { data: null, error: { message: 'CNPJ duplicado' } } });
     await expect(
       createCompanyWithAdminProfile({ legalName: 'X', email: 'x@example.com' }),
     ).rejects.toThrow('CNPJ duplicado');
-    // Sin empresa no se crea perfil ni se siembran roles.
+    // Sem empresa, não se cria perfil nem se semeiam perfis.
     expect(mockRpc).not.toHaveBeenCalled();
   });
 
-  it('propaga el error si la creación del perfil falla', async () => {
+  it('propaga o erro se a criação do perfil falhar', async () => {
     results.set('profiles', { default: { data: null, error: { message: 'perfil inválido' } } });
     await expect(
       createCompanyWithAdminProfile({ legalName: 'X', email: 'x@example.com' }),
     ).rejects.toThrow('perfil inválido');
-    // Sin perfil no se siembran roles ni se asigna administrador.
+    // Sem perfil, não se semeiam perfis nem se atribui administrador.
     expect(mockRpc).not.toHaveBeenCalled();
   });
 });
 
-describe('joinCompany (unirse con invitación)', () => {
-  it('llama a la función join_company con el identificador dado', async () => {
+describe('joinCompany (entrar com convite)', () => {
+  it('chama a função join_company com o identificador informado', async () => {
     mockRpc.mockResolvedValue({ error: null });
     await joinCompany('comp-1');
     expect(mockRpc).toHaveBeenCalledWith('join_company', { p_company_id: 'comp-1' });
   });
 
-  it('propaga el error de la función (empresa inexistente, ya tiene perfil...)', async () => {
-    mockRpc.mockResolvedValue({ error: { message: 'la empresa no existe' } });
-    await expect(joinCompany('comp-inexistente')).rejects.toThrow('la empresa no existe');
+  it('propaga o erro da função (empresa inexistente, já tem perfil...)', async () => {
+    mockRpc.mockResolvedValue({ error: { message: 'a empresa não existe' } });
+    await expect(joinCompany('comp-inexistente')).rejects.toThrow('a empresa não existe');
   });
 });

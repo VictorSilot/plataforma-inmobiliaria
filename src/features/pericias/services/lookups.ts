@@ -3,18 +3,18 @@ import { errorMessage } from '@/lib/utils';
 import type { CaseContact, CaseExpert, CaseProperty } from '../types';
 
 /**
- * Lecturas de apoyo para las pericias judiciales (Etapa 11).
+ * Leituras de apoio paràs perícias judiciais (Etapa 11).
  *
- * El módulo de pericias NO importa servicios de clientes, inmuebles ni
- * corredores: lee directamente los campos que necesita de esas tablas
- * (bajo el mismo RLS por empresa). Así cada módulo sigue siendo autónomo
- * y el expediente solo ve datos reales del sistema.
+ * O módulo de perícias NÃO importa serviços de clientes, imóveis nem
+ * corretores: lê diretamente os campos que precisa de essas tabelas
+ * (sob o mesmo RLS por empresa). Assim cada módulo continua autônomo
+ * e o processo apenas vê dados reais do sistema.
  */
 
 const CONTACT_SELECT = 'id, full_name, email, phone';
 const PROPERTY_SELECT = 'id, code, title';
 
-/** Contactos de la empresa para los selectores de partes y abogados. */
+/** Contatos da empresa para os seletores de partes e advogados. */
 export async function listCaseContacts(companyId: string): Promise<CaseContact[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -27,7 +27,7 @@ export async function listCaseContacts(companyId: string): Promise<CaseContact[]
   return (data ?? []) as CaseContact[];
 }
 
-/** Un contacto de la empresa, o null. */
+/** Um contato da empresa, ou null. */
 export async function getCaseContact(
   companyId: string,
   contactId: string,
@@ -43,7 +43,7 @@ export async function getCaseContact(
   return data as CaseContact | null;
 }
 
-/** Nombre de un contacto de la empresa, o null. */
+/** Nome de um contato da empresa, ou null. */
 export async function getCaseContactName(
   companyId: string,
   contactId: string | null | undefined,
@@ -53,7 +53,7 @@ export async function getCaseContactName(
   return contact?.full_name ?? null;
 }
 
-/** Corretores activos de la empresa (peritos designables). */
+/** Corretores ativos da empresa (peritos designáveis). */
 export async function listCaseExperts(companyId: string): Promise<CaseExpert[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -79,11 +79,11 @@ export async function listCaseExperts(companyId: string): Promise<CaseExpert[]> 
     id: broker.id,
     creci: broker.creci,
     creci_state: broker.creci_state,
-    full_name: names.get(broker.user_id) ?? 'Usuario sin perfil',
+    full_name: names.get(broker.user_id) ?? 'Usuário sem perfil',
   }));
 }
 
-/** Nombre del perito designado (corretor), o null. */
+/** Nome do perito designado (corretor), ou null. */
 export async function getCaseExpertName(
   companyId: string,
   expertId: string | null | undefined,
@@ -94,7 +94,7 @@ export async function getCaseExpertName(
   return expert ? `${expert.full_name} (CRECI ${expert.creci}-${expert.creci_state})` : null;
 }
 
-/** Inmuebles de la empresa para el selector de la diligencia. */
+/** Imóveis da empresa para o seletor da diligência. */
 export async function listCaseProperties(companyId: string): Promise<CaseProperty[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -108,7 +108,7 @@ export async function listCaseProperties(companyId: string): Promise<CasePropert
   return (data ?? []) as CaseProperty[];
 }
 
-/** Nombre de un perfil de la empresa (para mostrar quién aprobó), o null. */
+/** Nome de um perfil da empresa (para mostrar quem aprovou), ou null. */
 export async function getCaseProfileName(
   companyId: string,
   profileId: string | null | undefined,

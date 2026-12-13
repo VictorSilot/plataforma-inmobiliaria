@@ -4,10 +4,10 @@ import { hasAnyRole, type RoleKey } from '@/lib/roles';
 import { Alert, Card, CardBody } from '@/components/ui';
 
 /**
- * Exige uno de los roles indicados (claves de programa, ver src/lib/roles.ts).
- * La interfaz oculta las opciones, pero la barrera real es RLS en la base
- * de datos: un usuario sin rol tampoco puede leer ni escribir esos datos
- * aunque llame directamente a la API.
+ * Exige um dos perfis indicados (chaves de programa, ver src/lib/roles.ts).
+ * A interface oculta as opções, mas a barreira real é o RLS no banco
+ * de dados: um usuário sem o perfil também não consegue ler nem escrever
+ * esses dados mesmo chamando a API diretamente.
  */
 export function RequireRole({ roles, children }: { roles: RoleKey[]; children: ReactNode }) {
   const { roleNames, isLoading } = useCurrentUser();
@@ -15,7 +15,7 @@ export function RequireRole({ roles, children }: { roles: RoleKey[]; children: R
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <p className="text-sm text-slate-500">Cargando…</p>
+        <p className="text-sm text-slate-500">Carregando…</p>
       </div>
     );
   }
@@ -24,9 +24,9 @@ export function RequireRole({ roles, children }: { roles: RoleKey[]; children: R
     return (
       <Card>
         <CardBody>
-          <Alert variant="warning" title="Acceso denegado">
-            No tienes permiso para ver esta sección. Si crees que deberías tener acceso, pídele a un
-            administrador de tu empresa que revise tus roles.
+          <Alert variant="warning" title="Acesso negado">
+            Você não tem permissão para ver esta seção. Se você acredita que deveria ter acesso, peça a um
+            administrador da sua empresa para revisar seus perfis.
           </Alert>
         </CardBody>
       </Card>

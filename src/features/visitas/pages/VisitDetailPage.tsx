@@ -67,12 +67,12 @@ export function VisitDetailPage() {
   return (
     <RequireRole roles={['admin', 'assistant', 'broker']}>
       <div className="max-w-3xl space-y-6">
-        {visitQuery.isLoading && <p className="text-sm text-slate-500">Cargando…</p>}
+        {visitQuery.isLoading && <p className="text-sm text-slate-500">Carregando…</p>}
         {visitQuery.isError && (
-          <Alert variant="error">No se pudo cargar la visita.</Alert>
+          <Alert variant="error">Não foi possível carregar a visita.</Alert>
         )}
         {!visitQuery.isLoading && !visit && (
-          <Alert variant="warning">La visita no existe en esta empresa.</Alert>
+          <Alert variant="warning">A visita não existe nesta empresa.</Alert>
         )}
         {message && (
           <Alert variant={message.type === 'success' ? 'success' : 'error'}>{message.text}</Alert>
@@ -89,7 +89,7 @@ export function VisitDetailPage() {
               </div>
               <div className="flex flex-wrap gap-2">
                 <Link to="/visitas" className="text-sm font-medium text-emerald-700 hover:underline">
-                  ← Volver a la agenda
+                  ← Voltar para a agenda
                 </Link>
                 <Link to={`/visitas/${visit.id}/editar`}>
                   <Button variant="secondary" size="sm">
@@ -101,7 +101,7 @@ export function VisitDetailPage() {
 
             <Card>
               <CardHeader
-                title="Datos de la visita"
+                title="Dados da visita"
                 actions={
                   <Badge variant={statusBadge[visit.status]}>
                     {VISIT_STATUS_LABELS[visit.status]}
@@ -110,11 +110,11 @@ export function VisitDetailPage() {
               />
               <CardBody className="space-y-2 text-sm">
                 <p>
-                  <span className="font-medium text-slate-700">Inmueble: </span>
+                  <span className="font-medium text-slate-700">Imóvel: </span>
                   {visit.property_code} · {visit.property_title}
                 </p>
                 <p>
-                  <span className="font-medium text-slate-700">Dirección: </span>
+                  <span className="font-medium text-slate-700">Endereço: </span>
                   {visit.property_address}
                 </p>
                 <p>
@@ -123,15 +123,15 @@ export function VisitDetailPage() {
                   {visit.client_phone ? ` · ${visit.client_phone}` : ''}
                 </p>
                 <p>
-                  <span className="font-medium text-slate-700">Corredor: </span>
+                  <span className="font-medium text-slate-700">Corretor: </span>
                   {visit.broker_name} · CRECI {visit.broker_creci}
                 </p>
                 <p>
-                  <span className="font-medium text-slate-700">Fecha y hora: </span>
+                  <span className="font-medium text-slate-700">Data e hora: </span>
                   {formatDateTime(visit.scheduled_at)}
                 </p>
                 <p>
-                  <span className="font-medium text-slate-700">Duración prevista: </span>
+                  <span className="font-medium text-slate-700">Duração prevista: </span>
                   {visit.duration_minutes ?? 60} minutos
                 </p>
                 <div className="flex flex-wrap gap-2 pt-2">
@@ -151,7 +151,7 @@ export function VisitDetailPage() {
                       loading={statusMutation.isPending}
                       onClick={() => statusMutation.mutate('no_show')}
                     >
-                      Marcar «no asistió»
+                      Marcar «não compareceu»
                     </Button>
                   )}
                   {visit.status !== 'cancelled' && visit.status !== 'done' && (
@@ -177,21 +177,21 @@ export function VisitDetailPage() {
                     {visit.outcome ? VISIT_OUTCOME_LABELS[visit.outcome] : '—'}
                   </p>
                   <p>
-                    <span className="font-medium text-slate-700">Nivel de interés: </span>
+                    <span className="font-medium text-slate-700">Nível de interesse: </span>
                     {visit.interest_level ? VISIT_INTEREST_LABELS[visit.interest_level] : '—'}
                   </p>
                   {visit.proposal_value !== null && (
                     <p>
-                      <span className="font-medium text-slate-700">Propuesta: </span>
+                      <span className="font-medium text-slate-700">Proposta: </span>
                       {formatBRL(visit.proposal_value)}
                     </p>
                   )}
                   <p>
-                    <span className="font-medium text-slate-700">Comentario: </span>
+                    <span className="font-medium text-slate-700">Comentário: </span>
                     {visit.feedback ?? '—'}
                   </p>
                   <p>
-                    <span className="font-medium text-slate-700">Próxima acción: </span>
+                    <span className="font-medium text-slate-700">Próxima ação: </span>
                     {visit.next_action ?? '—'}
                     {visit.next_action_at ? ` · ${formatDate(visit.next_action_at)}` : ''}
                   </p>
@@ -203,7 +203,7 @@ export function VisitDetailPage() {
               <Card>
                 <CardHeader
                   title="Registrar resultado"
-                  subtitle="Marca la visita como realizada y guarda el resultado, el interés y la próxima acción."
+                  subtitle="Marca a visita como realizada e salva o resultado, o interesse e a próxima ação."
                 />
                 <CardBody>
                   <VisitResultForm
@@ -221,24 +221,24 @@ export function VisitDetailPage() {
                 to={`/visitas/historial?inmueble=${visit.property_id}`}
                 className="font-medium text-emerald-700 hover:underline"
               >
-                Historial de este inmueble →
+                Histórico deste imóvel →
               </Link>
               <Link
                 to={`/visitas/historial?cliente=${visit.client_id}`}
                 className="font-medium text-emerald-700 hover:underline"
               >
-                Historial de este cliente →
+                Histórico deste cliente →
               </Link>
               <Link
                 to={`/corredores/${visit.broker_id}`}
                 className="font-medium text-emerald-700 hover:underline"
               >
-                Ficha del corredor →
+                Ficha do corretor →
               </Link>
             </div>
 
             <Button variant="ghost" size="sm" onClick={() => navigate('/visitas')}>
-              Volver a la agenda
+              Voltar para a agenda
             </Button>
           </>
         )}

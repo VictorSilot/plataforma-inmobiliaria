@@ -65,8 +65,8 @@ function tablesTouched(): string[] {
   return [...new Set(mock.calls.map((c) => c.table))];
 }
 
-describe('pericias: creación de expedientes', () => {
-  it('crea un expediente activo con el laudo en borrador', async () => {
+describe('perícias: criação de processos', () => {
+  it('cria um processo ativo com o laudo em rascunho', async () => {
     mock.results.set('judicial_cases', {
       single: { data: DEMO_CASE, error: null },
     });
@@ -96,7 +96,7 @@ describe('pericias: creación de expedientes', () => {
     expect(payload.fees_status).toBe('pending');
   });
 
-  it('lista los expedientes de la empresa ordenados por actualización', async () => {
+  it('lista os processos da empresa ordenados por atualização', async () => {
     mock.results.set('judicial_cases', { default: { data: [DEMO_CASE], error: null } });
     const cases = await listJudicialCases('comp-1');
     expect(cases).toHaveLength(1);
@@ -108,7 +108,7 @@ describe('pericias: creación de expedientes', () => {
     ]);
   });
 
-  it('busca por número de proceso', async () => {
+  it('busca por número de processo', async () => {
     mock.results.set('judicial_cases', { default: { data: [DEMO_CASE], error: null } });
     await listJudicialCases('comp-1', { search: '0001234' });
     const orCalls = callsOn('judicial_cases', 'or');
@@ -117,8 +117,8 @@ describe('pericias: creación de expedientes', () => {
   });
 });
 
-describe('pericias: flujo de estados del expediente', () => {
-  it('permite suspender un expediente activo y reactivarlo', async () => {
+describe('perícias: fluxo de status do processo', () => {
+  it('permite suspender um processo ativo e reativá-lo', async () => {
     mock.results.set('judicial_cases', {
       maybeSingle: { data: DEMO_CASE, error: null },
       single: { data: { ...DEMO_CASE, status: 'suspended' }, error: null },
@@ -138,28 +138,28 @@ describe('pericias: flujo de estados del expediente', () => {
     expect(reactivated.status).toBe('active');
   });
 
-  it('rechaza transiciones inválidas (cerrado → activo)', async () => {
+  it('rejeita transições inválidas (fechado → ativo)', async () => {
     mock.results.set('judicial_cases', {
       maybeSingle: { data: { ...DEMO_CASE, status: 'closed' }, error: null },
     });
     await expect(changeCaseStatus('comp-1', 'case-1', 'active')).rejects.toThrow(
-      'No se puede pasar un expediente de "closed" a "active".',
+      'Não é possível mudar um processo de "closed" a "active".',
     );
     expect(callsOn('judicial_cases', 'update')).toHaveLength(0);
   });
 
-  it('rechaza cambiar el estado de un expediente inexistente', async () => {
+  it('rejeita mudar o status de um processo inexistente', async () => {
     mock.results.set('judicial_cases', {
       maybeSingle: { data: null, error: null },
     });
     await expect(changeCaseStatus('comp-1', 'case-1', 'closed')).rejects.toThrow(
-      'Expediente no encontrado.',
+      'Processo não encontrado.',
     );
   });
 });
 
-describe('pericias: honorarios', () => {
-  it('guarda solo los honorarios que introduce el usuario', async () => {
+describe('perícias: honorários', () => {
+  it('guarda apenas os honorários que informa o usuário', async () => {
     mock.results.set('judicial_cases', {
       maybeSingle: { data: DEMO_CASE, error: null },
       single: { data: { ...DEMO_CASE, fees_value: 4200, fees_status: 'paid' }, error: null },
@@ -176,15 +176,15 @@ describe('pericias: honorarios', () => {
   });
 });
 
-describe('pericias: aprobación del laudo', () => {
-  it('exige confirmación explícita para aprobar el laudo', async () => {
+describe('perícias: aprovação do laudo', () => {
+  it('exige confirmação explícita para aprovar o laudo', async () => {
     await expect(
       approveLaudo('comp-1', 'case-1', 'user-1', { confirmed: false }),
-    ).rejects.toThrow('confirmación explícita');
+    ).rejects.toThrow('confirmação explícita');
     expect(callsOn('judicial_cases', 'update')).toHaveLength(0);
   });
 
-  it('aprueba un borrador y registra quién y cuándo', async () => {
+  it('aprova um rascunho e registra quem e quando', async () => {
     mock.results.set('judicial_cases', {
       maybeSingle: { data: DEMO_CASE, error: null },
       single: { data: { ...DEMO_CASE, laudo_status: 'approved' }, error: null },
@@ -199,19 +199,19 @@ describe('pericias: aprobación del laudo', () => {
     expect(typeof payload.laudo_approved_at).toBe('string');
   });
 
-  it('no entrega un laudo que sigue en borrador', async () => {
+  it('não entrega um laudo que segue em rascunho', async () => {
     mock.results.set('judicial_cases', {
       maybeSingle: { data: DEMO_CASE, error: null },
     });
     await expect(markLaudoDelivered('comp-1', 'case-1')).rejects.toThrow(
-      'Solo se puede entregar un laudo aprobado',
+      'Só é possível entregar um laudo aprovado',
     );
     expect(callsOn('judicial_cases', 'update')).toHaveLength(0);
   });
 });
 
-describe('pericias: separación judicial / comercial', () => {
-  it('las consultas de expedientes solo tocan judicial_cases, nunca valuations', async () => {
+describe('perícias: separação judicial / comercial', () => {
+  it('as consultas de processos apenas tocam judicial_cases, nunca valuations', async () => {
     mock.results.set('judicial_cases', {
       default: { data: [DEMO_CASE], error: null },
       maybeSingle: { data: DEMO_CASE, error: null },
@@ -224,7 +224,7 @@ describe('pericias: separación judicial / comercial', () => {
     expect(mock.from).not.toHaveBeenCalledWith('valuations');
   });
 
-  it('crear un expediente no toca la tabla de evaluaciones comerciales', async () => {
+  it('criar um processo não toca a tabela de avaliações comerciais', async () => {
     mock.results.set('judicial_cases', {
       single: { data: DEMO_CASE, error: null },
     });

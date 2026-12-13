@@ -2,10 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 import { getPublicPhotoUrl } from '../services/publicPortal';
 
 /**
- * Foto pública del portal: resuelve la URL firmada y muestra un
- * marcador cuando el archivo aún no está en Storage (ruta
- * `pendiente/...`) o la URL no se puede obtener. Nunca inventa una
- * imagen.
+ * Foto pública do portal: resolve a URL assinada e mostra um
+ * marcador quando o arquivo ainda não está no Storage (caminho
+ * `pendiente/...`) ou a URL não pode ser obtida. Nunca inventa uma
+ * imagem.
  */
 export function PublicPhoto({
   storagePath,
@@ -28,7 +28,7 @@ export function PublicPhoto({
       <div
         className={`flex items-center justify-center bg-slate-100 text-sm text-slate-400 ${className ?? ''}`}
       >
-        Foto pendiente
+        Foto pendente
       </div>
     );
   }

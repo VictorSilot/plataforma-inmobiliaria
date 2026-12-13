@@ -29,7 +29,7 @@ function transaction(
     category_id: null,
     transaction_type: 'receivable',
     money_type: 'third_party',
-    description: 'Cobro de alquiler — 2026-01',
+    description: 'Recebimento de aluguel — 2026-01',
     value: 2000,
     due_date: '2026-01-10',
     paid_at: '2026-01-09T10:00:00-04:00',
@@ -61,7 +61,7 @@ function rentPayment(overrides: Partial<PendingRentPayment> = {}): PendingRentPa
     financial_transaction_id: null,
     reference_month: '2026-01',
     charge_due_date: '2026-01-10',
-    tenant_name: 'João Inquilino de Prueba',
+    tenant_name: 'João Inquilino de Teste',
     ...overrides,
   };
 }
@@ -79,7 +79,7 @@ function repairPayment(overrides: Partial<PendingRepairPayment> = {}): PendingRe
     financial_transaction_id: null,
     created_at: '2026-02-15T00:00:00Z',
     updated_at: '2026-02-15T00:00:00Z',
-    project_title: 'Mejora de la cocina',
+    project_title: 'Melhoria da cozinha',
     ...overrides,
   };
 }
@@ -100,7 +100,7 @@ function settlement(overrides: Partial<PendingSettlement> = {}): PendingSettleme
     financial_transaction_id: null,
     created_at: '2026-01-15T00:00:00Z',
     updated_at: '2026-01-15T00:00:00Z',
-    owner_name: 'María Propietaria de Prueba',
+    owner_name: 'Maria Proprietária de Teste',
     ...overrides,
   };
 }
@@ -122,7 +122,7 @@ function commission(overrides: Partial<PendingCommission> = {}): PendingCommissi
     created_at: '2026-01-15T00:00:00Z',
     updated_at: '2026-01-15T00:00:00Z',
     broker_name: 'Carlos Corretor',
-    rule_name: 'Administración de alquiler',
+    rule_name: 'Administração de aluguel',
     ...overrides,
   };
 }
@@ -134,7 +134,7 @@ describe('linkRentPayment', () => {
     vi.clearAllMocks();
   });
 
-  it('crea UNA transacción por cobrar de terceros y vincula el cobro (sin duplicar)', async () => {
+  it('cria UMA transação a receber de terceiros e vincula o recebimento (sem duplicar)', async () => {
     const created = transaction({ id: 'tx-rent-1' });
     mock.results.set('financial_transactions', {
       maybeSingle: { data: null, error: null },
@@ -165,7 +165,7 @@ describe('linkRentPayment', () => {
     );
   });
 
-  it('si la transacción ya existe para ese cobro, NO crea otra: reutiliza y repara el enlace', async () => {
+  it('se a transação já existe para esse recebimento, NÃO cria outra: reutiliza e repara o vínculo', async () => {
     const existing = transaction({ id: 'tx-rent-1' });
     mock.results.set('financial_transactions', {
       maybeSingle: { data: existing, error: null },
@@ -184,7 +184,7 @@ describe('linkRentPayment', () => {
     );
   });
 
-  it('si el cobro ya tiene financial_transaction_id y la transacción existe, no toca nada', async () => {
+  it('se o recebimento já tem financial_transaction_id e a transação existe, não toca nada', async () => {
     const existing = transaction({ id: 'tx-rent-1' });
     mock.results.set('financial_transactions', {
       maybeSingle: { data: existing, error: null },
@@ -209,7 +209,7 @@ describe('linkRepairPayment', () => {
     vi.clearAllMocks();
   });
 
-  it('crea UNA transacción de egreso propio y vincula el pago de reparación', async () => {
+  it('cria UMA transação de despesa próprio e vincula o pagamento de reparo', async () => {
     const created = transaction({
       id: 'tx-repair-1',
       transaction_type: 'expense',
@@ -245,7 +245,7 @@ describe('linkRepairPayment', () => {
     );
   });
 
-  it('si la transacción ya existe para ese pago, NO crea otra', async () => {
+  it('se a transação já existe para esse pagamento, NÃO cria outra', async () => {
     const existing = transaction({
       id: 'tx-repair-1',
       transaction_type: 'expense',
@@ -273,7 +273,7 @@ describe('linkOwnerSettlement', () => {
     vi.clearAllMocks();
   });
 
-  it('crea el repasse (por pagar de terceros, 1.750) y la comisión propia (ingreso, 200)', async () => {
+  it('cria o repasse (a pagar de terceiros, 1.750) e a comissão própria (receita, 200)', async () => {
     const repasse = transaction({
       id: 'tx-repasse-1',
       transaction_type: 'payable',
@@ -318,7 +318,7 @@ describe('linkOwnerSettlement', () => {
     );
   });
 
-  it('sin comisión (0), solo crea el repasse', async () => {
+  it('sem comissão (0), apenas cria o repasse', async () => {
     const repasse = transaction({
       id: 'tx-repasse-1',
       transaction_type: 'payable',
@@ -342,7 +342,7 @@ describe('linkOwnerSettlement', () => {
     expect(callsTo(mock, 'financial_transactions', 'insert')).toHaveLength(1);
   });
 
-  it('si el repasse ya existe, no crea otro ni otra comisión', async () => {
+  it('se o repasse já existe, não cria outro nem outra comissão', async () => {
     const existingRepasse = transaction({
       id: 'tx-repasse-1',
       transaction_type: 'payable',
@@ -351,9 +351,9 @@ describe('linkOwnerSettlement', () => {
       related_entity_type: 'owner_settlement',
       related_entity_id: 'settlement-1',
     });
-    // El mock devuelve el mismo maybeSingle para las dos búsquedas
-    // (repasse y comisión): ambas se dan por existentes, así que no
-    // debe haber ningún insert.
+    // O mock retorna o mesmo maybeSingle para as duas buscas
+    // (repasse e comissão): ambas são consideradas existentes, portanto não
+    // deve haver nenhum insert.
     mock.results.set('financial_transactions', {
       maybeSingle: { data: existingRepasse, error: null },
     });
@@ -374,7 +374,7 @@ describe('linkCommission', () => {
     vi.clearAllMocks();
   });
 
-  it('crea UNA transacción de egreso propio por la comisión pagada y la vincula', async () => {
+  it('cria UMA transação de despesa próprio pela comissão paga e a vincula', async () => {
     const created = transaction({
       id: 'tx-commission-1',
       transaction_type: 'expense',

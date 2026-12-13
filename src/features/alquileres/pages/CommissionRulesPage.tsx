@@ -10,11 +10,11 @@ import { COMMISSION_RULE_TYPE_LABELS } from '../types';
 import type { CommissionRuleFormValues } from '../validation';
 
 /**
- * Reglas de comisión (Etapa 7).
+ * Regras de comissão (Etapa 7).
  *
- * Configurables por empresa, SIN valores por defecto: el porcentaje se
- * define explícitamente al crear cada regla. El seed solo trae UNA
- * regla de EJEMPLO DE PRUEBA.
+ * Configuráveis por empresa, SEM valores padrão: a porcentagem é
+ * definida explicitamente ao criar cada regra. O seed traz apenas UMA
+ * regra de EXEMPLO DE TESTE.
  */
 export function CommissionRulesPage() {
   const { company, companyId } = useCurrentCompany();
@@ -34,7 +34,7 @@ export function CommissionRulesPage() {
       setSubmitError(null);
       void queryClient.invalidateQueries({ queryKey: ['company', companyId, 'commission-rules'] });
     },
-    onError: (error) => setSubmitError(error instanceof Error ? error.message : 'No se pudo crear la regla.'),
+    onError: (error) => setSubmitError(error instanceof Error ? error.message : 'Não foi possível criar a regra.'),
   });
 
   const toggleMutation = useMutation({
@@ -48,19 +48,19 @@ export function CommissionRulesPage() {
     <RequireRole roles={['admin', 'financial']}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Reglas de comisión</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Regras de comissão</h1>
           <p className="text-slate-600">
-            {company?.trade_name ?? company?.legal_name ?? ''} · Las comisiones se calculan solo
-            con las reglas que la empresa define aquí. No hay porcentajes por defecto.
+            {company?.trade_name ?? company?.legal_name ?? ''} · As comissões são calculadas apenas
+            com as regras que a empresa define aqui. Não há porcentagens padrão.
           </p>
         </div>
 
         {rulesQuery.isError && (
-          <Alert variant="error">No se pudieron cargar las reglas de comisión.</Alert>
+          <Alert variant="error">Não foi possível carregar as regras de comissão.</Alert>
         )}
 
         <Card>
-          <CardHeader title="Nueva regla" subtitle="El porcentaje es obligatorio y lo define la empresa." />
+          <CardHeader title="Nova regra" subtitle="A porcentagem é obrigatória e é definida pela empresa." />
           <CardBody>
             <CommissionRuleForm
               onSubmit={(values) => createMutation.mutate(values)}
@@ -71,11 +71,11 @@ export function CommissionRulesPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Reglas configuradas" subtitle="Una regla inactiva no se puede usar para nuevas comisiones." />
+          <CardHeader title="Regras configuradas" subtitle="Uma regra inativa não pode ser usada para novas comissões." />
           <CardBody>
             <Table
-              headers={['Nombre', 'Tipo', 'Porcentaje', 'Piso', 'Techo', 'Estado', '']}
-              emptyMessage={rulesQuery.isLoading ? 'Cargando…' : 'Todavía no hay reglas de comisión.'}
+              headers={['Nome', 'Tipo', 'Porcentagem', 'Piso', 'Teto', 'Estado', '']}
+              emptyMessage={rulesQuery.isLoading ? 'Carregando…' : 'Ainda não há regras de comissão.'}
             >
               {rules.map((rule) => (
                 <TableRow key={rule.id}>
@@ -86,7 +86,7 @@ export function CommissionRulesPage() {
                   <TableCell>{rule.max_value !== null ? formatBRL(rule.max_value) : '—'}</TableCell>
                   <TableCell>
                     <Badge variant={rule.is_active ? 'success' : 'default'}>
-                      {rule.is_active ? 'Activa' : 'Inactiva'}
+                      {rule.is_active ? 'Ativa' : 'Inativa'}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -96,7 +96,7 @@ export function CommissionRulesPage() {
                       loading={toggleMutation.isPending}
                       onClick={() => toggleMutation.mutate({ id: rule.id, active: !rule.is_active })}
                     >
-                      {rule.is_active ? 'Desactivar' : 'Activar'}
+                      {rule.is_active ? 'Desativar' : 'Ativar'}
                     </Button>
                   </TableCell>
                 </TableRow>

@@ -40,10 +40,10 @@ function monthRange(referenceMonth: string): { start: string; end: string } {
 }
 
 /**
- * Reportes financieros (Etapa 12): flujo de caja por período,
- * resultado mensual (propio y de terceros por separado) y cuentas
- * vencidas. El resultado mensual se calcula desde los movimientos
- * pagados y se puede guardar en monthly_results (tabla derivada).
+ * Relatórios financeiros (Etapa 12): fluxo de caixa por período,
+ * resultado mensal (próprio e de terceiros por separado) e contas
+ * vencidas. O resultado mensal se calcula a partir das movimentações
+ * pagos e pode ser guardado em monthly_results (tabela derivada).
  */
 export function ReportsPage() {
   const { company, companyId } = useCurrentCompany();
@@ -93,7 +93,7 @@ export function ReportsPage() {
     mutationFn: () => recalculateMonthlyResult(companyId as string, referenceMonth),
     onSuccess: (result) => {
       setRecalcMessage(
-        `Resultado de ${referenceMonth} recalculado y guardado: neto propio ${formatBRL(result.net_result)}.`,
+        `Resultado de ${referenceMonth} recalculado e guardado: líquido próprio ${formatBRL(result.net_result)}.`,
       );
       setRecalcError(null);
       void queryClient.invalidateQueries({ queryKey: ['company', companyId, 'monthly-results'] });
@@ -110,10 +110,10 @@ export function ReportsPage() {
     <RequireRole roles={['admin', 'financial']}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Reportes financieros</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Relatórios financeiros</h1>
           <p className="text-slate-600">
-            {company?.trade_name ?? company?.legal_name ?? ''} · Flujo de caja, resultado mensual
-            y vencidos. Solo los movimientos pagados entran en el flujo y en el resultado.
+            {company?.trade_name ?? company?.legal_name ?? ''} · Fluxo de caixa, resultado mensal
+            e vencidos. Apenas as movimentações pagas entram no fluxo e no resultado.
           </p>
         </div>
 
@@ -122,13 +122,13 @@ export function ReportsPage() {
 
         <Card>
           <CardHeader
-            title="Resultado mensual"
-            subtitle="Ingresos y egresos propios pagados del mes; el dinero de terceros se informa aparte y nunca forma parte del resultado propio."
+            title="Resultado mensal"
+            subtitle="Receitas e despesas próprias pagas do mês; o dinheiro de terceiros é informado à parte e nunca faz parte do resultado próprio."
           />
           <CardBody>
             <div className="mb-4 flex flex-wrap items-end gap-4">
               <div className="w-40">
-                <Field label="Mes (AAAA-MM)">
+                <Field label="Mês (AAAA-MM)">
                   <Input
                     value={referenceMonth}
                     onChange={(e) => setReferenceMonth(e.target.value)}
@@ -137,51 +137,51 @@ export function ReportsPage() {
                 </Field>
               </div>
               <Button variant="secondary" size="sm" onClick={applyMonthToPeriod}>
-                Usar este mes en el flujo de caja
+                Usar este mês no fluxo de caixa
               </Button>
               <Button
                 size="sm"
                 loading={recalcMutation.isPending}
                 onClick={() => recalcMutation.mutate()}
               >
-                Recalcular y guardar el mes
+                Recalcular e guardar o mês
               </Button>
             </div>
             {monthlyQuery.isLoading ? (
-              <p className="text-sm text-slate-500">Cargando…</p>
+              <p className="text-sm text-slate-500">Carregando…</p>
             ) : monthlyQuery.isError ? (
-              <Alert variant="error">No se pudo calcular el resultado del mes.</Alert>
+              <Alert variant="error">Não foi possível calcular o resultado do mês.</Alert>
             ) : monthly ? (
               <Table
                 headers={['Concepto', 'Valor']}
                 emptyMessage={undefined}
               >
                 <TableRow>
-                  <TableCell>Ingresos propios</TableCell>
+                  <TableCell>Receitas próprias</TableCell>
                   <TableCell>{formatBRL(monthly.total_income)}</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Egresos propios</TableCell>
+                  <TableCell>Despesas próprias</TableCell>
                   <TableCell>{formatBRL(monthly.total_expense)}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>
-                    <span className="font-medium text-slate-900">Resultado propio (neto)</span>
+                    <span className="font-medium text-slate-900">Resultado próprio (líquido)</span>
                   </TableCell>
                   <TableCell>
                     <span className="font-medium text-slate-900">{formatBRL(monthly.net_result)}</span>
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Entradas de terceros</TableCell>
+                  <TableCell>Entradas de terceiros</TableCell>
                   <TableCell>{formatBRL(monthly.total_third_party_in)}</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Salidas a terceros</TableCell>
+                  <TableCell>Saídas para terceiros</TableCell>
                   <TableCell>{formatBRL(monthly.total_third_party_out)}</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Neto de terceros en tránsito</TableCell>
+                  <TableCell>Líquido de terceiros em trânsito</TableCell>
                   <TableCell>
                     {formatBRL(monthly.total_third_party_in - monthly.total_third_party_out)}
                   </TableCell>
@@ -189,16 +189,16 @@ export function ReportsPage() {
               </Table>
             ) : null}
             <p className="mt-2 text-xs text-slate-500">
-              monthly_results es una tabla derivada: se recalcula desde los movimientos, no es la
-              fuente de verdad.
+              monthly_results é uma tabela derivada: é recalculada a partir das movimentações, não é a
+              fonte de verdade.
             </p>
           </CardBody>
         </Card>
 
         <Card>
           <CardHeader
-            title="Flujo de caja por período"
-            subtitle="Movimientos pagados con fecha de pago dentro del período. Pendientes y cancelados no entran."
+            title="Fluxo de caixa por período"
+            subtitle="Movimentações pagas com data de pagamento dentro do período. Pendentes e canceladas não entram."
           />
           <CardBody>
             <div className="mb-4 flex flex-wrap items-end gap-4">
@@ -208,55 +208,55 @@ export function ReportsPage() {
                 </Field>
               </div>
               <div className="w-44">
-                <Field label="Hasta">
+                <Field label="Até">
                   <Input type="date" value={periodEnd} onChange={(e) => setPeriodEnd(e.target.value)} />
                 </Field>
               </div>
             </div>
             {cashFlowQuery.isLoading ? (
-              <p className="text-sm text-slate-500">Cargando…</p>
+              <p className="text-sm text-slate-500">Carregando…</p>
             ) : cashFlowQuery.isError ? (
-              <Alert variant="error">No se pudo calcular el flujo de caja.</Alert>
+              <Alert variant="error">Não foi possível calcular o fluxo de caixa.</Alert>
             ) : cashFlow ? (
               <Table headers={['Concepto', 'Valor']} emptyMessage={undefined}>
                 <TableRow>
-                  <TableCell>Ingresos propios</TableCell>
+                  <TableCell>Receitas próprias</TableCell>
                   <TableCell>{formatBRL(cashFlow.ownIncome)}</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Egresos propios</TableCell>
+                  <TableCell>Despesas próprias</TableCell>
                   <TableCell>{formatBRL(cashFlow.ownExpense)}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>
-                    <span className="font-medium text-slate-900">Neto propio</span>
+                    <span className="font-medium text-slate-900">Líquido próprio</span>
                   </TableCell>
                   <TableCell>
                     <span className="font-medium text-slate-900">{formatBRL(cashFlow.netOwn)}</span>
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Entradas de terceros</TableCell>
+                  <TableCell>Entradas de terceiros</TableCell>
                   <TableCell>{formatBRL(cashFlow.thirdPartyIn)}</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Salidas a terceros</TableCell>
+                  <TableCell>Saídas para terceiros</TableCell>
                   <TableCell>{formatBRL(cashFlow.thirdPartyOut)}</TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Neto de terceros</TableCell>
+                  <TableCell>Líquido de terceiros</TableCell>
                   <TableCell>{formatBRL(cashFlow.netThirdParty)}</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>
-                    <span className="font-medium text-slate-900">Neto total de caja</span>
+                    <span className="font-medium text-slate-900">Líquido total de caixa</span>
                   </TableCell>
                   <TableCell>
                     <span className="font-medium text-slate-900">{formatBRL(cashFlow.netTotal)}</span>
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>Movimientos incluidos</TableCell>
+                  <TableCell>Movimentações incluídas</TableCell>
                   <TableCell>{cashFlow.movementCount}</TableCell>
                 </TableRow>
               </Table>
@@ -266,14 +266,14 @@ export function ReportsPage() {
 
         <Card>
           <CardHeader
-            title="Resultados mensuales guardados"
-            subtitle="Resúmenes derivados guardados por mes, del más reciente al más antiguo."
+            title="Resultados mensais guardados"
+            subtitle="Resumos derivados guardados por mês, do mais recente ao mais antigo."
           />
           <CardBody>
             <Table
-              headers={['Mes', 'Ingresos propios', 'Egresos propios', 'Resultado propio', 'Terceros (in/out)', 'Calculado']}
+              headers={['Mês', 'Receitas próprias', 'Despesas próprias', 'Resultado próprio', 'Terceiros (in/out)', 'Calculado']}
               emptyMessage={
-                savedResultsQuery.isLoading ? 'Cargando…' : 'No hay resultados guardados todavía.'
+                savedResultsQuery.isLoading ? 'Carregando…' : 'Ainda não há resultados guardados.'
               }
             >
               {savedResults.map((result) => (
@@ -296,14 +296,14 @@ export function ReportsPage() {
 
         <Card>
           <CardHeader
-            title="Por cobrar vencidas"
-            subtitle="Cuentas por cobrar cuyo vencimiento ya pasó."
+            title="A receber vencidas"
+            subtitle="Contas a receber cujo vencimento já passou."
           />
           <CardBody>
             <Table
-              headers={['Movimiento', 'Cuenta', 'Dinero', 'Valor', 'Vencimiento', 'Atraso']}
+              headers={['Movimentação', 'Conta', 'Dinheiro', 'Valor', 'Vencimento', 'Atraso']}
               emptyMessage={
-                overdueReceivablesQuery.isLoading ? 'Cargando…' : 'No hay cuentas por cobrar vencidas.'
+                overdueReceivablesQuery.isLoading ? 'Carregando…' : 'Não há contas a receber vencidas.'
               }
             >
               {overdueReceivables.map(({ transaction, daysOverdue: days }) => (
@@ -317,13 +317,13 @@ export function ReportsPage() {
                   <TableCell>{transaction.account_name}</TableCell>
                   <TableCell>
                     <Badge variant={transaction.money_type === 'third_party' ? 'info' : 'default'}>
-                      {transaction.money_type === 'third_party' ? 'De terceros' : 'Propio'}
+                      {transaction.money_type === 'third_party' ? 'De terceiros' : 'Próprio'}
                     </Badge>
                   </TableCell>
                   <TableCell>{formatBRL(transaction.value)}</TableCell>
                   <TableCell>{formatDate(transaction.due_date)}</TableCell>
                   <TableCell>
-                    <span className="font-medium text-red-700">{days} día(s)</span>
+                    <span className="font-medium text-red-700">{days} dia(s)</span>
                   </TableCell>
                 </TableRow>
               ))}
@@ -333,14 +333,14 @@ export function ReportsPage() {
 
         <Card>
           <CardHeader
-            title="Por pagar vencidas"
-            subtitle="Cuentas por pagar (incluidos repasses y gastos) cuyo vencimiento ya pasó."
+            title="A pagar vencidas"
+            subtitle="Contas a pagar (incluídos repasses e gastos) cujo vencimento já passou."
           />
           <CardBody>
             <Table
-              headers={['Movimiento', 'Cuenta', 'Dinero', 'Valor', 'Vencimiento', 'Atraso']}
+              headers={['Movimentação', 'Conta', 'Dinheiro', 'Valor', 'Vencimento', 'Atraso']}
               emptyMessage={
-                overduePayablesQuery.isLoading ? 'Cargando…' : 'No hay cuentas por pagar vencidas.'
+                overduePayablesQuery.isLoading ? 'Carregando…' : 'Não há contas a pagar vencidas.'
               }
             >
               {overduePayables.map(({ transaction, daysOverdue: days }) => (
@@ -354,13 +354,13 @@ export function ReportsPage() {
                   <TableCell>{transaction.account_name}</TableCell>
                   <TableCell>
                     <Badge variant={transaction.money_type === 'third_party' ? 'info' : 'default'}>
-                      {transaction.money_type === 'third_party' ? 'De terceros' : 'Propio'}
+                      {transaction.money_type === 'third_party' ? 'De terceiros' : 'Próprio'}
                     </Badge>
                   </TableCell>
                   <TableCell>{formatBRL(transaction.value)}</TableCell>
                   <TableCell>{formatDate(transaction.due_date)}</TableCell>
                   <TableCell>
-                    <span className="font-medium text-red-700">{days} día(s)</span>
+                    <span className="font-medium text-red-700">{days} dia(s)</span>
                   </TableCell>
                 </TableRow>
               ))}

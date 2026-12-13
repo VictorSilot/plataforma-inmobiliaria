@@ -2,63 +2,63 @@ import { describe, expect, it } from 'vitest';
 import { buildContractData, extractVariables, fillTemplate, formatAddress } from '../../../src/features/contratos/services/variables';
 import type { ContractParty, ContractProperty } from '../../../src/features/contratos/types';
 
-describe('variables de plantilla', () => {
-  it('extrae las variables del cuerpo en orden y sin repetir', () => {
+describe('variáveis de modelo', () => {
+  it('extrai as variáveis do corpo em ordem e sem repetir', () => {
     const body =
-      'Inquilino: {{inquilino_nombre}}.\nInmueble: {{ inmueble_direccion }}.\nValor: {{valor_alquiler}} y de nuevo {{inquilino_nombre}}.';
+      'Locatário: {{inquilino_nombre}}.\nImóvel: {{ inmueble_direccion }}.\nValor: {{valor_alquiler}} e de novo {{inquilino_nombre}}.';
     expect(extractVariables(body)).toEqual(['inquilino_nombre', 'inmueble_direccion', 'valor_alquiler']);
   });
 
-  it('devuelve una lista vacía cuando el cuerpo no tiene marcadores', () => {
-    expect(extractVariables('Texto sin variables.')).toEqual([]);
+  it('retorna uma lista vazia quando o corpo não tem marcadores', () => {
+    expect(extractVariables('Texto sem variáveis.')).toEqual([]);
   });
 
-  it('rellena los marcadores con datos reales y formatea dinero y fechas', () => {
+  it('preenche os marcadores com dados reais e formata valores e datas', () => {
     const body =
-      'Inquilino: {{inquilino_nombre}}.\nInmueble: {{inmueble_direccion}}.\nValor: {{valor_alquiler}}.\nInicio: {{fecha_inicio}}.';
+      'Locatário: {{inquilino_nombre}}.\nImóvel: {{inmueble_direccion}}.\nValor: {{valor_alquiler}}.\nInício: {{fecha_inicio}}.';
     const { text, missing } = fillTemplate(
       body,
       {
-        inquilino_nombre: 'María de Prueba',
+        inquilino_nombre: 'Maria de Teste',
         inmueble_direccion: 'Rua Brasil 616, Centro, Campo Grande - MS',
         valor_alquiler: 1800,
         fecha_inicio: '2026-12-10',
       },
       [{ key: 'valor_alquiler', label: 'Valor', type: 'money', required: true }],
     );
-    expect(text).toContain('Inquilino: María de Prueba.');
-    expect(text).toContain('Inmueble: Rua Brasil 616, Centro, Campo Grande - MS.');
+    expect(text).toContain('Locatário: Maria de Teste.');
+    expect(text).toContain('Imóvel: Rua Brasil 616, Centro, Campo Grande - MS.');
     expect(text).toMatch(/Valor: R\$\s*1\.800,00\./);
-    expect(text).toContain('Inicio: 10/12/2026.');
+    expect(text).toContain('Início: 10/12/2026.');
     expect(missing).toEqual([]);
   });
 
-  it('deja visibles las variables sin valor y las informa como faltantes', () => {
-    const body = 'Inquilino: {{inquilino_nombre}}.\nFiador: {{fiador_nombre}}.\nValor: {{valor_alquiler}}.';
-    const { text, missing } = fillTemplate(body, { inquilino_nombre: 'María de Prueba' });
-    expect(text).toContain('Inquilino: María de Prueba.');
-    // Nunca se inventa un valor: el marcador queda visible.
+  it('deixa visíveis as variáveis sem valor e as informa como faltantes', () => {
+    const body = 'Locatário: {{inquilino_nombre}}.\nFiador: {{fiador_nombre}}.\nValor: {{valor_alquiler}}.';
+    const { text, missing } = fillTemplate(body, { inquilino_nombre: 'Maria de Teste' });
+    expect(text).toContain('Locatário: Maria de Teste.');
+    // Nunca se inventa um valor: o marcador fica visível.
     expect(text).toContain('Fiador: {{fiador_nombre}}.');
     expect(text).toContain('Valor: {{valor_alquiler}}.');
     expect(missing).toEqual(['fiador_nombre', 'valor_alquiler']);
   });
 
-  it('no sustituye variables parecidas ni parciales', () => {
-    const { text } = fillTemplate('{{inquilino_nombre}} vs {{inquilino}}.', {
+  it('não substitui variáveis parecidas nem parciais', () => {
+    const { text } = fillTemplate('{{inquilino_nombre}} vs {{locatario}}.', {
       inquilino_nombre: 'Ana',
     });
-    expect(text).toBe('Ana vs {{inquilino}}.');
+    expect(text).toBe('Ana vs {{locatario}}.');
   });
 });
 
 describe('buildContractData', () => {
   const client: ContractParty = {
     id: 'client-1',
-    full_name: 'María de Prueba',
+    full_name: 'Maria de Teste',
     cpf: '123.456.789-00',
     cnpj: null,
     rg: '1234567',
-    email: 'maria@ejemplo.invalid',
+    email: 'maria@exemplo.invalid',
     phone: '+55 67 99999-0001',
     whatsapp: null,
     address_street: 'Rua das Flores',
@@ -72,15 +72,15 @@ describe('buildContractData', () => {
   const owner: ContractParty = {
     ...client,
     id: 'owner-1',
-    full_name: 'João Propietario',
+    full_name: 'João Proprietário',
     cpf: '987.654.321-00',
-    email: 'joao@ejemplo.invalid',
+    email: 'joao@exemplo.invalid',
     phone: '+55 67 99999-0002',
   };
   const property: ContractProperty = {
     id: 'prop-1',
     code: 'APT-9001',
-    title: 'Apartamento de prueba',
+    title: 'Apartamento de teste',
     type: 'apartment',
     purpose: 'rent',
     status: 'available',
@@ -100,13 +100,13 @@ describe('buildContractData', () => {
     condo_fee: 350,
   };
 
-  it('rellena cliente, propietario, inmueble y empresa con datos reales', () => {
+  it('preenche cliente, proprietário, imóvel e empresa com dados reais', () => {
     const data = buildContractData({
       company: {
         id: 'comp-1',
         legal_name: 'Inmobiliaria Demo LTDA',
         trade_name: 'Inmobiliaria Demo',
-        email: 'demo@ejemplo.invalid',
+        email: 'demo@exemplo.invalid',
         phone: '+55 67 99999-0000',
       },
       client,
@@ -115,11 +115,11 @@ describe('buildContractData', () => {
       broker: { id: 'broker-1', creci: '012345', creci_state: 'MS', full_name: 'Carlos Corretor' },
     });
     expect(data.empresa_nombre).toBe('Inmobiliaria Demo');
-    expect(data.cliente_nombre).toBe('María de Prueba');
-    // inquilino_nombre es alias de cliente_nombre.
-    expect(data.inquilino_nombre).toBe('María de Prueba');
+    expect(data.cliente_nombre).toBe('Maria de Teste');
+    // inquilino_nombre é alias de cliente_nombre.
+    expect(data.inquilino_nombre).toBe('Maria de Teste');
     expect(data.cliente_cpf).toBe('123.456.789-00');
-    expect(data.propietario_nombre).toBe('João Propietario');
+    expect(data.propietario_nombre).toBe('João Proprietário');
     expect(data.inmueble_codigo).toBe('APT-9001');
     expect(data.inmueble_direccion).toBe('Rua Brasil, 616, Centro, Campo Grande - MS, CEP 79000-000');
     expect(data.valor_alquiler).toBe(1800);
@@ -130,7 +130,7 @@ describe('buildContractData', () => {
     expect(data.fecha_hoy).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
 
-  it('deriva fecha_fin desde fecha_inicio + plazo_meses y respeta lo escrito por el usuario', () => {
+  it('deriva fecha_fin a partir de fecha_inicio + plazo_meses e respeita o escrito pelo usuário', () => {
     const data = buildContractData({
       client,
       property,
@@ -146,7 +146,7 @@ describe('buildContractData', () => {
     expect(explicit.fecha_fin).toBe('2027-12-31');
   });
 
-  it('los valores escritos por el usuario tienen prioridad sobre lo autocompletado', () => {
+  it('os valores escritos pelo usuário têm prioridade sobre o preenchido automaticamente', () => {
     const data = buildContractData({
       client,
       property,
@@ -155,7 +155,7 @@ describe('buildContractData', () => {
     expect(data.valor_alquiler).toBe(2000);
   });
 
-  it('sin entidades, los datos quedan en null (nunca inventados)', () => {
+  it('sem entidades, os dados ficam em null (nunca inventados)', () => {
     const data = buildContractData({});
     expect(data.cliente_nombre).toBeNull();
     expect(data.valor_alquiler).toBeNull();
@@ -164,7 +164,7 @@ describe('buildContractData', () => {
 });
 
 describe('formatAddress', () => {
-  it('une las partes disponibles y omite las vacías', () => {
+  it('une as partes disponíveis e omite as vazias', () => {
     expect(
       formatAddress({
         street: 'Rua Brasil',

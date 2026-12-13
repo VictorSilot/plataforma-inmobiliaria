@@ -14,11 +14,11 @@ function inspection(overrides: Partial<Inspection> = {}): Inspection {
     inspector_id: 'user-1',
     inspection_date: '2025-12-01T10:00:00Z',
     status: 'done',
-    general_notes: 'Inmueble entregado en buen estado general.',
+    general_notes: 'Imóvel entregue em bom estado geral.',
     pdf_storage_path: null,
-    confirmed_by_owner_name: 'María Propietaria de Prueba',
+    confirmed_by_owner_name: 'María Proprietária de Teste',
     confirmed_by_owner_at: '2025-12-01T11:00:00Z',
-    confirmed_by_tenant_name: 'João Inquilino de Prueba',
+    confirmed_by_tenant_name: 'João Locatário de Teste',
     confirmed_by_tenant_at: '2025-12-01T11:05:00Z',
     confirmed_by_inspector_name: 'Carlos Corretor',
     confirmed_by_inspector_at: '2025-12-01T11:00:00Z',
@@ -32,8 +32,8 @@ function item(overrides: Partial<InspectionItem> & { id: string }): InspectionIt
   return {
     company_id: 'comp-1',
     inspection_id: 'insp-1',
-    room: 'Cocina',
-    element: 'Grifo',
+    room: 'Cozinha',
+    element: 'Torneira',
     condition: 'good',
     description: null,
     photo_storage_paths: [],
@@ -45,24 +45,24 @@ function item(overrides: Partial<InspectionItem> & { id: string }): InspectionIt
 }
 
 describe('buildInspectionReportPdf', () => {
-  it('genera un PDF no vacío con cabecera %PDF para una vistoria de entrada', async () => {
+  it('gera um PDF não vazio com cabeçalho %PDF para uma vistoria de entrada', async () => {
     const bytes = await buildInspectionReportPdf({
       inspection: inspection(),
       items: [
-        item({ id: 'i1', element: 'Grifo', condition: 'good', photo_storage_paths: ['pendiente/grifo.jpg'] }),
+        item({ id: 'i1', element: 'Torneira', condition: 'good', photo_storage_paths: ['pendiente/grifo.jpg'] }),
         item({
           id: 'i2',
-          room: 'Baño',
+          room: 'Banheiro',
           element: 'Paredes',
           condition: 'regular',
-          description: 'Mancha preexistente junto a la ducha.',
+          description: 'Mancha preexistente junto ao chuveiro.',
           photo_storage_paths: ['pendiente/mancha.jpg'],
         }),
       ],
-      companyName: 'Inmobiliaria Demo',
-      propertyTitle: 'Casa de prueba en alquiler',
+      companyName: 'Imobiliária Demo',
+      propertyTitle: 'Casa de teste para locação',
       propertyCode: 'CAS-9007',
-      rentalLabel: 'CAS-9007 · João Inquilino de Prueba',
+      rentalLabel: 'CAS-9007 · João Locatário de Teste',
       inspectorName: 'Carlos Corretor',
     });
     expect(bytes.length).toBeGreaterThan(500);
@@ -71,7 +71,7 @@ describe('buildInspectionReportPdf', () => {
     expect(loaded.getPageCount()).toBeGreaterThanOrEqual(1);
   });
 
-  it('genera un PDF con la comparación entrada/salida y las diferencias marcadas', async () => {
+  it('gera um PDF com a comparação entrada/saída e as diferenças marcadas', async () => {
     const entry = inspection();
     const exit = inspection({
       id: 'insp-2',
@@ -81,20 +81,20 @@ describe('buildInspectionReportPdf', () => {
       confirmed_by_owner_at: null,
       confirmed_by_tenant_name: null,
       confirmed_by_tenant_at: null,
-      general_notes: 'Varios ítems cambiaron respecto a la entrada.',
+      general_notes: 'Vários itens mudaram em relação à entrada.',
     });
     const entryItems = [
       item({ id: 'e1', element: 'Paredes', condition: 'good' }),
-      item({ id: 'e2', element: 'Grifo', condition: 'good' }),
+      item({ id: 'e2', element: 'Torneira', condition: 'good' }),
     ];
     const exitItems = [
-      item({ id: 's1', inspection_id: 'insp-2', element: 'Paredes', condition: 'damaged', description: 'Marca nueva.' }),
+      item({ id: 's1', inspection_id: 'insp-2', element: 'Paredes', condition: 'damaged', description: 'Marca nova.' }),
       item({
         id: 's2',
         inspection_id: 'insp-2',
-        element: 'Grifo',
+        element: 'Torneira',
         condition: 'regular',
-        description: 'Goteo leve.',
+        description: 'Vazamento leve.',
         comparison_note: 'Desgaste normal.',
       }),
     ];
@@ -104,10 +104,10 @@ describe('buildInspectionReportPdf', () => {
     const bytes = await buildInspectionReportPdf({
       inspection: exit,
       items: exitItems,
-      companyName: 'Inmobiliaria Demo',
-      propertyTitle: 'Casa de prueba en alquiler',
+      companyName: 'Imobiliária Demo',
+      propertyTitle: 'Casa de teste para locação',
       propertyCode: 'CAS-9007',
-      rentalLabel: 'CAS-9007 · João Inquilino de Prueba',
+      rentalLabel: 'CAS-9007 · João Locatário de Teste',
       inspectorName: 'Carlos Corretor',
       comparison: { entryInspection: entry, summary },
     });
@@ -117,21 +117,21 @@ describe('buildInspectionReportPdf', () => {
     expect(loaded.getPageCount()).toBeGreaterThanOrEqual(1);
   });
 
-  it('pagina un informe largo en varias páginas', async () => {
+  it('gera várias páginas para um relatório longo', async () => {
     const manyItems = Array.from({ length: 40 }, (_, i) =>
       item({
         id: `i${i}`,
-        room: i % 2 === 0 ? 'Cocina' : 'Baño',
+        room: i % 2 === 0 ? 'Cozinha' : 'Banheiro',
         element: `Elemento ${i + 1}`,
         condition: i % 3 === 0 ? 'regular' : 'good',
-        description: `Descripción larga del ítem ${i + 1} para comprobar la paginación del informe generado. `.repeat(2),
+        description: `Descrição longa do item ${i + 1} para verificar a paginação do relatório gerado. `.repeat(2),
       }),
     );
     const bytes = await buildInspectionReportPdf({
       inspection: inspection(),
       items: manyItems,
-      companyName: 'Inmobiliaria Demo',
-      propertyTitle: 'Casa de prueba en alquiler',
+      companyName: 'Imobiliária Demo',
+      propertyTitle: 'Casa de teste para locação',
       propertyCode: 'CAS-9007',
       rentalLabel: null,
       inspectorName: null,
@@ -140,12 +140,12 @@ describe('buildInspectionReportPdf', () => {
     expect(loaded.getPageCount()).toBeGreaterThan(1);
   });
 
-  it('genera un PDF aunque la vistoria no tenga ítems', async () => {
+  it('gera um PDF embora a vistoria não tenha itens', async () => {
     const bytes = await buildInspectionReportPdf({
       inspection: inspection({ general_notes: null }),
       items: [],
-      companyName: 'Inmobiliaria Demo',
-      propertyTitle: 'Casa de prueba en alquiler',
+      companyName: 'Imobiliária Demo',
+      propertyTitle: 'Casa de teste para locação',
       propertyCode: 'CAS-9007',
       rentalLabel: null,
       inspectorName: null,

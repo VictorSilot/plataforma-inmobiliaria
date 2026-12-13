@@ -6,9 +6,9 @@ import type { ReimbursementAgreementWithRelations } from '../types';
 import { reimbursementSchema, type ReimbursementFormValues } from '../validation';
 
 /**
- * Formulario para registrar un reembolso parcial contra un acuerdo
- * activo. El monto nunca puede superar el saldo pendiente: el
- * servicio lo bloquea y la interfaz muestra el tope antes de enviar.
+ * Formulário para registrar um reembolso parcial contra um acordo
+ * ativo. O valor nunca pode ultrapassar o saldo pendente: o
+ * serviço o bloqueia e a interface mostra o limite antes de enviar.
  */
 export function ReimbursementForm({
   agreement,
@@ -40,8 +40,8 @@ export function ReimbursementForm({
       className="space-y-3"
     >
       <Field
-        label={`Valor del reembolso a ${agreement.recipient_name ?? 'el destinatario'} (R$)`}
-        hint={`Saldo pendiente: ${formatBRL(agreement.balance_value)}. No se puede reembolsar más que el saldo.`}
+        label={`Valor do reembolso para ${agreement.recipient_name ?? 'o destinatário'} (R$)`}
+        hint={`Saldo pendente: ${formatBRL(agreement.balance_value)}. Não é possível reembolsar mais que o saldo.`}
         error={errors.amount?.message}
       >
         <Input

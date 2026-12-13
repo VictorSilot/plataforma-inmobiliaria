@@ -1,27 +1,27 @@
 /**
- * Tipos de reparaciones, inversiones y reembolsos (Etapa 9).
+ * Tipos de reparações, investimentos e reembolsos (Etapa 9).
  *
- * Coinciden con las tablas de la migración 009 y con el modelo de datos
- * §10, más las extensiones documentadas en el encabezado de la
- * migración (kind, approved_by/approved_at/approved_value,
+ * Coincidem com as tabelas da migração 009 e com o modelo de dados
+ * §10, mais as extensões documentadas no cabeçalho da
+ * migração (kind, approved_by/approved_at/approved_value,
  * receipt_storage_path, recipient_id).
  *
- * El valor de la inversión NUNCA se confunde con el valor del alquiler:
- * la inversión vive en repair_projects/repair_payments y el alquiler en
- * rental_contracts.monthly_value; son tablas y columnas distintas.
+ * O valor do investimento NUNCA é confundido com o valor da locação:
+ * o investimento fica em repair_projects/repair_payments e a locação em
+ * rental_contracts.monthly_value; são tabelas e colunas distintas.
  */
 
 import type { PaymentMethod } from '@/features/alquileres/types';
 
-/** Clasificación del proyecto (extensión documentada de la 009). */
+/** Classificação do projeto (extensão documentada da 009). */
 export type RepairKind = 'repair' | 'investment';
 
-/** Estados del modelo §2 (repair_status). */
+/** Estados do modelo §2 (repair_status). */
 export type RepairStatus = 'planned' | 'quoted' | 'approved' | 'in_progress' | 'done' | 'cancelled';
 
 /**
- * Estado de exhibición. "Reembolsada" es DERIVADO, no un valor de la
- * base: proyecto done + acuerdo de reembolso fully_reimbursed.
+ * Estado de exibição. "Reembolsada" é DERIVADO, não um valor da
+ * base: projeto done + acordo de reembolso fully_reimbursed.
  */
 export type RepairDisplayStatus = RepairStatus | 'reimbursed';
 
@@ -32,37 +32,37 @@ export type QuoteStatus = 'pending' | 'approved' | 'rejected' | 'expired';
 export type ReimbursementStatus = 'active' | 'fully_reimbursed' | 'written_off' | 'cancelled';
 
 export const REPAIR_KIND_LABELS: Record<RepairKind, string> = {
-  repair: 'Reparación',
-  investment: 'Inversión / mejora',
+  repair: 'Reparação',
+  investment: 'Investimento / melhoria',
 };
 
 export const REPAIR_STATUS_LABELS: Record<RepairDisplayStatus, string> = {
-  planned: 'Pendiente',
-  quoted: 'Presupuestada',
-  approved: 'Aprobada',
-  in_progress: 'En ejecución',
-  done: 'Concluida',
+  planned: 'Pendente',
+  quoted: 'Orçada',
+  approved: 'Aprovada',
+  in_progress: 'Em execução',
+  done: 'Concluída',
   reimbursed: 'Reembolsada',
   cancelled: 'Cancelada',
 };
 
 export const REPAIR_ITEM_STATUS_LABELS: Record<RepairItemStatus, string> = {
-  pending: 'Pendiente',
-  done: 'Concluido',
+  pending: 'Pendente',
+  done: 'Concluído',
   cancelled: 'Cancelado',
 };
 
 export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
-  pending: 'Pendiente',
-  approved: 'Aprobado',
-  rejected: 'Rechazado',
+  pending: 'Pendente',
+  approved: 'Aprovado',
+  rejected: 'Rejeitado',
   expired: 'Vencido',
 };
 
 export const REIMBURSEMENT_STATUS_LABELS: Record<ReimbursementStatus, string> = {
-  active: 'Activo',
-  fully_reimbursed: 'Reembolsado por completo',
-  written_off: 'Dado de baja',
+  active: 'Ativo',
+  fully_reimbursed: 'Totalmente reembolsado',
+  written_off: 'Baixado',
   cancelled: 'Cancelado',
 };
 
@@ -80,7 +80,7 @@ export interface RepairProject {
   actual_value: number | null;
   start_date: string | null;
   end_date: string | null;
-  /** Quién aprobó el gasto (extensión documentada de la 009). */
+  /** Quem aprovou o gasto (extensão documentada da 009). */
   approved_by: string | null;
   approved_at: string | null;
   approved_value: number | null;
@@ -89,7 +89,7 @@ export interface RepairProject {
   updated_at: string;
 }
 
-/** Proyecto con inmueble, propietario y alquiler resueltos. */
+/** Projeto com imóvel, proprietário e locação resolvidos. */
 export interface RepairProjectWithRelations extends RepairProject {
   property_code: string;
   property_title: string;
@@ -145,7 +145,7 @@ export interface ReimbursementAgreement {
   company_id: string;
   repair_project_id: string;
   rental_contract_id: string | null;
-  /** Contacto que recibe el reembolso (inquilino o propietario). */
+  /** Contato que recebe o reembolso (locatário ou proprietário). */
   recipient_id: string | null;
   invested_value: number;
   reimbursed_value: number;
@@ -157,33 +157,33 @@ export interface ReimbursementAgreement {
   updated_at: string;
 }
 
-/** Acuerdo de reembolso con el nombre del destinatario resuelto. */
+/** Acordo de reembolso com o nome do destinatário resolvido. */
 export interface ReimbursementAgreementWithRelations extends ReimbursementAgreement {
   recipient_name: string | null;
 }
 
 /**
- * Totales de un proyecto, calculados desde los registros reales
- * (ver services/totals.ts). Ninguno es un valor guardado a mano.
+ * Totais de um projeto, calculados a partir dos registros reais
+ * (ver services/totals.ts). Nenhum é um valor salvo à mão.
  */
 export interface RepairTotals {
-  /** Inversión inicial prevista (estimated_value, o suma de ítems si no hay estimado). */
+  /** Investimento inicial previsto (estimated_value, ou soma de itens se não há estimado). */
   initialInvestment: number;
-  /** Lo pagado por encima de la inversión inicial (0 si no hay sobrecosto). */
+  /** O pago acima do investimento inicial (0 se não há sobrecusto). */
   additionalExpenses: number;
-  /** Total invertido = inversión inicial + gastos adicionales. */
+  /** Total investido = investimento inicial + gastos adicionais. */
   totalInvested: number;
-  /** Suma de los pagos registrados. */
+  /** Soma dos pagamentos registrados. */
   totalPaid: number;
-  /** Suma reembolsada en todos los acuerdos del proyecto. */
+  /** Soma reembolsada em todos os acordos do projeto. */
   reimbursedValue: number;
-  /** Saldo pendiente = total invertido − reembolsado (nunca negativo). */
+  /** Saldo pendente = total investido − reembolsado (nunca negativo). */
   pendingBalance: number;
-  /** Fecha prevista de recuperación más próxima entre los acuerdos activos. */
+  /** Data prevista de recuperação mais próxima entre os acordos ativos. */
   expectedRecoveryDate: string | null;
 }
 
-/** Opciones de los desplegables de los formularios de reparación. */
+/** Opciones dos listas suspensas dos formulários de reparação. */
 export interface RepairOptions {
   properties: Array<{ id: string; code: string; title: string; status: string }>;
   contacts: Array<{ id: string; full_name: string; phone: string | null }>;

@@ -20,7 +20,7 @@ const CAPTURE_STATUS_BADGE: Record<CaptureStatus, 'success' | 'warning' | 'defau
   pending_signature: 'warning',
 };
 
-/** Lista de captaciones con creación y cambio de estado. */
+/** Lista de captações com criação e alteração de status. */
 export function CapturesPage() {
   const { company, companyId } = useCurrentCompany();
   const queryClient = useQueryClient();
@@ -48,7 +48,7 @@ export function CapturesPage() {
         terms: values.terms || null,
       }),
     onSuccess: () => {
-      setMessage({ type: 'success', text: 'Captación creada correctamente.' });
+      setMessage({ type: 'success', text: 'Captação criada com sucesso.' });
       setFormOpen(false);
       void queryClient.invalidateQueries({ queryKey: ['captures', companyId] });
     },
@@ -68,35 +68,35 @@ export function CapturesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Captaciones</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Captações</h1>
           <p className="text-slate-600">
-            {company?.trade_name ?? company?.legal_name ?? ''} · {captures.length} captación(es)
+            {company?.trade_name ?? company?.legal_name ?? ''} · {captures.length} captação(ões)
           </p>
         </div>
-        <Button onClick={() => setFormOpen(true)}>Nueva captación</Button>
+        <Button onClick={() => setFormOpen(true)}>Nova captação</Button>
       </div>
 
       {message && (
         <Alert variant={message.type === 'success' ? 'success' : 'error'}>{message.text}</Alert>
       )}
       {capturesQuery.isError && (
-        <Alert variant="error">No se pudieron cargar las captaciones.</Alert>
+        <Alert variant="error">Não foi possível carregar as captações.</Alert>
       )}
 
       <Card>
         <CardHeader
-          title="Captaciones de la empresa"
-          subtitle="Cada captación vincula un inmueble, su propietario y el corredor captador."
+          title="Captações da empresa"
+          subtitle="Cada captação vincula um imóvel, seu proprietário e o corretor captador."
         />
         <CardBody className="px-0 py-0">
           {capturesQuery.isLoading ? (
-            <p className="px-5 py-6 text-sm text-slate-500">Cargando…</p>
+            <p className="px-5 py-6 text-sm text-slate-500">Carregando…</p>
           ) : (
             <Table
-              headers={['Inmueble', 'Propietario', 'Corredor', 'Fecha', 'Exclusividad', 'Comisión', 'Estado', 'Acciones']}
+              headers={['Imóvel', 'Proprietário', 'Corretor', 'Data', 'Exclusividade', 'Comissão', 'Status', 'Ações']}
               emptyMessage={
                 captures.length === 0
-                  ? 'Todavía no hay captaciones. Crea la primera con «Nueva captación».'
+                  ? 'Ainda não há captações. Crie a primeira com «Nova captação».'
                   : undefined
               }
             >
@@ -111,7 +111,7 @@ export function CapturesPage() {
                   <TableCell>{formatDate(capture.capture_date)}</TableCell>
                   <TableCell>{CAPTURE_EXCLUSIVITY_LABELS[capture.exclusivity]}</TableCell>
                   <TableCell>
-                    {capture.commission_percent !== null ? `${capture.commission_percent} %` : 'No pactada'}
+                    {capture.commission_percent !== null ? `${capture.commission_percent} %` : 'Não combinada'}
                   </TableCell>
                   <TableCell>
                     <Badge variant={CAPTURE_STATUS_BADGE[capture.status]}>
@@ -127,7 +127,7 @@ export function CapturesPage() {
                           loading={statusMutation.isPending}
                           onClick={() => statusMutation.mutate({ id: capture.id, status: 'converted' })}
                         >
-                          Convertir
+                          Converter
                         </Button>
                         <Button
                           variant="secondary"
@@ -148,10 +148,10 @@ export function CapturesPage() {
       </Card>
 
       <Alert variant="info">
-        El corredor captador se elige entre los usuarios de la empresa con el rol{' '}
-        <strong>corredor</strong>. La tabla de corredores (<code>brokers</code>, con CRECI) llega
-        en la Etapa 5; entonces el campo <code>captures.broker_id</code> apuntará a{' '}
-        <code>brokers.id</code> en lugar de a <code>profiles.id</code>.
+        O corretor captador é escolhido entre os usuários da empresa com o perfil{' '}
+        <strong>corretor</strong>. A tabela de corretores (<code>brokers</code>, com CRECI) chega
+        na Etapa 5; então o campo <code>captures.broker_id</code> apontará para{' '}
+        <code>brokers.id</code> em vez de <code>profiles.id</code>.
       </Alert>
 
       {companyId && (

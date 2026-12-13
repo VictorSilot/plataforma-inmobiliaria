@@ -7,9 +7,10 @@ import { useCurrentCompany } from '@/hooks/useCurrentCompany';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Field, Input } from '@/components/ui';
 import { errorMessage, formatDateTime } from '@/lib/utils';
+import { roleByName } from '@/lib/roles';
 
 const profileSchema = z.object({
-  full_name: z.string().min(2, 'Introduce tu nombre completo.'),
+  full_name: z.string().min(2, 'Informe seu nome completo.'),
   phone: z.string().optional(),
   job_title: z.string().optional(),
   lgpd_consent: z.boolean(),
@@ -18,12 +19,12 @@ const profileSchema = z.object({
 type ProfileForm = z.infer<typeof profileSchema>;
 
 const LGPD_CONSENT_TEXT =
-  'Acepto que la empresa trate mis datos personales (nombre, correo y teléfono) solo para el uso interno de la plataforma, conforme a la LGPD (Ley 13.709/2018).';
+  'Aceito que a empresa trate meus dados pessoais (nome, e-mail e telefone) apenas para uso interno da plataforma, conforme a LGPD (Lei 13.709/2018).';
 
 /**
- * Perfil del usuario: datos personales mínimos (LGPD), cargo, roles y
- * empresa. El consentimiento LGPD se guarda con fecha en
- * profiles.preferences (jsonb) y puede revocarse desmarcando la casilla.
+ * Perfil do usuário: dados pessoais mínimos (LGPD), cargo, perfis e
+ * empresa. O consentimento LGPD é salvo com data em
+ * profiles.preferences (jsonb) e pode ser revogado desmarcando a caixa.
  */
 export function ProfilePage() {
   const { profile, user, roleNames, isLoading } = useCurrentUser();
@@ -50,8 +51,8 @@ export function ProfilePage() {
       : undefined,
   });
 
-  if (isLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
-  if (!profile) return <Alert variant="warning">No tienes perfil todavía.</Alert>;
+  if (isLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
+  if (!profile) return <Alert variant="warning">Você ainda não tem um perfil.</Alert>;
 
   const onSubmit = async (values: ProfileForm) => {
     setMessage(null);
@@ -75,7 +76,7 @@ export function ProfilePage() {
         })
         .eq('id', profile.id);
       if (error) throw new Error(errorMessage(error));
-      setMessage({ type: 'success', text: 'Perfil actualizado.' });
+      setMessage({ type: 'success', text: 'Perfil atualizado.' });
     } catch (error) {
       setMessage({ type: 'error', text: errorMessage(error) });
     }
@@ -83,7 +84,7 @@ export function ProfilePage() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <h1 className="text-2xl font-bold text-slate-900">Mi perfil</h1>
+      <h1 className="text-2xl font-bold text-slate-900">Meu perfil</h1>
 
       {message && (
         <Alert variant={message.type === 'success' ? 'success' : 'error'}>{message.text}</Alert>
@@ -91,19 +92,19 @@ export function ProfilePage() {
 
       <Card>
         <CardHeader
-          title="Datos personales"
-          subtitle="Solo se guardan los datos necesarios para trabajar en la plataforma."
+          title="Dados pessoais"
+          subtitle="Somente os dados necessários para trabalhar na plataforma são salvos."
         />
         <CardBody>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-            <Field label="Nombre completo *" error={errors.full_name?.message}>
+            <Field label="Nome completo *" error={errors.full_name?.message}>
               <Input {...register('full_name')} />
             </Field>
-            <Field label="Correo electrónico">
-              <Input readOnly value={profile.email} aria-label="Correo electrónico (no editable)" />
+            <Field label="E-mail">
+              <Input readOnly value={profile.email} aria-label="E-mail (não editável)" />
             </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Teléfono" error={errors.phone?.message}>
+              <Field label="Telefone" error={errors.phone?.message}>
                 <Input placeholder="(67) 99999-0000" {...register('phone')} />
               </Field>
               <Field label="Cargo" error={errors.job_title?.message}>
@@ -120,41 +121,41 @@ export function ProfilePage() {
             </label>
             {consentAt && (
               <p className="text-xs text-slate-500">
-                Consentimiento registrado el {formatDateTime(consentAt)}.
+                Consentimento registrado em {formatDateTime(consentAt)}.
               </p>
             )}
             <Button type="submit" loading={isSubmitting}>
-              Guardar cambios
+              Salvar alterações
             </Button>
           </form>
         </CardBody>
       </Card>
 
       <Card>
-        <CardHeader title="Mi empresa y mis roles" />
+        <CardHeader title="Minha empresa e meus perfis" />
         <CardBody className="space-y-2 text-sm">
           <p>
             <span className="font-medium text-slate-700">Empresa: </span>
             {company?.trade_name ?? company?.legal_name ?? '—'}
           </p>
           <p>
-            <span className="font-medium text-slate-700">Correo de acceso: </span>
+            <span className="font-medium text-slate-700">E-mail de acesso: </span>
             {user?.email}
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium text-slate-700">Roles:</span>
+            <span className="font-medium text-slate-700">Perfis:</span>
             {roleNames.length === 0 ? (
-              <span className="text-slate-500">Sin roles asignados todavía.</span>
+              <span className="text-slate-500">Nenhum perfil atribuído ainda.</span>
             ) : (
               roleNames.map((name) => (
                 <Badge key={name} variant="info">
-                  {name}
+                  {roleByName(name)?.label ?? name}
                 </Badge>
               ))
             )}
           </div>
           <p className="text-xs text-slate-500">
-            Último acceso registrado: {formatDateTime(profile.last_login_at)}
+            Último acesso registrado: {formatDateTime(profile.last_login_at)}
           </p>
         </CardBody>
       </Card>

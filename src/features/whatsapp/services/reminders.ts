@@ -1,22 +1,22 @@
 /**
- * Motor de recordatorios (Etapa 14).
+ * Motor de lembretes (Etapa 14).
  *
- * TIPOS (arquitectura §10.2 y plan de ejecución, Etapa 14):
- *  - confirmación de visita (24 h antes),
- *  - recordatorio de vencimiento de alquiler (próximo o vencido),
- *  - contrato de alquiler por vencer (30 días).
+ * TIPOS (arquitetura §10.2 e plano de execução, Etapa 14):
+ *  - confirmação de visita (24 h antes),
+ *  - lembrete de vencimento de aluguel (próximo ou vencido),
+ *  - contrato de aluguel a vencer (30 dias).
  *
- * `generateDueReminders` construye los candidatos desde los datos
- * reales (cargos, visitas, contratos), crea UN recordatorio por
- * candidato y SOLO para contactos con consentimiento de WhatsApp
- * registrado (los demás se cuentan como omitidos, no se encolan).
- * El recordatorio en sí es interno (tabla `reminders`); el mensaje
- * de WhatsApp correspondiente se encola aparte con
- * `queueOutboundMessage` (services/messages.ts), que vuelve a
- * verificar el consentimiento. Nada se envía sin consentimiento.
+ * `generateDueReminders` constrói os candidatos a partir dos dados
+ * reais (cobranças, visitas, contratos), cria UM lembrete por
+ * candidato e SOMENTE para contatos com consentimento de WhatsApp
+ * registrado (os demais são contados como omitidos, não são enfileirados).
+ * O lembrete em si é interno (tabela `reminders`); a mensagem
+ * de WhatsApp correspondente é enfileirada à parte com
+ * `queueOutboundMessage` (services/messages.ts), que verifica
+ * novamente o consentimento. Nada é enviado sem consentimento.
  *
- * Los recordatorios ya creados para la misma entidad no se duplican:
- * si existe uno pendiente para esa entidad y ese tipo, se omite.
+ * Os lembretes já criados para a mesma entidade não são duplicados:
+ * se existir um pendente para essa entidade e esse tipo, ele é omitido.
  */
 import { requireSupabase } from '@/lib/supabase';
 import { errorMessage, formatBRL, formatDate, formatDateTime } from '@/lib/utils';
@@ -93,9 +93,9 @@ function addDays(date: Date, days: number): Date {
 }
 
 /**
- * Construye candidatos a recordatorio desde datos ya cargados.
- * Función pura (sin Supabase): se prueba con datos de prueba.
- * `now` es inyectable para pruebas.
+ * Constrói candidatos a lembrete a partir de dados já carregados.
+ * Função pura (sem Supabase): é testada com dados de teste.
+ * `now` é injetável para testes.
  */
 export function buildReminderCandidates(
   input: {
@@ -114,7 +114,7 @@ export function buildReminderCandidates(
   const contractById = new Map(input.contracts.map((c) => [c.id, c]));
   const propertyLabel = (id: string): string => {
     const property = propertyById.get(id);
-    return property ? `${property.code} — ${property.title}` : 'Inmueble no identificado';
+    return property ? `${property.code} — ${property.title}` : 'Imóvel não identificado';
   };
 
   for (const charge of input.charges) {
@@ -139,11 +139,11 @@ export function buildReminderCandidates(
       relatedEntityId: charge.id,
       contactId: tenant.id,
       title: isOverdue
-        ? `Alquiler vencido ${charge.reference_month} — ${tenant.full_name}`
-        : `Vencimiento de alquiler ${charge.reference_month} — ${tenant.full_name}`,
+        ? `Aluguel vencido ${charge.reference_month} — ${tenant.full_name}`
+        : `Vencimento de aluguel ${charge.reference_month} — ${tenant.full_name}`,
       message: isOverdue
-        ? `El alquiler de ${charge.reference_month} (${formatBRL(charge.expected_value)}) venció el ${formatDate(charge.due_date)}. Pendiente: ${formatBRL(pending)}.`
-        : `El alquiler de ${charge.reference_month} (${formatBRL(charge.expected_value)}) vence el ${formatDate(charge.due_date)}.`,
+        ? `O aluguel de ${charge.reference_month} (${formatBRL(charge.expected_value)}) venceu em ${formatDate(charge.due_date)}. Pendente: ${formatBRL(pending)}.`
+        : `O aluguel de ${charge.reference_month} (${formatBRL(charge.expected_value)}) vence em ${formatDate(charge.due_date)}.`,
       remindAt: now.toISOString(),
     });
   }
@@ -160,7 +160,7 @@ export function buildReminderCandidates(
       relatedEntityId: visit.id,
       contactId: client.id,
       title: `Confirmar visita — ${client.full_name}`,
-      message: `Visita a ${propertyLabel(visit.property_id)} el ${formatDateTime(visit.scheduled_at)}. Confirmar por WhatsApp 24 h antes.`,
+      message: `Visita a ${propertyLabel(visit.property_id)} em ${formatDateTime(visit.scheduled_at)}. Confirmar por WhatsApp 24 h antes.`,
       remindAt: remindAt.toISOString(),
     });
   }
@@ -176,8 +176,8 @@ export function buildReminderCandidates(
       relatedEntityType: 'rental_contract',
       relatedEntityId: contract.id,
       contactId: tenant.id,
-      title: `Contrato por vencer — ${tenant.full_name}`,
-      message: `El contrato de alquiler de ${propertyLabel(contract.property_id)} vence el ${formatDate(contract.end_date)} (${formatBRL(contract.monthly_value)}/mes). Acordar la renovación con propietario e inquilino.`,
+      title: `Contrato a vencer — ${tenant.full_name}`,
+      message: `O contrato de aluguel de ${propertyLabel(contract.property_id)} vence em ${formatDate(contract.end_date)} (${formatBRL(contract.monthly_value)}/mês). Acertar a renovação com proprietário e inquilino.`,
       remindAt: now.toISOString(),
     });
   }
@@ -192,9 +192,9 @@ export interface GenerateResult {
 }
 
 /**
- * Genera los recordatorios pendientes desde los datos reales de la
- * empresa. Solo crea recordatorios para contactos con consentimiento
- * de WhatsApp; los demás se cuentan como omitidos.
+ * Gera os lembretes pendentes a partir dos dados reais da
+ * empresa. Só cria lembretes para contatos com consentimento
+ * de WhatsApp; os demais são contados como omitidos.
  */
 export async function generateDueReminders(
   companyId: string,
@@ -239,7 +239,7 @@ export async function generateDueReminders(
     ['properties', propertiesRes],
     ['reminders', existingRes],
   ] as const) {
-    if (res.error) throw new Error(`No se pudieron cargar los datos (${name}): ${errorMessage(res.error)}`);
+    if (res.error) throw new Error(`Não foi possível carregar os dados (${name}): ${errorMessage(res.error)}`);
   }
 
   const contacts = (contactsRes.data ?? []) as ContactRow[];
@@ -282,7 +282,7 @@ export async function generateDueReminders(
       remind_at: candidate.remindAt,
       status: 'pending',
     });
-    if (error) throw new Error(`No se pudo crear el recordatorio: ${errorMessage(error)}`);
+    if (error) throw new Error(`Não foi possível criar o lembrete: ${errorMessage(error)}`);
     result.created += 1;
   }
   return result;
@@ -295,7 +295,7 @@ export async function listReminders(companyId: string): Promise<Reminder[]> {
     .select('*')
     .eq('company_id', companyId)
     .order('remind_at', { ascending: true });
-  if (error) throw new Error(`No se pudieron cargar los recordatorios: ${errorMessage(error)}`);
+  if (error) throw new Error(`Não foi possível carregar os lembretes: ${errorMessage(error)}`);
   return (data ?? []) as Reminder[];
 }
 
@@ -304,8 +304,8 @@ export async function createReminder(
   input: { title: string; message?: string; remindAt: string; relatedEntityType?: string; relatedEntityId?: string },
 ): Promise<Reminder> {
   const title = input.title.trim();
-  if (!title) throw new Error('El título del recordatorio es obligatorio.');
-  if (!input.remindAt) throw new Error('La fecha y hora del recordatorio son obligatorias.');
+  if (!title) throw new Error('O título do lembrete é obrigatório.');
+  if (!input.remindAt) throw new Error('A data e a hora do lembrete são obrigatórias.');
   const supabase: SupabaseClient = requireSupabase();
   const { data, error } = await supabase
     .from('reminders')
@@ -321,7 +321,7 @@ export async function createReminder(
     })
     .select('*')
     .single();
-  if (error) throw new Error(`No se pudo crear el recordatorio: ${errorMessage(error)}`);
+  if (error) throw new Error(`Não foi possível criar o lembrete: ${errorMessage(error)}`);
   return data as Reminder;
 }
 
@@ -339,5 +339,5 @@ export async function setReminderStatus(
     .update(patch)
     .eq('company_id', companyId)
     .eq('id', reminderId);
-  if (error) throw new Error(`No se pudo actualizar el recordatorio: ${errorMessage(error)}`);
+  if (error) throw new Error(`Não foi possível atualizar o lembrete: ${errorMessage(error)}`);
 }

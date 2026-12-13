@@ -6,38 +6,38 @@ import type { RepairPayment } from '@/features/reparaciones/types';
 import { findTransactionBySource } from './transactions';
 
 /**
- * Conciliación de finanzas con alquileres (Etapa 7) y reparaciones
- * (Etapa 9) — Etapa 12, §1.4 del modelo.
+ * Conciliação de finanças com aluguéis (Etapa 7) e reparos
+ * (Etapa 9) — Etapa 12, §1.4 do modelo.
  *
- * financial_transactions es la ÚNICA fuente de verdad de caja. Cuando
- * un cobro de alquiler o un pago de reparación se registra en su
- * módulo, finanzas lo vincula aquí: crea LA transacción única para
- * ese origen (si aún no existe) y apunta el origen hacia ella con
- * financial_transaction_id. Si la transacción ya existe, NO se crea
- * otra: se reutiliza y solo se repara el enlace de vuelta.
+ * financial_transactions é a ÚNICA fonte de verdade de caixa. Quando
+ * um recebimento de aluguel ou um pagamento de reparo se registra em seu
+ * módulo, finanças a vincula aqui: cria A transação única para
+ * essa origem (se ainda não existe) e aponta a origem para ela com
+ * financial_transaction_id. Se a transação já existe, NÃO se cria
+ * outra: é reutilizada e apenas se repara o vínculo de volta.
  *
- * Claves de deduplicación (related_entity_type, related_entity_id),
- * reforzadas por el índice único parcial de la migración 012:
+ * Chaves de deduplicação (related_entity_type, related_entity_id),
+ * reforçadas pelo índice único parcial da migração 012:
  *   'rent_payment'                -> rent_payments.id
  *   'repair_payment'              -> repair_payments.id
  *   'owner_settlement'            -> owner_settlements.id (repasse)
- *   'owner_settlement_commission' -> owner_settlements.id (comisión propia)
+ *   'owner_settlement_commission' -> owner_settlements.id (comissão própria)
  *   'commission'                  -> commissions.id
  *
- * Dinero de terceros vs. propio:
- *   - Cobro de alquiler: 'receivable' de terceros (el dinero es del
- *     propietario hasta el repasse; nunca ingreso propio).
- *   - Repasse al propietario: 'payable' de terceros.
- *   - Comisión de administración de la liquidación: 'income' propio.
- *   - Pago de reparación: 'expense' propio (lo paga la agencia; el
- *     reembolso posterior es otro movimiento).
- *   - Pago de comisión de corredor: 'expense' propio.
+ * Dinheiro de terceiros vs. próprio:
+ *   - Recebimento de aluguel: 'receivable' de terceiros (o dinheiro é do
+ *     proprietário até o repasse; nunca receita própria).
+ *   - Repasse ao proprietário: 'payable' de terceiros.
+ *   - Comissão de administração da liquidação: 'income' próprio.
+ *   - Pagamento de reparo: 'expense' próprio (quem paga é a agência; o
+ *     reembolso posterior é outra movimentação).
+ *   - Pagamento de comissão de corretor: 'expense' próprio.
  *
- * Estas funciones no mueven dinero real: solo registran y vinculan
- * movimientos de dinero ya realizado en los módulos de origen.
+ * Estas funções não movimentam dinheiro real: apenas registram e vinculam
+ * movimentações de dinheiro já realizado nos módulos de origem.
  */
 
-/** Cobro de alquiler con su financial_transaction_id (extensión de la 012). */
+/** Recebimento de aluguel com seu financial_transaction_id (extensão da 012). */
 export interface RentPaymentRow extends RentPayment {
   financial_transaction_id: string | null;
 }
@@ -113,7 +113,7 @@ async function createLinkedTransaction(
   return data as FinancialTransaction;
 }
 
-/** Cobros de alquiler sin vincular a finanzas (enlace pendiente). */
+/** Recebimentos de aluguel sem vincular a finanças (vínculo pendente). */
 export async function listPendingRentPayments(
   companyId: string,
 ): Promise<PendingRentPayment[]> {
@@ -174,7 +174,7 @@ export async function listPendingRentPayments(
   });
 }
 
-/** Pagos de reparación sin vincular a finanzas (enlace pendiente). */
+/** Pagamentos de reparo sem vincular a finanças (vínculo pendente). */
 export async function listPendingRepairPayments(
   companyId: string,
 ): Promise<PendingRepairPayment[]> {
@@ -203,7 +203,7 @@ export async function listPendingRepairPayments(
   }));
 }
 
-/** Liquidaciones sin vincular a finanzas (repasse pendiente). */
+/** Liquidações sem vincular a finanças (repasse pendente). */
 export async function listPendingSettlements(
   companyId: string,
 ): Promise<PendingSettlement[]> {
@@ -232,7 +232,7 @@ export async function listPendingSettlements(
   }));
 }
 
-/** Comisiones pagadas sin vincular a finanzas (enlace pendiente). */
+/** Comissões pagas sem vincular a finanças (vínculo pendente). */
 export async function listPendingCommissions(
   companyId: string,
 ): Promise<PendingCommission[]> {
@@ -294,7 +294,7 @@ export async function listPendingCommissions(
   });
 }
 
-/** Todos los enlaces pendientes de conciliación, con su total. */
+/** Todos os vínculos pendentes de conciliação, com seu total. */
 export async function listPendingLinks(companyId: string): Promise<PendingLinks> {
   const [rentPayments, repairPayments, settlements, commissions] = await Promise.all([
     listPendingRentPayments(companyId),
@@ -314,18 +314,18 @@ export async function listPendingLinks(companyId: string): Promise<PendingLinks>
 
 export interface LinkOptions {
   accountId: string;
-  /** Categoría del movimiento principal (cobro, gasto o repasse). */
+  /** Categoria da movimentação principal (recebimento, gasto ou repasse). */
   categoryId?: string | null;
-  /** Categoría de la comisión propia (solo liquidaciones). */
+  /** Categoria da comissão própria (apenas liquidações). */
   commissionCategoryId?: string | null;
   createdBy?: string | null;
 }
 
 /**
- * Vincula un cobro de alquiler a finanzas. Crea UNA transacción
- * 'receivable' de terceros por el valor cobrado (si aún no existe
- * para ese cobro) y apunta el cobro hacia ella. Si el cobro ya tiene
- * transacción, la reutiliza sin crear otra.
+ * Vincula um recebimento de aluguel a finanças. Cria UMA transação
+ * 'receivable' de terceiros pelo valor recebido (se ainda não existe
+ * para esse recebimento) e aponta o recebimento para ela. Se o recebimento já tem
+ * transação, a reutiliza sem criar outra.
  */
 export async function linkRentPayment(
   companyId: string,
@@ -371,7 +371,7 @@ export async function linkRentPayment(
       category_id: options.categoryId ?? null,
       transaction_type: 'receivable',
       money_type: 'third_party',
-      description: `Cobro de alquiler${payment.reference_month ? ` — ${payment.reference_month}` : ''}${payment.tenant_name ? ` (${payment.tenant_name})` : ''}`,
+      description: `Recebimento de aluguel${payment.reference_month ? ` — ${payment.reference_month}` : ''}${payment.tenant_name ? ` (${payment.tenant_name})` : ''}`,
       value: payment.value,
       due_date: payment.charge_due_date,
       paid_at: payment.paid_at,
@@ -393,9 +393,9 @@ export async function linkRentPayment(
 }
 
 /**
- * Vincula un pago de reparación a finanzas. Crea UNA transacción
- * 'expense' propia por el valor pagado (si aún no existe para ese
- * pago) y apunta el pago hacia ella.
+ * Vincula um pagamento de reparo a finanças. Cria UMA transação
+ * 'expense' própria pelo valor pago (se ainda não existe para esse
+ * pago) e aponta o pago para ela.
  */
 export async function linkRepairPayment(
   companyId: string,
@@ -433,7 +433,7 @@ export async function linkRepairPayment(
       category_id: options.categoryId ?? null,
       transaction_type: 'expense',
       money_type: 'own',
-      description: `Pago de reparación${payment.project_title ? ` — ${payment.project_title}` : ''}`,
+      description: `Pagamento de reparo${payment.project_title ? ` — ${payment.project_title}` : ''}`,
       value: payment.value,
       due_date: null,
       paid_at: payment.paid_at,
@@ -455,18 +455,18 @@ export async function linkRepairPayment(
 }
 
 export interface SettlementLinkResult {
-  /** Transacción del repasse (payable de terceros). */
+  /** Transação do repasse (payable de terceiros). */
   repasse: FinancialTransaction;
-  /** Transacción de la comisión propia, o null si la comisión es 0 o ya existía sin crearse ahora. */
+  /** Transação da comissão própria, ou null se a comissão é 0 ou já existia sem ser criada agora. */
   commission: FinancialTransaction | null;
 }
 
 /**
- * Vincula una liquidación a finanzas. Crea el repasse ('payable' de
- * terceros por el neto a transferir) y, si la comisión es mayor que
- * 0, la comisión propia ('income'). Ambas se deduplican por su clave
- * propia. La liquidación apunta al repasse con
- * financial_transaction_id; la comisión se encuentra por su clave
+ * Vincula uma liquidação a finanças. Cria o repasse ('payable' de
+ * terceiros pelo líquido a transferir) y, se a comissão é maior que
+ * 0, a comissão própria ('income'). Ambas são deduplicadas por sua chave
+ * própria. A liquidação aponta ao repasse com
+ * financial_transaction_id; a comissão é encontrada pela sua chave
  * 'owner_settlement_commission'.
  */
 export async function linkOwnerSettlement(
@@ -490,7 +490,7 @@ export async function linkOwnerSettlement(
         category_id: options.categoryId ?? null,
         transaction_type: 'payable',
         money_type: 'third_party',
-        description: `Repasse a propietario — liquidación ${settlement.reference_month}${settlement.owner_name ? ` (${settlement.owner_name})` : ''}`,
+        description: `Repasse ao proprietário — liquidação ${settlement.reference_month}${settlement.owner_name ? ` (${settlement.owner_name})` : ''}`,
         value: settlement.net_value,
         due_date: settlement.transfer_date,
         paid_at: isPaid && settlement.transfer_date ? `${settlement.transfer_date}T12:00:00Z` : null,
@@ -526,7 +526,7 @@ export async function linkOwnerSettlement(
           category_id: options.commissionCategoryId ?? null,
           transaction_type: 'income',
           money_type: 'own',
-          description: `Comisión de administración — liquidación ${settlement.reference_month}`,
+          description: `Comissão de administração — liquidação ${settlement.reference_month}`,
           value: settlement.commission_value,
           due_date: settlement.transfer_date,
           paid_at:
@@ -549,9 +549,9 @@ export async function linkOwnerSettlement(
 }
 
 /**
- * Vincula el pago de una comisión de corredor a finanzas. Crea UNA
- * transacción 'expense' propia por el valor de la comisión (si aún
- * no existe para esa comisión) y apunta la comisión hacia ella.
+ * Vincula o pagamento de uma comissão de corretor a finanças. Cria UMA
+ * transação 'expense' própria pelo valor da comissão (se ainda
+ * não existe para essa comissão) e aponta a comissão para ela.
  */
 export async function linkCommission(
   companyId: string,
@@ -590,7 +590,7 @@ export async function linkCommission(
       category_id: options.categoryId ?? null,
       transaction_type: 'expense',
       money_type: 'own',
-      description: `Pago de comisión${commission.rule_name ? ` — ${commission.rule_name}` : ''}${commission.broker_name ? ` (${commission.broker_name})` : ''}`,
+      description: `Pagamento de comissão${commission.rule_name ? ` — ${commission.rule_name}` : ''}${commission.broker_name ? ` (${commission.broker_name})` : ''}`,
       value: commission.value,
       due_date: null,
       paid_at: isPaid && commission.paid_at ? commission.paid_at : null,

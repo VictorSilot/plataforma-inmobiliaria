@@ -6,11 +6,11 @@ import type { RepairOptions, RepairProject } from '../types';
 import { reimbursementAgreementSchema, type ReimbursementAgreementFormValues } from '../validation';
 
 /**
- * Formulario para crear un acuerdo de reembolso de un proyecto.
+ * Formulário para criar um acordo de reembolso de um projeto.
  *
- * El valor a reembolsar no puede superar el valor aprobado del gasto
- * (si el proyecto tiene uno): el servicio lo valida y la interfaz
- * muestra el tope. El destinatario es el inquilino o el propietario.
+ * O valor a reembolsar não pode ultrapassar o valor aprovado do gasto
+ * (se o projeto tem um): o serviço o valida e a interface
+ * mostra o limite. O destinatário é o locatário ou o proprietário.
  */
 export function ReimbursementAgreementForm({
   project,
@@ -55,9 +55,9 @@ export function ReimbursementAgreementForm({
       className="space-y-4"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Quién recibe el reembolso" error={errors.recipient_id?.message}>
+        <Field label="Quem recebe o reembolso" error={errors.recipient_id?.message}>
           <Select {...register('recipient_id')}>
-            <option value="">Selecciona el destinatario</option>
+            <option value="">Selecione o destinatário</option>
             {options.contacts.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.full_name}
@@ -65,9 +65,9 @@ export function ReimbursementAgreementForm({
             ))}
           </Select>
         </Field>
-        <Field label="Alquiler vinculado (si aplica)" error={errors.rental_contract_id?.message}>
+        <Field label="Locação vinculada (se aplicável)" error={errors.rental_contract_id?.message}>
           <Select {...register('rental_contract_id')}>
-            <option value="">Sin alquiler vinculado</option>
+            <option value="">Sem locação vinculada</option>
             {rentalsForProject.map((rental) => (
               <option key={rental.id} value={rental.id}>
                 {rental.label}
@@ -81,8 +81,8 @@ export function ReimbursementAgreementForm({
           label="Valor a reembolsar (R$)"
           hint={
             project.approved_value !== null
-              ? `Tope: valor aprobado ${formatBRL(project.approved_value)}.`
-              : 'El proyecto aún no tiene valor aprobado.'
+              ? `Limite: valor aprovado ${formatBRL(project.approved_value)}.`
+              : 'O projeto ainda não tem valor aprovado.'
           }
           error={errors.invested_value?.message}
         >
@@ -95,16 +95,16 @@ export function ReimbursementAgreementForm({
           />
         </Field>
         <Field
-          label="Fecha prevista de recuperación"
+          label="Data prevista de recuperação"
           error={errors.expected_recovery_date?.message}
         >
           <Input type="date" {...register('expected_recovery_date')} />
         </Field>
       </div>
-      <Field label="Condiciones del acuerdo" error={errors.terms?.message}>
+      <Field label="Condições do acordo" error={errors.terms?.message}>
         <Textarea
           {...register('terms')}
-          placeholder="Ej.: reembolso en cuotas mensuales descontadas del alquiler."
+          placeholder="Ex.: reembolso em parcelas mensais descontadas da locação."
         />
       </Field>
       {submitError && (
@@ -113,7 +113,7 @@ export function ReimbursementAgreementForm({
         </p>
       )}
       <Button type="submit" loading={submitting} size="sm">
-        Crear acuerdo de reembolso
+        Criar acordo de reembolso
       </Button>
     </form>
   );

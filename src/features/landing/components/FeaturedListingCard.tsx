@@ -18,23 +18,23 @@ import {
 } from '../content';
 
 /**
- * Tarjeta de un inmueble destacado en la página principal (Etapa 17).
+ * Card de um imóvel em destaque na página inicial (Etapa 17).
  *
- * Copia la tarjeta del sitio de referencia (su PropertyCard): foto con
- * precio y distintivos encima, título, barrio y ciudad, y características
- * con iconos. El botón de favorito es un botón aparte de la tarjeta (no
- * anidado en el enlace): marca el inmueble como favorito solo en el
- * navegador del visitante (ver useFavorites). Sin foto de portada, la
- * tarjeta usa la misma foto genérica de reserva del sitio de referencia.
+ * Copia o card do site de referência (seu PropertyCard): foto com
+ * preço e selos por cima, título, bairro e cidade, e características
+ * com ícones. O botão de favorito é um botão separado do card (não
+ * aninhado no link): marca o imóvel como favorito apenas no
+ * navegador do visitante (ver useFavorites). Sem foto de capa, o
+ * card usa a mesma foto genérica de reserva do site de referência.
  *
- * Diferencias con la referencia (adaptaciones, no cambios de diseño):
- *  - La tarjeta enlaza a /portal/:listingId (la ficha pública de esta
- *    plataforma), no a /imovel/:id.
- *  - El favorito no se guarda en una tabla de Supabase (esta
- *    plataforma no tiene tabla de favoritos y la Etapa 17 no toca el
- *    esquema): vive solo en localStorage del visitante.
- *  - El precio usa el precio principal del anuncio (venta o alquiler)
- *    y el distintivo de operación viene de `purpose`.
+ * Diferenças em relação à referência (adaptações, não mudanças de design):
+ *  - O card leva para /portal/:listingId (a ficha pública desta
+ *    plataforma), não para /imovel/:id.
+ *  - O favorito não é salvo em uma tabela do Supabase (esta
+ *    plataforma não tem tabela de favoritos e a Etapa 17 não toca o
+ *    esquema): vive apenas no localStorage do visitante.
+ *  - O preço usa o preço principal do anúncio (venda ou aluguel)
+ *    e o selo de operação vem de `purpose`.
  */
 export function FeaturedListingCard({
   card,
@@ -58,7 +58,7 @@ export function FeaturedListingCard({
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-slate-200/50 bg-white shadow-elegant transition-all duration-300 hover:-translate-y-1 hover:border-[#e7b008]/30">
       <Link to={`/portal/${listing.id}`} className="block">
-        {/* Foto con precio y distintivos encima */}
+        {/* Foto com preço e selos por cima */}
         <div className="relative aspect-[4/3] overflow-hidden">
           {coverPhotoPath ? (
             <PublicPhoto
@@ -103,7 +103,7 @@ export function FeaturedListingCard({
           </div>
         </div>
 
-        {/* Contenido */}
+        {/* Conteúdo */}
         <div className="p-5">
           <h3 className="mb-2 line-clamp-1 text-lg font-semibold text-slate-900 transition-colors group-hover:text-[#e7b008]">
             {title}

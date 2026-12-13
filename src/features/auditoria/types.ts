@@ -1,9 +1,9 @@
 /**
- * Tipos del módulo de auditoría, respaldos y LGPD (Etapa 15).
+ * Tipos do módulo de auditoria, backups e LGPD (Etapa 15).
  *
- * `audit_log` (§18.1) ya existe desde la migración 001; `backups`
- * (§18.2) y `notifications` (§18.3) llegan en la migración 015, junto
- * con el trigger `audit_record_change()` que escribe en audit_log.
+ * `audit_log` (§18.1) já existe desde a migração 001; `backups`
+ * (§18.2) e `notifications` (§18.3) chegam na migração 015, junto
+ * com o trigger `audit_record_change()` que escreve em audit_log.
  */
 
 export type AuditAction = 'insert' | 'update' | 'delete' | 'login' | 'export' | 'view';
@@ -19,7 +19,7 @@ export interface AuditEntry {
   new_data: Record<string, unknown> | null;
   ip_address: string | null;
   created_at: string;
-  /** Nombre del actor, resuelto en JavaScript desde profiles. */
+  /** Nome do ator, resolvido em JavaScript a partir de profiles. */
   actor_name?: string | null;
 }
 
@@ -52,25 +52,25 @@ export type BackupVerifyVerdict =
   'metadatos_correctos' | 'metadatos_incompletos' | 'respaldo_fallido' | 'respaldo_no_terminado';
 
 /**
- * Resultado HONESTO de la verificación de un respaldo: revisa SOLO
- * los metadatos registrados en la tabla `backups`. NUNCA afirma que
- * se restauró nada: verificar un respaldo exige restaurar la copia
- * en un entorno aislado, y eso requiere un proyecto de Supabase, que
- * todavía no existe (decisión 2 del plan, pendiente de Victor).
+ * Resultado HONESTO da verificação de um backup: revisa APENAS
+ * os metadados registrados na tabela `backups`. NUNCA afirma que
+ * se restaurou nada: verificar um backup exige restaurar a cópia
+ * em um ambiente isolado, e isso requer um projeto de Supabase, que
+ * ainda não existe (decisão 2 do plano, pendente de Victor).
  */
 export interface BackupVerification {
   backupId: string;
   verdict: BackupVerifyVerdict;
   checks: Array<{ label: string; passed: boolean; detail: string }>;
-  /** Advertencia fija: ninguna verificación de metadatos es una prueba de restauración. */
+  /** Advertência fixa: nenhuma verificação de metadados é um teste de restauração. */
   restoreDisclaimer: string;
 }
 
 export const BACKUP_RESTORE_DISCLAIMER =
-  'Esta verificación revisa solo los metadatos registrados del respaldo (estado, ruta, tamaño y fechas). ' +
-  'NO se restauró ninguna copia: una prueba de restauración real exige un proyecto de Supabase y un entorno ' +
-  'aislado, que todavía no existen (decisión 2 del plan, pendiente de Victor). Un respaldo no probado no es ' +
-  'un respaldo: la prueba debe hacerse antes de confiar en él. Ver docs/operacion.md.';
+  'Esta verificação revisa apenas os metadados registrados do backup (status, caminho, tamanho e datas). ' +
+  'NENHUMA cópia foi restaurada: um teste de restauração real exige um projeto do Supabase e um ambiente ' +
+  'isolado, que ainda não existem (decisão 2 do plano, pendente do Victor). Um backup não testado não é ' +
+  'um backup: o teste deve ser feito antes de confiar nele. Ver docs/operacion.md.';
 
 export type NotificationType =
   'task' | 'payment' | 'contract' | 'visit' | 'case' | 'system' | 'other';
@@ -93,19 +93,19 @@ export interface AppNotification {
 }
 
 export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
-  insert: 'Creación',
-  update: 'Edición',
-  delete: 'Eliminación',
-  login: 'Inicio de sesión',
-  export: 'Exportación',
+  insert: 'Criação',
+  update: 'Edição',
+  delete: 'Exclusão',
+  login: 'Início de sessão',
+  export: 'Exportação',
   view: 'Consulta',
 };
 
 export const BACKUP_STATUS_LABELS: Record<BackupStatus, string> = {
-  scheduled: 'Programado',
-  running: 'En curso',
-  done: 'Completado',
-  failed: 'Fallido',
+  scheduled: 'Agendado',
+  running: 'Em andamento',
+  done: 'Concluído',
+  failed: 'Falhou',
 };
 
 export const BACKUP_TYPE_LABELS: Record<BackupType, string> = {
@@ -114,7 +114,7 @@ export const BACKUP_TYPE_LABELS: Record<BackupType, string> = {
   manual: 'Manual',
 };
 
-/** Tablas de negocio con trigger de auditoría (migración 015). */
+/** Tabelas de negócio com trigger de auditoria (migração 015). */
 export const AUDITED_TABLES = [
   'contacts',
   'properties',

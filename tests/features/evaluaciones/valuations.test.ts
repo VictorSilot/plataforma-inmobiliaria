@@ -71,7 +71,7 @@ beforeEach(() => {
 });
 
 describe('createValuation', () => {
-  it('crea la evaluación en estado solicitada con los datos del formulario', async () => {
+  it('cria a avaliação em estado solicitada com os dados do formulário', async () => {
     mock.results.set('valuations', { single: { data: DEMO_VALUATION, error: null } });
     const valuation = await createValuation('comp-1', {
       property_id: 'prop-1',
@@ -79,7 +79,7 @@ describe('createValuation', () => {
       appraiser_id: null,
       purpose: 'sale',
       method: 'comparative',
-      indice_referencia: 'Indice de ejemplo',
+      indice_referencia: 'Índice de exemplo',
       fuente_datos_mercado: 'Base interna',
       conclusion_notes: null,
     });
@@ -92,7 +92,7 @@ describe('createValuation', () => {
     expect(row.purpose).toBe('sale');
     expect(row.status).toBe('requested');
     expect(row.market_data).toEqual({
-      indice_referencia: 'Indice de ejemplo',
+      indice_referencia: 'Índice de exemplo',
       fuente_datos_mercado: 'Base interna',
     });
   });
@@ -106,21 +106,21 @@ describe('listValuations / getValuation', () => {
     });
     mock.results.set('properties', { default: { data: [], error: null } });
     mock.results.set('contacts', {
-      default: { data: [{ id: 'req-1', full_name: 'Propietaria de Prueba Uno' }], error: null },
+      default: { data: [{ id: 'req-1', full_name: 'Proprietária de Teste Um' }], error: null },
     });
     mock.results.set('comparables', { default: { data: [], error: null } });
   });
 
-  it('lista las evaluaciones con el solicitante resuelto', async () => {
+  it('lista as avaliações com o solicitante resolvido', async () => {
     const valuations = await listValuations('comp-1');
     expect(valuations).toHaveLength(1);
-    expect(valuations[0].requester_name).toBe('Propietaria de Prueba Uno');
+    expect(valuations[0].requester_name).toBe('Proprietária de Teste Um');
     expect(valuations[0].property_title).toBeNull();
     const eq = mock.calls.find((c) => c.table === 'valuations' && c.method === 'eq');
     expect(eq?.args).toEqual(['company_id', 'comp-1']);
   });
 
-  it('filtra por inmueble para el historial de la propiedad', async () => {
+  it('filtra por imóvel para o histórico da propriedade', async () => {
     await listValuationsByProperty('comp-1', 'prop-1');
     const propertyFilter = mock.calls.find(
       (c) => c.table === 'valuations' && c.method === 'eq' && c.args[0] === 'property_id',
@@ -128,7 +128,7 @@ describe('listValuations / getValuation', () => {
     expect(propertyFilter?.args).toEqual(['property_id', 'prop-1']);
   });
 
-  it('devuelve una evaluación por id o null si no existe', async () => {
+  it('retorna uma avaliação por id ou null se não existe', async () => {
     const found = await getValuation('comp-1', 'val-1');
     expect(found?.id).toBe('val-1');
     mock.results.set('valuations', { maybeSingle: { data: null, error: null } });
@@ -138,9 +138,9 @@ describe('listValuations / getValuation', () => {
 });
 
 describe('saveCalculation', () => {
-  it('guarda la memoria de cálculo y fija el estimado como valor concluido', async () => {
+  it('salva a memória de cálculo e define o estimado como valor concluído', async () => {
     const result = await saveCalculation('comp-1', { ...DEMO_VALUATION, conclusion_value: null }, SEED_COMPARABLES, [
-      { comparableId: 'c1', adjustmentAmount: 10000, adjustmentReason: 'Reforma en la cocina' },
+      { comparableId: 'c1', adjustmentAmount: 10000, adjustmentReason: 'Reforma na cozinha' },
       { comparableId: 'c2', adjustmentAmount: -15000, adjustmentReason: 'Estado regular' },
       { comparableId: 'c3', adjustmentAmount: 5000, adjustmentReason: 'Varanda gourmet' },
     ]);
@@ -162,24 +162,24 @@ describe('saveCalculation', () => {
     expect(payload.status).toBe('done');
   });
 
-  it('rechaza el cálculo si un comparable no tiene fuente y no toca la base', async () => {
+  it('rejeita o cálculo se um comparável não tem fonte e não toca a base', async () => {
     const withoutSource = { ...SEED_COMPARABLES[0], source: null as unknown as Comparable['source'] };
     await expect(
       saveCalculation('comp-1', DEMO_VALUATION, [withoutSource], [
         { comparableId: 'c1', adjustmentAmount: 0, adjustmentReason: null },
       ]),
-    ).rejects.toThrow(/sin fuente/);
+    ).rejects.toThrow(/sem fonte/);
     expect(mock.calls).toHaveLength(0);
   });
 
-  it('rechaza el cálculo sin comparables y no toca la base', async () => {
-    await expect(saveCalculation('comp-1', DEMO_VALUATION, [], [])).rejects.toThrow(/No hay comparables/);
+  it('rejeita o cálculo sem comparáveis e não toca a base', async () => {
+    await expect(saveCalculation('comp-1', DEMO_VALUATION, [], [])).rejects.toThrow(/Não há comparáveis/);
     expect(mock.calls).toHaveLength(0);
   });
 });
 
 describe('approveValuation', () => {
-  it('aprueba con aprobador y fecha cuando la evaluación está concluida', async () => {
+  it('aprova com aprovador e data quando a avaliação está concluída', async () => {
     await approveValuation(DEMO_VALUATION, 'user-1');
     const update = mock.calls.find((c) => c.table === 'valuations' && c.method === 'update');
     expect(update).toBeDefined();
@@ -188,33 +188,33 @@ describe('approveValuation', () => {
     expect(typeof payload.approved_at).toBe('string');
   });
 
-  it('rechaza aprobar sin aprobador (la IA nunca aprueba: no hay camino sin humano)', async () => {
-    await expect(approveValuation(DEMO_VALUATION, '')).rejects.toThrow(/profesional responsable/);
+  it('rejeita aprovar sem aprovador (a IA nunca aprova: não há caminho sem humano)', async () => {
+    await expect(approveValuation(DEMO_VALUATION, '')).rejects.toThrow(/profissional responsável/);
     expect(mock.calls).toHaveLength(0);
   });
 
-  it('rechaza aprobar sin valor concluido', async () => {
+  it('rejeita aprovar sem valor concluído', async () => {
     await expect(
       approveValuation({ ...DEMO_VALUATION, conclusion_value: null }, 'user-1'),
-    ).rejects.toThrow(/sin valor concluido/);
+    ).rejects.toThrow(/sem valor concluído/);
     expect(mock.calls).toHaveLength(0);
   });
 
-  it('rechaza aprobar una evaluación que no está concluida', async () => {
+  it('rejeita aprovar uma avaliação que não está concluída', async () => {
     await expect(
       approveValuation({ ...DEMO_VALUATION, status: 'in_progress' }, 'user-1'),
-    ).rejects.toThrow(/concluida/);
+    ).rejects.toThrow(/concluída/);
     expect(mock.calls).toHaveLength(0);
   });
 });
 
 describe('markValuationDelivered', () => {
-  it('rechaza entregar un PTAM en borrador', async () => {
-    await expect(markValuationDelivered(DEMO_VALUATION)).rejects.toThrow(/borrador/);
+  it('rejeita entregar um PTAM em rascunho', async () => {
+    await expect(markValuationDelivered(DEMO_VALUATION)).rejects.toThrow(/rascunho/);
     expect(mock.calls).toHaveLength(0);
   });
 
-  it('marca como entregada una evaluación aprobada', async () => {
+  it('marca como entregue uma avaliação aprovada', async () => {
     await markValuationDelivered({ ...DEMO_VALUATION, approved_at: '2026-12-08T15:00:00Z' });
     const update = mock.calls.find((c) => c.table === 'valuations' && c.method === 'update');
     const payload = update?.args[0] as Record<string, unknown>;
@@ -224,13 +224,13 @@ describe('markValuationDelivered', () => {
 });
 
 describe('updateConclusion', () => {
-  it('cambiar el valor concluido de una evaluación aprobada limpia la aprobación', async () => {
+  it('alterar o valor concluído de uma avaliação aprovada limpa a aprovação', async () => {
     const approved = {
       ...DEMO_VALUATION,
       approved_by: 'user-1',
       approved_at: '2026-12-08T15:00:00Z',
     };
-    await updateConclusion(approved, { conclusion_value: 460000, conclusion_notes: 'Ajuste del evaluador.' });
+    await updateConclusion(approved, { conclusion_value: 460000, conclusion_notes: 'Ajuste do avaliador.' });
     const update = mock.calls.find((c) => c.table === 'valuations' && c.method === 'update');
     const payload = update?.args[0] as Record<string, unknown>;
     expect(payload.conclusion_value).toBe(460000);
@@ -238,13 +238,13 @@ describe('updateConclusion', () => {
     expect(payload.approved_at).toBeNull();
   });
 
-  it('mantiene la aprobación si el valor concluido no cambia', async () => {
+  it('mantém a aprovação se o valor concluído não muda', async () => {
     const approved = {
       ...DEMO_VALUATION,
       approved_by: 'user-1',
       approved_at: '2026-12-08T15:00:00Z',
     };
-    await updateConclusion(approved, { conclusion_value: 453333.33, conclusion_notes: 'Misma conclusión.' });
+    await updateConclusion(approved, { conclusion_value: 453333.33, conclusion_notes: 'Mesma conclusão.' });
     const update = mock.calls.find((c) => c.table === 'valuations' && c.method === 'update');
     const payload = update?.args[0] as Record<string, unknown>;
     expect(payload.approved_by).toBeUndefined();

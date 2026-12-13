@@ -38,13 +38,13 @@ const STATUS_BADGE_VARIANT: Record<
 type ConfirmAction = 'activate' | 'pending_signature' | 'terminate' | 'cancel' | null;
 
 /**
- * Ficha de contrato (Etapa 6).
+ * Ficha do contrato (Etapa 6).
  *
- * Muestra las partes, el inmueble, los datos rellenados, la aprobación
- * (quién y cuándo), el PDF y el historial de versiones. La descarga del
- * PDF usa la URL firmada de Storage cuando el archivo está allí; si el
- * PDF quedó pendiente (Storage no configurado), se regenera en el
- * momento desde los datos guardados y se descarga localmente.
+ * Mostra as partes, o imóvel, os dados preenchidos, a aprovação
+ * (quem e quando), o PDF e o histórico de versões. O download do
+ * PDF usa a URL assinada do Storage quando o arquivo está lá; se o
+ * PDF ficou pendente (Storage não configurado), ele é regenerado na
+ * hora a partir dos dados guardados e baixado localmente.
  */
 export function ContractDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -67,14 +67,14 @@ export function ContractDetailPage() {
   const cancelMutation = useCancelContract(companyId ?? '', id ?? '');
   const generateMutation = useGenerateContractDocument(companyId ?? '');
 
-  if (companyLoading || isLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading || isLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía. Crea una empresa para gestionar tus contratos.</Alert>;
+    return <Alert variant="warning">Você ainda não tem empresa. Crie uma empresa para gerenciar seus contratos.</Alert>;
   }
   if (isError || !contract) {
     return (
       <Alert variant="error">
-        {error instanceof Error ? error.message : 'Contrato no encontrado o no pertenece a tu empresa.'}
+        {error instanceof Error ? error.message : 'Contrato não encontrado ou não pertence à sua empresa.'}
       </Alert>
     );
   }
@@ -95,11 +95,11 @@ export function ContractDetailPage() {
       if (confirmAction === 'cancel') await cancelMutation.mutateAsync();
       setConfirmAction(null);
     } catch {
-      // El error queda visible en mutationError; el modal se mantiene abierto.
+      // O erro fica visível em mutationError; o modal permanece aberto.
     }
   };
 
-  /** Descarga el PDF de una versión: URL firmada si existe, regeneración local si no. */
+  /** Baixa o PDF de uma versão: URL assinada se existir, regeneração local se não. */
   const downloadVersionPdf = async (version: ContractVersion) => {
     setDownloadError(null);
     setDownloading(true);
@@ -110,7 +110,7 @@ export function ContractDetailPage() {
         return;
       }
       if (!template) {
-        throw new Error('Este contrato no tiene plantilla: no se puede regenerar su PDF sin Storage.');
+        throw new Error('Este contrato não tem modelo: não é possível regenerar seu PDF sem o Storage.');
       }
       const { text } = fillTemplate(template.body, version.data, template.fields_schema);
       const bytes = await generateContractPdf({
@@ -128,7 +128,7 @@ export function ContractDetailPage() {
     }
   };
 
-  /** Regenera el documento: crea una versión nueva y descarga el PDF resultante. */
+  /** Regenera o documento: cria uma nova versão e baixa o PDF resultante. */
   const handleRegenerate = async () => {
     if (!template) return;
     setDownloadError(null);
@@ -145,24 +145,24 @@ export function ContractDetailPage() {
 
   const confirmTexts: Record<Exclude<ConfirmAction, null>, { title: string; body: string; button: string }> = {
     activate: {
-      title: 'Activar contrato',
-      body: 'Al confirmar, el contrato pasa de borrador a vigente y queda registrado quién lo aprobó y cuándo. Revisa el documento antes de confirmar: un contrato vigente es un compromiso con las partes.',
-      button: 'Confirmar activación',
+      title: 'Ativar contrato',
+      body: 'Ao confirmar, o contrato passa de rascunho a vigente e fica registrado quem o aprovou e quando. Revise o documento antes de confirmar: um contrato vigente é um compromisso com as partes.',
+      button: 'Confirmar ativação',
     },
     pending_signature: {
-      title: 'Marcar como pendiente de firma',
-      body: 'El contrato quedará pendiente de firma. Podrás activarlo cuando las partes lo firmen.',
-      button: 'Marcar pendiente de firma',
+      title: 'Marcar como pendente de assinatura',
+      body: 'O contrato ficará pendente de assinatura. Você poderá ativá-lo quando as partes o assinarem.',
+      button: 'Marcar pendente de assinatura',
     },
     terminate: {
       title: 'Rescindir contrato',
-      body: 'Al confirmar, el contrato pasa a rescindido. Esta acción no borra el contrato ni su historial de versiones.',
-      button: 'Confirmar rescisión',
+      body: 'Ao confirmar, o contrato passa a rescindido. Esta ação não apaga o contrato nem seu histórico de versões.',
+      button: 'Confirmar rescisão',
     },
     cancel: {
-      title: 'Cancelar borrador',
-      body: 'Al confirmar, el borrador queda cancelado. Esta acción no borra el contrato ni su historial.',
-      button: 'Confirmar cancelación',
+      title: 'Cancelar rascunho',
+      body: 'Ao confirmar, o rascunho fica cancelado. Esta ação não apaga o contrato nem seu histórico.',
+      button: 'Confirmar cancelamento',
     },
   };
 
@@ -172,7 +172,7 @@ export function ContractDetailPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">{contract.title}</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Creado el {formatDate(contract.created_at)} · Actualizado el {formatDate(contract.updated_at)}
+            Criado em {formatDate(contract.created_at)} · Atualizado em {formatDate(contract.updated_at)}
           </p>
         </div>
         <Badge variant={STATUS_BADGE_VARIANT[contract.status]}>
@@ -183,16 +183,16 @@ export function ContractDetailPage() {
       {mutationError && <Alert variant="error">{errorMessage(mutationError)}</Alert>}
       {downloadError && <Alert variant="error">{downloadError}</Alert>}
       {contract.pdf_storage_path && isPendingContractPdf(contract.pdf_storage_path) && (
-        <Alert variant="warning" title="PDF pendiente de subir a Storage">
-          El PDF de este contrato aún no está en Storage (el bucket{' '}
-          <code>contract-documents</code> no está disponible). Puedes descargarlo igualmente: se
-          regenera en el momento desde los datos guardados.
+        <Alert variant="warning" title="PDF pendente de envio ao Storage">
+          O PDF deste contrato ainda não está no Storage (o bucket{' '}
+          <code>contract-documents</code> não está disponível). Você pode baixá-lo mesmo assim: ele é
+          regenerado na hora a partir dos dados guardados.
         </Alert>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader title="Partes e inmueble" />
+          <CardHeader title="Partes e imóvel" />
           <CardBody>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between gap-4">
@@ -208,7 +208,7 @@ export function ContractDetailPage() {
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Propietario</dt>
+                <dt className="text-slate-500">Proprietário</dt>
                 <dd className="text-right font-medium text-slate-900">
                   {owner ? (
                     <Link to={`/clientes/${owner.id}`} className="text-emerald-700 hover:underline">
@@ -220,7 +220,7 @@ export function ContractDetailPage() {
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Inmueble</dt>
+                <dt className="text-slate-500">Imóvel</dt>
                 <dd className="text-right font-medium text-slate-900">
                   {property ? (
                     <Link to={`/inmuebles/${property.id}`} className="text-emerald-700 hover:underline">
@@ -232,23 +232,23 @@ export function ContractDetailPage() {
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Plantilla</dt>
+                <dt className="text-slate-500">Modelo</dt>
                 <dd className="text-right font-medium text-slate-900">
                   {template ? (
                     <Link to={`/plantillas/${template.id}/editar`} className="text-emerald-700 hover:underline">
                       {template.name} (v{contract.template_version ?? template.version})
                     </Link>
                   ) : (
-                    'Contrato libre'
+                    'Contrato livre'
                   )}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-slate-500">Aprobado por</dt>
+                <dt className="text-slate-500">Aprovado por</dt>
                 <dd className="text-right font-medium text-slate-900">
                   {contract.approved_at
-                    ? `${approverName ?? 'Usuario'} · ${formatDateTime(contract.approved_at)}`
-                    : 'Sin aprobación registrada'}
+                    ? `${approverName ?? 'Usuário'} · ${formatDateTime(contract.approved_at)}`
+                    : 'Sem aprovação registrada'}
                 </dd>
               </div>
             </dl>
@@ -256,7 +256,7 @@ export function ContractDetailPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Acciones" />
+          <CardHeader title="Ações" />
           <CardBody className="flex flex-wrap gap-2">
             {latestVersion && (
               <Button
@@ -264,21 +264,21 @@ export function ContractDetailPage() {
                 loading={downloading}
                 onClick={() => void downloadVersionPdf(latestVersion)}
               >
-                Descargar PDF (v{latestVersion.version_number})
+                Baixar PDF (v{latestVersion.version_number})
               </Button>
             )}
             {template && canRegenerate && (
               <Button loading={generateMutation.isPending} onClick={() => void handleRegenerate()}>
-                Regenerar PDF (nueva versión)
+                Regenerar PDF (nova versão)
               </Button>
             )}
             {contract.status === 'draft' && (
               <Button variant="secondary" onClick={() => setConfirmAction('pending_signature')}>
-                Marcar pendiente de firma
+                Marcar pendente de assinatura
               </Button>
             )}
             {(contract.status === 'draft' || contract.status === 'pending_signature') && (
-              <Button onClick={() => setConfirmAction('activate')}>Activar contrato</Button>
+              <Button onClick={() => setConfirmAction('activate')}>Ativar contrato</Button>
             )}
             {(contract.status === 'active' || contract.status === 'pending_signature') && (
               <Button variant="danger" onClick={() => setConfirmAction('terminate')}>
@@ -287,11 +287,11 @@ export function ContractDetailPage() {
             )}
             {contract.status === 'draft' && (
               <Button variant="ghost" onClick={() => setConfirmAction('cancel')}>
-                Cancelar borrador
+                Cancelar rascunho
               </Button>
             )}
             <Link to="/contratos">
-              <Button variant="ghost">Volver a la lista</Button>
+              <Button variant="ghost">Voltar à lista</Button>
             </Link>
           </CardBody>
         </Card>
@@ -299,7 +299,7 @@ export function ContractDetailPage() {
 
       {filled && (
         <Card>
-          <CardHeader title="Documento (vista previa)" subtitle="Texto rellenado con los datos actuales del contrato." />
+          <CardHeader title="Documento (prévia)" subtitle="Texto preenchido com os dados atuais do contrato." />
           <CardBody>
             <DocumentPreview
               text={filled.text}
@@ -313,16 +313,16 @@ export function ContractDetailPage() {
 
       <Card>
         <CardHeader
-          title="Historial de versiones"
-          subtitle="Cada regeneración crea una versión nueva. Las anteriores se conservan con su PDF."
+          title="Histórico de versões"
+          subtitle="Cada regeneração cria uma nova versão. As anteriores são conservadas com seu PDF."
         />
         <CardBody>
           {(versions ?? []).length === 0 ? (
             <p className="text-sm text-slate-500">
-              Todavía no hay versiones: genera el PDF para crear la primera.
+              Ainda não há versões: gere o PDF para criar a primeira.
             </p>
           ) : (
-            <Table headers={['Versión', 'Creada', 'Firma', 'PDF', 'Acciones']} emptyMessage={undefined}>
+            <Table headers={['Versão', 'Criada', 'Assinatura', 'PDF', 'Ações']} emptyMessage={undefined}>
               {(versions ?? []).map((version) => (
                 <TableRow key={version.id}>
                   <TableCell>
@@ -333,9 +333,9 @@ export function ContractDetailPage() {
                   <TableCell>
                     {version.pdf_storage_path
                       ? isPendingContractPdf(version.pdf_storage_path)
-                        ? 'Pendiente de subir'
-                        : 'En Storage'
-                      : 'Sin PDF'}
+                        ? 'Pendente de envio'
+                        : 'No Storage'
+                      : 'Sem PDF'}
                   </TableCell>
                   <TableCell>
                     <Button
@@ -344,7 +344,7 @@ export function ContractDetailPage() {
                       loading={downloading}
                       onClick={() => void downloadVersionPdf(version)}
                     >
-                      Descargar
+                      Baixar
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -364,7 +364,7 @@ export function ContractDetailPage() {
             <p className="text-sm text-slate-700">{confirmTexts[confirmAction].body}</p>
             <div className="mt-4 flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setConfirmAction(null)}>
-                Volver
+                Voltar
               </Button>
               <Button
                 variant={confirmAction === 'terminate' || confirmAction === 'cancel' ? 'danger' : 'primary'}

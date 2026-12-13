@@ -6,9 +6,9 @@ import { PropertyFormPage } from './pages/PropertyFormPage';
 import { CapturesPage } from './pages/CapturesPage';
 
 /**
- * Módulo de inmuebles y captaciones (Etapa 4).
- * Rutas descubiertas automáticamente por src/routes.tsx: no se edita
- * routes.tsx para enchufar este módulo.
+ * Módulo de imóveis e captações (Etapa 4).
+ * Rotas descobertas automaticamente por src/routes.tsx: não se edita
+ * routes.tsx para conectar este módulo.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/inmuebles', element: <PropertyListPage /> },
@@ -19,6 +19,6 @@ export const featureRoutes: RouteObject[] = [
 ];
 
 export const navItems: NavItem[] = [
-  { to: '/inmuebles', label: 'Inmuebles' },
-  { to: '/captaciones', label: 'Captaciones' },
+  { to: '/inmuebles', label: 'Imóveis' },
+  { to: '/captaciones', label: 'Captações' },
 ];

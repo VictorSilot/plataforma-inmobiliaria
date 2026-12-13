@@ -1,5 +1,5 @@
 /**
- * Hooks del módulo de WhatsApp (Etapa 14).
+ * Hooks do módulo de WhatsApp (Etapa 14).
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { listMessages, queueOutboundMessage, dispatchQueuedMessage, type QueueOutboundInput } from './services/messages';
@@ -38,7 +38,7 @@ export function useReminders(companyId: string | null) {
   });
 }
 
-/** Estado de la configuración de WhatsApp (solo lectura de entorno). */
+/** Estado da configuração do WhatsApp (somente leitura de ambiente). */
 export function useWhatsAppStatus() {
   return useQuery({
     queryKey: ['whatsapp', 'status'],

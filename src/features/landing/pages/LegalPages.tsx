@@ -4,11 +4,11 @@ import { AGENCY_EMAIL, AGENCY_PHONE_DIGITS, AGENCY_PHONE_DISPLAY } from '../cont
 import { whatsappLink } from '@/features/portal/services/publicPortal';
 
 /**
- * Páginas legales mínimas (Etapa 17).
+ * Páginas legais mínimas (Etapa 17).
  *
- * No se inventa ningún texto legal: estas páginas solo dicen que el
- * contenido está en preparación y cómo contactar con la inmobiliaria.
- * El texto legal definitivo lo debe aportar Victor o su asesor.
+ * Nenhum texto jurídico é inventado: estas páginas apenas dizem que o
+ * conteúdo está em preparação e como contatar a imobiliária.
+ * O texto jurídico definitivo deve ser fornecido por Victor ou seu assessor.
  */
 function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
   const whatsapp = whatsappLink(

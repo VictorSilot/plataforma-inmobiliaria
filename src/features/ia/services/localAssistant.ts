@@ -1,19 +1,19 @@
 /**
- * Asistente LOCAL (Etapa 14) — motor determinista, sin modelo de lenguaje.
+ * Assistente LOCAL (Etapa 14) — motor determinístico, sem modelo de linguagem.
  *
- * REGLAS DE HONESTIDAD (no negociables):
- *  - Responde SOLO desde el CompanyDataSnapshot que se le pasa, que a su
- *    vez solo contiene datos reales de la empresa leídos de Supabase
- *    bajo RLS (ver services/companyData.ts).
- *  - NUNCA inventa clientes, valores, documentos ni fechas. Si el dato
- *    no está en el snapshot, la respuesta lo dice explícitamente.
- *  - NUNCA decide asuntos financieros, contractuales o judiciales:
- *    solo resume y sugiere acciones para que una persona las apruebe.
- *  - Cada respuesta indica sus fuentes (tablas y filtros) para que el
- *    usuario pueda verificarla.
+ * REGRAS DE HONESTIDADE (inegociáveis):
+ *  - Responde SOMENTE a partir do CompanyDataSnapshot que lhe é passado, que por sua
+ *    vez só contém dados reais da empresa lidos do Supabase
+ *    sob RLS (ver services/companyData.ts).
+ *  - NUNCA inventa clientes, valores, documentos nem datas. Se o dado
+ *    não estiver no snapshot, a resposta diz isso explicitamente.
+ *  - NUNCA decide assuntos financeiros, contratuais ou judiciais:
+ *    apenas resume e sugere ações para uma pessoa aprovar.
+ *  - Cada resposta indica suas fontes (tabelas e filtros) para o
+ *    usuário poder verificá-la.
  *
- * El catálogo de intenciones es cerrado: cualquier pregunta fuera de él
- * recibe la respuesta "No tengo ese dato en el sistema".
+ * O catálogo de intenções é fechado: qualquer pergunta fora dele
+ * recebe a resposta "Não tenho esse dado no sistema".
  */
 import {
   ASSISTANT_UNKNOWN_ANSWER,
@@ -23,7 +23,7 @@ import {
 } from '../types';
 import { formatBRL, formatDate, formatDateTime } from '@/lib/utils';
 
-/** Normaliza una pregunta para la detección de intención (minúsculas, sin acentos). */
+/** Normaliza uma pergunta para a detecção de intenção (minúsculas, sem acentos). */
 export function normalizeQuestion(question: string): string {
   return question
     .toLowerCase()
@@ -35,42 +35,42 @@ function hasAny(normalized: string, words: string[]): boolean {
   return words.some((word) => normalized.includes(word));
 }
 
-/** Detecta la intención de la pregunta dentro del catálogo cerrado. */
+/** Detecta a intenção da pergunta dentro do catálogo fechado. */
 export function detectIntent(question: string): AssistantIntent {
   const q = normalizeQuestion(question);
 
   if (
-    hasAny(q, ['resumen', 'cartera', 'como va', 'como esta', 'estado general', 'panel', 'situacion'])
+    hasAny(q, ['resumo', 'carteira', 'como vai', 'como esta', 'estado geral', 'painel', 'situacao'])
   ) {
     return 'summary';
   }
-  // Contratos por vencer ANTES que alquileres: "¿qué contratos vencen?"
-  // contiene "vencen" y si no se comprueba primero caería en rent_due.
+  // Contratos a vencer ANTES dos aluguéis: "quais contratos vencem?"
+  // contém "vencem" e, se não for verificado primeiro, cairia em rent_due.
   if (
     hasAny(q, ['contrato', 'contratos']) &&
-    hasAny(q, ['vencer', 'vencen', 'vence', 'expirar', 'expiran', 'renovar', 'renovacion', 'termina', 'terminan', 'pronto'])
+    hasAny(q, ['vencer', 'vencem', 'vence', 'expirar', 'expiram', 'renovar', 'renovacao', 'termina', 'terminam', 'breve'])
   ) {
     return 'contracts_expiring';
   }
   if (
     hasAny(q, [
-      'vencimiento',
+      'vencimento',
       'vencer',
-      'vencen',
+      'vencem',
       'vencido',
       'vencidos',
-      'alquiler',
-      'alquileres',
-      'cobro',
+      'aluguel',
+      'alugueis',
+      'cobranca',
       'cobrar',
-      'moroso',
-      'morosos',
+      'inadimplente',
+      'inadimplentes',
       'atrasado',
       'atrasados',
-      'pago',
-      'pagos',
-      'debe',
-      'deben',
+      'pagamento',
+      'pagamentos',
+      'deve',
+      'devem',
     ])
   ) {
     return 'rent_due';
@@ -78,13 +78,13 @@ export function detectIntent(question: string): AssistantIntent {
   if (hasAny(q, ['visita', 'visitas', 'agenda'])) {
     return 'visits';
   }
-  // Solo el plural o la palabra "cliente/contacto": el singular
-  // "inquilino" o "propietario" aparece en preguntas de decisión
-  // ("¿debo demandar al inquilino?") que están fuera del catálogo.
-  if (hasAny(q, ['cliente', 'clientes', 'contacto', 'contactos', 'inquilinos'])) {
+  // Somente o plural ou a palavra "cliente/contato": o singular
+  // "inquilino" ou "proprietário" aparece em perguntas de decisão
+  // ("devo processar o inquilino?") que estão fora do catálogo.
+  if (hasAny(q, ['cliente', 'clientes', 'contato', 'contatos', 'inquilinos'])) {
     return 'clients';
   }
-  if (hasAny(q, ['inmueble', 'inmuebles', 'disponible', 'disponibles', 'venta', 'alquileres disponibles'])) {
+  if (hasAny(q, ['imovel', 'imoveis', 'disponivel', 'disponiveis', 'venda', 'alugueis disponiveis'])) {
     return 'properties';
   }
   return 'unknown';
@@ -93,16 +93,16 @@ export function detectIntent(question: string): AssistantIntent {
 function chargeLine(charge: CompanyDataSnapshot['overdueCharges'][number]): string {
   const pending = charge.expectedValue - charge.paidValue;
   return (
-    `• ${charge.tenantName} — ${charge.propertyLabel} — referencia ${charge.referenceMonth}: ` +
-    `vencimiento ${formatDate(charge.dueDate)}, esperado ${formatBRL(charge.expectedValue)}, ` +
-    `pagado ${formatBRL(charge.paidValue)}, pendiente ${formatBRL(pending)}.`
+    `• ${charge.tenantName} — ${charge.propertyLabel} — referência ${charge.referenceMonth}: ` +
+    `vencimento ${formatDate(charge.dueDate)}, esperado ${formatBRL(charge.expectedValue)}, ` +
+    `pago ${formatBRL(charge.paidValue)}, pendente ${formatBRL(pending)}.`
   );
 }
 
 /**
- * Responde una pregunta usando SOLO los datos del snapshot.
- * Función pura (sin Supabase, sin red): se puede probar con datos
- * de prueba y su comportamiento es idéntico en producción.
+ * Responde a uma pergunta usando SOMENTE os dados do snapshot.
+ * Função pura (sem Supabase, sem rede): pode ser testada com dados
+ * de teste e seu comportamento é idêntico em produção.
  */
 export function answerLocally(
   question: string,
@@ -118,8 +118,8 @@ export function answerLocally(
       ...base,
       intent,
       text: ASSISTANT_UNKNOWN_ANSWER,
-      suggestion: 'Si el dato debería estar en la plataforma, regístralo primero en su módulo (Clientes, Alquileres, Visitas…) y vuelve a preguntar.',
-      sources: ['Catálogo de preguntas del asistente local (sin datos consultados)'],
+      suggestion: 'Se o dado deveria estar na plataforma, registre-o primeiro no seu módulo (Clientes, Aluguéis, Visitas…) e pergunte novamente.',
+      sources: ['Catálogo de perguntas do assistente local (sem dados consultados)'],
     };
   }
 
@@ -132,24 +132,24 @@ export function answerLocally(
       ...base,
       intent,
       text:
-        `Resumen de tu empresa (datos del ${formatDateTime(answeredAt)}):\n` +
+        `Resumo da sua empresa (dados de ${formatDateTime(answeredAt)}):\n` +
         `• Clientes registrados: ${snapshot.contactsTotal}.\n` +
-        `• Alquileres activos: ${snapshot.activeRentalsCount}.\n` +
-        `• Inmuebles disponibles: ${snapshot.availablePropertiesCount}.\n` +
-        `• Cargos de alquiler vencidos o con saldo pendiente: ${snapshot.overdueCharges.length}, por un total pendiente de ${formatBRL(overdueTotal)}.\n` +
-        `• Cargos por vencer en los próximos 7 días: ${snapshot.upcomingCharges.length}.\n` +
-        `• Contratos de alquiler que vencen en los próximos 30 días: ${snapshot.expiringContracts.length}.\n` +
-        `• Visitas programadas en los próximos 7 días: ${snapshot.upcomingVisits.length}.`,
+        `• Aluguéis ativos: ${snapshot.activeRentalsCount}.\n` +
+        `• Imóveis disponíveis: ${snapshot.availablePropertiesCount}.\n` +
+        `• Cobranças de aluguel vencidas ou com saldo pendente: ${snapshot.overdueCharges.length}, com um total pendente de ${formatBRL(overdueTotal)}.\n` +
+        `• Cobranças a vencer nos próximos 7 dias: ${snapshot.upcomingCharges.length}.\n` +
+        `• Contratos de aluguel que vencem nos próximos 30 dias: ${snapshot.expiringContracts.length}.\n` +
+        `• Visitas programadas nos próximos 7 dias: ${snapshot.upcomingVisits.length}.`,
       suggestion:
         snapshot.overdueCharges.length > 0
-          ? 'Hay alquileres vencidos: revisa cada cargo en el módulo de Alquileres antes de contactar al inquilino. La decisión de cobrar multa o iniciar un cobro la toma una persona.'
+          ? 'Há aluguéis vencidos: revise cada cobrança no módulo de Aluguéis antes de entrar em contato com o inquilino. A decisão de cobrar multa ou iniciar uma cobrança é de uma pessoa.'
           : null,
       sources: [
-        'contacts (conteo y recientes)',
-        'rental_contracts (activos y por vencer)',
-        'rent_charges (vencidos y próximos 7 días)',
-        'properties (disponibles)',
-        'visits (próximos 7 días)',
+        'contacts (contagem e recentes)',
+        'rental_contracts (ativos e a vencer)',
+        'rent_charges (vencidos e próximos 7 dias)',
+        'properties (disponíveis)',
+        'visits (próximos 7 dias)',
       ],
     };
   }
@@ -159,18 +159,18 @@ export function answerLocally(
       return {
         ...base,
         intent,
-        text: 'No hay alquileres vencidos ni por vencer en los próximos 7 días según los cargos registrados en el sistema.',
+        text: 'Não há aluguéis vencidos nem a vencer nos próximos 7 dias segundo as cobranças registradas no sistema.',
         suggestion: null,
-        sources: ['rent_charges (vencidos y próximos 7 días)'],
+        sources: ['rent_charges (vencidos e próximos 7 dias)'],
       };
     }
     const lines: string[] = [];
     if (snapshot.overdueCharges.length > 0) {
-      lines.push(`Vencidos o con saldo pendiente (${snapshot.overdueCharges.length}):`);
+      lines.push(`Vencidos ou com saldo pendente (${snapshot.overdueCharges.length}):`);
       lines.push(...snapshot.overdueCharges.map(chargeLine));
     }
     if (snapshot.upcomingCharges.length > 0) {
-      lines.push(`Por vencer en los próximos 7 días (${snapshot.upcomingCharges.length}):`);
+      lines.push(`A vencer nos próximos 7 dias (${snapshot.upcomingCharges.length}):`);
       lines.push(...snapshot.upcomingCharges.map(chargeLine));
     }
     return {
@@ -178,8 +178,8 @@ export function answerLocally(
       intent,
       text: lines.join('\n'),
       suggestion:
-        'Revisa cada cargo en el módulo de Alquileres y, si corresponde, envía el recordatorio por WhatsApp desde el módulo de WhatsApp (solo con consentimiento del contacto). La decisión de cobrar multa o iniciar un cobro la toma una persona, no el asistente.',
-      sources: ['rent_charges (vencidos y próximos 7 días)', 'rental_contracts', 'contacts (inquilino)'],
+        'Revise cada cobrança no módulo de Aluguéis e, se for o caso, envie o lembrete por WhatsApp a partir do módulo de WhatsApp (somente com o consentimento do contato). A decisão de cobrar multa ou iniciar uma cobrança é de uma pessoa, não do assistente.',
+      sources: ['rent_charges (vencidos e próximos 7 dias)', 'rental_contracts', 'contacts (inquilino)'],
     };
   }
 
@@ -188,25 +188,25 @@ export function answerLocally(
       return {
         ...base,
         intent,
-        text: 'No hay contratos de alquiler activos que venzan en los próximos 30 días según los datos registrados.',
+        text: 'Não há contratos de aluguel ativos que vençam nos próximos 30 dias segundo os dados registrados.',
         suggestion: null,
-        sources: ['rental_contracts (activos, fin de vigencia en próximos 30 días)'],
+        sources: ['rental_contracts (ativos, fim da vigência nos próximos 30 dias)'],
       };
     }
     return {
       ...base,
       intent,
       text:
-        `Contratos de alquiler que vencen en los próximos 30 días (${snapshot.expiringContracts.length}):\n` +
+        `Contratos de aluguel que vencem nos próximos 30 dias (${snapshot.expiringContracts.length}):\n` +
         snapshot.expiringContracts
           .map(
             (contract) =>
-              `• ${contract.tenantName} — ${contract.propertyLabel}: vence el ${formatDate(contract.endDate)}, alquiler mensual ${formatBRL(contract.monthlyValue)}.`,
+              `• ${contract.tenantName} — ${contract.propertyLabel}: vence em ${formatDate(contract.endDate)}, aluguel mensal ${formatBRL(contract.monthlyValue)}.`,
           )
           .join('\n'),
       suggestion:
-        'Contacta al propietario y al inquilino para acordar la renovación; la renovación y sus condiciones las deciden las partes, no el asistente.',
-      sources: ['rental_contracts (activos, fin de vigencia en próximos 30 días)', 'contacts (inquilino)'],
+        'Entre em contato com o proprietário e o inquilino para acertar a renovação; a renovação e suas condições são decididas pelas partes, não pelo assistente.',
+      sources: ['rental_contracts (ativos, fim da vigência nos próximos 30 dias)', 'contacts (inquilino)'],
     };
   }
 
@@ -215,9 +215,9 @@ export function answerLocally(
       return {
         ...base,
         intent,
-        text: 'No hay visitas programadas en los próximos 7 días según la agenda registrada.',
+        text: 'Não há visitas programadas nos próximos 7 dias segundo a agenda registrada.',
         suggestion: null,
-        sources: ['visits (programadas, próximos 7 días)'],
+        sources: ['visits (programadas, próximos 7 dias)'],
       };
     }
     return {
@@ -228,27 +228,27 @@ export function answerLocally(
         snapshot.upcomingVisits
           .map(
             (visit) =>
-              `• ${formatDateTime(visit.scheduledAt)} — ${visit.propertyLabel} con ${visit.clientName} (${visit.status}).`,
+              `• ${formatDateTime(visit.scheduledAt)} — ${visit.propertyLabel} com ${visit.clientName} (${visit.status}).`,
           )
           .join('\n'),
-      suggestion: 'Confirma cada visita por WhatsApp desde el módulo de WhatsApp (plantilla de confirmación, solo con consentimiento).',
-      sources: ['visits (programadas, próximos 7 días)', 'properties', 'contacts (cliente)'],
+      suggestion: 'Confirme cada visita por WhatsApp a partir do módulo de WhatsApp (modelo de confirmação, somente com consentimento).',
+      sources: ['visits (programadas, próximos 7 dias)', 'properties', 'contacts (cliente)'],
     };
   }
 
   if (intent === 'clients') {
     const recent =
       snapshot.recentContacts.length > 0
-        ? `\nClientes más recientes:\n${snapshot.recentContacts
+        ? `\nClientes mais recentes:\n${snapshot.recentContacts
             .map((contact) => `• ${contact.fullName} (${contact.status}, desde ${formatDate(contact.createdAt)}).`)
             .join('\n')}`
-        : '\nNo hay clientes recientes registrados.';
+        : '\nNão há clientes recentes registrados.';
     return {
       ...base,
       intent,
-      text: `Hay ${snapshot.contactsTotal} clientes registrados en la empresa.${recent}`,
+      text: `Há ${snapshot.contactsTotal} clientes registrados na empresa.${recent}`,
       suggestion: null,
-      sources: ['contacts (conteo y 5 más recientes)'],
+      sources: ['contacts (contagem e 5 mais recentes)'],
     };
   }
 
@@ -256,7 +256,7 @@ export function answerLocally(
   return {
     ...base,
     intent,
-    text: `Hay ${snapshot.availablePropertiesCount} inmuebles con estado "disponible" registrados en la empresa.`,
+    text: `Há ${snapshot.availablePropertiesCount} imóveis com estado "disponível" registrados na empresa.`,
     suggestion: null,
     sources: ['properties (estado = available)'],
   };

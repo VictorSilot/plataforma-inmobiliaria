@@ -30,8 +30,8 @@ function baseListing(overrides: Partial<Listing> = {}): Listing {
     status: 'published',
     is_featured: false,
     priority: 0,
-    public_title: 'Apartamento de prueba',
-    public_description: 'Descripción pública de prueba.',
+    public_title: 'Apartamento de teste',
+    public_description: 'Descrição pública de teste.',
     seo_data: {},
     published_at: '2026-12-08T10:00:00Z',
     created_at: '2026-12-08T10:00:00Z',
@@ -44,8 +44,8 @@ function basePublicProperty(overrides: Partial<PublicProperty> = {}): PublicProp
   return {
     id: 'prop-1',
     code: 'APT-0001',
-    title: 'Apartamento de prueba',
-    description: 'Descripción del inmueble.',
+    title: 'Apartamento de teste',
+    description: 'Descrição do imóvel.',
     type: 'apartment',
     purpose: 'sale_and_rent',
     status: 'available',
@@ -67,7 +67,7 @@ function basePublicProperty(overrides: Partial<PublicProperty> = {}): PublicProp
   };
 }
 
-/** Constructor falso que solo registra las llamadas (para applyPortalFilters). */
+/** Construtor falso que apenas registra as chamadas (para applyPortalFilters). */
 function recordingBuilder() {
   const calls: Array<{ method: string; args: unknown[] }> = [];
   const builder = {} as PortalPropertyQueryBuilder;
@@ -80,8 +80,8 @@ function recordingBuilder() {
   return { builder, calls };
 }
 
-describe('lista blanca de columnas públicas', () => {
-  it('la ficha pública NO incluye datos del propietario ni valores internos', () => {
+describe('lista branca de colunas públicas', () => {
+  it('a ficha pública NÃO inclui dados do proprietário nem valores internos', () => {
     for (const forbidden of [
       'owner_id',
       'address_street',
@@ -104,14 +104,14 @@ describe('lista blanca de columnas públicas', () => {
     expect(PUBLIC_PROPERTY_COLUMNS).toContain('bedrooms');
   });
 
-  it('las fotos públicas no exponen company_id', () => {
+  it('as fotos públicas não expõem company_id', () => {
     expect(PUBLIC_MEDIA_COLUMNS).not.toContain('company_id');
     expect(PUBLIC_MEDIA_COLUMNS).toContain('storage_path');
   });
 });
 
 describe('applyPortalFilters', () => {
-  it('aplica tipo, finalidad, barrio y ciudad', () => {
+  it('aplica tipo, finalidade, bairro e cidade', () => {
     const { builder, calls } = recordingBuilder();
     applyPortalFilters(builder, {
       type: 'apartment',
@@ -131,7 +131,7 @@ describe('applyPortalFilters', () => {
     expect(calls).toContainEqual({ method: 'ilike', args: ['address_city', '%Campo Grande%'] });
   });
 
-  it('aplica el rango de valor a venta y a alquiler a la vez', () => {
+  it('aplica a faixa de valor a venda e aluguel ao mesmo tempo', () => {
     const { builder, calls } = recordingBuilder();
     applyPortalFilters(builder, { minValue: 100000, maxValue: 500000 });
     expect(calls).toContainEqual({
@@ -144,7 +144,7 @@ describe('applyPortalFilters', () => {
     });
   });
 
-  it('aplica la búsqueda libre a título, barrio y ciudad', () => {
+  it('aplica a busca livre a título, bairro e cidade', () => {
     const { builder, calls } = recordingBuilder();
     applyPortalFilters(builder, { text: 'Centro' });
     expect(calls).toContainEqual({
@@ -153,7 +153,7 @@ describe('applyPortalFilters', () => {
     });
   });
 
-  it('reconoce una palabra de tipo en la búsqueda libre', () => {
+  it('reconhece uma palavra de tipo na busca livre', () => {
     const { builder, calls } = recordingBuilder();
     applyPortalFilters(builder, { text: 'casa' });
     expect(calls).toContainEqual({
@@ -164,7 +164,7 @@ describe('applyPortalFilters', () => {
     });
   });
 
-  it('ignora una búsqueda libre vacía', () => {
+  it('ignora uma busca livre vazia', () => {
     const { builder, calls } = recordingBuilder();
     applyPortalFilters(builder, { text: '   ' });
     expect(calls).toEqual([]);
@@ -179,9 +179,9 @@ describe('listPublicListings', () => {
     mock.rpcResults.clear();
   });
 
-  it('un inmueble sin publicar NO aparece en la búsqueda pública', async () => {
-    // Solo el anuncio publicado llega a la consulta de inmuebles: el
-    // borrador (prop-2) nunca se incluye en el `in('id', ...)`.
+  it('um imóvel não publicado NÃO aparece na busca pública', async () => {
+    // Só o anúncio publicado chega à consulta de imóveis: o
+    // rascunho (prop-2) nunca é incluído no `in('id', ...)`.
     mock.results.set('listings', {
       default: {
         data: [
@@ -206,12 +206,12 @@ describe('listPublicListings', () => {
     const inCalls = callsTo(mock, 'properties', 'in');
     expect(inCalls).toHaveLength(1);
     expect(inCalls[0].args).toEqual(['id', ['prop-1', 'prop-2']]);
-    // La unión en JS descarta el inmueble no disponible en la respuesta.
+    // A junção em JS descarta o imóvel indisponível na resposta.
     expect(result).toHaveLength(1);
     expect(result[0].listing.id).toBe('listing-1');
   });
 
-  it('los filtros devuelven solo anuncios publicados que los cumplen', async () => {
+  it('os filtros retornam apenas anúncios publicados que os atendem', async () => {
     mock.results.set('listings', {
       default: { data: [baseListing()], error: null },
     });
@@ -245,7 +245,7 @@ describe('listPublicListings', () => {
     expect(result).toHaveLength(1);
   });
 
-  it('la búsqueda usa solo las columnas de la lista blanca', async () => {
+  it('a busca usa apenas as colunas da lista branca', async () => {
     mock.results.set('listings', { default: { data: [], error: null } });
     await listPublicListings();
     expect(callsTo(mock, 'listings', 'select')).toContainEqual({
@@ -262,7 +262,7 @@ describe('getPublicListing', () => {
     mock.results.clear();
   });
 
-  it('un anuncio en borrador devuelve null (no expone nada)', async () => {
+  it('um anúncio em rascunho retorna null (não expõe nada)', async () => {
     mock.results.set('listings', {
       maybeSingle: { data: null, error: null },
     });
@@ -273,12 +273,12 @@ describe('getPublicListing', () => {
       method: 'eq',
       args: ['status', 'published'],
     });
-    // Sin anuncio publicado no se consulta ni el inmueble ni las fotos.
+    // Sem anúncio publicado, não se consulta nem o imóvel nem as fotos.
     expect(callsTo(mock, 'properties', 'select')).toHaveLength(0);
     expect(callsTo(mock, 'property_media', 'select')).toHaveLength(0);
   });
 
-  it('la ficha selecciona solo columnas públicas del inmueble', async () => {
+  it('a ficha seleciona apenas colunas públicas do imóvel', async () => {
     mock.results.set('listings', { maybeSingle: { data: baseListing(), error: null } });
     mock.results.set('properties', {
       maybeSingle: { data: basePublicProperty(), error: null },
@@ -306,7 +306,7 @@ describe('recordListingEvent', () => {
     mock.rpcResults.clear();
   });
 
-  it('registra la vista con la función de la base de datos', async () => {
+  it('registra a visualização com a função do banco de dados', async () => {
     await recordListingEvent('listing-1', 'view');
     expect(mock.rpcCalls).toContainEqual({
       fn: 'record_listing_event',
@@ -323,19 +323,19 @@ describe('submitPortalInquiry', () => {
     mock.rpcResults.clear();
   });
 
-  it('crea un lead en el CRM con origin portal + interacción + consulta', async () => {
+  it('cria um lead no CRM com origin portal + interação + consulta', async () => {
     mock.results.set('listings', { maybeSingle: { data: baseListing(), error: null } });
 
     const result = await submitPortalInquiry('listing-1', {
-      visitorName: 'Interesada de Prueba',
-      visitorEmail: 'interesada@prueba.invalid',
+      visitorName: 'Interessada de Teste',
+      visitorEmail: 'interessada@teste.invalid',
       visitorPhone: '+55 67 99999-0013',
-      message: 'Me interesa el apartamento.',
+      message: 'Tenho interesse no apartamento.',
     });
 
-    // Los ids se generan en el cliente (crypto.randomUUID): `anon` no
-    // tiene SELECT sobre contacts/listing_inquiries y un `.select('id')`
-    // tras el insert fallaría en Supabase real.
+    // Os ids são gerados no cliente (crypto.randomUUID): `anon` não
+    // tem SELECT sobre contacts/listing_inquiries e um `.select('id')`
+    // após o insert falharia no Supabase real.
     const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     expect(result.contactId).toMatch(uuidPattern);
     expect(result.inquiryId).toMatch(uuidPattern);
@@ -347,7 +347,7 @@ describe('submitPortalInquiry', () => {
     expect(contactRow.origin).toBe('portal');
     expect(contactRow.status).toBe('prospect');
     expect(contactRow.type).toBe('person');
-    expect(contactRow.full_name).toBe('Interesada de Prueba');
+    expect(contactRow.full_name).toBe('Interessada de Teste');
 
     const interactionInserts = callsTo(mock, 'contact_interactions', 'insert');
     expect(interactionInserts).toHaveLength(1);
@@ -369,14 +369,14 @@ describe('submitPortalInquiry', () => {
     });
   });
 
-  it('falla si el anuncio no está publicado (no crea lead)', async () => {
+  it('falha se o anúncio não estiver publicado (não cria lead)', async () => {
     mock.results.set('listings', { maybeSingle: { data: null, error: null } });
     await expect(
       submitPortalInquiry('listing-2', {
-        visitorName: 'Interesada de Prueba',
-        visitorEmail: 'interesada@prueba.invalid',
+        visitorName: 'Interessada de Teste',
+        visitorEmail: 'interessada@teste.invalid',
       }),
-    ).rejects.toThrow('ya no está publicado');
+    ).rejects.toThrow('não está mais publicado');
     expect(callsTo(mock, 'contacts', 'insert')).toHaveLength(0);
   });
 });
@@ -389,13 +389,13 @@ describe('requestPortalVisit', () => {
     mock.rpcResults.clear();
   });
 
-  it('crea la visita con estado scheduled y el corredor del portal', async () => {
+  it('cria a visita com status scheduled e o corretor do portal', async () => {
     mock.results.set('listings', { maybeSingle: { data: baseListing(), error: null } });
     mock.rpcResults.set('portal_visit_broker', { data: 'broker-1', error: null });
 
     const result = await requestPortalVisit('listing-1', {
-      visitorName: 'Interesada de Prueba',
-      visitorEmail: 'interesada@prueba.invalid',
+      visitorName: 'Interessada de Teste',
+      visitorEmail: 'interessada@teste.invalid',
       visitorPhone: '',
       date: '2026-12-20',
       time: '10:00',
@@ -415,13 +415,13 @@ describe('requestPortalVisit', () => {
     expect(visitRow.scheduled_at).toBe(new Date('2026-12-20T10:00:00').toISOString());
   });
 
-  it('sin corredor asignable guarda la solicitud pero no crea la visita', async () => {
+  it('sem corretor atribuível, salva a solicitação, mas não cria a visita', async () => {
     mock.results.set('listings', { maybeSingle: { data: baseListing(), error: null } });
     mock.rpcResults.set('portal_visit_broker', { data: null, error: null });
 
     const result = await requestPortalVisit('listing-1', {
-      visitorName: 'Interesada de Prueba',
-      visitorEmail: 'interesada@prueba.invalid',
+      visitorName: 'Interessada de Teste',
+      visitorEmail: 'interessada@teste.invalid',
       visitorPhone: '',
       date: '2026-12-20',
       time: '10:00',
@@ -438,20 +438,20 @@ describe('requestPortalVisit', () => {
 });
 
 describe('whatsappLink', () => {
-  it('construye un enlace wa.me solo con dígitos y el mensaje codificado', () => {
-    expect(whatsappLink('+55 67 99999-0000', 'Hola, me interesa.')).toBe(
-      'https://wa.me/5567999990000?text=Hola%2C%20me%20interesa.',
+  it('constrói um link wa.me apenas com dígitos e a mensagem codificada', () => {
+    expect(whatsappLink('+55 67 99999-0000', 'Olá, tenho interesse.')).toBe(
+      'https://wa.me/5567999990000?text=Ol%C3%A1%2C%20tenho%20interesse.',
     );
   });
 
-  it('asume Brasil (+55) si el teléfono no trae código de país', () => {
-    expect(whatsappLink('(67) 99999-0000', 'Hola')).toBe(
-      'https://wa.me/5567999990000?text=Hola',
+  it('assume Brasil (+55) se o telefone não trouxer código do país', () => {
+    expect(whatsappLink('(67) 99999-0000', 'Olá')).toBe(
+      'https://wa.me/5567999990000?text=Ol%C3%A1',
     );
   });
 
-  it('devuelve null sin teléfono (no hay botón de WhatsApp)', () => {
-    expect(whatsappLink(null, 'Hola')).toBeNull();
-    expect(whatsappLink('', 'Hola')).toBeNull();
+  it('retorna null sem telefone (não há botão de WhatsApp)', () => {
+    expect(whatsappLink(null, 'Olá')).toBeNull();
+    expect(whatsappLink('', 'Olá')).toBeNull();
   });
 });

@@ -1,18 +1,18 @@
 import type { InspectionItemFormValues } from '../validation';
 
 /**
- * Plantilla inicial del checklist de vistoria (Etapa 8).
+ * Modelo inicial do checklist de vistoria (Etapa 8).
  *
- * Ambientes y elementos genéricos de ejemplo para empezar una vistoria
- * sin escribir cada ítem a mano. Es solo un punto de partida: el
- * usuario puede añadir, quitar o cambiar cualquier ítem en el
- * formulario, y la condición inicial de cada ítem es "Bueno" para que
- * el inspector la corrija en campo según lo que observe.
+ * Ambientes e elementos genéricos de exemplo para começar uma vistoria
+ * sem escrever cada item à mão. É só um ponto de partida: o
+ * usuário pode adicionar, remover ou alterar qualquer item no
+ * formulário, e a condição inicial de cada item é "Bom" para que
+ * o inspetor a corrija em campo conforme o que observar.
  *
- * PENDIENTE DE VICTOR (plan de ejecución, Etapa 8): confirmar el
- * checklist de ambientes e ítems que usa en sus vistorias. Cuando lo
- * confirme, esta plantilla se ajusta a la suya; hasta entonces no se
- * presenta como su checklist oficial, solo como ejemplo editable.
+ * PENDENTE DO VICTOR (plano de execução, Etapa 8): confirmar o
+ * checklist de ambientes e itens que usa em suas vistorias. Quando ele
+ * confirmar, este modelo se ajusta ao dele; até então não é
+ * apresentado como seu checklist oficial, só como exemplo editável.
  */
 
 export interface ChecklistTemplateItem {
@@ -22,13 +22,13 @@ export interface ChecklistTemplateItem {
 
 export const CHECKLIST_ROOMS: string[] = [
   'Sala de estar',
-  'Cocina',
-  'Dormitorio principal',
-  'Dormitorio',
-  'Baño',
-  'Baño de servicio',
-  'Área de servicio',
-  'Garaje',
+  'Cozinha',
+  'Quarto principal',
+  'Quarto',
+  'Banheiro',
+  'Banheiro de serviço',
+  'Área de serviço',
+  'Garagem',
   'Área externa',
   'Hall / Entrada',
 ];
@@ -36,46 +36,46 @@ export const CHECKLIST_ROOMS: string[] = [
 export const DEFAULT_CHECKLIST: ChecklistTemplateItem[] = [
   { room: 'Sala de estar', element: 'Paredes' },
   { room: 'Sala de estar', element: 'Piso' },
-  { room: 'Sala de estar', element: 'Techo' },
-  { room: 'Sala de estar', element: 'Puerta de entrada' },
-  { room: 'Sala de estar', element: 'Ventanas' },
-  { room: 'Sala de estar', element: 'Interruptores y enchufes' },
-  { room: 'Cocina', element: 'Paredes' },
-  { room: 'Cocina', element: 'Piso' },
-  { room: 'Cocina', element: 'Mesada' },
-  { room: 'Cocina', element: 'Grifo' },
-  { room: 'Cocina', element: 'Fregadero' },
-  { room: 'Cocina', element: 'Puerta' },
-  { room: 'Cocina', element: 'Ventana' },
-  { room: 'Dormitorio principal', element: 'Paredes' },
-  { room: 'Dormitorio principal', element: 'Piso' },
-  { room: 'Dormitorio principal', element: 'Puerta' },
-  { room: 'Dormitorio principal', element: 'Ventana' },
-  { room: 'Dormitorio principal', element: 'Armario' },
-  { room: 'Baño', element: 'Paredes' },
-  { room: 'Baño', element: 'Piso' },
-  { room: 'Baño', element: 'Inodoro' },
-  { room: 'Baño', element: 'Lavamanos' },
-  { room: 'Baño', element: 'Grifo' },
-  { room: 'Baño', element: 'Ducha' },
-  { room: 'Baño', element: 'Espejo' },
-  { room: 'Baño', element: 'Puerta' },
-  { room: 'Área de servicio', element: 'Paredes' },
-  { room: 'Área de servicio', element: 'Piso' },
-  { room: 'Área de servicio', element: 'Grifo' },
-  { room: 'Área de servicio', element: 'Tendedero' },
-  { room: 'Garaje', element: 'Piso' },
-  { room: 'Garaje', element: 'Portón' },
-  { room: 'Garaje', element: 'Paredes' },
+  { room: 'Sala de estar', element: 'Teto' },
+  { room: 'Sala de estar', element: 'Porta de entrada' },
+  { room: 'Sala de estar', element: 'Janelas' },
+  { room: 'Sala de estar', element: 'Interruptores e tomadas' },
+  { room: 'Cozinha', element: 'Paredes' },
+  { room: 'Cozinha', element: 'Piso' },
+  { room: 'Cozinha', element: 'Bancada' },
+  { room: 'Cozinha', element: 'Torneira' },
+  { room: 'Cozinha', element: 'Pia' },
+  { room: 'Cozinha', element: 'Porta' },
+  { room: 'Cozinha', element: 'Janela' },
+  { room: 'Quarto principal', element: 'Paredes' },
+  { room: 'Quarto principal', element: 'Piso' },
+  { room: 'Quarto principal', element: 'Porta' },
+  { room: 'Quarto principal', element: 'Janela' },
+  { room: 'Quarto principal', element: 'Armário' },
+  { room: 'Banheiro', element: 'Paredes' },
+  { room: 'Banheiro', element: 'Piso' },
+  { room: 'Banheiro', element: 'Vaso sanitário' },
+  { room: 'Banheiro', element: 'Pia' },
+  { room: 'Banheiro', element: 'Torneira' },
+  { room: 'Banheiro', element: 'Chuveiro' },
+  { room: 'Banheiro', element: 'Espelho' },
+  { room: 'Banheiro', element: 'Porta' },
+  { room: 'Área de serviço', element: 'Paredes' },
+  { room: 'Área de serviço', element: 'Piso' },
+  { room: 'Área de serviço', element: 'Torneira' },
+  { room: 'Área de serviço', element: 'Varal' },
+  { room: 'Garagem', element: 'Piso' },
+  { room: 'Garagem', element: 'Portão' },
+  { room: 'Garagem', element: 'Paredes' },
   { room: 'Área externa', element: 'Paredes externas' },
   { room: 'Área externa', element: 'Piso' },
-  { room: 'Área externa', element: 'Portón' },
-  { room: 'Hall / Entrada', element: 'Puerta' },
+  { room: 'Área externa', element: 'Portão' },
+  { room: 'Hall / Entrada', element: 'Porta' },
   { room: 'Hall / Entrada', element: 'Paredes' },
   { room: 'Hall / Entrada', element: 'Piso' },
 ];
 
-/** Convierte la plantilla en valores de formulario listos para usar. */
+/** Converte o modelo em valores de formulário prontos para usar. */
 export function defaultChecklistItems(): InspectionItemFormValues[] {
   return DEFAULT_CHECKLIST.map((item) => ({
     room: item.room,
@@ -87,7 +87,7 @@ export function defaultChecklistItems(): InspectionItemFormValues[] {
   }));
 }
 
-/** ¿El ítem ya está en la lista? (comparación por ambiente + elemento). */
+/** O item já está na lista? (comparação por ambiente + elemento). */
 export function hasChecklistItem(
   items: Array<{ room: string; element: string }>,
   candidate: ChecklistTemplateItem,

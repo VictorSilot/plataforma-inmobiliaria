@@ -25,21 +25,21 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>,
     );
 
-    expect(screen.getByText('Algo salió mal')).toBeInTheDocument();
+    expect(screen.getByText('Algo deu errado')).toBeInTheDocument();
     expect(
-      screen.getByText(/no pudo mostrar esta pantalla/i),
+      screen.getByText(/não conseguiu mostrar esta tela/i),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeInTheDocument();
   });
 
   it('renderiza los hijos cuando no hay error', () => {
     render(
       <ErrorBoundary>
-        <p>Todo bien</p>
+        <p>Tudo bem</p>
       </ErrorBoundary>,
     );
 
-    expect(screen.getByText('Todo bien')).toBeInTheDocument();
-    expect(screen.queryByText('Algo salió mal')).not.toBeInTheDocument();
+    expect(screen.getByText('Tudo bem')).toBeInTheDocument();
+    expect(screen.queryByText('Algo deu errado')).not.toBeInTheDocument();
   });
 });

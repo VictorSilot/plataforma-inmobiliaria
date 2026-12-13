@@ -14,9 +14,9 @@ import {
 } from '../types';
 
 /**
- * Calendario mensual de vencimientos (Etapa 7): quién debe pagar, qué
- * inmueble, cuánto se espera, cuándo vence, en qué estado está, cuántos
- * días de atraso lleva y cuánto queda pendiente.
+ * Calendário mensal de vencimentos (Etapa 7): quem deve pagar, qual
+ * imóvel, quanto se espera, quando vence, em que estado está, quantos
+ * dias de atraso tem e quanto fica pendente.
  */
 export function DueCalendarPage() {
   const { company, companyId } = useCurrentCompany();
@@ -75,26 +75,26 @@ export function DueCalendarPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Calendario de vencimientos</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Calendário de vencimentos</h1>
             <p className="text-slate-600">
-              {company?.trade_name ?? company?.legal_name ?? ''} · Mes {referenceMonth}
+              {company?.trade_name ?? company?.legal_name ?? ''} · Mês {referenceMonth}
             </p>
           </div>
           <Link to="/alquileres">
-            <Button variant="secondary">Volver a alquileres</Button>
+            <Button variant="secondary">Voltar às locações</Button>
           </Link>
         </div>
 
         {(chargesQuery.isError || rentalsQuery.isError) && (
-          <Alert variant="error">No se pudo cargar el calendario de vencimientos.</Alert>
+          <Alert variant="error">Não foi possível carregar o calendário de vencimentos.</Alert>
         )}
 
         <Card>
-          <CardHeader title="Vencimientos del mes" subtitle="Quién debe pagar, qué inmueble, cuánto, cuándo y en qué estado." />
+          <CardHeader title="Vencimentos do mês" subtitle="Quem deve pagar, qual imóvel, quanto, quando e em que estado." />
           <CardBody>
             <div className="mb-4 flex flex-wrap items-end gap-4">
               <div className="max-w-xs flex-1">
-                <Field label="Mes (AAAA-MM)">
+                <Field label="Mês (AAAA-MM)">
                   <Input
                     value={referenceMonth}
                     onChange={(event) => setReferenceMonth(event.target.value)}
@@ -112,7 +112,7 @@ export function DueCalendarPage() {
                   <dd className="font-medium text-emerald-700">{formatBRL(totals.paid)}</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500">Pendiente</dt>
+                  <dt className="text-slate-500">Pendente</dt>
                   <dd className="font-medium text-red-700">{formatBRL(totals.pending)}</dd>
                 </div>
                 <div>
@@ -122,8 +122,8 @@ export function DueCalendarPage() {
               </dl>
             </div>
             <Table
-              headers={['Inquilino', 'Inmueble', 'Vencimiento', 'Esperado', 'Pagado', 'Pendiente', 'Días atraso', 'Estado', '']}
-              emptyMessage={chargesQuery.isLoading ? 'Cargando…' : 'No hay cargos en este mes.'}
+              headers={['Locatário', 'Imóvel', 'Vencimento', 'Esperado', 'Pago', 'Pendente', 'Dias de atraso', 'Estado', '']}
+              emptyMessage={chargesQuery.isLoading ? 'Carregando…' : 'Não há cobranças neste mês.'}
             >
               {charges.map((charge) => {
                 const rental = rentalById.get(charge.rental_contract_id);
@@ -159,7 +159,7 @@ export function DueCalendarPage() {
                           to={`/alquileres/${rental.id}/pagar/${charge.id}`}
                           className="text-emerald-700 hover:underline"
                         >
-                          Registrar pago
+                          Registrar pagamento
                         </Link>
                       )}
                     </TableCell>

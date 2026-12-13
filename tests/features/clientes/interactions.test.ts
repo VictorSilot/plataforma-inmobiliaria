@@ -56,49 +56,49 @@ function makeBuilder(table: string): Chainable {
   return builder;
 }
 
-describe('nextContactDate (seguimiento a 30/60/90 días)', () => {
+describe('nextContactDate (acompanhamento em 30/60/90 dias)', () => {
   const from = new Date('2026-12-08T10:00:00.000Z');
 
-  it('30 días después', () => {
+  it('30 dias depois', () => {
     expect(nextContactDate(30, from).toISOString()).toBe('2027-01-07T10:00:00.000Z');
   });
 
-  it('60 días después', () => {
+  it('60 dias depois', () => {
     expect(nextContactDate(60, from).toISOString()).toBe('2027-02-06T10:00:00.000Z');
   });
 
-  it('90 días después', () => {
+  it('90 dias depois', () => {
     expect(nextContactDate(90, from).toISOString()).toBe('2027-03-08T10:00:00.000Z');
   });
 
-  it('no muta la fecha de origen', () => {
+  it('não altera a data de origem', () => {
     nextContactDate(30, from);
     expect(from.toISOString()).toBe('2026-12-08T10:00:00.000Z');
   });
 });
 
-describe('addInteraction (registro de interacción)', () => {
+describe('addInteraction (registro de interação)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
     mockFrom.mockReset();
     mockFrom.mockImplementation((table: string) => makeBuilder(table));
     results.set('contact_interactions:single', {
-      data: { id: 'int-1', type: 'call', notes: 'Llamada de prueba' },
+      data: { id: 'int-1', type: 'call', notes: 'Ligação de teste' },
       error: null,
     });
     results.set('contact_interactions', { data: [], error: null });
   });
 
-  it('registra la interacción con el usuario y calcula el próximo contacto a 30 días', async () => {
+  it('registra a interação com o usuário e calcula o próximo contato em 30 dias', async () => {
     await addInteraction('comp-1', 'contact-1', 'user-1', {
       type: 'call',
       channel: 'phone',
-      subject: 'Primera llamada',
-      notes: 'Hablamos de la tasación.',
+      subject: 'Primeira ligação',
+      notes: 'Falamos sobre a avaliação.',
       occurredAt: '2026-12-08T10:00:00.000Z',
       nextContactInDays: 30,
-      nextContactReason: 'Agendar la visita',
+      nextContactReason: 'Agendar a visita',
     });
 
     const insert = calls.find(
@@ -110,18 +110,18 @@ describe('addInteraction (registro de interacción)', () => {
       user_id: 'user-1',
       type: 'call',
       channel: 'phone',
-      subject: 'Primera llamada',
-      notes: 'Hablamos de la tasación.',
+      subject: 'Primeira ligação',
+      notes: 'Falamos sobre a avaliação.',
       occurred_at: '2026-12-08T10:00:00.000Z',
       next_contact_at: '2027-01-07T10:00:00.000Z',
-      next_contact_reason: 'Agendar la visita',
+      next_contact_reason: 'Agendar a visita',
     });
   });
 
-  it('sin seguimiento, next_contact_at queda en null', async () => {
+  it('sem acompanhamento, next_contact_at fica null', async () => {
     await addInteraction('comp-1', 'contact-1', 'user-1', {
       type: 'note',
-      notes: 'Nota sin seguimiento.',
+      notes: 'Nota sem acompanhamento.',
       occurredAt: '2026-12-08T10:00:00.000Z',
       nextContactInDays: null,
     });
@@ -132,11 +132,11 @@ describe('addInteraction (registro de interacción)', () => {
     expect(insert?.args[0]).toMatchObject({ next_contact_at: null });
   });
 
-  it('el historial se pide en orden cronológico inverso y solo de la empresa', async () => {
+  it('o histórico é pedido em ordem cronológica inversa e só da empresa', async () => {
     results.set('contact_interactions', {
       data: [
         { id: 'int-2', occurred_at: '2026-12-08T10:00:00.000Z', notes: 'Segunda' },
-        { id: 'int-1', occurred_at: '2026-12-06T10:00:00.000Z', notes: 'Primera' },
+        { id: 'int-1', occurred_at: '2026-12-06T10:00:00.000Z', notes: 'Primeira' },
       ],
       error: null,
     });

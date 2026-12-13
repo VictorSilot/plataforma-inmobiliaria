@@ -1,39 +1,39 @@
 import { z } from 'zod';
 
 /**
- * Validación de la ficha de corredor (Etapa 5).
+ * Validação da ficha de corretor (Etapa 5).
  *
- * El CRECI es obligatorio (un corredor sin CRECI no puede ejercer) y el
- * estado del CRECI es el de la empresa por defecto (MS). Las
- * especialidades son las del modelo §11.1. Los documentos son solo
- * metadatos (tipo, nombre de archivo y ruta en Storage); el archivo en
- * sí no se sube aquí.
+ * O CRECI é obrigatório (um corretor sem CRECI não pode exercer) e o
+ * estado do CRECI é o da empresa por padrão (MS). As
+ * especialidades são as do modelo §11.1. Os documentos são apenas
+ * metadados (tipo, nome do arquivo e caminho no Storage); o arquivo em
+ * si não é enviado aqui.
  *
- * Nota de tipos: el esquema no usa .default() ni .transform() para que
- * el tipo de entrada y el de salida coincidan (React Hook Form valida
- * con el tipo de entrada). Los valores por defecto viven en el
- * formulario y la normalización de la UF (a mayúsculas) vive en el
- * servicio.
+ * Nota de tipos: o esquema não usa .default() nem .transform() para que
+ * o tipo de entrada e o de saída coincidam (React Hook Form valida
+ * com o tipo de entrada). Os valores padrão vivem no
+ * formulário e a normalização da UF (para maiúsculas) vive no
+ * serviço.
  */
 
 export const brokerDocumentSchema = z.object({
   document_type: z.enum(['creci_card', 'diploma', 'rg', 'cpf', 'other']),
-  file_name: z.string().min(1, 'El nombre del archivo es obligatorio.'),
-  storage_path: z.string().min(1, 'La ruta en Storage es obligatoria.'),
+  file_name: z.string().min(1, 'O nome do arquivo é obrigatório.'),
+  storage_path: z.string().min(1, 'O caminho no Storage é obrigatório.'),
   verified_at: z.string().optional().nullable(),
 });
 
 export const brokerSchema = z.object({
-  user_id: z.string().uuid('Selecciona el usuario vinculado al corredor.'),
+  user_id: z.string().uuid('Selecione o usuário vinculado ao corretor.'),
   creci: z
     .string()
     .trim()
-    .min(1, 'El número de CRECI es obligatorio.')
-    .max(20, 'El CRECI no puede superar 20 caracteres.'),
+    .min(1, 'O número do CRECI é obrigatório.')
+    .max(20, 'O CRECI não pode passar de 20 caracteres.'),
   creci_state: z
     .string()
     .trim()
-    .length(2, 'La UF del CRECI tiene 2 letras (p. ej. MS).'),
+    .length(2, 'A UF do CRECI tem 2 letras (ex.: MS).'),
   specialties: z
     .array(z.enum(['sale', 'rent', 'appraisal', 'rural', 'commercial']))
     .optional(),

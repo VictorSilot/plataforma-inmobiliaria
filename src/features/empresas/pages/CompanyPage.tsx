@@ -9,13 +9,13 @@ import { Alert, Button, Card, CardBody, CardHeader, Field, Input } from '@/compo
 import { errorMessage } from '@/lib/utils';
 
 const companySchema = z.object({
-  legal_name: z.string().min(2, 'Introduce la razón social.'),
+  legal_name: z.string().min(2, 'Informe a razão social.'),
   trade_name: z.string().optional(),
   cnpj: z.string().optional(),
-  email: z.string().email('Introduce un correo válido.'),
+  email: z.string().email('Informe um e-mail válido.'),
   phone: z.string().optional(),
   address_city: z.string().optional(),
-  address_state: z.string().max(2, 'Usa la sigla del estado (p. ej. MS).').optional(),
+  address_state: z.string().max(2, 'Use a sigla do estado (ex.: MS).').optional(),
   creci_juridico: z.string().optional(),
 });
 
@@ -46,8 +46,8 @@ export function CompanyPage() {
       : undefined,
   });
 
-  if (isLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
-  if (!company) return <Alert variant="warning">No tienes empresa todavía.</Alert>;
+  if (isLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
+  if (!company) return <Alert variant="warning">Você ainda não tem uma empresa.</Alert>;
 
   const onSubmit = async (values: CompanyForm) => {
     setMessage(null);
@@ -62,7 +62,7 @@ export function CompanyPage() {
         address_state: values.address_state || null,
         creci_juridico: values.creci_juridico || null,
       });
-      setMessage({ type: 'success', text: 'Datos de la empresa actualizados.' });
+      setMessage({ type: 'success', text: 'Dados da empresa atualizados.' });
     } catch (error) {
       setMessage({ type: 'error', text: errorMessage(error) });
     }
@@ -81,7 +81,7 @@ export function CompanyPage() {
   return (
     <RequireRole roles={['admin']}>
       <div className="max-w-2xl space-y-6">
-        <h1 className="text-2xl font-bold text-slate-900">Mi empresa</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Minha empresa</h1>
 
         {message && (
           <Alert variant={message.type === 'success' ? 'success' : 'error'}>{message.text}</Alert>
@@ -89,16 +89,16 @@ export function CompanyPage() {
 
         <Card>
           <CardHeader
-            title="Datos de la empresa"
-            subtitle="Solo los administradores pueden editarlos."
+            title="Dados da empresa"
+            subtitle="Somente administradores podem editá-los."
           />
           <CardBody>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-              <Field label="Razón social *" error={errors.legal_name?.message}>
+              <Field label="Razão social *" error={errors.legal_name?.message}>
                 <Input {...register('legal_name')} />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Nombre fantasia" error={errors.trade_name?.message}>
+                <Field label="Nome fantasia" error={errors.trade_name?.message}>
                   <Input {...register('trade_name')} />
                 </Field>
                 <Field label="CNPJ" error={errors.cnpj?.message}>
@@ -106,15 +106,15 @@ export function CompanyPage() {
                 </Field>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Correo *" error={errors.email?.message}>
+                <Field label="E-mail *" error={errors.email?.message}>
                   <Input type="email" {...register('email')} />
                 </Field>
-                <Field label="Teléfono / WhatsApp" error={errors.phone?.message}>
+                <Field label="Telefone / WhatsApp" error={errors.phone?.message}>
                   <Input {...register('phone')} />
                 </Field>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Ciudad" error={errors.address_city?.message}>
+                <Field label="Cidade" error={errors.address_city?.message}>
                   <Input {...register('address_city')} />
                 </Field>
                 <Field label="Estado (sigla)" error={errors.address_state?.message}>
@@ -125,7 +125,7 @@ export function CompanyPage() {
                 <Input {...register('creci_juridico')} />
               </Field>
               <Button type="submit" loading={isSubmitting}>
-                Guardar cambios
+                Salvar alterações
               </Button>
             </form>
           </CardBody>
@@ -133,22 +133,22 @@ export function CompanyPage() {
 
         <Card>
           <CardHeader
-            title="Invitaciones"
-            subtitle="Comparte este identificador con la persona invitada para que se una a la empresa."
+            title="Convites"
+            subtitle="Compartilhe este identificador com a pessoa convidada para que ela entre na empresa."
           />
           <CardBody className="space-y-3">
-            <Field label="Identificador de la empresa (para invitaciones)">
+            <Field label="Identificador da empresa (para convites)">
               <div className="flex gap-2">
-                <Input readOnly value={company.id} aria-label="Identificador de la empresa" />
+                <Input readOnly value={company.id} aria-label="Identificador da empresa" />
                 <Button variant="secondary" onClick={copyCompanyId}>
                   {copied ? 'Copiado' : 'Copiar'}
                 </Button>
               </div>
             </Field>
             <Alert variant="info">
-              El invitado recibe primero un enlace de acceso por correo (desde «Usuarios y roles» →
-              «Invitar usuario») y después se une con este identificador. Al entrar no tiene roles:
-              asígnaselos en «Usuarios y roles».
+              A pessoa convidada recebe primeiro um link de acesso por e-mail (em «Usuários e
+              perfis» → «Convidar usuário») e depois entra com este identificador. Ao entrar, ela
+              não tem perfis: atribua-os em «Usuários e perfis».
             </Alert>
           </CardBody>
         </Card>

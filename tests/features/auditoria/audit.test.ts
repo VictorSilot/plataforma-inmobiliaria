@@ -16,12 +16,12 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 /**
- * Visor de auditoría (Etapa 15): filtros y resolución del nombre del
- * actor desde profiles. La escritura en audit_log la hace el trigger
- * de la migración 015 (verificado en PGlite por scripts/rls-review.mjs),
- * no este servicio.
+ * Visualizador de auditoria (Etapa 15): filtros e resolução do nome do
+ * actor a partir de profiles. A escrita em audit_log a faz o trigger
+ * da migração 015 (verificado em PGlite por scripts/rls-review.mjs),
+ * não este serviço.
  */
-describe('auditoria: visor', () => {
+describe('auditoria: visualizador', () => {
   const companyId = 'a1500000-0000-0000-0000-000000000001';
 
   beforeEach(() => {
@@ -50,7 +50,7 @@ describe('auditoria: visor', () => {
     });
   });
 
-  it('lista las entradas con el nombre del actor resuelto', async () => {
+  it('lista os registros com o nome do ator resolvido', async () => {
     const entries = await listAuditEntries(companyId, {});
     expect(entries).toHaveLength(1);
     expect(entries[0].actor_name).toBe('Ana Administradora');
@@ -60,7 +60,7 @@ describe('auditoria: visor', () => {
     ).toBe(true);
   });
 
-  it('aplica los filtros de usuario, tabla, acción y fecha', async () => {
+  it('aplica os filtros de usuário, tabela, ação e data', async () => {
     await listAuditEntries(companyId, {
       actorId: 'user-1',
       tableName: 'properties',
@@ -78,7 +78,7 @@ describe('auditoria: visor', () => {
     expect(lteCalls).toHaveLength(1);
   });
 
-  it('lista los usuarios de la empresa para el filtro por usuario', async () => {
+  it('lista os usuários da empresa para o filtro por usuário', async () => {
     const actors = await listAuditActors(companyId);
     expect(actors).toEqual([{ id: 'user-1', full_name: 'Ana Administradora' }]);
   });

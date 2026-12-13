@@ -1,27 +1,27 @@
 import { z } from 'zod';
 
 /**
- * Validación de formularios del módulo de pericias judiciales (Etapa 11).
+ * Validação de formulários do módulo de perícias judiciais (Etapa 11).
  *
- * La validación cubre la estructura (números de proceso, fechas,
- * valores). El CONTENIDO del laudo (introducción, metodología,
- * conclusión, aclaraciones) lo redacta el perito: la plataforma no lo
- * valida como correcto ni lo completa; si una sección está vacía, el
- * PDF generado lo indica como pendiente de redacción.
+ * A validação cobre a estrutura (números de processo, datas,
+ * valores). O CONTEÚDO do laudo (introdução, metodologia,
+ * conclusão, esclarecimentos) o redige o perito: a plataforma não o
+ * valida como correto nem o conclui; se uma seção está vazia, o
+ * PDF gerado o indica como pendente de redação.
  *
- * NOTA: los campos anulables se declaran `.nullable()` sin
- * `.optional()` ni transformaciones, para que el tipo de entrada del
- * esquema sea igual al de salida (lo exige react-hook-form). La
- * conversión de cadena vacía a null se hace en cada `register` con
+ * NOTA: os campos anuláveis se declaram `.nullable()` sem
+ * `.optional()` nem transformações, para que o tipo de entrada do
+ * esquema seja igual ao de saída (o exige react-hook-form). A
+ * conversão de string vazia a null se faz em cada `register` com
  * `setValueAs`.
  */
 
-/** Cadena anulable (el formulario la registra como null cuando está vacía). */
+/** String anulável (o formulário a registra como null quando está vazia). */
 const nullableString = z.string().trim().nullable();
 
 const feesValue = z
-  .number({ error: 'Introduce un valor numérico para los honorarios.' })
-  .nonnegative('Los honorarios no pueden ser negativos.')
+  .number({ error: 'Digite um valor numérico para os honorários.' })
+  .nonnegative('Os honorários não podem ser negativos.')
   .optional()
   .nullable();
 
@@ -31,7 +31,7 @@ const feesStatus = z
   .nullable();
 
 export const judicialCaseFormSchema = z.object({
-  case_number: z.string().trim().min(2, 'Introduce el número del proceso.'),
+  case_number: z.string().trim().min(2, 'Relatório o número do processo.'),
   court: nullableString,
   vara: nullableString,
   comarca: nullableString,
@@ -41,14 +41,14 @@ export const judicialCaseFormSchema = z.object({
   defendant_lawyer_id: nullableString,
   expert_id: nullableString,
   appointment_date: nullableString,
-  object: z.string().trim().min(2, 'Describe el objeto de la pericia.'),
+  object: z.string().trim().min(2, 'Descreva o objeto da perícia.'),
   fees_value: feesValue,
   fees_status: feesStatus,
 });
 
 export type JudicialCaseForm = z.infer<typeof judicialCaseFormSchema>;
 
-/** Solo honorarios: el valor es el que el usuario introduce, sin cálculo. */
+/** Apenas honorários: o valor é o que o usuário informa, sem cálculo. */
 export const caseFeesFormSchema = z.object({
   fees_value: feesValue,
   fees_status: feesStatus,
@@ -58,13 +58,13 @@ export type CaseFeesForm = z.infer<typeof caseFeesFormSchema>;
 
 export const caseQuestionFormSchema = z.object({
   asked_by: z.enum(['plaintiff', 'defendant', 'expert', 'assistant', 'other']),
-  question_text: z.string().trim().min(2, 'Escribe el quesito.'),
+  question_text: z.string().trim().min(2, 'Escreva o quesito.'),
 });
 
 export type CaseQuestionForm = z.infer<typeof caseQuestionFormSchema>;
 
 export const answerQuestionFormSchema = z.object({
-  answer_text: z.string().trim().min(1, 'Escribe la respuesta al quesito.'),
+  answer_text: z.string().trim().min(1, 'Escreva a resposta ao quesito.'),
 });
 
 export type AnswerQuestionForm = z.infer<typeof answerQuestionFormSchema>;
@@ -72,13 +72,13 @@ export type AnswerQuestionForm = z.infer<typeof answerQuestionFormSchema>;
 export const caseProceedingFormSchema = z
   .object({
     type: z.enum(['hearing', 'filing', 'decision', 'deadline', 'expert_report', 'other']),
-    description: z.string().trim().min(2, 'Describe el andamiento.'),
-    occurred_at: z.string().trim().min(1, 'Indica la fecha y hora del andamiento.'),
+    description: z.string().trim().min(2, 'Descreva o andamento.'),
+    occurred_at: z.string().trim().min(1, 'Relatório a data e hora do andamento.'),
     deadline_at: nullableString,
   })
   .refine(
     (values) => values.type !== 'deadline' || Boolean(values.deadline_at?.trim()),
-    { message: 'Un plazo necesita su fecha de vencimiento.', path: ['deadline_at'] },
+    { message: 'Um prazo precisa da sua data de vencimento.', path: ['deadline_at'] },
   );
 
 export type CaseProceedingForm = z.infer<typeof caseProceedingFormSchema>;
@@ -92,7 +92,7 @@ export const caseDiligenceFormSchema = z.object({
 
 export type CaseDiligenceForm = z.infer<typeof caseDiligenceFormSchema>;
 
-/** Secciones del laudo: todas opcionales en contenido; las vacías quedan pendientes. */
+/** Seções do laudo: todas opcionais em conteúdo; as vazias ficam pendentes. */
 export const laudoDraftFormSchema = z.object({
   introduccion: z.string(),
   metodologia: z.string(),

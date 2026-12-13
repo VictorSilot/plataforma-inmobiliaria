@@ -3,20 +3,20 @@ import { errorMessage } from '@/lib/utils';
 import type { Listing, ListingStats, ListingStatus } from '../types';
 
 /**
- * Servicio de administración del portal (Etapa 13): control de
- * publicación y estadísticas. Solo lo usa el equipo con sesión
- * (políticas `*_tenant_isolation` de la migración 013).
+ * Serviço de administração do portal (Etapa 13): controle de
+ * publicação e estatísticas. Só a equipe com sessão o usa
+ * (políticas `*_tenant_isolation` da migração 013).
  *
- * Publicar exige que el inmueble esté disponible: un inmueble
- * alquilado, vendido o en captación no se publica desde aquí (la
- * ficha pública, además, filtra por properties.status = 'available',
- * así que un anuncio publicado de un inmueble no disponible no se ve
- * igualmente). Despublicar pasa el anuncio a borrador y lo retira del
- * portal de inmediato.
+ * Publicar exige que o imóvel esteja disponível: um imóvel
+ * alugado, vendido ou em captação não é publicado por aqui (a
+ * ficha pública, além disso, filtra por properties.status = 'available',
+ * então um anúncio publicado de um imóvel indisponível também não aparece
+ * ). Despublicar passa o anúncio para rascunho e o retira do
+ * portal imediatamente.
  *
- * Las estadísticas NO son un juicio de calidad: los clics solos no
- * indican nada (ver PublishControlPage, que los muestra siempre junto
- * a visitas y consultas recibidas).
+ * As estatísticas NÃO são um juízo de qualidade: os cliques, sozinhos, não
+ * indicam nada (ver PublishControlPage, que os mostra sempre junto
+ * a visitas e consultas recebidas).
  */
 
 export interface ListingWithProperty extends Listing {
@@ -60,7 +60,7 @@ async function listPropertiesByIds(
   return new Map(((data ?? []) as PropertyRow[]).map((p) => [p.id, p]));
 }
 
-/** Todos los anuncios de la empresa con los datos del inmueble. */
+/** Todos os anúncios da empresa com os dados do imóvel. */
 export async function listListings(companyId: string): Promise<ListingWithProperty[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -87,7 +87,7 @@ export async function listListings(companyId: string): Promise<ListingWithProper
   });
 }
 
-/** Inmuebles de la empresa que se pueden publicar (con su anuncio, si lo tienen). */
+/** Imóveis da empresa que podem ser publicados (com seu anúncio, se tiverem). */
 export async function listPublishableProperties(
   companyId: string,
 ): Promise<Array<PublishableProperty & { listing: Listing | null }>> {
@@ -111,7 +111,7 @@ export async function listPublishableProperties(
   return properties.map((p) => ({ ...p, listing: listingByPropertyId.get(p.id) ?? null }));
 }
 
-/** Un anuncio de la empresa, o null si no existe. */
+/** Um anúncio da empresa, ou null se não existir. */
 export async function getListing(companyId: string, listingId: string): Promise<Listing | null> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -124,7 +124,7 @@ export async function getListing(companyId: string, listingId: string): Promise<
   return data as Listing | null;
 }
 
-/** Estadísticas de un anuncio (ceros si aún no tiene fila). */
+/** Estatísticas de um anúncio (zeros se ainda não tiver linha). */
 export async function getListingStats(companyId: string, listingId: string): Promise<ListingStats> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -149,7 +149,7 @@ export async function getListingStats(companyId: string, listingId: string): Pro
   };
 }
 
-/** Estadísticas de todos los anuncios de la empresa, por listing_id. */
+/** Estatísticas de todos os anúncios da empresa, por listing_id. */
 export async function listListingStats(companyId: string): Promise<Map<string, ListingStats>> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -168,8 +168,8 @@ export interface PublishListingInput {
 }
 
 /**
- * Publica un inmueble: crea el anuncio (o republica el existente) con
- * status 'published' y published_at = ahora. Exige inmueble disponible.
+ * Publica um imóvel: cria o anúncio (ou republica o existente) com
+ * status 'published' e published_at = agora. Exige imóvel disponível.
  */
 export async function publishListing(
   companyId: string,
@@ -184,9 +184,9 @@ export async function publishListing(
     .eq('id', propertyId)
     .maybeSingle();
   if (propertyError) throw new Error(errorMessage(propertyError));
-  if (!propertyRow) throw new Error('Inmueble no encontrado.');
+  if (!propertyRow) throw new Error('Imóvel não encontrado.');
   if ((propertyRow as { status: string }).status !== 'available') {
-    throw new Error('Solo se puede publicar un inmueble disponible.');
+    throw new Error('Só é possível publicar um imóvel disponível.');
   }
 
   const { data: existing, error: existingError } = await supabase
@@ -234,9 +234,9 @@ export async function publishListing(
 }
 
 /**
- * Despublica un anuncio: pasa a borrador y limpia published_at. El
- * anuncio deja de aparecer en el portal de inmediato (la búsqueda
- * pública solo devuelve status = 'published').
+ * Despublica um anúncio: passa para rascunho e limpa published_at. O
+ * anúncio deixa de aparecer no portal imediatamente (a busca
+ * pública só retorna status = 'published').
  */
 export async function unpublishListing(companyId: string, listingId: string): Promise<Listing> {
   const supabase = requireSupabase();
@@ -259,7 +259,7 @@ export interface UpdateListingInput {
   publicDescription?: string | null;
 }
 
-/** Actualiza título, descripción, destacado, prioridad o estado de un anuncio. */
+/** Atualiza título, descrição, destaque, prioridade ou status de um anúncio. */
 export async function updateListing(
   companyId: string,
   listingId: string,
@@ -277,7 +277,7 @@ export async function updateListing(
   if (patch.status !== undefined && patch.status !== 'published') patch.published_at = null;
   if (Object.keys(patch).length === 0) {
     const current = await getListing(companyId, listingId);
-    if (!current) throw new Error('Anuncio no encontrado.');
+    if (!current) throw new Error('Anúncio não encontrado.');
     return current;
   }
   const { data, error } = await supabase

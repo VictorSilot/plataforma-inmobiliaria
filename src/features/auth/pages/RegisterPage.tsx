@@ -10,13 +10,13 @@ import { errorMessage } from '@/lib/utils';
 
 const registerSchema = z
   .object({
-    fullName: z.string().min(2, 'Introduce tu nombre completo.'),
-    email: z.string().email('Introduce un correo válido.'),
-    password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.'),
-    confirmPassword: z.string().min(1, 'Confirma tu contraseña.'),
+    fullName: z.string().min(2, 'Informe seu nome completo.'),
+    email: z.string().email('Informe um e-mail válido.'),
+    password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.'),
+    confirmPassword: z.string().min(1, 'Confirme sua senha.'),
   })
   .refine((values) => values.password === values.confirmPassword, {
-    message: 'Las contraseñas no coinciden.',
+    message: 'As senhas não coincidem.',
     path: ['confirmPassword'],
   });
 
@@ -48,14 +48,14 @@ export function RegisterPage() {
 
   if (needsConfirmation) {
     return (
-      <AuthLayout title="Confirma tu correo" subtitle="Ya casi estás dentro.">
-        <Alert variant="success" title="Cuenta creada">
-          Te enviamos un correo de confirmación. Ábrelo y sigue el enlace para activar tu cuenta;
-          después podrás crear tu empresa o unirte a una con invitación.
+      <AuthLayout title="Confirme seu e-mail" subtitle="Você já está quase lá.">
+        <Alert variant="success" title="Conta criada">
+          Enviamos um e-mail de confirmação. Abra-o e siga o link para ativar sua conta; depois você
+          poderá criar sua empresa ou entrar em uma com convite.
         </Alert>
         <p className="mt-4 text-sm">
           <Link to="/login" className="text-emerald-700 hover:underline">
-            Volver a iniciar sesión
+            Voltar para entrar
           </Link>
         </p>
       </AuthLayout>
@@ -64,45 +64,45 @@ export function RegisterPage() {
 
   return (
     <AuthLayout
-      title="Crear cuenta"
-      subtitle="Crea tu usuario; después registrarás tu empresa o te unirás a una con invitación."
+      title="Criar conta"
+      subtitle="Crie seu usuário; depois você cadastrará sua empresa ou entrará em uma com convite."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {formError && (
-          <Alert variant="error" title="No se pudo crear la cuenta">
+          <Alert variant="error" title="Não foi possível criar a conta">
             {formError}
           </Alert>
         )}
-        <Field label="Nombre completo" error={errors.fullName?.message}>
+        <Field label="Nome completo" error={errors.fullName?.message}>
           <Input
             type="text"
             autoComplete="name"
-            placeholder="María López"
+            placeholder="Maria Silva"
             {...register('fullName')}
           />
         </Field>
-        <Field label="Correo electrónico" error={errors.email?.message}>
+        <Field label="E-mail" error={errors.email?.message}>
           <Input
             type="email"
             autoComplete="email"
-            placeholder="tu@correo.com"
+            placeholder="seu@email.com"
             {...register('email')}
           />
         </Field>
-        <Field label="Contraseña" error={errors.password?.message}>
+        <Field label="Senha" error={errors.password?.message}>
           <Input type="password" autoComplete="new-password" {...register('password')} />
         </Field>
-        <Field label="Confirmar contraseña" error={errors.confirmPassword?.message}>
+        <Field label="Confirmar senha" error={errors.confirmPassword?.message}>
           <Input type="password" autoComplete="new-password" {...register('confirmPassword')} />
         </Field>
         <Button type="submit" loading={isSubmitting} className="w-full">
-          Crear cuenta
+          Criar conta
         </Button>
       </form>
       <p className="mt-4 text-sm">
-        ¿Ya tienes cuenta?{' '}
+        Já tem conta?{' '}
         <Link to="/login" className="text-emerald-700 hover:underline">
-          Iniciar sesión
+          Entrar
         </Link>
       </p>
     </AuthLayout>

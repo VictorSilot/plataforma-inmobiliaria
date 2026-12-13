@@ -16,11 +16,11 @@ interface ChatEntry {
 }
 
 const SUGGESTED_QUESTIONS: string[] = [
-  'Dame un resumen de la cartera',
-  '¿Qué alquileres vencen esta semana?',
-  '¿Qué contratos vencen pronto?',
-  '¿Qué visitas hay esta semana?',
-  '¿Cuántos clientes tenemos?',
+  'Me dê um resumo da carteira',
+  'Quais aluguéis vencem esta semana?',
+  'Quais contratos vencem em breve?',
+  'Quais visitas há esta semana?',
+  'Quantos clientes temos?',
 ];
 
 export function AssistantPage() {
@@ -32,9 +32,9 @@ export function AssistantPage() {
   const [question, setQuestion] = useState('');
   const [history, setHistory] = useState<ChatEntry[]>([]);
 
-  if (companyLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía. Crea una empresa para usar el asistente.</Alert>;
+    return <Alert variant="warning">Você ainda não tem empresa. Crie uma empresa para usar o assistente.</Alert>;
   }
 
   const send = (text: string) => {
@@ -54,7 +54,7 @@ export function AssistantPage() {
               answer: {
                 mode: 'local',
                 intent: 'unknown',
-                text: `No pude responder: ${err.message}`,
+                text: `Não consegui responder: ${err.message}`,
                 suggestion: null,
                 sources: [],
                 answeredAt: new Date().toISOString(),
@@ -68,60 +68,60 @@ export function AssistantPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Asistente de IA</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Assistente de IA</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Responde solo con los datos reales de tu empresa. No inventa valores, clientes ni fechas, y no decide
-          asuntos financieros, contractuales o judiciales: solo resume y sugiere acciones para que una persona las
-          apruebe.
+          Responde somente com os dados reais da sua empresa. Não inventa valores, clientes nem datas, e não decide
+          assuntos financeiros, contratuais ou judiciais: apenas resume e sugere ações para uma pessoa
+          aprovar.
         </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant="info">{LOCAL_ASSISTANT_LABEL}</Badge>
         {llmStatus && !llmStatus.configured ? (
-          <Badge variant="warning">Modelo de lenguaje: no configurado</Badge>
+          <Badge variant="warning">Modelo de linguagem: não configurado</Badge>
         ) : (
-          <Badge variant="success">Modelo de lenguaje: configurado ({llmStatus?.name})</Badge>
+          <Badge variant="success">Modelo de linguagem: configurado ({llmStatus?.name})</Badge>
         )}
       </div>
 
-      <Alert variant="warning" title="Modelo de lenguaje no configurado">
-        Todavía no se eligió el proveedor de IA ni se configuraron sus credenciales (decisión pendiente de Victor).
-        El asistente que funciona hoy es el <strong>asistente local</strong>: un motor determinista que consulta
-        únicamente los datos registrados de tu empresa. Ninguna respuesta de esta pantalla proviene de un modelo de
-        lenguaje.
+      <Alert variant="warning" title="Modelo de linguagem não configurado">
+        Ainda não foi escolhido o provedor de IA nem configuradas suas credenciais (decisão pendente de Victor).
+        O assistente que funciona hoje é o <strong>assistente local</strong>: um motor determinístico que consulta
+        unicamente os dados registrados da sua empresa. Nenhuma resposta desta tela vem de um modelo de
+        linguagem.
       </Alert>
 
       <Card>
         <CardBody className="space-y-4">
           <div>
-            <h2 className="text-sm font-semibold text-slate-900">Preguntas que el asistente local sabe responder</h2>
+            <h2 className="text-sm font-semibold text-slate-900">Perguntas que o assistente local sabe responder</h2>
             <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-slate-600">
               {LOCAL_ASSISTANT_CAPABILITIES.map((capability) => (
                 <li key={capability}>{capability}</li>
               ))}
             </ul>
             <p className="mt-2 text-sm text-slate-600">
-              Cualquier otra pregunta recibe la respuesta: «No tengo ese dato en el sistema».
+              Qualquer outra pergunta recebe a resposta: «Não tenho esse dado no sistema».
             </p>
           </div>
 
-          {isLoading && <p className="text-sm text-slate-500">Cargando los datos de tu empresa…</p>}
+          {isLoading && <p className="text-sm text-slate-500">Carregando os dados da sua empresa…</p>}
           {isError && (
-            <Alert variant="error">No se pudieron cargar los datos de la empresa: {error.message}</Alert>
+            <Alert variant="error">Não foi possível carregar os dados da empresa: {error.message}</Alert>
           )}
           {snapshot && (
             <p className="text-xs text-slate-500">
-              Datos cargados el {new Date(snapshot.generatedAt).toLocaleString('es-ES')} — {snapshot.contactsTotal}{' '}
-              clientes, {snapshot.activeRentalsCount} alquileres activos, {snapshot.availablePropertiesCount}{' '}
-              inmuebles disponibles.
+              Dados carregados em {new Date(snapshot.generatedAt).toLocaleString('pt-BR')} — {snapshot.contactsTotal}{' '}
+              clientes, {snapshot.activeRentalsCount} aluguéis ativos, {snapshot.availablePropertiesCount}{' '}
+              imóveis disponíveis.
             </p>
           )}
 
           <div className="space-y-4">
             {history.length === 0 && (
               <p className="text-sm text-slate-500">
-                Haz tu primera pregunta con los ejemplos de abajo o escribe la tuya.
+                Faça sua primeira pergunta com os exemplos abaixo ou escreva a sua.
               </p>
             )}
             {history.map((entry, index) =>
@@ -136,18 +136,18 @@ export function AssistantPage() {
                   <p className="whitespace-pre-line text-sm text-slate-900">{entry.answer?.text}</p>
                   {entry.answer?.suggestion && (
                     <p className="mt-2 text-sm text-amber-800">
-                      <strong>Sugerencia (requiere tu aprobación):</strong> {entry.answer.suggestion}
+                      <strong>Sugestão (requer sua aprovação):</strong> {entry.answer.suggestion}
                     </p>
                   )}
                   {entry.answer && entry.answer.sources.length > 0 && (
                     <p className="mt-2 text-xs text-slate-500">
-                      Fuentes: {entry.answer.sources.join(' · ')} — {LOCAL_ASSISTANT_LABEL}
+                      Fontes: {entry.answer.sources.join(' · ')} — {LOCAL_ASSISTANT_LABEL}
                     </p>
                   )}
                 </div>
               ),
             )}
-            {ask.isPending && <p className="text-sm text-slate-500">Consultando los datos…</p>}
+            {ask.isPending && <p className="text-sm text-slate-500">Consultando os dados…</p>}
           </div>
 
           <form
@@ -158,16 +158,16 @@ export function AssistantPage() {
             className="flex flex-wrap gap-2"
           >
             <div className="min-w-64 flex-1">
-              <Field label="Pregunta">
+              <Field label="Pergunta">
                 <Input
                   value={question}
                   onChange={(event) => setQuestion(event.target.value)}
-                  placeholder="Ej.: ¿Qué alquileres vencen esta semana?"
+                  placeholder="Ex.: Quais aluguéis vencem esta semana?"
                 />
               </Field>
             </div>
             <Button type="submit" disabled={!snapshot || ask.isPending || question.trim().length === 0}>
-              Preguntar
+              Perguntar
             </Button>
           </form>
 

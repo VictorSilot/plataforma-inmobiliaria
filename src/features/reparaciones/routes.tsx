@@ -5,10 +5,10 @@ import { RepairFormPage } from './pages/RepairFormPage';
 import { RepairDetailPage } from './pages/RepairDetailPage';
 
 /**
- * Módulo de reparaciones, inversiones y reembolsos (Etapa 9).
- * Todas las rutas van dentro del layout protegido (RequireAuth + menú).
- * La ruta estática (/nueva) va antes que la dinámica (/:id) para que
- * no se confunda.
+ * Módulo de reparações, investimentos e reembolsos (Etapa 9).
+ * Todos os caminhos vão dentro do layout protegido (RequireAuth + menu).
+ * O caminho estático (/nueva) vai antes do dinâmico (/:id) para que
+ * não se confunda.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/reparaciones', element: <RepairsListPage /> },
@@ -19,7 +19,7 @@ export const featureRoutes: RouteObject[] = [
 export const navItems: NavItem[] = [
   {
     to: '/reparaciones',
-    label: 'Reparaciones',
+    label: 'Reparações',
     roles: ['admin', 'assistant', 'broker', 'financial'],
   },
 ];

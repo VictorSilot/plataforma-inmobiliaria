@@ -1,19 +1,19 @@
 /**
- * Tipos de vistorias de entrada y salida (Etapa 8).
+ * Tipos de vistorias de entrada e saída (Etapa 8).
  *
- * Coinciden con las tablas de la migración 008 y con el modelo de datos
- * §9, más dos extensiones documentadas en la migración:
- * - Confirmación por parte en inspections (nombre + fecha/hora de
- *   propietario, inquilino e inspector). Es un registro interno de
- *   aceptación, no una firma electrónica certificada.
- * - comparison_note en inspection_items: nota HUMANA opcional sobre la
- *   diferencia de un ítem respecto a la vistoria de entrada. La
- *   plataforma nunca la rellena sola.
+ * Coincidem com as tabelas da migração 008 e com o modelo de dados
+ * §9, mais duas extensões documentadas na migração:
+ * - Confirmação por parte em inspections (nome + data/hora de
+ *   proprietário, locatário e inspetor). É um registro interno de
+ *   aceitação, não uma assinatura eletrônica certificada.
+ * - comparison_note em inspection_items: nota HUMANA opcional sobre a
+ *   diferença de um item em relação à vistoria de entrada. A
+ *   plataforma nunca a preenche sozinha.
  *
- * No hay ninguna valoración de daños en dinero en esta etapa (eso es la
- * Etapa 9, como reparación/reembolso) ni conclusiones automáticas
- * sobre responsabilidad: la comparación solo registra hechos y
- * diferencias.
+ * Não há nenhuma avaliação de danos em dinheiro nesta etapa (isso é a
+ * Etapa 9, como reparação/reembolso) nem conclusões automáticas
+ * sobre responsabilidade: a comparação só registra fatos e
+ * diferenças.
  */
 
 export type InspectionType = 'entry' | 'exit' | 'periodic';
@@ -24,23 +24,23 @@ export type ItemCondition = 'new' | 'excellent' | 'good' | 'regular' | 'damaged'
 
 export const INSPECTION_TYPE_LABELS: Record<InspectionType, string> = {
   entry: 'Entrada',
-  exit: 'Salida',
+  exit: 'Saída',
   periodic: 'Periódica',
 };
 
 export const INSPECTION_STATUS_LABELS: Record<InspectionStatus, string> = {
   scheduled: 'Programada',
-  in_progress: 'En curso',
+  in_progress: 'Em andamento',
   done: 'Realizada',
   cancelled: 'Cancelada',
 };
 
 export const ITEM_CONDITION_LABELS: Record<ItemCondition, string> = {
-  new: 'Nuevo',
+  new: 'Novo',
   excellent: 'Excelente',
-  good: 'Bueno',
+  good: 'Bom',
   regular: 'Regular',
-  damaged: 'Dañado',
+  damaged: 'Danificado',
   missing: 'Faltante',
 };
 
@@ -79,7 +79,7 @@ export interface InspectionItem {
   updated_at: string;
 }
 
-/** Vistoria con inmueble, alquiler e inspector resueltos para listados. */
+/** Vistoria com imóvel, locação e inspetor resolvidos para listagens. */
 export interface InspectionWithRelations extends Inspection {
   property_code: string;
   property_title: string;
@@ -87,21 +87,21 @@ export interface InspectionWithRelations extends Inspection {
   inspector_name: string | null;
 }
 
-/** Vistoria con sus ítems (ficha y comparador). */
+/** Vistoria com seus itens (ficha e comparador). */
 export interface InspectionWithItems extends Inspection {
   items: InspectionItem[];
 }
 
-/** Parte que puede confirmar una vistoria. */
+/** Parte que pode confirmar uma vistoria. */
 export type ConfirmationParty = 'owner' | 'tenant' | 'inspector';
 
 export const CONFIRMATION_PARTY_LABELS: Record<ConfirmationParty, string> = {
-  owner: 'Propietario',
-  tenant: 'Inquilino',
-  inspector: 'Inspector',
+  owner: 'Proprietário',
+  tenant: 'Locatário',
+  inspector: 'Inspetor',
 };
 
-/** Opciones de los desplegables del formulario de vistoria. */
+/** Opciones dos listas suspensas do formulário de vistoria. */
 export interface InspectionOptions {
   rentals: Array<{
     id: string;

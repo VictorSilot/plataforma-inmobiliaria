@@ -13,7 +13,7 @@ vi.mock('@/lib/supabase', async () => {
 
 const COMPANY_ID = '11111111-1111-1111-1111-111111111111';
 
-/** Acuerdo del seed: invertido 1200, reembolsado 500, saldo 700. */
+/** Acordo do seed: investido 1200, reembolsado 500, saldo 700. */
 function agreement(overrides: Partial<ReimbursementAgreement> = {}): ReimbursementAgreement {
   return {
     id: 'agreement-1',
@@ -40,7 +40,7 @@ function project(overrides: Partial<RepairProject> = {}): RepairProject {
     property_id: 'prop-1',
     owner_id: 'owner-1',
     rental_contract_id: 'rental-1',
-    title: 'Mejora de la cocina',
+    title: 'Melhoria da cozinha',
     description: null,
     kind: 'investment',
     status: 'done',
@@ -65,31 +65,31 @@ describe('registerReimbursement', () => {
     vi.clearAllMocks();
   });
 
-  it('bloquea el reembolso cuando supera el saldo pendiente (700) y no escribe nada', async () => {
+  it('bloqueia o reembolso quando supera o saldo pendente (700) e não escreve nada', async () => {
     mock.results.set('reimbursement_agreements', {
       maybeSingle: { data: agreement(), error: null },
       single: { data: null, error: null },
     });
 
     await expect(registerReimbursement(COMPANY_ID, 'agreement-1', 701)).rejects.toThrow(
-      'El reembolso no puede superar el saldo pendiente de 700.',
+      'O reembolso não pode ultrapassar o saldo pendente de 700.',
     );
     expect(callsTo(mock, 'reimbursement_agreements', 'update')).toHaveLength(0);
   });
 
-  it('bloquea también reembolsar más que el gasto aprobado aunque el saldo lo permitiera', async () => {
-    // Acuerdo con saldo 1200 pero invertido 1200: pedir 1201 supera el saldo.
+  it('bloqueia também reembolsar mais que o gasto aprovado embora o saldo o permitisse', async () => {
+    // Acordo com saldo 1200 mas investido 1200: pedir 1201 supera o saldo.
     mock.results.set('reimbursement_agreements', {
       maybeSingle: { data: agreement({ reimbursed_value: 0, balance_value: 1200 }), error: null },
       single: { data: null, error: null },
     });
     await expect(registerReimbursement(COMPANY_ID, 'agreement-1', 1201)).rejects.toThrow(
-      'El reembolso no puede superar el saldo pendiente de 1200.',
+      'O reembolso não pode ultrapassar o saldo pendente de 1200.',
     );
     expect(callsTo(mock, 'reimbursement_agreements', 'update')).toHaveLength(0);
   });
 
-  it('permite un reembolso parcial: 500 de 700 deja saldo 200 y sigue activo', async () => {
+  it('permite um reembolso parcial: 500 de 700 deixa saldo 200 e continua ativo', async () => {
     mock.results.set('reimbursement_agreements', {
       maybeSingle: { data: agreement(), error: null },
       single: { data: agreement({ reimbursed_value: 1000, balance_value: 200 }), error: null },
@@ -107,7 +107,7 @@ describe('registerReimbursement', () => {
     expect(payload.status).toBe('active');
   });
 
-  it('al reembolsar el saldo completo el acuerdo pasa a fully_reimbursed', async () => {
+  it('ao reembolsar o saldo completo o acordo passa a fully_reimbursed', async () => {
     mock.results.set('reimbursement_agreements', {
       maybeSingle: { data: agreement(), error: null },
       single: {
@@ -127,18 +127,18 @@ describe('registerReimbursement', () => {
     expect(payload.status).toBe('fully_reimbursed');
   });
 
-  it('rechaza montos de 0 o negativos', async () => {
+  it('rejeita valores de 0 ou negativos', async () => {
     mock.results.set('reimbursement_agreements', {
       maybeSingle: { data: agreement(), error: null },
       single: { data: null, error: null },
     });
     await expect(registerReimbursement(COMPANY_ID, 'agreement-1', 0)).rejects.toThrow(
-      'El valor del reembolso debe ser mayor que 0.',
+      'O valor do reembolso deve ser maior que 0.',
     );
     expect(callsTo(mock, 'reimbursement_agreements', 'update')).toHaveLength(0);
   });
 
-  it('no permite reembolsar un acuerdo que ya no está activo', async () => {
+  it('não permite reembolsar um acordo que já não está ativo', async () => {
     mock.results.set('reimbursement_agreements', {
       maybeSingle: {
         data: agreement({ reimbursed_value: 1200, balance_value: 0, status: 'fully_reimbursed' }),
@@ -147,7 +147,7 @@ describe('registerReimbursement', () => {
       single: { data: null, error: null },
     });
     await expect(registerReimbursement(COMPANY_ID, 'agreement-1', 100)).rejects.toThrow(
-      'Solo se puede reembolsar un acuerdo activo.',
+      'Só é possível reembolsar um acordo ativo.',
     );
     expect(callsTo(mock, 'reimbursement_agreements', 'update')).toHaveLength(0);
   });
@@ -160,7 +160,7 @@ describe('createReimbursementAgreement', () => {
     vi.clearAllMocks();
   });
 
-  it('crea el acuerdo con saldo igual a lo invertido y estado activo', async () => {
+  it('cria o acordo com saldo igual ao investido e estado ativo', async () => {
     mock.results.set('repair_projects', {
       maybeSingle: { data: project(), error: null },
     });
@@ -187,7 +187,7 @@ describe('createReimbursementAgreement', () => {
     expect(payload.recipient_id).toBe('tenant-1');
   });
 
-  it('bloquea crear un acuerdo por más que el valor aprobado del gasto (1200)', async () => {
+  it('bloqueia criar um acordo por mais que o valor aprovado do gasto (1200)', async () => {
     mock.results.set('repair_projects', {
       maybeSingle: { data: project({ approved_value: 1200 }), error: null },
     });
@@ -203,7 +203,7 @@ describe('createReimbursementAgreement', () => {
         expected_recovery_date: null,
         terms: null,
       }),
-    ).rejects.toThrow('El valor a reembolsar no puede superar el valor aprobado del gasto.');
+    ).rejects.toThrow('O valor a reembolsar não pode ultrapassar o valor aprovado do gasto.');
     expect(callsTo(mock, 'reimbursement_agreements', 'insert')).toHaveLength(0);
   });
 });

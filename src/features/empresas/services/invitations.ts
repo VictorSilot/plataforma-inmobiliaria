@@ -1,29 +1,29 @@
 import { requireSupabase } from '@/lib/supabase';
 
 /**
- * Invitaciones a la empresa (Etapa 2).
+ * Convites para a empresa (Etapa 2).
  *
- * Supabase Auth ofrece la invitación administrativa completa
- * (`auth.admin.inviteUserByEmail`) solo con la clave service_role, que
- * NUNCA vive en el frontend. Por eso, en esta etapa la invitación se
- * hace con el mecanismo disponible desde el navegador:
+ * O Supabase Auth oferece o convite administrativo completo
+ * (`auth.admin.inviteUserByEmail`) apenas com a chave service_role, que
+ * NUNCA fica no frontend. Por isso, nesta etapa o convite é
+ * feito com o mecanismo disponível no navegador:
  *
- *   1. El administrador introduce el correo del invitado (y el rol que
- *      tendrá, que se asigna después de que entre — ver paso 3).
- *   2. La aplicación envía un enlace de acceso por correo con
- *      `signInWithOtp`: Supabase crea el usuario si no existe y le
- *      envía el enlace. Sin ese enlace el invitado no entra.
- *   3. Al entrar, el invitado se une a la empresa con
- *      `public.join_company()` (migración 002) indicando el
- *      identificador de la empresa, que el administrador le comparte
- *      (visible en la página "Mi empresa"). El perfil se crea sin roles
- *      y el administrador le asigna los roles en "Usuarios y roles".
+ *   1. O administrador informa o e-mail da pessoa convidada (e o perfil que
+ *      ela terá, atribuído depois que ela entrar — ver passo 3).
+ *   2. A aplicação envia um link de acesso por e-mail com
+ *      `signInWithOtp`: o Supabase cria o usuário se ele não existir e
+ *      envia o link. Sem esse link, a pessoa convidada não entra.
+ *   3. Ao entrar, a pessoa convidada entra na empresa com
+ *      `public.join_company()` (migração 002), informando o
+ *      identificador da empresa, que o administrador compartilha com ela
+ *      (visível na página "Minha empresa"). O perfil é criado sem perfis
+ *      e o administrador atribui os perfis em "Usuários e perfis".
  *
- * Limitación conocida (documentada, no oculta): el identificador de la
- * empresa es el único secreto del paso 3. En una etapa posterior se
- * sustituirá por invitaciones con token de un solo uso enviadas por una
- * Edge Function con service_role, que además asignará el rol en el
- * momento de la invitación.
+ * Limitação conhecida (documentada, não oculta): o identificador da
+ * empresa é o único segredo do passo 3. Em uma etapa posterior, ele será
+ * substituído por convites com token de uso único enviados por uma
+ * Edge Function com service_role, que também atribuirá o perfil no
+ * momento do convite.
  */
 export async function sendInviteEmail(email: string): Promise<void> {
   const supabase = requireSupabase();
@@ -31,8 +31,8 @@ export async function sendInviteEmail(email: string): Promise<void> {
     email,
     options: {
       emailRedirectTo: `${window.location.origin}/auth/callback`,
-      // No crear usuarios desde el portal público: la invitación solo
-      // la envía un administrador autenticado desde esta pantalla.
+      // Não criar usuários pelo portal público: o convite só é
+      // enviado por um administrador autenticado, a partir desta tela.
       shouldCreateUser: true,
     },
   });

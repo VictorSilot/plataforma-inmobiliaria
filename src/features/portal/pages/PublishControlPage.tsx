@@ -2,7 +2,11 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCurrentCompany } from '@/hooks/useCurrentCompany';
 import { Alert, Badge, Button, Card, CardBody, CardHeader } from '@/components/ui';
-import { PROPERTY_PURPOSE_LABELS, PROPERTY_TYPE_LABELS } from '@/features/inmuebles/types';
+import {
+  PROPERTY_PURPOSE_LABELS,
+  PROPERTY_STATUS_LABELS,
+  PROPERTY_TYPE_LABELS,
+} from '@/features/inmuebles/types';
 import { LISTING_STATUS_BADGE, LISTING_STATUS_LABELS } from '../types';
 import {
   useAllListingStats,
@@ -13,16 +17,16 @@ import {
 } from '../hooks';
 
 /**
- * Panel de control de publicación (Etapa 13, con sesión).
+ * Painel de controle de publicação (Etapa 13, com sessão).
  *
- * Qué inmuebles están publicados, desde cuándo, y sus estadísticas.
- * Publicar exige inmueble disponible; despublicar retira el anuncio
- * del portal de inmediato.
+ * Quais imóveis estão publicados, desde quando, e suas estatísticas.
+ * Publicar exige imóvel disponível; despublicar retira o anúncio
+ * do portal imediatamente.
  *
- * Las estadísticas NO son un juicio de calidad: los clics por sí solos
- * no indican interés real. El panel muestra siempre visitas, clics y
- * consultas juntas, y la lectura que importa es cuántas consultas
- * llegaron frente a cuántas visitas recibió el anuncio.
+ * As estatísticas NÃO são um juízo de qualidade: os cliques, sozinhos,
+ * não indicam interesse real. O painel mostra sempre visitas, cliques e
+ * consultas juntos, e a leitura que importa é quantas consultas
+ * chegaram em relação a quantas visitas o anúncio recebeu.
  */
 export function PublishControlPage() {
   const { company, companyId } = useCurrentCompany();
@@ -41,7 +45,7 @@ export function PublishControlPage() {
     try {
       await publishMutation.mutateAsync({ propertyId });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo publicar el inmueble.');
+      setError(err instanceof Error ? err.message : 'Não foi possível publicar o imóvel.');
     }
   }
 
@@ -50,7 +54,7 @@ export function PublishControlPage() {
     try {
       await unpublishMutation.mutateAsync(listingId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo despublicar el anuncio.');
+      setError(err instanceof Error ? err.message : 'Não foi possível despublicar o anúncio.');
     }
   }
 
@@ -59,7 +63,7 @@ export function PublishControlPage() {
     try {
       await updateMutation.mutateAsync({ listingId, input: { isFeatured: !isFeatured } });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo actualizar el anuncio.');
+      setError(err instanceof Error ? err.message : 'Não foi possível atualizar o anúncio.');
     }
   }
 
@@ -68,26 +72,26 @@ export function PublishControlPage() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Portal público</h1>
         <p className="text-slate-600">
-          {company?.trade_name ?? company?.legal_name ?? ''} · Qué inmuebles están publicados y
-          desde cuándo.
+          {company?.trade_name ?? company?.legal_name ?? ''} · Quais imóveis estão publicados e
+          desde quando.
         </p>
       </div>
 
       <Alert variant="info">
-        Los clics por sí solos no indican calidad: un anuncio puede recibir muchos clics y ninguna
-        consulta. Valora las consultas recibidas frente a las visitas: esa es la señal de interés
+        Os cliques, sozinhos, não indicam qualidade: um anúncio pode receber muitos cliques e nenhuma
+        consulta. Avalie as consultas recebidas em relação às visitas: esse é o sinal de interesse
         real.
       </Alert>
 
       {error && <Alert variant="error">{error}</Alert>}
       {propertiesQuery.isError && (
-        <Alert variant="error">No se pudieron cargar los inmuebles.</Alert>
+        <Alert variant="error">Não foi possível carregar os imóveis.</Alert>
       )}
 
       <Card>
         <CardHeader
-          title="Publicación de inmuebles"
-          subtitle="Publicar exige que el inmueble esté disponible. Al alquilarse o venderse, el anuncio se retira solo."
+          title="Publicação de imóveis"
+          subtitle="Publicar exige que o imóvel esteja disponível. Ao ser alugado ou vendido, o anúncio é retirado automaticamente."
           actions={
             <Link to="/portal" target="_blank" rel="noreferrer">
               <Button variant="secondary">Ver portal público</Button>
@@ -96,21 +100,21 @@ export function PublishControlPage() {
         />
         <CardBody className="px-0 py-0">
           {propertiesQuery.isLoading ? (
-            <p className="px-5 py-4 text-sm text-slate-500">Cargando…</p>
+            <p className="px-5 py-4 text-sm text-slate-500">Carregando…</p>
           ) : rows.length === 0 ? (
             <p className="px-5 py-4 text-sm text-slate-500">
-              Todavía no hay inmuebles registrados.
+              Ainda não há imóveis cadastrados.
             </p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[560px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="px-5 py-3 font-medium">Inmueble</th>
-                    <th className="px-5 py-3 font-medium">Estado</th>
+                    <th className="px-5 py-3 font-medium">Imóvel</th>
+                    <th className="px-5 py-3 font-medium">Status</th>
                     <th className="px-5 py-3 font-medium">Publicado desde</th>
-                    <th className="px-5 py-3 font-medium">Visitas · Clics · Consultas</th>
-                    <th className="px-5 py-3 font-medium">Acciones</th>
+                    <th className="px-5 py-3 font-medium">Visitas · Cliques · Consultas</th>
+                    <th className="px-5 py-3 font-medium">Ações</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -128,12 +132,13 @@ export function PublishControlPage() {
                           <p className="text-xs text-slate-500">
                             {PROPERTY_TYPE_LABELS[row.type as keyof typeof PROPERTY_TYPE_LABELS]} ·{' '}
                             {PROPERTY_PURPOSE_LABELS[row.purpose as keyof typeof PROPERTY_PURPOSE_LABELS]} ·{' '}
-                            {row.status}
+                            {PROPERTY_STATUS_LABELS[row.status as keyof typeof PROPERTY_STATUS_LABELS] ??
+                              row.status}
                           </p>
                           {propertyNotAvailable && (
                             <p className="mt-1 text-xs font-medium text-amber-700">
-                              Publicado pero el inmueble ya no está disponible: no se ve en el
-                              portal. Despublícalo o vuelve a ponerlo disponible.
+                              Publicado, mas o imóvel não está mais disponível: ele não aparece no
+                              portal. Despublique-o ou torne-o disponível novamente.
                             </p>
                           )}
                         </td>
@@ -143,12 +148,12 @@ export function PublishControlPage() {
                               {LISTING_STATUS_LABELS[listing.status]}
                             </Badge>
                           ) : (
-                            <Badge variant="default">Sin anuncio</Badge>
+                            <Badge variant="default">Sem anúncio</Badge>
                           )}
                         </td>
                         <td className="px-5 py-3 text-slate-700">
                           {listing?.published_at
-                            ? new Date(listing.published_at).toLocaleDateString('es-ES')
+                            ? new Date(listing.published_at).toLocaleDateString('pt-BR')
                             : '—'}
                         </td>
                         <td className="px-5 py-3 text-slate-700">
@@ -175,11 +180,11 @@ export function PublishControlPage() {
                                     handleToggleFeatured(listing.id, listing.is_featured)
                                   }
                                 >
-                                  {listing.is_featured ? 'Quitar destacado' : 'Destacar'}
+                                  {listing.is_featured ? 'Remover destaque' : 'Destacar'}
                                 </Button>
                                 <Link to={`/portal/${listing.id}`} target="_blank" rel="noreferrer">
                                   <Button variant="ghost" size="sm">
-                                    Ver en el portal
+                                    Ver no portal
                                   </Button>
                                 </Link>
                               </>
@@ -191,7 +196,7 @@ export function PublishControlPage() {
                                 disabled={row.status !== 'available'}
                                 title={
                                   row.status !== 'available'
-                                    ? 'Solo se puede publicar un inmueble disponible.'
+                                    ? 'Só é possível publicar um imóvel disponível.'
                                     : undefined
                                 }
                               >
@@ -211,9 +216,9 @@ export function PublishControlPage() {
       </Card>
 
       <p className="text-xs text-slate-500">
-        Precio de referencia: los valores de venta y alquiler se editan en la ficha del inmueble,
-        no aquí. El portal muestra solo los datos públicos (sin propietario, sin dirección exacta
-        y sin valores internos).
+        Preço de referência: os valores de venda e aluguel são editados na ficha do imóvel,
+        não aqui. O portal mostra apenas os dados públicos (sem proprietário, sem endereço exato
+        e sem valores internos).
       </p>
     </div>
   );

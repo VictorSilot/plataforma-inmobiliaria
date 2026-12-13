@@ -42,7 +42,7 @@ const DEMO_RENTAL = {
 const DEMO_PROPERTY = {
   id: 'prop-1',
   code: 'CAS-9007',
-  title: 'Casa de prueba en alquiler',
+  title: 'Casa de teste em locação',
   address_street: 'Rua das Flores',
   address_number: '700',
   address_neighborhood: 'Jardim dos Estados',
@@ -51,15 +51,15 @@ const DEMO_PROPERTY = {
 };
 
 describe('dueDateForMonth', () => {
-  it('usa el día de vencimiento del contrato', () => {
+  it('usa o dia de vencimento do contrato', () => {
     expect(dueDateForMonth('2026-01', 10)).toBe('2026-01-10');
   });
 
-  it('limita el día al último día del mes (febrero)', () => {
+  it('limita o dia ao último dia do mês (fevereiro)', () => {
     expect(dueDateForMonth('2026-02', 31)).toBe('2026-02-28');
   });
 
-  it('febrero de año bisiesto', () => {
+  it('fevereiro de ano bissexto', () => {
     expect(dueDateForMonth('2028-02', 31)).toBe('2028-02-29');
   });
 });
@@ -73,24 +73,24 @@ describe('listRentals / getRental (Etapa 7)', () => {
     results.set('contacts', {
       default: {
         data: [
-          { id: 'owner-1', full_name: 'María Propietaria', phone: '+55 67 99999-4444' },
-          { id: 'tenant-1', full_name: 'João Inquilino', phone: '+55 67 99999-6666' },
+          { id: 'owner-1', full_name: 'Maria Proprietária', phone: '+55 67 99999-4444' },
+          { id: 'tenant-1', full_name: 'João Locatário', phone: '+55 67 99999-6666' },
         ],
         error: null,
       },
     });
   });
 
-  it('lista los alquileres con propietario, inquilino e inmueble resueltos', async () => {
+  it('lista as locações com proprietário, locatário e imóvel resolvidos', async () => {
     results.set('rental_contracts', { default: { data: [DEMO_RENTAL], error: null } });
     const rentals = await listRentals('comp-1');
     expect(rentals).toHaveLength(1);
     expect(rentals[0]).toMatchObject({
       property_code: 'CAS-9007',
-      property_title: 'Casa de prueba en alquiler',
+      property_title: 'Casa de teste em locação',
       property_address: 'Rua das Flores 700 · Jardim dos Estados · Campo Grande/MS',
-      owner_name: 'María Propietaria',
-      tenant_name: 'João Inquilino',
+      owner_name: 'Maria Proprietária',
+      tenant_name: 'João Locatário',
       broker_name: null,
     });
     const eqCalls = calls.filter((c) => c.table === 'rental_contracts' && c.method === 'eq');
@@ -104,21 +104,21 @@ describe('listRentals / getRental (Etapa 7)', () => {
     expect(eqCalls).toContainEqual({ table: 'rental_contracts', method: 'eq', args: ['status', 'active'] });
   });
 
-  it('getRental devuelve null si el alquiler no existe en la empresa', async () => {
+  it('getRental retorna null se a locação não existir na empresa', async () => {
     results.set('rental_contracts', { maybeSingle: { data: null, error: null } });
     const rental = await getRental('comp-1', 'rental-inexistente');
     expect(rental).toBeNull();
   });
 });
 
-describe('listChargesByMonth (calendario de vencimientos, Etapa 7)', () => {
+describe('listChargesByMonth (calendário de vencimentos, Etapa 7)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
     mockFrom.mockClear();
   });
 
-  it('lista los cargos del mes de referencia ordenados por vencimiento', async () => {
+  it('lista as cobranças do mês de referência ordenadas por vencimento', async () => {
     const charge = {
       id: 'charge-1',
       company_id: 'comp-1',

@@ -1,21 +1,21 @@
 /**
- * Bandeja de mensajes de WhatsApp (Etapa 14).
+ * Caixa de entrada de mensagens do WhatsApp (Etapa 14).
  *
- * FLUJO:
- *  1. `queueOutboundMessage` verifica el consentimiento del contacto
- *     y guarda el mensaje en `messages`. Si WhatsApp está configurado,
- *     queda con status = 'queued' (pendiente de envío real); si no,
- *     queda con status = 'simulated' (modo simulación: NUNCA enviado).
- *  2. `dispatchQueuedMessage` intenta el envío real de un mensaje en
- *     cola. Sin configuración, lo marca como 'simulated' y no llama a
- *     ninguna API. Con configuración, llama a la Cloud API y actualiza
- *     el estado a 'sent' (con sent_at y el id de Meta) o 'failed'.
- *  3. `recordInboundMessage` registra un mensaje entrante con
- *     direction = 'inbound' y status = 'received'.
+ * FLUXO:
+ *  1. `queueOutboundMessage` verifica o consentimento do contato
+ *     e salva a mensagem em `messages`. Se o WhatsApp estiver configurado,
+ *     ela fica com status = 'queued' (pendente de envio real); se não,
+ *     fica com status = 'simulated' (modo simulação: NUNCA enviada).
+ *  2. `dispatchQueuedMessage` tenta o envio real de uma mensagem na
+ *     fila. Sem configuração, marca-a como 'simulated' e não chama
+ *     nenhuma API. Com configuração, chama a Cloud API e atualiza
+ *     o estado para 'sent' (com sent_at e o id da Meta) ou 'failed'.
+ *  3. `recordInboundMessage` registra uma mensagem de entrada com
+ *     direction = 'inbound' e status = 'received'.
  *
- * LÍMITE POR CONTACTO Y DÍA (arquitectura §10.3): máximo 3 mensajes
- * iniciados por la empresa por contacto y por día. `queueOutboundMessage`
- * lo verifica contando los mensajes salientes de hoy antes de encolar.
+ * LIMITE POR CONTATO E DIA (arquitetura §10.3): no máximo 3 mensagens
+ * iniciadas pela empresa por contato e por dia. `queueOutboundMessage`
+ * verifica isso contando as mensagens enviadas de hoje antes de enfileirar.
  */
 import { requireSupabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/utils';
@@ -41,7 +41,7 @@ export async function listMessages(companyId: string, limit = 100): Promise<Mess
     .eq('company_id', companyId)
     .order('created_at', { ascending: false })
     .limit(limit);
-  if (error) throw new Error(`No se pudieron cargar los mensajes: ${errorMessage(error)}`);
+  if (error) throw new Error(`Não foi possível carregar as mensagens: ${errorMessage(error)}`);
   return (data ?? []) as Message[];
 }
 
@@ -51,16 +51,16 @@ export interface QueueOutboundInput {
   templateId?: string | null;
   templateName?: string | null;
   templateBody?: string | null;
-  /** Variables para sustituir en la plantilla (datos reales). */
+  /** Variáveis para substituir no modelo (dados reais). */
   variables?: Record<string, string | number | null | undefined>;
-  /** Texto ya compuesto (cuando no se usa plantilla). */
+  /** Texto já composto (quando nenhum modelo é usado). */
   body?: string;
 }
 
 /**
- * Encola un mensaje saliente para un contacto CON consentimiento.
- * Devuelve el mensaje guardado. Sin credenciales de WhatsApp el
- * estado es 'simulated' y el mensaje NUNCA se envía.
+ * Enfileira uma mensagem de saída para um contato COM consentimento.
+ * Retorna a mensagem salva. Sem credenciais do WhatsApp o
+ * estado é 'simulated' e a mensagem NUNCA é enviada.
  */
 export async function queueOutboundMessage(
   companyId: string,
@@ -70,7 +70,7 @@ export async function queueOutboundMessage(
 
   const supabase: SupabaseClient = requireSupabase();
 
-  // Límite por contacto y día (arquitectura §10.3).
+  // Limite por contato e dia (arquitetura §10.3).
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
   const { data: todayMessages, error: countError } = await supabase
@@ -80,10 +80,10 @@ export async function queueOutboundMessage(
     .eq('contact_id', input.contact.id)
     .eq('direction', 'outbound')
     .gte('created_at', todayStart.toISOString());
-  if (countError) throw new Error(`No se pudo verificar el límite diario: ${errorMessage(countError)}`);
+  if (countError) throw new Error(`Não foi possível verificar o limite diário: ${errorMessage(countError)}`);
   if ((todayMessages ?? []).length >= MAX_COMPANY_INITIATED_PER_CONTACT_PER_DAY) {
     throw new Error(
-      `Límite alcanzado: ya se enviaron ${MAX_COMPANY_INITIATED_PER_CONTACT_PER_DAY} mensajes a ${input.contact.full_name} hoy.`,
+      `Limite atingido: já foram enviadas ${MAX_COMPANY_INITIATED_PER_CONTACT_PER_DAY} mensagens para ${input.contact.full_name} hoje.`,
     );
   }
 
@@ -92,12 +92,12 @@ export async function queueOutboundMessage(
     const rendered = renderTemplate(input.templateBody, input.variables ?? {});
     if (rendered.missing.length > 0) {
       throw new Error(
-        `La plantilla tiene variables sin valor: ${rendered.missing.map((v) => `{{${v}}}`).join(', ')}. No se encoló el mensaje.`,
+        `O modelo tem variáveis sem valor: ${rendered.missing.map((v) => `{{${v}}}`).join(', ')}. A mensagem não foi enfileirada.`,
       );
     }
     body = rendered.text;
   }
-  if (!body) throw new Error('El mensaje no tiene contenido.');
+  if (!body) throw new Error('A mensagem não tem conteúdo.');
 
   const configured = isWhatsAppConfigured();
   const status: MessageStatus = configured ? 'queued' : 'simulated';
@@ -117,19 +117,19 @@ export async function queueOutboundMessage(
         template_name: input.templateName ?? null,
         reason: configured
           ? null
-          : 'WhatsApp no configurado: sin credenciales de Meta. Mensaje guardado en modo simulación, nunca enviado.',
+          : 'WhatsApp não configurado: sem credenciais da Meta. Mensagem salva em modo simulação, nunca enviada.',
       },
       created_by: null,
     })
     .select('*')
     .single();
-  if (error) throw new Error(`No se pudo encolar el mensaje: ${errorMessage(error)}`);
+  if (error) throw new Error(`Não foi possível enfileirar a mensagem: ${errorMessage(error)}`);
   return data as Message;
 }
 
 /**
- * Intenta el envío real de un mensaje en cola. Sin configuración,
- * lo marca como 'simulated' SIN llamar a ninguna API.
+ * Tenta o envio real de uma mensagem na fila. Sem configuração,
+ * marca-a como 'simulated' SEM chamar nenhuma API.
  */
 export async function dispatchQueuedMessage(
   companyId: string,
@@ -137,10 +137,10 @@ export async function dispatchQueuedMessage(
   fetchImpl: typeof fetch = fetch,
 ): Promise<{ message: Message; result: SendResult }> {
   if (message.direction !== 'outbound') {
-    throw new Error('Solo se pueden enviar mensajes salientes.');
+    throw new Error('Somente mensagens de saída podem ser enviadas.');
   }
   if (message.status !== 'queued' && message.status !== 'simulated') {
-    throw new Error(`El mensaje ya no está en cola (estado: ${message.status}).`);
+    throw new Error(`A mensagem não está mais na fila (estado: ${message.status}).`);
   }
   const supabase: SupabaseClient = requireSupabase();
   const config = readWhatsAppConfig();
@@ -153,24 +153,24 @@ export async function dispatchQueuedMessage(
         metadata: {
           ...(message.metadata ?? {}),
           mode: 'simulated',
-          reason: 'WhatsApp no configurado: sin credenciales de Meta. Mensaje guardado en modo simulación, nunca enviado.',
+          reason: 'WhatsApp não configurado: sem credenciais da Meta. Mensagem salva em modo simulação, nunca enviada.',
         },
       })
       .eq('company_id', companyId)
       .eq('id', message.id)
       .select('*')
       .single();
-    if (error) throw new Error(`No se pudo actualizar el mensaje: ${errorMessage(error)}`);
+    if (error) throw new Error(`Não foi possível atualizar a mensagem: ${errorMessage(error)}`);
     return { message: data as Message, result: { mode: 'simulated' } };
   }
 
-  // Para enviar por la API hace falta el número del contacto y el
-  // nombre de la plantilla; sin ellos el envío real no es posible.
+  // Para enviar pela API é preciso o número do contato e o
+  // nome do modelo; sem eles o envio real não é possível.
   const templateName = (message.metadata?.template_name as string | undefined) ?? null;
   const contactPhone = (message.metadata?.to as string | undefined) ?? null;
   if (!templateName || !contactPhone) {
     throw new Error(
-      'El mensaje no tiene plantilla ni número de destino registrados: no se puede enviar por la API. Complétalo en la bandeja.',
+      'A mensagem não tem modelo nem número de destino registrados: não pode ser enviada pela API. Complete-a na caixa de entrada.',
     );
   }
   const result = await sendWhatsAppTemplateMessage(
@@ -200,11 +200,11 @@ export async function dispatchQueuedMessage(
     .eq('id', message.id)
     .select('*')
     .single();
-  if (error) throw new Error(`No se pudo actualizar el mensaje: ${errorMessage(error)}`);
+  if (error) throw new Error(`Não foi possível atualizar a mensagem: ${errorMessage(error)}`);
   return { message: data as Message, result };
 }
 
-/** Registra un mensaje entrante (recibido por webhook o cargado a mano). */
+/** Registra uma mensagem de entrada (recebida por webhook ou carregada manualmente). */
 export async function recordInboundMessage(
   companyId: string,
   input: {
@@ -230,6 +230,6 @@ export async function recordInboundMessage(
     })
     .select('*')
     .single();
-  if (error) throw new Error(`No se pudo registrar el mensaje entrante: ${errorMessage(error)}`);
+  if (error) throw new Error(`Não foi possível registrar a mensagem de entrada: ${errorMessage(error)}`);
   return data as Message;
 }

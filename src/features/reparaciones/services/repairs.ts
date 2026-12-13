@@ -9,22 +9,22 @@ import type {
 import type { RepairProjectFormValues } from '../validation';
 
 /**
- * Servicio de proyectos de reparación/inversión (Etapa 9).
+ * Serviço de projetos de reparação/investimento (Etapa 9).
  *
- * Las consultas unen inmueble, contactos y alquiler en JavaScript
- * (como en alquileres/services/rentals.ts) en lugar de usar
- * incrustaciones de PostgREST, para no depender del nombre generado
- * de la clave foránea.
+ * As consultas unem imóvel, contatos e locação em JavaScript
+ * (como em alquileres/services/rentals.ts) em vez de usar
+ * embeds do PostgREST, para não depender do nome gerado
+ * da chave estrangeira.
  *
- * Flujo de estados (la interfaz lo muestra en español):
- *   planned (pendiente) -> quoted (presupuestada) -> approved
- *   (aprobada) -> in_progress (en ejecución) -> done (concluida)
- * "Reembolsada" es un estado DERIVADO: proyecto done + acuerdo de
- * reembolso fully_reimbursed (ver services/totals.ts y el detalle).
- * Las transiciones inválidas se rechazan (ver ALLOWED_TRANSITIONS).
+ * Fluxo de estados (a interface o mostra em português):
+ *   planned (pendente) -> quoted (orçada) -> approved
+ *   (aprovada) -> in_progress (em execução) -> done (concluída)
+ * "Reembolsada" é um estado DERIVADO: projeto done + acordo de
+ * reembolso fully_reimbursed (ver services/totals.ts e o detalhe).
+ * As transições inválidas são rejeitadas (ver ALLOWED_TRANSITIONS).
  *
- * Borrado: no hay borrado físico; un proyecto se cancela cambiando su
- * estado. Los ítems, presupuestos, pagos y acuerdos se conservan.
+ * Exclusão: não há exclusão física; um projeto é cancelado alterando seu
+ * estado. Os itens, orçamentos, pagamentos e acordos são conservados.
  */
 
 interface PropertyRow {
@@ -110,18 +110,18 @@ async function enrichProjects(projects: RepairProject[]): Promise<RepairProjectW
     return {
       ...project,
       property_code: property?.code ?? '—',
-      property_title: property?.title ?? 'Inmueble sin título',
+      property_title: property?.title ?? 'Imóvel sem título',
       property_address: propertyAddress(property),
       owner_name: project.owner_id ? (contactById.get(project.owner_id)?.full_name ?? null) : null,
-      rental_label: rental ? `Alquiler ${rental.start_date} — ${rental.end_date}` : null,
+      rental_label: rental ? `Locação ${rental.start_date} — ${rental.end_date}` : null,
     };
   });
 }
 
 /**
- * Transiciones de estado permitidas. `done` y `cancelled` son
- * terminales; "reembolsada" no es una transición de la base, sino el
- * estado derivado de un proyecto concluido con su reembolso completo.
+ * Transições de estado permitidas. `done` e `cancelled` são
+ * terminais; "reembolsada" não é uma transição da base, mas sim o
+ * estado derivado de um projeto concluído com seu reembolso completo.
  */
 export const ALLOWED_TRANSITIONS: Record<RepairStatus, RepairStatus[]> = {
   planned: ['quoted', 'approved', 'cancelled'],
@@ -142,7 +142,7 @@ export interface RepairFilters {
   propertyId?: string;
 }
 
-/** Proyectos de la empresa, con inmueble, propietario y alquiler resueltos. */
+/** Projetos da empresa, com imóvel, proprietário e locação resolvidos. */
 export async function listRepairs(
   companyId: string,
   filters: RepairFilters = {},
@@ -162,7 +162,7 @@ export async function listRepairs(
   return enrichProjects((data ?? []) as RepairProject[]);
 }
 
-/** Un proyecto con sus relaciones, o null si no existe en esta empresa. */
+/** Um projeto com suas relações, ou null se não existe nesta empresa. */
 export async function getRepair(
   companyId: string,
   repairId: string,
@@ -181,9 +181,9 @@ export async function getRepair(
 }
 
 /**
- * Crea un proyecto de reparación o inversión (estado inicial
- * 'planned'). El valor estimado es la inversión inicial prevista; el
- * valor real (actual_value) se mantiene desde los pagos registrados.
+ * Cria um projeto de reparação ou investimento (estado inicial
+ * 'planned'). O valor estimado é o investimento inicial previsto; o
+ * valor real (actual_value) é mantido a partir dos pagamentos registrados.
  */
 export async function createRepair(
   companyId: string,
@@ -215,10 +215,10 @@ export async function createRepair(
 }
 
 /**
- * Aprueba el gasto de un proyecto: cambia el estado a 'approved' y
- * registra quién aprobó, cuándo y el monto aprobado. Solo se puede
- * aprobar un proyecto pendiente o presupuestado; aprobar dos veces o
- * aprobar un proyecto concluido/cancelado lanza un error.
+ * Aprova o gasto de um projeto: altera o estado para 'approved' e
+ * registra quem aprovou, quando e o valor aprovado. Só é possível
+ * aprovar um projeto pendente ou orçado; aprovar duas vezes ou
+ * aprovar um projeto concluído/cancelado lança um erro.
  */
 export async function approveRepair(
   companyId: string,
@@ -234,13 +234,13 @@ export async function approveRepair(
     .eq('id', repairId)
     .maybeSingle();
   if (readError) throw new Error(errorMessage(readError));
-  if (!current) throw new Error('Reparación no encontrada o no pertenece a tu empresa.');
+  if (!current) throw new Error('Reparação não encontrada ou não pertence à sua empresa.');
   const project = current as RepairProject;
   if (project.status !== 'planned' && project.status !== 'quoted') {
-    throw new Error('Solo se puede aprobar un gasto pendiente o presupuestado.');
+    throw new Error('Só é possível aprovar um gasto pendente ou orçado.');
   }
   if (approvedValue <= 0) {
-    throw new Error('El valor aprobado debe ser mayor que 0.');
+    throw new Error('O valor aprovado deve ser maior que 0.');
   }
 
   const { data, error } = await supabase
@@ -260,8 +260,8 @@ export async function approveRepair(
 }
 
 /**
- * Cambia el estado de un proyecto siguiendo la máquina de estados.
- * Rechaza transiciones no permitidas (p. ej. de 'done' a 'approved').
+ * Altera o estado de um projeto seguindo a máquina de estados.
+ * Rejeita transições não permitidas (p. ex. de 'done' para 'approved').
  */
 export async function setRepairStatus(
   companyId: string,
@@ -276,10 +276,10 @@ export async function setRepairStatus(
     .eq('id', repairId)
     .maybeSingle();
   if (readError) throw new Error(errorMessage(readError));
-  if (!current) throw new Error('Reparación no encontrada o no pertenece a tu empresa.');
+  if (!current) throw new Error('Reparação não encontrada ou não pertence à sua empresa.');
   const project = current as RepairProject;
   if (!isAllowedTransition(project.status, status)) {
-    throw new Error(`No se puede pasar de "${project.status}" a "${status}".`);
+    throw new Error(`Não é possível passar de "${project.status}" para "${status}".`);
   }
 
   const { data, error } = await supabase
@@ -293,7 +293,7 @@ export async function setRepairStatus(
   return data as RepairProject;
 }
 
-/** Datos para los desplegables de los formularios de reparación. */
+/** Dados para os listas suspensas dos formulários de reparação. */
 export async function listRepairOptions(companyId: string): Promise<RepairOptions> {
   const supabase = requireSupabase();
   const { data: properties, error: propertiesError } = await supabase

@@ -3,19 +3,19 @@ import { errorMessage } from '@/lib/utils';
 import type { AuditAction, AuditEntry, AuditFilters } from '../types';
 
 /**
- * Servicio del visor de auditoría (Etapa 15).
+ * Serviço do visualizador de auditoria (Etapa 15).
  *
- * Lee `audit_log` (§18.1), tabla de solo inserción: el trigger
- * `audit_record_change()` (migración 015) escribe cada INSERT/UPDATE/
- * DELETE de las 9 tablas principales de negocio con actor, fecha,
- * tabla, id de registro y datos anterior/nuevo. La app solo lee:
- * `authenticated` no tiene INSERT/UPDATE/DELETE sobre audit_log (las
- * políticas de 001/002 y la revisión de la Etapa 15 lo impiden).
+ * Lê `audit_log` (§18.1), tabela de apenas inserção: o trigger
+ * `audit_record_change()` (migração 015) escreve cada INSERT/UPDATE/
+ * DELETE das 9 tabelas principais de negócio com ator, data,
+ * tabela, id de registro e dados anterior/novo. A app apenas lê:
+ * `authenticated` não tem INSERT/UPDATE/DELETE sobre audit_log (as
+ * políticas de 001/002 e a revisão da Etapa 15 o impedem).
  *
- * La vista está restringida por rol en la interfaz (RequireRole:
- * admin/financiero) y por RLS en la base (solo la propia empresa).
- * El nombre del actor se resuelve en JavaScript desde profiles, como
- * hace el enriquecimiento de visitas en la Etapa 5.
+ * A visualização está restrita por função na interface (RequireRole:
+ * admin/financeiro) e por RLS no banco (apenas a própria empresa).
+ * O nome do ator se resolve em JavaScript a partir de profiles, como
+ * faz o enriquecimento de visitas na Etapa 5.
  */
 
 interface ActorRow {
@@ -41,7 +41,7 @@ async function resolveActorNames(entries: AuditEntry[]): Promise<AuditEntry[]> {
   }));
 }
 
-/** Lista entradas de auditoría de la empresa, con filtros opcionales. */
+/** Lista registros de auditoria da empresa, com filtros opcionais. */
 export async function listAuditEntries(
   companyId: string,
   filters: AuditFilters = {},
@@ -62,7 +62,7 @@ export async function listAuditEntries(
   return resolveActorNames((data ?? []) as AuditEntry[]);
 }
 
-/** Una entrada de auditoría por id (para ver el detalle de old/new_data). */
+/** Um registro de auditoria por id (para ver o detalhe de old/new_data). */
 export async function getAuditEntry(
   companyId: string,
   entryId: string,
@@ -80,7 +80,7 @@ export async function getAuditEntry(
   return resolved;
 }
 
-/** Usuarios de la empresa (para el filtro por usuario del visor). */
+/** Usuários da empresa (para o filtro por usuário do visualizador). */
 export async function listAuditActors(companyId: string): Promise<ActorRow[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase

@@ -8,19 +8,19 @@ import { useGrantConsent, useRevokeConsent } from '../hooks';
 import type { Contact } from '../types';
 
 const consentSchema = z.object({
-  source: z.string().trim().min(2, 'Indica el origen del consentimiento (p. ej. formulario presencial, WhatsApp).'),
+  source: z.string().trim().min(2, 'Informe a origem do consentimento (ex.: formulário presencial, WhatsApp).'),
 });
 
 type ConsentFormValues = z.infer<typeof consentSchema>;
 
 /**
- * Consentimiento LGPD de un contacto.
+ * Consentimento LGPD de um contato.
  *
- * Registrar: guarda fecha y origen en el contacto y una nota en el
- * historial con el usuario que lo registró. Revocar: limpia fecha y
- * origen y deja constancia en el historial con fecha y usuario. El texto
- * de consentimiento lo aporta Victor o su asesor; aquí no se inventa
- * ningún texto legal.
+ * Registrar: salva data e origem no contato e uma nota no
+ * histórico com o usuário que o registrou. Revogar: limpa data e
+ * origem e deixa registro no histórico com data e usuário. O texto
+ * de consentimento é fornecido por Victor ou seu assessor; aqui não se inventa
+ * nenhum texto legal.
  */
 export function ConsentSection({ companyId, contact }: { companyId: string; contact: Contact }) {
   const grantMutation = useGrantConsent(companyId, contact.id);
@@ -42,7 +42,7 @@ export function ConsentSection({ companyId, contact }: { companyId: string; cont
       await grantMutation.mutateAsync(values.source);
       reset();
     } catch {
-      // El error queda visible en el Alert inferior.
+      // O erro fica visível no Alert abaixo.
     }
   };
 
@@ -51,7 +51,7 @@ export function ConsentSection({ companyId, contact }: { companyId: string; cont
       await revokeMutation.mutateAsync();
       setConfirmRevoke(false);
     } catch {
-      // El error queda visible en el Alert inferior.
+      // O erro fica visível no Alert abaixo.
     }
   };
 
@@ -59,49 +59,49 @@ export function ConsentSection({ companyId, contact }: { companyId: string; cont
     <div className="space-y-3">
       {error && <Alert variant="error">{errorMessage(error)}</Alert>}
       <p className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-medium text-slate-700">Estado:</span>
+        <span className="font-medium text-slate-700">Status:</span>
         {hasConsent ? (
           <>
-            <Badge variant="success">Consentimiento registrado</Badge>
+            <Badge variant="success">Consentimento registrado</Badge>
             <span className="text-slate-600">
-              el {formatDateTime(contact.consent_lgpd_at)}
-              {contact.consent_lgpd_source ? ` · origen: ${contact.consent_lgpd_source}` : ''}
+              em {formatDateTime(contact.consent_lgpd_at)}
+              {contact.consent_lgpd_source ? ` · origem: ${contact.consent_lgpd_source}` : ''}
             </span>
           </>
         ) : (
-          <Badge variant="warning">Sin consentimiento registrado</Badge>
+          <Badge variant="warning">Sem consentimento registrado</Badge>
         )}
       </p>
 
       {!hasConsent && (
         <form onSubmit={handleSubmit(onGrant)} className="space-y-3" noValidate>
-          <Field label="Origen del consentimiento *" error={errors.source?.message}>
+          <Field label="Origem do consentimento *" error={errors.source?.message}>
             <Input
               {...register('source')}
-              placeholder="p. ej. formulario presencial, WhatsApp, correo"
+              placeholder="ex.: formulário presencial, WhatsApp, e-mail"
             />
           </Field>
           <Button type="submit" loading={isSubmitting} size="sm">
-            Registrar consentimiento
+            Registrar consentimento
           </Button>
         </form>
       )}
 
       {hasConsent && (
         <Button variant="secondary" size="sm" onClick={() => setConfirmRevoke(true)}>
-          Revocar consentimiento
+          Revogar consentimento
         </Button>
       )}
 
-      <Modal open={confirmRevoke} title="Revocar consentimiento LGPD" onClose={() => setConfirmRevoke(false)}>
+      <Modal open={confirmRevoke} title="Revogar consentimento LGPD" onClose={() => setConfirmRevoke(false)}>
         <p className="text-sm text-slate-700">
-          Se revocará el consentimiento para contacto/comunicación de {contact.full_name}. La
-          revocación quedará registrada en el historial con fecha y usuario. No podrás enviarle
-          mensajes de marketing u ofertas hasta que vuelva a dar su consentimiento.
+          O consentimento para contato/comunicação de {contact.full_name} será revogado. A
+          revogação ficará registrada no histórico com data e usuário. Você não poderá enviar
+          mensagens de marketing ou ofertas até que ele dê o consentimento novamente.
         </p>
         <div className="mt-4 flex gap-2">
           <Button variant="danger" size="sm" loading={revokeMutation.isPending} onClick={onRevoke}>
-            Revocar consentimiento
+            Revogar consentimento
           </Button>
           <Button variant="secondary" size="sm" onClick={() => setConfirmRevoke(false)}>
             Cancelar

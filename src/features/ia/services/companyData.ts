@@ -1,15 +1,15 @@
 /**
- * Carga de datos reales para el asistente local (Etapa 14).
+ * Carregamento de dados reais para o assistente local (Etapa 14).
  *
- * Todo pasa por RLS: las consultas solo ven datos de la empresa del
- * usuario. El snapshot resultante es la ÚNICA fuente del asistente
- * local (services/localAssistant.ts): si un dato no está aquí, el
- * asistente dice que no lo tiene, nunca lo inventa.
+ * Tudo passa por RLS: as consultas só veem dados da empresa do
+ * usuário. O snapshot resultante é a ÚNICA fonte do assistente
+ * local (services/localAssistant.ts): se um dado não estiver aqui, o
+ * assistente diz que não o tem, nunca o inventa.
  *
- * Ventanas fijas (documentadas, no configurables en esta etapa):
- *  - cargos por vencer: vencimiento en los próximos 7 días.
- *  - contratos por vencer: fin de vigencia en los próximos 30 días.
- *  - visitas próximas: programadas en los próximos 7 días.
+ * Janelas fixas (documentadas, não configuráveis nesta etapa):
+ *  - cobranças a vencer: vencimento nos próximos 7 dias.
+ *  - contratos a vencer: fim da vigência nos próximos 30 dias.
+ *  - próximas visitas: programadas nos próximos 7 dias.
  */
 import { requireSupabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/utils';
@@ -90,8 +90,8 @@ function isOverdue(charge: RentChargeRow, today: string): boolean {
 }
 
 /**
- * Carga el snapshot de datos de la empresa. `now` es inyectable para
- * pruebas (las ventanas se calculan a partir de esa fecha).
+ * Carrega o snapshot de dados da empresa. `now` é injetável para
+ * testes (as janelas são calculadas a partir dessa data).
  */
 export async function loadCompanyDataSnapshot(
   companyId: string,
@@ -104,10 +104,10 @@ export async function loadCompanyDataSnapshot(
   const visitsUntil = addDays(now, UPCOMING_VISITS_DAYS).toISOString();
 
   const [contactsRes, propertiesRes, contractsRes, chargesRes, visitsRes] = await Promise.all([
-    // Sin límite: la lista completa (id + nombre) resuelve también los
-    // nombres de inquilinos y clientes de los demás módulos. Es una
-    // agencia pequeña; si la cartera crece, esta consulta deberá
-    // paginarse o resolverse con una vista en la Etapa 15.
+    // Sem limite: a lista completa (id + nome) resolve também os
+    // nomes de inquilinos e clientes dos demais módulos. É uma
+    // agência pequena; se a carteira crescer, esta consulta deverá
+    // ser paginada ou resolvida com uma view na Etapa 15.
     supabase
       .from('contacts')
       .select('id, full_name, status, created_at')
@@ -142,7 +142,7 @@ export async function loadCompanyDataSnapshot(
     ['rent_charges', chargesRes],
     ['visits', visitsRes],
   ] as const) {
-    if (res.error) throw new Error(`No se pudieron cargar los datos (${name}): ${errorMessage(res.error)}`);
+    if (res.error) throw new Error(`Não foi possível carregar os dados (${name}): ${errorMessage(res.error)}`);
   }
 
   const contacts = (contactsRes.data ?? []) as ContactRow[];
@@ -152,18 +152,18 @@ export async function loadCompanyDataSnapshot(
   const visits = (visitsRes.data ?? []) as VisitRow[];
 
   const contactById = new Map(contacts.map((c) => [c.id, c]));
-  // Si un inquilino o cliente no se pudo cargar (por ejemplo, fue
-  // eliminado o el usuario no tiene permiso para verlo), NO se inventa
-  // un nombre: se muestra el identificador parcial para que el equipo
-  // pueda localizarlo en el CRM.
+  // Se um inquilino ou cliente não pôde ser carregado (por exemplo, foi
+  // excluído ou o usuário não tem permissão para vê-lo), NÃO se inventa
+  // um nome: mostra-se o identificador parcial para a equipe
+  // poder localizá-lo no CRM.
   const propertyById = new Map(properties.map((p) => [p.id, p]));
   const contractById = new Map(contracts.map((c) => [c.id, c]));
 
   const contactName = (id: string): string =>
-    contactById.get(id)?.full_name ?? `Contacto ${id.slice(0, 8)}`;
+    contactById.get(id)?.full_name ?? `Contato ${id.slice(0, 8)}`;
   const propertyLabel = (id: string): string => {
     const property = propertyById.get(id);
-    return property ? `${property.code} — ${property.title}` : `Inmueble ${id.slice(0, 8)}`;
+    return property ? `${property.code} — ${property.title}` : `Imóvel ${id.slice(0, 8)}`;
   };
 
   const toChargeSummary = (charge: RentChargeRow): RentChargeSummary => {
@@ -171,8 +171,8 @@ export async function loadCompanyDataSnapshot(
     return {
       id: charge.id,
       rentalContractId: charge.rental_contract_id,
-      tenantName: contract ? contactName(contract.tenant_id) : 'Inquilino no identificado',
-      propertyLabel: contract ? propertyLabel(contract.property_id) : 'Inmueble no identificado',
+      tenantName: contract ? contactName(contract.tenant_id) : 'Inquilino não identificado',
+      propertyLabel: contract ? propertyLabel(contract.property_id) : 'Imóvel não identificado',
       referenceMonth: charge.reference_month,
       dueDate: charge.due_date,
       expectedValue: Number(charge.expected_value),

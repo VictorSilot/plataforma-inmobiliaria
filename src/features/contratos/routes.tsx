@@ -7,10 +7,10 @@ import { TemplatesListPage } from './pages/TemplatesListPage';
 import { TemplateFormPage } from './pages/TemplateFormPage';
 
 /**
- * Módulo de contratos y documentos automáticos (Etapa 6).
- * Todas las rutas van dentro del layout protegido (RequireAuth + menú).
- * Las rutas estáticas (/contratos/nuevo, /plantillas/nueva) las resuelve
- * React Router antes que las dinámicas /contratos/:id y /plantillas/:id.
+ * Módulo de contratos e documentos automáticos (Etapa 6).
+ * Todas as rotas ficam dentro do layout protegido (RequireAuth + menu).
+ * As rotas estáticas (/contratos/nuevo, /plantillas/nueva) são resolvidas
+ * pelo React Router antes das dinâmicas /contratos/:id e /plantillas/:id.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/contratos', element: <ContractsListPage /> },
@@ -23,5 +23,5 @@ export const featureRoutes: RouteObject[] = [
 
 export const navItems: NavItem[] = [
   { to: '/contratos', label: 'Contratos' },
-  { to: '/plantillas', label: 'Plantillas' },
+  { to: '/plantillas', label: 'Modelos' },
 ];

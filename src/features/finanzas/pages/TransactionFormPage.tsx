@@ -9,7 +9,7 @@ import { createTransaction, listFinanceOptions } from '../services/transactions'
 import { TransactionForm } from '../components/TransactionForm';
 import type { FinancialTransactionFormValues } from '../validation';
 
-/** Alta de un movimiento financiero manual (Etapa 12). */
+/** Criação de uma movimentação financeira manual (Etapa 12). */
 export function TransactionFormPage() {
   const { companyId } = useCurrentCompany();
   const { profile } = useCurrentUser();
@@ -41,28 +41,28 @@ export function TransactionFormPage() {
     <RequireRole roles={['admin', 'financial']}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Nuevo movimiento</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Nova movimentação</h1>
           <p className="text-slate-600">
-            Registra un ingreso o egreso ya realizado. No se ejecuta ningún pago desde aquí.
+            Registre uma receita ou despesa já realizada. Nenhum pagamento é executado a partir daqui.
           </p>
         </div>
 
         {optionsQuery.isError && (
-          <Alert variant="error">No se pudieron cargar las cuentas y categorías.</Alert>
+          <Alert variant="error">Não foi possível carregar as contas e categorias.</Alert>
         )}
 
         <Card>
           <CardHeader
-            title="Movimiento financiero"
-            subtitle="Un movimiento pagado necesita su fecha de pago y mueve el saldo de la cuenta. Uno pendiente es una cuenta por cobrar/pagar."
+            title="Movimentação financeira"
+            subtitle="Uma movimentação paga precisa da data de pagamento e movimenta o saldo da conta. Uma pendente é uma conta a receber/pagar."
           />
           <CardBody>
             {optionsQuery.isLoading || !options ? (
-              <p className="text-sm text-slate-500">Cargando…</p>
+              <p className="text-sm text-slate-500">Carregando…</p>
             ) : options.accounts.length === 0 ? (
-              <Alert variant="warning" title="Sin cuentas">
-                Primero crea una cuenta en el panel financiero (/finanzas) para poder registrar
-                movimientos.
+              <Alert variant="warning" title="Sem contas">
+                Primeiro cria uma conta no painel financeiro (/finanzas) para poder registrar
+                movimentações.
               </Alert>
             ) : (
               <TransactionForm

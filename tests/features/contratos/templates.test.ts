@@ -22,10 +22,10 @@ vi.mock('@/lib/supabase', () => ({
 const DEMO_TEMPLATE: ContractTemplate = {
   id: 'template-1',
   company_id: 'comp-1',
-  name: 'Contrato de alquiler',
+  name: 'Contrato de locação',
   category: 'rent',
-  body: 'Inquilino: {{inquilino_nombre}}. Valor: {{valor_alquiler}}.',
-  fields_schema: [{ key: 'valor_alquiler', label: 'Valor del alquiler (R$)', type: 'money', required: true }],
+  body: 'Locatário: {{inquilino_nombre}}. Valor: {{valor_alquiler}}.',
+  fields_schema: [{ key: 'valor_alquiler', label: 'Valor do aluguel (R$)', type: 'money', required: true }],
   version: 1,
   status: 'active',
   language: 'es',
@@ -43,24 +43,24 @@ beforeEach(() => {
 });
 
 describe('templates', () => {
-  it('lista las plantillas de la empresa', async () => {
+  it('lista os modelos da empresa', async () => {
     mock.results.set('contract_templates', {
       default: { data: [DEMO_TEMPLATE], error: null },
     });
     const templates = await listTemplates('comp-1');
     expect(templates).toHaveLength(1);
-    expect(templates[0].name).toBe('Contrato de alquiler');
+    expect(templates[0].name).toBe('Contrato de locação');
     expect(mock.calls.some((c) => c.table === 'contract_templates' && c.method === 'eq' && c.args[0] === 'company_id')).toBe(true);
   });
 
-  it('crea una plantilla nueva como versión 1 activa', async () => {
+  it('cria um modelo novo como versão 1 ativa', async () => {
     mock.results.set('contract_templates', {
       single: { data: { ...DEMO_TEMPLATE, id: 'template-2' }, error: null },
     });
     const created = await createTemplate(
       'comp-1',
       {
-        name: 'Contrato de venta',
+        name: 'Contrato de venda',
         category: 'sale',
         body: 'Comprador: {{cliente_nombre}}.',
         fieldsSchema: [],
@@ -79,7 +79,7 @@ describe('templates', () => {
     expect(row.created_by).toBe('user-1');
   });
 
-  it('editar una plantilla crea una versión nueva y archiva la anterior', async () => {
+  it('editar um modelo cria uma nova versão e arquiva a anterior', async () => {
     const newVersion = { ...DEMO_TEMPLATE, id: 'template-1-v2', version: 2 };
     mock.results.set('contract_templates', {
       maybeSingle: { data: DEMO_TEMPLATE, error: null },
@@ -90,9 +90,9 @@ describe('templates', () => {
       'comp-1',
       'template-1',
       {
-        name: 'Contrato de alquiler',
+        name: 'Contrato de locação',
         category: 'rent',
-        body: 'Inquilino: {{inquilino_nombre}}. Valor: {{valor_alquiler}}. Plazo: {{plazo_meses}} meses.',
+        body: 'Locatário: {{inquilino_nombre}}. Valor: {{valor_alquiler}}. Prazo: {{plazo_meses}} meses.',
         fieldsSchema: DEMO_TEMPLATE.fields_schema,
         language: 'es',
       },
@@ -113,11 +113,11 @@ describe('templates', () => {
         (c.args[0] as Record<string, unknown>).status === 'archived',
     );
     expect(archive).toBeDefined();
-    // La versión anterior queda archivada: los contratos ya generados no cambian.
+    // A versão anterior fica arquivada: os contratos já gerados não mudam.
     expect(mock.calls.filter((c) => c.method === 'update' && c.table === 'contract_templates')).toHaveLength(1);
   });
 
-  it('archiva una plantilla', async () => {
+  it('arquiva um modelo', async () => {
     await archiveTemplate('comp-1', 'template-1');
     const update = mock.calls.find((c) => c.table === 'contract_templates' && c.method === 'update');
     expect(update).toBeDefined();

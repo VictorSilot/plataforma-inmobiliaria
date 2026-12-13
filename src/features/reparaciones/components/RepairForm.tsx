@@ -5,12 +5,12 @@ import type { RepairOptions } from '../types';
 import { repairProjectSchema, type RepairProjectFormValues } from '../validation';
 
 /**
- * Formulario de alta de una reparación o inversión (Etapa 9).
+ * Formulário de criação de uma reparação ou investimento (Etapa 9).
  *
- * La clasificación es explícita: reparación o inversión/mejora. El
- * valor estimado es la inversión inicial prevista; el valor del
- * alquiler del inmueble (si lo tiene) no se usa aquí y nunca se
- * confunde con la inversión.
+ * A classificação é explícita: reparação ou investimento/melhoria. O
+ * valor estimado é o investimento inicial prevista; o valor da
+ * locação do imóvel (se tiver) não é usado aqui e nunca é
+ * confundido com o investimento.
  */
 export function RepairForm({
   options,
@@ -50,9 +50,9 @@ export function RepairForm({
   return (
     <form onSubmit={handleSubmit((values) => void onSubmit(values))} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Inmueble" error={errors.property_id?.message}>
+        <Field label="Imóvel" error={errors.property_id?.message}>
           <Select {...register('property_id')}>
-            <option value="">Selecciona el inmueble</option>
+            <option value="">Selecione o imóvel</option>
             {options.properties.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.code} — {p.title}
@@ -60,9 +60,9 @@ export function RepairForm({
             ))}
           </Select>
         </Field>
-        <Field label="Propietario (quien autoriza / paga)" error={errors.owner_id?.message}>
+        <Field label="Proprietário (quem autoriza / paga)" error={errors.owner_id?.message}>
           <Select {...register('owner_id')}>
-            <option value="">Sin propietario vinculado</option>
+            <option value="">Sem proprietário vinculado</option>
             {options.contacts.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.full_name}
@@ -74,12 +74,12 @@ export function RepairForm({
 
       {property && (
         <p className="text-xs text-slate-500">
-          Inmueble: {property.code} · {property.title}
+          Imóvel: {property.code} · {property.title}
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Alquiler vinculado (si aplica)" error={errors.rental_contract_id?.message}>
+        <Field label="Locação vinculada (se aplicável)" error={errors.rental_contract_id?.message}>
           <Select
             {...register('rental_contract_id')}
             disabled={!propertyId || rentalsForProperty.length === 0}
@@ -87,9 +87,9 @@ export function RepairForm({
             <option value="">
               {propertyId
                 ? rentalsForProperty.length > 0
-                  ? 'Sin alquiler vinculado'
-                  : 'Este inmueble no tiene alquileres'
-                : 'Primero selecciona el inmueble'}
+                  ? 'Sem locação vinculada'
+                  : 'Este imóvel não tem locações'
+                : 'Primeiro selecione o imóvel'}
             </option>
             {rentalsForProperty.map((rental) => (
               <option key={rental.id} value={rental.id}>
@@ -98,29 +98,29 @@ export function RepairForm({
             ))}
           </Select>
         </Field>
-        <Field label="Clasificación" error={errors.kind?.message}>
+        <Field label="Classificação" error={errors.kind?.message}>
           <Select {...register('kind')}>
-            <option value="repair">Reparación</option>
-            <option value="investment">Inversión / mejora</option>
+            <option value="repair">Reparação</option>
+            <option value="investment">Investimento / melhoria</option>
           </Select>
         </Field>
       </div>
 
       <Field label="Título" error={errors.title?.message}>
-        <Input {...register('title')} placeholder="Ej.: Reparación del techo del baño" />
+        <Input {...register('title')} placeholder="Ex.: Reparação do teto do banheiro" />
       </Field>
 
-      <Field label="Descripción" error={errors.description?.message}>
+      <Field label="Descrição" error={errors.description?.message}>
         <Textarea
           {...register('description')}
-          placeholder="Qué se va a reparar o mejorar y por qué."
+          placeholder="O que será reparado ou melhorado e por quê."
         />
       </Field>
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Field
-          label="Valor estimado (inversión inicial)"
-          hint="Sin valor por defecto: lo estima la empresa."
+          label="Valor estimado (investimento inicial)"
+          hint="Sem valor padrão: a empresa o estima."
           error={errors.estimated_value?.message}
         >
           <Input
@@ -131,10 +131,10 @@ export function RepairForm({
             {...register('estimated_value', { valueAsNumber: true })}
           />
         </Field>
-        <Field label="Fecha de inicio" error={errors.start_date?.message}>
+        <Field label="Data de início" error={errors.start_date?.message}>
           <Input type="date" {...register('start_date')} />
         </Field>
-        <Field label="Fecha de fin" error={errors.end_date?.message}>
+        <Field label="Data de término" error={errors.end_date?.message}>
           <Input type="date" {...register('end_date')} />
         </Field>
       </div>
@@ -147,10 +147,10 @@ export function RepairForm({
 
       <div className="flex items-center gap-3">
         <Button type="submit" loading={submitting}>
-          Crear reparación
+          Criar reparação
         </Button>
         <span className="text-xs text-slate-500">
-          El valor estimado no es el valor del alquiler: son conceptos distintos.
+          O valor estimado não é o valor da locação: são conceitos distintos.
         </span>
       </div>
     </form>

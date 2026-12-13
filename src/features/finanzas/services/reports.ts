@@ -15,17 +15,17 @@ import type {
 import { listTransactions } from './transactions';
 
 /**
- * Servicio de reportes financieros (Etapa 12).
+ * Serviço de relatórios financeiros (Etapa 12).
  *
- * Todos los reportes se calculan desde financial_transactions (la
- * única fuente de verdad de caja, §1.4): solo los movimientos con
- * status 'paid' entran en el flujo de caja y en el resultado
- * mensual; los pendientes son cuentas por cobrar/pagar y se informan
- * aparte, con su vencimiento. El dinero de terceros nunca se mezcla
- * con el resultado propio.
+ * Todos os relatórios são calculados a partir de financial_transactions (a
+ * única fonte de verdade de caixa, §1.4): apenas as movimentações com
+ * status 'paid' entram no fluxo de caixa e no resultado
+ * mensal; os pendentes são contas a receber/pagar e se informam
+ * à parte, com seu vencimento. O dinheiro de terceiros nunca se mistura
+ * com o resultado próprio.
  *
- * monthly_results es una tabla DERIVADA: recalculateMonthlyResult la
- * vuelve a calcular desde los movimientos y la guarda (upsert por
+ * monthly_results é uma tabela DERIVADA: recalculateMonthlyResult a
+ * recalcula a partir de as movimentações e a guarda (upsert por
  * company_id + reference_month).
  */
 
@@ -34,7 +34,7 @@ export interface OverdueItem {
   daysOverdue: number;
 }
 
-/** Flujo de caja de un período [startDate, endDate] (AAAA-MM-DD). */
+/** Fluxo de caixa de um período [startDate, endDate] (AAAA-MM-DD). */
 export async function getCashFlow(
   companyId: string,
   startDate: string,
@@ -54,8 +54,8 @@ export async function getCashFlow(
 }
 
 /**
- * Resultado mensual de un mes (AAAA-MM), calculado desde los
- * movimientos. No lee monthly_results: es la fuente del recalculo.
+ * Resultado mensal de um mês (AAAA-MM), calculado a partir das
+ * movimentações. Não lê monthly_results: é a fonte do recalculo.
  */
 export async function getMonthlyResult(
   companyId: string,
@@ -80,8 +80,8 @@ export async function getMonthlyResult(
 }
 
 /**
- * Recalcula y guarda el resumen mensual de un mes (upsert por
- * company_id + reference_month). Devuelve la fila guardada.
+ * Recalcula e guarda o resumo mensal de um mês (upsert por
+ * company_id + reference_month). Retorna a linha guardada.
  */
 export async function recalculateMonthlyResult(
   companyId: string,
@@ -110,7 +110,7 @@ export async function recalculateMonthlyResult(
   return data as MonthlyResult;
 }
 
-/** Resúmenes mensuales guardados, del más reciente al más antiguo. */
+/** Resumos mensais guardados, do mais recente ao mais antigo. */
 export async function listMonthlyResults(companyId: string): Promise<MonthlyResult[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -123,10 +123,10 @@ export async function listMonthlyResults(companyId: string): Promise<MonthlyResu
 }
 
 /**
- * Cuentas por cobrar vencidas: movimientos 'receivable' pendientes
- * o parcialmente pagados cuyo vencimiento ya pasó (o con status
- * guardado 'overdue'). Dinero de terceros incluido: se marca como
- * tal en la interfaz.
+ * Contas a receber vencidas: movimentações 'receivable' pendentes
+ * ou parcialmente pagos cujo vencimento já passou (ou com status
+ * guardado 'overdue'). Dinheiro de terceiros incluído: se marca como
+ * tal na interface.
  */
 export async function listOverdueReceivables(
   companyId: string,
@@ -140,8 +140,8 @@ export async function listOverdueReceivables(
 }
 
 /**
- * Cuentas por pagar vencidas: movimientos 'payable' o 'expense'
- * pendientes o parcialmente pagados cuyo vencimiento ya pasó (o con
+ * Contas a pagar vencidas: movimentações 'payable' ou 'expense'
+ * pendentes ou parcialmente pagos cujo vencimento já passou (o com
  * status guardado 'overdue').
  */
 export async function listOverduePayables(
@@ -160,29 +160,29 @@ export async function listOverduePayables(
 }
 
 export interface DashboardSummary {
-  /** Saldo total en caja (todas las cuentas activas). */
+  /** Saldo total em caixa (todas as contas ativas). */
   totalBalance: number;
-  /** Dinero propio en caja. */
+  /** Dinheiro próprio em caixa. */
   ownBalance: number;
-  /** Dinero de terceros en tránsito en caja. */
+  /** Dinheiro de terceiros em trânsito em caixa. */
   thirdPartyBalance: number;
-  /** Flujo del mes actual. */
+  /** Fluxo do mês atual. */
   currentMonth: CashFlow;
-  /** Por cobrar vencidas (cantidad y total). */
+  /** A receber vencidas (quantidade e total). */
   overdueReceivablesCount: number;
   overdueReceivablesTotal: number;
-  /** Por pagar vencidas (cantidad y total). */
+  /** A pagar vencidas (quantidade e total). */
   overduePayablesCount: number;
   overduePayablesTotal: number;
-  /** Enlaces de conciliación pendientes (alquileres, reparaciones, liquidaciones, comisiones). */
+  /** Vínculos de conciliação pendentes (aluguéis, reparos, liquidações, comissões). */
   pendingLinks: number;
 }
 
 /**
- * Resumen del panel financiero. Usa las cuentas con saldo, el flujo
- * del mes actual y las listas de vencidos; el conteo de enlaces
- * pendientes lo aporta quien llama (services/reconciliation.ts) para
- * no crear un ciclo de importación.
+ * Resumo do painel financeiro. Usàs contas com saldo, o fluxo
+ * do mês atual e as listas de vencidos; a contagem de vínculos
+ * pendentes é informada por quem chama (services/reconciliation.ts) para
+ * não criar um ciclo de importação.
  */
 export function buildDashboardSummary(args: {
   totalBalance: number;

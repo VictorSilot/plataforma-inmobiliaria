@@ -16,10 +16,10 @@ import {
 import type { VisitScheduleFormValues } from '../validation';
 
 /**
- * Alta y edición de visita (Etapa 5).
- * Al editar, el formulario permite también cambiar el estado (p. ej.
- * marcarla como reagendada). El resultado se registra en la ficha de
- * la visita, no aquí.
+ * Cadastro e edição de visita (Etapa 5).
+ * Ao editar, o formulário também permite mudar o status (ex.:
+ * marcá-la como reagendada). O resultado é registrado na ficha da
+ * visita, não aqui.
  */
 export function VisitFormPage() {
   const { id } = useParams<{ id: string }>();
@@ -43,7 +43,7 @@ export function VisitFormPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (values: VisitScheduleFormValues & { scheduled_at: string }) => {
-      if (!companyId) throw new Error('Falta la empresa.');
+      if (!companyId) throw new Error('Empresa não informada.');
       if (isEditing) {
         await updateVisit(id as string, values);
       } else {
@@ -67,8 +67,8 @@ export function VisitFormPage() {
           </h1>
           <p className="text-slate-600">
             {isEditing
-              ? 'Cambia la fecha, la hora, la duración o los participantes. Para registrar el resultado, usa la ficha de la visita.'
-              : 'Elige inmueble, cliente, corredor, fecha, hora y duración prevista.'}
+              ? 'Mude a data, a hora, a duração ou os participantes. Para registrar o resultado, use a ficha da visita.'
+              : 'Escolha imóvel, cliente, corretor, data, hora e duração prevista.'}
           </p>
         </div>
 
@@ -76,17 +76,17 @@ export function VisitFormPage() {
           <Alert variant="error">{errorMessage(saveMutation.error)}</Alert>
         )}
         {isEditing && visitQuery.isError && (
-          <Alert variant="error">No se pudo cargar la visita.</Alert>
+          <Alert variant="error">Não foi possível carregar a visita.</Alert>
         )}
         {isEditing && !visitQuery.isLoading && !visitQuery.data && (
-          <Alert variant="warning">La visita no existe en esta empresa.</Alert>
+          <Alert variant="warning">A visita não existe nesta empresa.</Alert>
         )}
 
         <Card>
-          <CardHeader title={isEditing ? 'Datos de la visita' : 'Nueva visita'} />
+          <CardHeader title={isEditing ? 'Dados da visita' : 'Nova visita'} />
           <CardBody>
             {isLoading ? (
-              <p className="text-sm text-slate-500">Cargando…</p>
+              <p className="text-sm text-slate-500">Carregando…</p>
             ) : (
               <VisitForm
                 visit={visitQuery.data ?? null}

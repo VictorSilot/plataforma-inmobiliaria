@@ -1,9 +1,9 @@
 import { requireSupabase } from '@/lib/supabase';
 
 /**
- * Servicio de autenticación (Supabase Auth, correo + contraseña).
- * La sesión la gestiona supabase-js (tokens en almacenamiento seguro del
- * navegador); esta capa solo envuelve las llamadas y normaliza errores.
+ * Serviço de autenticação (Supabase Auth, e-mail + senha).
+ * A sessão é gerenciada pelo supabase-js (tokens no armazenamento seguro do
+ * navegador); esta camada apenas envolve as chamadas e normaliza os erros.
  */
 
 export async function signInWithPassword(email: string, password: string): Promise<void> {
@@ -23,20 +23,20 @@ export async function signUpWithPassword(
     password,
     options: {
       data: { full_name: fullName },
-      // El enlace de confirmación vuelve a la aplicación, que completa
-      // el alta de empresa si hace falta.
+      // O link de confirmação volta para a aplicação, que conclui
+      // o cadastro da empresa, se necessário.
       emailRedirectTo: `${window.location.origin}/auth/callback`,
     },
   });
   if (error) throw new Error(mapAuthError(error.message));
-  // Si la confirmación por correo está activada, no hay sesión todavía.
+  // Se a confirmação por e-mail estiver ativada, ainda não há sessão.
   return { needsConfirmation: !data.session };
 }
 
 /**
- * Reenvía el correo de confirmación de registro. Útil cuando el enlace
- * anterior caducó, ya se usó o se abrió en otro navegador/dispositivo
- * (el canje PKCE necesita el navegador del registro).
+ * Reenvia o e-mail de confirmação do cadastro. Útil quando o link
+ * anterior expirou, já foi usado ou foi aberto em outro navegador/dispositivo
+ * (a troca PKCE precisa do navegador do cadastro).
  */
 export async function resendConfirmationEmail(email: string): Promise<void> {
   const supabase = requireSupabase();
@@ -70,22 +70,22 @@ export async function updatePassword(newPassword: string): Promise<void> {
   if (error) throw new Error(mapAuthError(error.message));
 }
 
-/** Mensajes de error de Auth traducidos a español legible. */
+/** Mensagens de erro do Auth traduzidas para um português legível. */
 function mapAuthError(message: string): string {
   if (/invalid login credentials/i.test(message)) {
-    return 'Correo o contraseña incorrectos.';
+    return 'E-mail ou senha incorretos.';
   }
   if (/user already registered/i.test(message)) {
-    return 'Ya existe una cuenta con ese correo. Intenta iniciar sesión o recuperar la contraseña.';
+    return 'Já existe uma conta com esse e-mail. Tente entrar ou recuperar a senha.';
   }
   if (/password should be at least/i.test(message)) {
-    return 'La contraseña debe tener al menos 6 caracteres.';
+    return 'A senha deve ter pelo menos 6 caracteres.';
   }
   if (/email.*rate limit|rate limit/i.test(message)) {
-    return 'Se enviaron demasiados correos. Espera unos minutos e inténtalo de nuevo.';
+    return 'Foram enviados e-mails demais. Aguarde alguns minutos e tente de novo.';
   }
   if (/expired/i.test(message)) {
-    return 'El enlace caducó. Solicita uno nuevo.';
+    return 'O link expirou. Solicite um novo.';
   }
   return message;
 }

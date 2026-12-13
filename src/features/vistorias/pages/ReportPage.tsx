@@ -10,13 +10,13 @@ import { buildInspectionReportPdf, downloadPdfBytes } from '../services/report';
 import { INSPECTION_TYPE_LABELS, type Inspection } from '../types';
 
 /**
- * Informe de vistoria en PDF (Etapa 8).
+ * Relatório de vistoria em PDF (Etapa 8).
  *
- * Genera el informe con pdf-lib a partir de los datos reales de la
- * vistoria (ítems, fotos, confirmaciones) y, si es de salida y existe
- * la de entrada, con la comparación entrada/salida. El informe registra
- * hechos y diferencias: no valora daños en dinero ni concluye
- * automáticamente sobre desgaste o responsabilidad.
+ * Gera o relatório com pdf-lib a partir dos dados reais da
+ * vistoria (itens, fotos, confirmações) e, se é de saída e existe
+ * a de entrada, com a comparação entrada/saída. O relatório registra
+ * fatos e diferenças: não avalia danos em dinheiro nem conclui
+ * automaticamente sobre desgaste ou responsabilidade.
  */
 
 export function ReportPage() {
@@ -34,8 +34,8 @@ export function ReportPage() {
   });
   const inspection = inspectionQuery.data ?? null;
 
-  // Datos enriquecidos (inmueble, alquiler e inspector resueltos) para
-  // el encabezado del informe.
+  // Dados enriquecidos (imóvel, locação e inspetor resolvidos) para
+  // o cabeçalho do relatório.
   const enrichedQuery = useQuery({
     queryKey: ['company', companyId, 'inspections'],
     queryFn: () => listInspections(companyId as string),
@@ -69,8 +69,8 @@ export function ReportPage() {
   }, [inspection, counterpartWithItems]);
 
   const fileName = useMemo(() => {
-    if (!inspection) return 'informe-vistoria.pdf';
-    return `informe-vistoria-${INSPECTION_TYPE_LABELS[inspection.type].toLowerCase()}-${inspection.id.slice(0, 8)}.pdf`;
+    if (!inspection) return 'relatorio-vistoria.pdf';
+    return `relatorio-vistoria-${INSPECTION_TYPE_LABELS[inspection.type].toLowerCase()}-${inspection.id.slice(0, 8)}.pdf`;
   }, [inspection]);
 
   async function generate() {
@@ -81,8 +81,8 @@ export function ReportPage() {
       const bytes = await buildInspectionReportPdf({
         inspection,
         items: inspection.items,
-        companyName: company?.trade_name ?? company?.legal_name ?? 'Inmobiliaria',
-        propertyTitle: enriched?.property_title ?? 'Inmueble',
+        companyName: company?.trade_name ?? company?.legal_name ?? 'Imobiliária',
+        propertyTitle: enriched?.property_title ?? 'Imóvel',
         propertyCode: enriched?.property_code ?? '',
         rentalLabel: enriched?.rental_label ?? null,
         inspectorName: enriched?.inspector_name ?? null,
@@ -95,16 +95,16 @@ export function ReportPage() {
       });
       setPdfBytes(bytes);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo generar el informe.');
+      setError(err instanceof Error ? err.message : 'Não foi possível gerar o relatório.');
     } finally {
       setGenerating(false);
     }
   }
 
-  // Genera el informe al cargar (y de nuevo cuando llegan la
-  // contraparte y los datos enriquecidos). Las dependencias son
-  // intencionalmente un subconjunto: `generate` se excluye para no
-  // regenerar en cada render (se recrea en cada render).
+  // Gera o relatório ao carregar (e novamente quando chegam a
+  // contraparte e os dados enriquecidos). As dependências são
+  // intencionalmente um subconjunto: `generate` é excluído para não
+  // regenerar em cada render (é recriado em cada render).
   useEffect(() => {
     if (
       inspection &&
@@ -116,7 +116,7 @@ export function ReportPage() {
     }
   }, [inspection?.id, counterpartWithItems?.id, enriched?.id, counterpartQuery.isLoading]);
 
-  // Limpieza al desmontar: libera el object URL del PDF.
+  // Limpeza ao desmontar: libera o object URL do PDF.
   useEffect(
     () => () => {
       if (pdfUrl) URL.revokeObjectURL(pdfUrl);
@@ -125,10 +125,10 @@ export function ReportPage() {
   );
 
   if (inspectionQuery.isLoading) {
-    return <p className="text-slate-600">Cargando vistoria…</p>;
+    return <p className="text-slate-600">Carregando vistoria…</p>;
   }
   if (!inspection) {
-    return <Alert variant="error">La vistoria no existe o no pertenece a esta empresa.</Alert>;
+    return <Alert variant="error">A vistoria não existe ou não pertence a esta empresa.</Alert>;
   }
 
   return (
@@ -137,11 +137,11 @@ export function ReportPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">
-              Informe de vistoria de {INSPECTION_TYPE_LABELS[inspection.type].toLowerCase()}
+              Relatório de vistoria de {INSPECTION_TYPE_LABELS[inspection.type].toLowerCase()}
             </h1>
             <p className="text-slate-600">
-              {inspection.items.length} ítem(es)
-              {comparison ? ` · Comparación con la vistoria de entrada incluida` : ''}
+              {inspection.items.length} item(ns)
+              {comparison ? ` · Comparação com a vistoria de entrada incluída` : ''}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -149,28 +149,28 @@ export function ReportPage() {
               disabled={!pdfBytes || generating}
               onClick={() => pdfBytes && downloadPdfBytes(pdfBytes, fileName)}
             >
-              Descargar PDF
+              Baixar PDF
             </Button>
             <Link to={`/vistorias/${inspection.id}`}>
-              <Button variant="secondary">Volver a la ficha</Button>
+              <Button variant="secondary">Voltar à ficha</Button>
             </Link>
           </div>
         </div>
 
         {error && <Alert variant="error">{error}</Alert>}
-        {generating && <p className="text-slate-600">Generando informe…</p>}
+        {generating && <p className="text-slate-600">Gerando relatório…</p>}
 
         <Card>
           <CardHeader
-            title="Vista previa del informe"
-            subtitle="El informe registra hechos y diferencias. No valora daños en dinero ni concluye automáticamente sobre desgaste normal, daño preexistente o daño posterior."
+            title="Pré-visualização do relatório"
+            subtitle="O relatório registra fatos e diferenças. Não avalia danos em dinheiro nem conclui automaticamente sobre desgaste normal, dano preexistente ou dano posterior."
           />
           <CardBody>
             {pdfUrl ? (
-              <iframe title="Informe de vistoria en PDF" src={pdfUrl} className="h-[70vh] w-full rounded-lg border border-slate-200" />
+              <iframe title="Relatório de vistoria em PDF" src={pdfUrl} className="h-[70vh] w-full rounded-lg border border-slate-200" />
             ) : (
               <p className="text-slate-600">
-                {generating ? 'Generando…' : 'El informe aún no está listo.'}
+                {generating ? 'Gerando…' : 'O relatório ainda não está pronto.'}
               </p>
             )}
           </CardBody>

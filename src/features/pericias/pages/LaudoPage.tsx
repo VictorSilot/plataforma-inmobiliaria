@@ -31,14 +31,14 @@ import {
 import type { LaudoDraftSections } from '../types';
 
 /**
- * Generador del laudo pericial (Etapa 11).
+ * Gerador do laudo pericial (Etapa 11).
  *
- * El laudo es SIEMPRE un borrador hasta que el perito lo revisa y lo
- * aprueba en esta pantalla. La vista previa muestra exactamente lo que
- * llevará el PDF: datos del expediente + secciones redactadas por el
- * perito + respuestas a los quesitos. Las secciones vacías aparecen
- * como «Pendiente de redacción por el perito»: la plataforma nunca
- * inventa conclusiones.
+ * O laudo é SEMPRE um rascunho até que o perito o revise e o
+ * aprova em esta tela. A pré-visualização mostra exatamente o que
+ * terá o PDF: dados do processo + seções redigidas pelo
+ * perito + respostas aos quesitos. As seções vazias aparecem
+ * como «Pendente de redação pelo perito»: a plataforma nunca
+ * inventa conclusões.
  */
 export function LaudoPage() {
   const { company, companyId } = useCurrentCompany();
@@ -94,12 +94,12 @@ export function LaudoPage() {
   if (!company || !companyId) {
     return (
       <Alert variant="warning">
-        No tienes empresa todavía. Crea una empresa para gestionar tus pericias judiciales.
+        Você ainda não tem empresa. Crie uma empresa para gerenciar suas perícias judiciais.
       </Alert>
     );
   }
-  if (isLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
-  if (!judicialCase) return <Alert variant="error">Expediente no encontrado.</Alert>;
+  if (isLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
+  if (!judicialCase) return <Alert variant="error">Processo não encontrado.</Alert>;
 
   const isDraft = judicialCase.laudo_status !== 'approved' && judicialCase.laudo_status !== 'delivered';
   const sections: LaudoDraftSections = {
@@ -181,7 +181,7 @@ export function LaudoPage() {
         ? `laudo-borrador-${safeNumber}.pdf`
         : `laudo-${safeNumber}.pdf`;
       downloadPdfBytes(bytes, fileName);
-      // Archiva el PDF en Storage (o deja la ruta pendiente si no está disponible).
+      // Arquiva o PDF no Storage (o deixa o caminho pendente se não está disponível).
       const file = new File([bytes as unknown as BlobPart], fileName, {
         type: 'application/pdf',
       });
@@ -189,8 +189,8 @@ export function LaudoPage() {
       await setReportPath.mutateAsync(result.storagePath);
       setPdfNote(
         result.uploaded
-          ? 'PDF descargado y archivado en Storage.'
-          : 'PDF descargado. Storage no disponible: el laudo quedó como «pendiente de subir».',
+          ? 'PDF baixado e arquivado no Storage.'
+          : 'PDF baixado. Storage indisponível: o laudo ficou como «pendente de envio».',
       );
     } catch (error) {
       setPdfError(errorMessage(error));
@@ -203,15 +203,15 @@ export function LaudoPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Laudo pericial</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Proceso {judicialCase.case_number} —{' '}
+            Processo {judicialCase.case_number} —{' '}
             <Link to={`/pericias/${judicialCase.id}`} className="text-emerald-700 hover:underline">
-              volver al expediente
+              voltar ao processo
             </Link>
           </p>
           <div className="mt-2">
             <Badge variant={isDraft ? 'warning' : 'success'}>
               {LAUDO_STATUS_LABELS[judicialCase.laudo_status]}
-              {isDraft ? ' — BORRADOR' : ''}
+              {isDraft ? ' — RASCUNHO' : ''}
             </Badge>
           </div>
         </div>
@@ -219,14 +219,14 @@ export function LaudoPage() {
 
       {isDraft && (
         <Alert variant="warning">
-          Este laudo es un BORRADOR: no es definitivo hasta que el perito lo revise y lo apruebe.
-          Las secciones vacías se marcan como pendientes de redacción; la plataforma no redacta
-          conclusiones por ti.
+          Este laudo é um RASCUNHO: não é definitivo até que o perito o revise e o aprove.
+          As seções vazias são marcadas como pendentes de redação; a plataforma não redige
+          conclusões por você.
         </Alert>
       )}
 
       <Card>
-        <CardHeader title="Secciones del laudo" />
+        <CardHeader title="Seções do laudo" />
         <CardBody>
           <form
             onSubmit={handleSubmit(async (values) => {
@@ -235,46 +235,46 @@ export function LaudoPage() {
             className="space-y-4"
           >
             <Field
-              label="Introducción"
-              hint="Redactada por el perito. Si queda vacía, el PDF dirá que está pendiente."
+              label="Introdução"
+              hint="Redigida pelo perito. Se ficar vazia, o PDF dirá que está pendente."
               error={errors.introduccion?.message}
             >
               <Textarea {...register('introduccion')} rows={4} />
             </Field>
-            <Field label="Metodología" error={errors.metodologia?.message}>
+            <Field label="Metodologia" error={errors.metodologia?.message}>
               <Textarea {...register('metodologia')} rows={4} />
             </Field>
             <Field
-              label="Conclusión"
-              hint="Conclusión técnica del perito. Nunca la escribe la plataforma."
+              label="Conclusão"
+              hint="Conclusão técnica do perito. A plataforma nunca a escreve."
               error={errors.conclusion?.message}
             >
               <Textarea {...register('conclusion')} rows={4} />
             </Field>
-            <Field label="Aclaraciones" error={errors.aclaraciones?.message}>
+            <Field label="Esclarecimentos" error={errors.aclaraciones?.message}>
               <Textarea {...register('aclaraciones')} rows={3} />
             </Field>
             {updateDraft.isError && <Alert variant="error">{errorMessage(updateDraft.error)}</Alert>}
             <Button type="submit" variant="secondary" disabled={isSubmitting}>
-              Guardar borrador del laudo
+              Salvar rascunho do laudo
             </Button>
           </form>
         </CardBody>
       </Card>
 
       <Card>
-        <CardHeader title={`Vista previa ${isDraft ? '(borrador)' : '(aprobado)'}`} />
+        <CardHeader title={`Pré-visualização ${isDraft ? '(rascunho)' : '(aprovado)'}`} />
         <CardBody className="space-y-4">
           <pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-4 font-mono text-xs leading-relaxed text-slate-800">
             {previewText}
           </pre>
           <p className="text-sm text-slate-600">
-            Honorarios: {judicialCase.fees_value === null ? 'no informados' : formatBRL(judicialCase.fees_value)}
+            Honorários: {judicialCase.fees_value === null ? 'não informados' : formatBRL(judicialCase.fees_value)}
             {judicialCase.fees_status ? ` (${FINANCIAL_STATUS_LABELS[judicialCase.fees_status]})` : ''}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => void downloadPdf()}>
-              Descargar PDF {isDraft ? '(borrador)' : ''}
+              Baixar PDF {isDraft ? '(rascunho)' : ''}
             </Button>
             {judicialCase.laudo_status === 'draft' && (
               <Button
@@ -282,13 +282,13 @@ export function LaudoPage() {
                 onClick={() => underReviewMutation.mutate()}
                 disabled={underReviewMutation.isPending}
               >
-                Poner en revisión
+                Colocar em revisão
               </Button>
             )}
             {(judicialCase.laudo_status === 'draft' ||
               judicialCase.laudo_status === 'under_review') && (
               <Button variant="secondary" onClick={() => setConfirmApproveOpen(true)}>
-                Aprobar laudo
+                Aprovar laudo
               </Button>
             )}
             {judicialCase.laudo_status === 'approved' && (
@@ -298,14 +298,14 @@ export function LaudoPage() {
                   onClick={() => underReviewMutation.mutate()}
                   disabled={underReviewMutation.isPending}
                 >
-                  Volver a revisión
+                  Voltar para revisão
                 </Button>
                 <Button
                   variant="secondary"
                   onClick={() => deliveredMutation.mutate()}
                   disabled={deliveredMutation.isPending}
                 >
-                  Marcar como entregado
+                  Marcar como entregue
                 </Button>
               </>
             )}
@@ -324,14 +324,14 @@ export function LaudoPage() {
 
       <Modal
         open={confirmApproveOpen}
-        title="Aprobar el laudo"
+        title="Aprovar o laudo"
         onClose={() => setConfirmApproveOpen(false)}
       >
         <div className="space-y-4">
           <p className="text-sm text-slate-600">
-            Al aprobar, este laudo deja de ser un borrador y queda registrado que tú lo
-            revisaste y lo aprobaste. El PDF generado a partir de ahora ya no llevará la marca
-            BORRADOR. ¿Confirmas que revisaste el laudo completo?
+            Ao aprovar, este laudo deixa de ser um rascunho e fica registrado que você o
+            revisou e aprovou. O PDF gerado a partir de agora não terá mais a marca
+            RASCUNHO. Você confirma que revisou o laudo completo?
           </p>
           <div className="flex flex-wrap gap-2">
             <Button
@@ -341,7 +341,7 @@ export function LaudoPage() {
               }}
               disabled={approveMutation.isPending}
             >
-              Sí, lo revisé y lo apruebo
+              Sim, revisei e aprovo
             </Button>
             <Button variant="secondary" onClick={() => setConfirmApproveOpen(false)}>
               Cancelar

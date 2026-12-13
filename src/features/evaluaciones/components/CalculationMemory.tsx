@@ -4,20 +4,20 @@ import { COMPARABLE_SOURCE_LABELS, type Comparable } from '../types';
 import { Card, CardBody, CardHeader, Table, TableCell, TableRow } from '@/components/ui';
 
 /**
- * Memoria de cálculo (Etapa 10).
+ * Memória de cálculo (Etapa 10).
  *
- * Muestra la transparencia completa del cálculo: cada comparable, su
- * valor, su ajuste, su valor ajustado y el promedio que da el valor
- * estimado. Se usa igual en la ficha de la evaluación y en la vista
- * previa del PTAM.
+ * Mostra a transparência completa do cálculo: cada comparável, seu
+ * valor, seu ajuste, seu valor ajustado e a média que dá o valor
+ * estimado. É usado igualmente na ficha da avaliação e na
+ * pré-visualização do PTAM.
  */
 
 export interface CalculationMemoryProps {
-  /** Comparables usados en el cálculo (en el orden de las líneas). */
+  /** Comparáveis usados no cálculo (na ordem das linhas). */
   comparables: Comparable[];
-  /** Resultado del cálculo (vivo o guardado). */
+  /** Resultado do cálculo (vivo ou salvo). */
   result: CalculationResult | null;
-  /** Texto bajo la tabla, si lo hay. */
+  /** Texto baixo a tabela, se houver. */
   note?: string;
 }
 
@@ -27,29 +27,29 @@ export function CalculationMemory({ comparables, result, note }: CalculationMemo
   return (
     <Card>
       <CardHeader
-        title="Memoria de cálculo"
-        subtitle="Promedio simple de los valores ajustados de los comparables. Cada línea muestra su valor, su ajuste y su resultado."
+        title="Memória de cálculo"
+        subtitle="Média simples dos valores ajustados dos comparáveis. Cada linha mostra seu valor, seu ajuste e seu resultado."
       />
       <CardBody>
         {!result || result.lines.length === 0 ? (
           <p className="text-sm text-slate-600">
-            Todavía no hay un cálculo guardado. Ajusta los comparables y guarda el cálculo para ver la
-            memoria completa.
+            Ainda não há um cálculo salvo. Ajuste os comparáveis e salve o cálculo para ver a
+            memória completa.
           </p>
         ) : (
           <>
-            <Table headers={['Comparable', 'Valor', 'Ajuste', 'Valor ajustado', 'Factor']}>
+            <Table headers={['Comparável', 'Valor', 'Ajuste', 'Valor ajustado', 'Fator']}>
               {result.lines.map((line) => {
                 const comparable = comparableById.get(line.comparableId);
                 return (
                   <TableRow key={line.comparableId}>
                     <TableCell>
                       <span className="font-medium text-slate-900">
-                        {comparable?.address_neighborhood ?? 'Comparable'}
+                        {comparable?.address_neighborhood ?? 'Comparável'}
                         {comparable?.address_city ? ` · ${comparable.address_city}` : ''}
                       </span>
                       <span className="block text-xs text-slate-500">
-                        {comparable ? COMPARABLE_SOURCE_LABELS[comparable.source] : 'Sin fuente'}
+                        {comparable ? COMPARABLE_SOURCE_LABELS[comparable.source] : 'Sem fonte'}
                         {line.adjustmentReason ? ` · ${line.adjustmentReason}` : ''}
                       </span>
                     </TableCell>
@@ -65,7 +65,7 @@ export function CalculationMemory({ comparables, result, note }: CalculationMemo
             </Table>
             <div className="mt-4 space-y-1 border-t border-slate-200 pt-4 text-sm">
               <p className="flex justify-between">
-                <span className="text-slate-600">Suma de valores ajustados</span>
+                <span className="text-slate-600">Soma de valores ajustados</span>
                 <span className="font-medium text-slate-900">{formatBRL(result.totalAdjusted)}</span>
               </p>
               <p className="flex justify-between text-base">

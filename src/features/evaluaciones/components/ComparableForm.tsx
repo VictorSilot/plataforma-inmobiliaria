@@ -10,17 +10,17 @@ import {
 import { comparableSchema, type ComparableFormValues } from '../validation';
 
 /**
- * Formulario de comparable (Etapa 10).
+ * Formulário de comparável (Etapa 10).
  *
- * Se usa en la biblioteca de comparables y al crear un comparable
- * vinculado a una evaluación. La FUENTE es obligatoria: sin fuente
- * no hay comparable válido ni cálculo posible.
+ * Se usa na biblioteca de comparáveis e ao criar um comparável
+ * vinculado a uma avaliação. A FONTE é obrigatória: sem fonte
+ * não há comparável válido nem cálculo possível.
  */
 
 export interface ComparableFormProps {
-  /** Comparable a editar (null para crear uno nuevo). */
+  /** Comparável a ser editado (null para criar um novo). */
   comparable?: Comparable | null;
-  /** Evaluación a la que se vinculará el comparable nuevo (null = biblioteca). */
+  /** Avaliação à qual será vinculado o comparável novo (null = biblioteca). */
   valuationId?: string | null;
   onSubmit: (values: ComparableFormValues) => Promise<void>;
   onCancel?: () => void;
@@ -32,7 +32,7 @@ export function ComparableForm({
   valuationId,
   onSubmit,
   onCancel,
-  submitLabel = 'Guardar comparable',
+  submitLabel = 'Salvar comparável',
 }: ComparableFormProps) {
   const form = useForm<ComparableFormValues>({
     resolver: zodResolver(comparableSchema),
@@ -62,7 +62,7 @@ export function ComparableForm({
       className="space-y-4"
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Fuente del comparable *" error={form.formState.errors.source?.message}>
+        <Field label="Fonte do comparável *" error={form.formState.errors.source?.message}>
           <Select {...form.register('source')}>
             {Object.entries(COMPARABLE_SOURCE_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -74,7 +74,7 @@ export function ComparableForm({
         <Field
           label="Valor (R$) *"
           error={form.formState.errors.value?.message}
-          hint="Valor del comparable en reales. Nunca se inventa: es el valor de la fuente indicada."
+          hint="Valor do comparável em reais. Nunca é inventado: é o valor da fonte indicada."
         >
           <Input
             type="number"
@@ -84,19 +84,19 @@ export function ComparableForm({
             {...form.register('value', { valueAsNumber: true })}
           />
         </Field>
-        <Field label="Barrio" error={form.formState.errors.address_neighborhood?.message}>
+        <Field label="Bairro" error={form.formState.errors.address_neighborhood?.message}>
           <Input placeholder="Centro" {...form.register('address_neighborhood')} />
         </Field>
-        <Field label="Ciudad" error={form.formState.errors.address_city?.message}>
+        <Field label="Cidade" error={form.formState.errors.address_city?.message}>
           <Input placeholder="Campo Grande" {...form.register('address_city')} />
         </Field>
-        <Field label="Tipo de inmueble" error={form.formState.errors.type?.message}>
+        <Field label="Tipo de imóvel" error={form.formState.errors.type?.message}>
           <Select
             {...form.register('type', {
               setValueAs: (value: string) => (value === '' ? null : value),
             })}
           >
-            <option value="">Sin informar</option>
+            <option value="">Sem informar</option>
             {Object.entries(VALUATION_PROPERTY_TYPE_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -104,13 +104,13 @@ export function ComparableForm({
             ))}
           </Select>
         </Field>
-        <Field label="Estado de conservación" error={form.formState.errors.condition?.message}>
+        <Field label="Estado de conservação" error={form.formState.errors.condition?.message}>
           <Select
             {...form.register('condition', {
               setValueAs: (value: string) => (value === '' ? null : value),
             })}
           >
-            <option value="">Sin informar</option>
+            <option value="">Sem informar</option>
             {Object.entries(VALUATION_PROPERTY_CONDITION_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -127,7 +127,7 @@ export function ComparableForm({
             {...form.register('total_area_m2', { valueAsNumber: true })}
           />
         </Field>
-        <Field label="Área construida (m²)" error={form.formState.errors.built_area_m2?.message}>
+        <Field label="Área construída (m²)" error={form.formState.errors.built_area_m2?.message}>
           <Input
             type="number"
             step="0.01"
@@ -136,7 +136,7 @@ export function ComparableForm({
             {...form.register('built_area_m2', { valueAsNumber: true })}
           />
         </Field>
-        <Field label="Dormitorios" error={form.formState.errors.bedrooms?.message}>
+        <Field label="Quartos" error={form.formState.errors.bedrooms?.message}>
           <Input
             type="number"
             step="1"
@@ -146,18 +146,18 @@ export function ComparableForm({
           />
         </Field>
         <Field
-          label="Fecha del dato"
+          label="Data do dado"
           error={form.formState.errors.reference_date?.message}
-          hint="Fecha en que se consultó o se registró el valor."
+          hint="Data em que o valor foi consultado ou registrado."
         >
           <Input type="date" {...form.register('reference_date')} />
         </Field>
-        <Field label="URL o referencia de la fuente" error={form.formState.errors.source_url?.message}>
-          <Input placeholder="https://… o referencia del registro" {...form.register('source_url')} />
+        <Field label="URL ou referência da fonte" error={form.formState.errors.source_url?.message}>
+          <Input placeholder="https://… ou referência do registro" {...form.register('source_url')} />
         </Field>
       </div>
       <Field label="Notas" error={form.formState.errors.notes?.message}>
-        <Textarea placeholder="Detalle del comparable: qué lo asemeja o lo diferencia del inmueble evaluado." {...form.register('notes')} />
+        <Textarea placeholder="Detalhe do comparável: o que o assemelha ou o diferencia do imóvel avaliado." {...form.register('notes')} />
       </Field>
       {form.formState.errors.root && (
         <Alert variant="error">{form.formState.errors.root.message}</Alert>

@@ -9,7 +9,7 @@ import { Alert, Button, Field, Input } from '@/components/ui';
 import { errorMessage } from '@/lib/utils';
 
 const forgotSchema = z.object({
-  email: z.string().email('Introduce un correo válido.'),
+  email: z.string().email('Informe um e-mail válido.'),
 });
 
 type ForgotForm = z.infer<typeof forgotSchema>;
@@ -36,16 +36,16 @@ export function ForgotPasswordPage() {
   if (sent) {
     return (
       <AuthLayout
-        title="Revisa tu correo"
-        subtitle="Te enviamos un enlace para restablecer tu contraseña."
+        title="Verifique seu e-mail"
+        subtitle="Enviamos um link para você redefinir sua senha."
       >
         <Alert variant="success">
-          Si existe una cuenta con ese correo, recibirás un enlace de un solo uso para crear una
-          contraseña nueva. El enlace caduca pronto; si no lo ves, revisa la carpeta de spam.
+          Se existir uma conta com esse e-mail, você receberá um link de uso único para criar uma
+          nova senha. O link expira em breve; se não o encontrar, verifique a caixa de spam.
         </Alert>
         <p className="mt-4 text-sm">
           <Link to="/login" className="text-emerald-700 hover:underline">
-            Volver a iniciar sesión
+            Voltar para entrar
           </Link>
         </p>
       </AuthLayout>
@@ -54,30 +54,30 @@ export function ForgotPasswordPage() {
 
   return (
     <AuthLayout
-      title="Recuperar contraseña"
-      subtitle="Te enviaremos un enlace para crear una contraseña nueva."
+      title="Recuperar senha"
+      subtitle="Enviaremos um link para você criar uma nova senha."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {formError && (
-          <Alert variant="error" title="No se pudo enviar el correo">
+          <Alert variant="error" title="Não foi possível enviar o e-mail">
             {formError}
           </Alert>
         )}
-        <Field label="Correo electrónico" error={errors.email?.message}>
+        <Field label="E-mail" error={errors.email?.message}>
           <Input
             type="email"
             autoComplete="email"
-            placeholder="tu@correo.com"
+            placeholder="seu@email.com"
             {...register('email')}
           />
         </Field>
         <Button type="submit" loading={isSubmitting} className="w-full">
-          Enviar enlace
+          Enviar link
         </Button>
       </form>
       <p className="mt-4 text-sm">
         <Link to="/login" className="text-emerald-700 hover:underline">
-          Volver a iniciar sesión
+          Voltar para entrar
         </Link>
       </p>
     </AuthLayout>

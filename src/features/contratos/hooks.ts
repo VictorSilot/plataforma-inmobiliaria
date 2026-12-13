@@ -35,11 +35,11 @@ import {
 } from './services/lookups';
 
 /**
- * Hooks de datos del módulo de contratos (Etapa 6).
+ * Hooks de dados do módulo de contratos (Etapa 6).
  *
- * Las claves de caché separan por empresa; cada mutación invalida lo
- * que cambia. `useCurrentUserId` es el usuario que crea contratos,
- * genera versiones y aprueba activaciones (trazabilidad).
+ * As chaves de cache separam por empresa; cada mutação invalida o
+ * que muda. `useCurrentUserId` é o usuário que cria contratos,
+ * gera versões e aprova ativações (rastreabilidade).
  */
 
 export function useCurrentUserId(): string | null {
@@ -56,7 +56,7 @@ function invalidateContractQueries(queryClient: ReturnType<typeof useQueryClient
 }
 
 // ---------------------------------------------------------------------------
-// Plantillas
+// Modelos
 // ---------------------------------------------------------------------------
 
 export function useTemplates(companyId: string | null, filters: TemplateFilters) {
@@ -201,7 +201,7 @@ export function useGenerateContractDocument(companyId: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Datos de apoyo del generador (contactos, inmuebles, corredores, empresa)
+// Dados de apoio do gerador (contatos, imóveis, corretores, empresa)
 // ---------------------------------------------------------------------------
 
 export function useContractParties(companyId: string | null) {
@@ -252,7 +252,7 @@ export function useContractCompany(companyId: string | null) {
   });
 }
 
-/** Nombre del perfil que aprobó un contrato (o null). */
+/** Nome do perfil que aprovou um contrato (ou null). */
 export function useApproverName(
   companyId: string | null,
   profileId: string | null | undefined,

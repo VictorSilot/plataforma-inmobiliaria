@@ -69,7 +69,7 @@ function makeBuilder(table: string): Chainable {
   return builder;
 }
 
-describe('contact_tasks (tareas de seguimiento)', () => {
+describe('contact_tasks (tarefas de acompanhamento)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -81,14 +81,14 @@ describe('contact_tasks (tareas de seguimiento)', () => {
     mockStorageRemove.mockReset();
     results.set('contact_tasks', { data: null, error: null });
     singleResults.set('contact_tasks', {
-      data: { id: 'task-1', title: 'Llamar', status: 'pending' },
+      data: { id: 'task-1', title: 'Ligar', status: 'pending' },
       error: null,
     });
   });
 
-  it('crea la tarea con prioridad media y estado pendiente por defecto', async () => {
+  it('cria a tarefa com prioridade média e status pendente por padrão', async () => {
     const task = await createTask('comp-1', 'contact-1', 'user-1', {
-      title: 'Llamar para agendar la visita',
+      title: 'Ligar para agendar a visita',
       dueAt: '2026-12-20T10:00:00.000Z',
     });
     expect(task.id).toBe('task-1');
@@ -98,14 +98,14 @@ describe('contact_tasks (tareas de seguimiento)', () => {
       company_id: 'comp-1',
       contact_id: 'contact-1',
       created_by: 'user-1',
-      title: 'Llamar para agendar la visita',
+      title: 'Ligar para agendar a visita',
       due_at: '2026-12-20T10:00:00.000Z',
       priority: 'medium',
       status: 'pending',
     });
   });
 
-  it('completar una tarea registra completed_at', async () => {
+  it('concluir uma tarefa registra completed_at', async () => {
     await updateTaskStatus('comp-1', 'task-1', 'done');
     const update = calls.find((c) => c.table === 'contact_tasks' && c.method === 'update');
     expect(update?.args[0]).toMatchObject({ status: 'done' });
@@ -114,13 +114,13 @@ describe('contact_tasks (tareas de seguimiento)', () => {
     ).toBe('string');
   });
 
-  it('reabrir una tarea limpia completed_at', async () => {
+  it('reabrir uma tarefa limpa completed_at', async () => {
     await updateTaskStatus('comp-1', 'task-1', 'pending');
     const update = calls.find((c) => c.table === 'contact_tasks' && c.method === 'update');
     expect(update?.args[0]).toEqual({ status: 'pending', completed_at: null });
   });
 
-  it('elimina la tarea solo dentro de su empresa', async () => {
+  it('exclui a tarefa apenas dentro da sua empresa', async () => {
     await deleteTask('comp-1', 'task-1');
     const del = calls.find((c) => c.table === 'contact_tasks' && c.method === 'delete');
     expect(del).toBeDefined();
@@ -131,7 +131,7 @@ describe('contact_tasks (tareas de seguimiento)', () => {
   });
 });
 
-describe('contact_documents (documentos adjuntos)', () => {
+describe('contact_documents (documentos anexados)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -151,10 +151,10 @@ describe('contact_documents (documentos adjuntos)', () => {
   });
 
   function testFile(): File {
-    return new File(['contenido de prueba'], 'rg.pdf', { type: 'application/pdf' });
+    return new File(['conteúdo de teste'], 'rg.pdf', { type: 'application/pdf' });
   }
 
-  it('sube el archivo a Storage y registra sus metadatos con la ruta de la empresa', async () => {
+  it('envia o arquivo ao Storage e registra seus metadados com o caminho da empresa', async () => {
     const doc = await uploadContactDocument('comp-1', 'contact-1', testFile(), 'rg');
     expect(doc.id).toBe('doc-1');
 
@@ -171,14 +171,14 @@ describe('contact_documents (documentos adjuntos)', () => {
       document_type: 'rg',
       file_name: 'rg.pdf',
       mime_type: 'application/pdf',
-      file_size_bytes: 19,
+      file_size_bytes: 18,
     });
     expect(String((insert?.args[0] as Record<string, unknown>).storage_path)).toMatch(
       /^comp-1\/clientes\/contact-1\//,
     );
   });
 
-  it('si la subida falla (bucket inexistente), no registra metadatos y el error es claro', async () => {
+  it('se o upload falhar (bucket inexistente), não registra metadados e o erro é claro', async () => {
     mockStorageUpload.mockResolvedValue({
       data: null,
       error: { message: 'Bucket not found' },
@@ -189,7 +189,7 @@ describe('contact_documents (documentos adjuntos)', () => {
     expect(calls.some((c) => c.table === 'contact_documents')).toBe(false);
   });
 
-  it('la descarga usa una URL firmada y la eliminación borra archivo y metadato', async () => {
+  it('o download usa uma URL assinada e a exclusão apaga arquivo e metadado', async () => {
     mockStorageCreateSignedUrl.mockResolvedValue({
       data: { signedUrl: 'https://example.invalid/signed/rg.pdf' },
       error: null,
@@ -208,7 +208,7 @@ describe('contact_documents (documentos adjuntos)', () => {
     ).toBe(true);
   });
 
-  it('lista los documentos del contacto dentro de su empresa', async () => {
+  it('lista os documentos do contato dentro da sua empresa', async () => {
     results.set('contact_documents', {
       data: [{ id: 'doc-1', file_name: 'rg.pdf' }],
       error: null,

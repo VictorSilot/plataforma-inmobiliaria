@@ -15,7 +15,7 @@ function propertyWithOwner(overrides: Partial<Property> = {}): Property {
     id: 'prop-1',
     company_id: COMPANY_ID,
     code: 'APT-0001',
-    title: 'Apartamento de prueba',
+    title: 'Apartamento de teste',
     description: null,
     type: 'apartment',
     purpose: 'sale',
@@ -73,7 +73,7 @@ describe('createCapture', () => {
     });
   });
 
-  it('crea la captación con el corredor (profiles.id) y sin comisión por defecto', async () => {
+  it('cria a captação com o corretor (profiles.id) e sem comissão padrão', async () => {
     const result = await createCapture(COMPANY_ID, baseInput);
     expect(result.status).toBe('active');
     const inserts = callsTo(mock, 'captures', 'insert');
@@ -85,33 +85,33 @@ describe('createCapture', () => {
     expect(payload.exclusivity).toBe('non_exclusive');
   });
 
-  it('rechaza la captación si el inmueble no tiene propietario', async () => {
+  it('rejeita a captação se o imóvel não tiver proprietário', async () => {
     mock.results.set('properties', {
       maybeSingle: { data: propertyWithOwner({ owner_id: null }), error: null },
     });
     await expect(createCapture(COMPANY_ID, baseInput)).rejects.toThrow(
-      'no tiene propietario registrado',
+      'não tem proprietário cadastrado',
     );
     expect(callsTo(mock, 'captures', 'insert')).toHaveLength(0);
   });
 
-  it('rechaza vigencia con fin anterior al inicio', async () => {
+  it('rejeita vigência com fim anterior ao início', async () => {
     await expect(
       createCapture(COMPANY_ID, { ...baseInput, start_date: '2026-12-10', end_date: '2026-12-01' }),
-    ).rejects.toThrow('fin de vigencia');
+    ).rejects.toThrow('fim da vigência');
     expect(callsTo(mock, 'captures', 'insert')).toHaveLength(0);
   });
 
-  it('rechaza comisión fuera de 0–100 %', async () => {
+  it('rejeita comissão fora de 0–100 %', async () => {
     await expect(
       createCapture(COMPANY_ID, { ...baseInput, commission_percent: 150 }),
-    ).rejects.toThrow('entre 0 y 100');
+    ).rejects.toThrow('entre 0 e 100');
     expect(callsTo(mock, 'captures', 'insert')).toHaveLength(0);
   });
 
-  it('rechaza la captación sin corredor', async () => {
+  it('rejeita a captação sem corretor', async () => {
     await expect(createCapture(COMPANY_ID, { ...baseInput, broker_id: '' })).rejects.toThrow(
-      'corredor captador',
+      'corretor captador',
     );
   });
 });
@@ -122,7 +122,7 @@ describe('listCaptures', () => {
     mock.results.clear();
   });
 
-  it('resuelve los nombres de inmueble, propietario y corredor', async () => {
+  it('resolve os nomes de imóvel, proprietário e corretor', async () => {
     mock.results.set('captures', {
       default: {
         data: [
@@ -142,10 +142,10 @@ describe('listCaptures', () => {
       },
     });
     mock.results.set('properties', {
-      default: { data: [{ id: 'prop-1', title: 'Apartamento de prueba', code: 'APT-0001' }], error: null },
+      default: { data: [{ id: 'prop-1', title: 'Apartamento de teste', code: 'APT-0001' }], error: null },
     });
     mock.results.set('contacts', {
-      default: { data: [{ id: 'owner-1', full_name: 'Propietaria Uno' }], error: null },
+      default: { data: [{ id: 'owner-1', full_name: 'Proprietária Um' }], error: null },
     });
     mock.results.set('profiles', {
       default: { data: [{ id: 'broker-user-1', full_name: 'Carlos Corretor' }], error: null },
@@ -153,12 +153,12 @@ describe('listCaptures', () => {
 
     const result = await listCaptures(COMPANY_ID);
     expect(result).toHaveLength(1);
-    expect(result[0].property_title).toBe('Apartamento de prueba');
-    expect(result[0].owner_name).toBe('Propietaria Uno');
+    expect(result[0].property_title).toBe('Apartamento de teste');
+    expect(result[0].owner_name).toBe('Proprietária Um');
     expect(result[0].broker_name).toBe('Carlos Corretor');
   });
 
-  it('devuelve lista vacía sin consultas extra cuando no hay captaciones', async () => {
+  it('retorna lista vazia sem consultas extras quando não há captações', async () => {
     mock.results.set('captures', { default: { data: [], error: null } });
     const result = await listCaptures(COMPANY_ID);
     expect(result).toEqual([]);
@@ -172,7 +172,7 @@ describe('updateCaptureStatus', () => {
     mock.results.clear();
   });
 
-  it('actualiza el estado de la captación', async () => {
+  it('atualiza o status da captação', async () => {
     mock.results.set('captures', {
       single: { data: { id: 'cap-1', status: 'converted' }, error: null },
     });

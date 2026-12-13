@@ -11,16 +11,16 @@ import { CHECKLIST_ROOMS, hasChecklistItem, defaultChecklistItems } from '../ser
 import { isPendingPhotoPath } from '../services/photos';
 
 /**
- * Editor del checklist de una vistoria (Etapa 8).
+ * Editor do checklist de uma vistoria (Etapa 8).
  *
- * Lo usa el formulario de vistoria (crear y editar). Cada ítem tiene
- * ambiente, elemento, estado, descripción y fotos. La nota de
- * comparación solo se muestra en vistorias de salida: clasificar una
- * diferencia exige juicio humano y la nota la escribe una persona.
+ * É usado pelo formulário de vistoria (criar e editar). Cada item tem
+ * ambiente, elemento, estado, descrição e fotos. A nota de
+ * comparação só é mostrada em vistorias de saída: classificar uma
+ * diferença exige julgamento humano e a nota é escrita por uma pessoa.
  *
- * Las fotos nuevas se acumulan en `pendingFiles` (por id de campo) y
- * se suben al guardar el formulario; las ya guardadas se muestran con
- * su estado (pendiente de subir cuando la ruta empieza por
+ * As fotos novas se acumulam em `pendingFiles` (por id de campo) e
+ * são enviadas ao salvar o formulário; as já salvas são mostradas com
+ * seu estado (pendente de envio quando o caminho começa por
  * `pendiente/`).
  */
 
@@ -62,13 +62,13 @@ export function InspectionItemsEditor({
         <div>
           <h2 className="text-base font-semibold text-slate-900">Checklist por ambiente</h2>
           <p className="text-sm text-slate-600">
-            {fields.length} ítem(es). La plantilla base es un ejemplo editable; el checklist
-            definitivo lo confirma la agencia.
+            {fields.length} item(ns). O modelo base é um exemplo editável; o checklist
+            definitivo é confirmado pela agência.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="secondary" size="sm" onClick={loadTemplate}>
-            Cargar checklist base
+            Carregar checklist base
           </Button>
           <Button
             type="button"
@@ -76,7 +76,7 @@ export function InspectionItemsEditor({
             size="sm"
             onClick={() => append({ room: '', element: '', condition: 'good', description: null, comparison_note: null, photo_storage_paths: [] })}
           >
-            Añadir ítem
+            Adicionar item
           </Button>
         </div>
       </div>
@@ -87,7 +87,7 @@ export function InspectionItemsEditor({
 
       {fields.length === 0 && (
         <p className="rounded-lg bg-slate-50 px-4 py-3 text-sm text-slate-600">
-          Todavía no hay ítems. Carga la plantilla base o añade el primer ítem.
+          Ainda não há itens. Carregue o modelo base ou adicione o primeiro item.
         </p>
       )}
 
@@ -107,7 +107,7 @@ export function InspectionItemsEditor({
               <div className="mb-3 flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-slate-800">Ítem {index + 1}</span>
                 <Button type="button" variant="ghost" size="sm" onClick={() => remove(index)}>
-                  Quitar
+                  Remover
                 </Button>
               </div>
 
@@ -115,13 +115,13 @@ export function InspectionItemsEditor({
                 <Field label="Ambiente" error={itemErrors?.room?.message}>
                   <Input
                     list="vistorias-rooms"
-                    placeholder="Cocina, Baño, Dormitorio…"
+                    placeholder="Cozinha, Banheiro, Quarto…"
                     {...register(`items.${index}.room`)}
                   />
                 </Field>
                 <Field label="Elemento" error={itemErrors?.element?.message}>
                   <Input
-                    placeholder="Pared, piso, puerta, grifo…"
+                    placeholder="Parede, piso, porta, torneira…"
                     {...register(`items.${index}.element`)}
                   />
                 </Field>
@@ -134,10 +134,10 @@ export function InspectionItemsEditor({
                     ))}
                   </Select>
                 </Field>
-                <Field label="Descripción" error={itemErrors?.description?.message}>
+                <Field label="Descrição" error={itemErrors?.description?.message}>
                   <Textarea
                     rows={2}
-                    placeholder="Lo observado en este ítem (opcional)"
+                    placeholder="O observado neste item (opcional)"
                     {...register(`items.${index}.description`)}
                   />
                 </Field>
@@ -146,13 +146,13 @@ export function InspectionItemsEditor({
               {type === 'exit' && (
                 <div className="mt-3">
                   <Field
-                    label="Nota de revisión sobre la diferencia (opcional)"
-                    hint="Solo la escribe una persona: p. ej. desgaste normal o daño posterior. La plataforma nunca clasifica una diferencia sola."
+                    label="Nota de revisão sobre a diferença (opcional)"
+                    hint="Só é escrita por uma pessoa: p. ex. desgaste normal ou dano posterior. A plataforma nunca classifica uma diferença sozinha."
                     error={itemErrors?.comparison_note?.message}
                   >
                     <Textarea
                       rows={2}
-                      placeholder="Clasificación humana de la diferencia respecto a la entrada"
+                      placeholder="Classificação humana da diferença em relação à entrada"
                       {...register(`items.${index}.comparison_note`)}
                     />
                   </Field>
@@ -160,9 +160,9 @@ export function InspectionItemsEditor({
               )}
 
               <div className="mt-3">
-                <span className="mb-1 block text-sm font-medium text-slate-700">Fotos del ítem</span>
+                <span className="mb-1 block text-sm font-medium text-slate-700">Fotos do item</span>
                 {savedPaths.length === 0 && pending.length === 0 && (
-                  <p className="text-sm text-slate-500">Sin fotos todavía.</p>
+                  <p className="text-sm text-slate-500">Sem fotos ainda.</p>
                 )}
                 <ul className="space-y-1">
                   {savedPaths.map((path) => (
@@ -176,20 +176,20 @@ export function InspectionItemsEditor({
                   ))}
                   {pending.map((file) => (
                     <li key={file.name} className="flex items-center gap-2 text-sm text-slate-700">
-                      <span>Para subir al guardar: {file.name}</span>
+                      <span>Para enviar ao salvar: {file.name}</span>
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         onClick={() => onRemovePendingFile(field.id, file.name)}
                       >
-                        Quitar
+                        Remover
                       </Button>
                     </li>
                   ))}
                 </ul>
                 <label className="mt-2 inline-block cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50">
-                  Añadir fotos
+                  Adicionar fotos
                   <input
                     type="file"
                     accept="image/*"
@@ -202,8 +202,8 @@ export function InspectionItemsEditor({
                   />
                 </label>
                 <p className="mt-1 text-xs text-slate-500">
-                  Si el bucket de fotos no está configurado, las fotos se guardan como
-                  &ldquo;pendiente de subir&rdquo; y hay que volver a subirlas después.
+                  Se o bucket de fotos não está configurado, as fotos são salvas como
+                  &ldquo;pendente de envio&rdquo; e é preciso enviá-las novamente depois.
                 </p>
               </div>
             </div>

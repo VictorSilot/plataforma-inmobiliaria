@@ -3,52 +3,52 @@ import { errorMessage } from '@/lib/utils';
 import type { InspectionItem } from '../types';
 
 /**
- * Fotos de los ítems de vistoria (Etapa 8).
+ * Fotos dos itens de vistoria (Etapa 8).
  *
- * Bucket de Storage: `inspection-photos` (privado; las URLs se firman
- * por acceso). El bucket debe crearse en el proyecto de Supabase antes
- * de subir fotos reales — todavía no existe proyecto de Supabase (ver
- * STAGE_LOG, bloqueos externos) — por eso la subida degrada con gracia,
- * con el mismo patrón de la Etapa 4 (src/features/inmuebles/services/
+ * Bucket de Storage: `inspection-photos` (privado; as URLs são assinadas
+ * por acesso). O bucket deve ser criado no projeto de Supabase antes
+ * de enviar fotos reais — ainda não existe projeto de Supabase (ver
+ * STAGE_LOG, bloqueios externos) — por isso o envio degrada graciosamente,
+ * com o mesmo padrão da Etapa 4 (src/features/inmuebles/services/
  * photos.ts):
  *
- * - Si Supabase no está configurado o la subida a Storage falla, la
- *   ruta se guarda igualmente en `inspection_items.photo_storage_paths`
- *   con el valor `pendiente/<nombre-del-archivo>`. La ficha muestra ese
- *   registro como "foto pendiente de subir" y no inventa una URL. La
- *   foto debe volver a subirse cuando Storage esté disponible.
- * - Si la subida funciona, la ruta es
- *   `<company_id>/inspections/<inspection_id>/<archivo>` y la ficha
- *   pide una URL firmada.
+ * - Se Supabase não está configurado ou o envio ao Storage falha, o
+ *   caminho é salvo igualmente em `inspection_items.photo_storage_paths`
+ *   com o valor `pendiente/<nome-do-arquivo>`. A ficha mostra esse
+ *   registro como "foto pendente de envio" e não inventa uma URL. A
+ *   foto deve ser enviada novamente quando Storage esteja disponível.
+ * - Se o envio funciona, o caminho é
+ *   `<company_id>/inspections/<inspection_id>/<arquivo>` e a ficha
+ *   pede uma URL assinada.
  *
- * En la base solo se guarda la ruta, nunca el binario (modelo §1.1).
+ * Na base só é salvo o caminho, nunca o binário (modelo §1.1).
  */
 
 export const INSPECTION_PHOTOS_BUCKET = 'inspection-photos';
 
-/** Prefijo de las rutas cuyo archivo aún no está en Storage. */
+/** Prefixo dos caminhos cujo arquivo ainda não está em Storage. */
 export const PENDING_PHOTO_PREFIX = 'pendiente/';
 
 export function isPendingPhotoPath(storagePath: string): boolean {
   return storagePath.startsWith(PENDING_PHOTO_PREFIX);
 }
 
-/** ¿El ítem tiene al menos una foto pendiente de subir? */
+/** O item tem ao menos uma foto pendente de envio? */
 export function hasPendingPhotos(item: InspectionItem): boolean {
   return item.photo_storage_paths.some((path) => isPendingPhotoPath(path));
 }
 
 export interface UploadItemPhotoResult {
   item: InspectionItem;
-  /** false cuando el archivo no llegó a Storage (ver encabezado). */
+  /** false quando o arquivo não chegou ao Storage (ver cabeçalho). */
   uploaded: boolean;
   storagePath: string;
 }
 
 /**
- * Sube un archivo a Storage y lo añade a las rutas de fotos del ítem.
- * Si la subida falla, añade la ruta `pendiente/<archivo>` y devuelve
- * uploaded=false (el ítem queda guardado igualmente).
+ * Envia um arquivo ao Storage e o adiciona aos caminhos de fotos do item.
+ * Se o envio falha, adiciona o caminho `pendiente/<arquivo>` e retorna
+ * uploaded=false (o item fica salvo igualmente).
  */
 export async function uploadItemPhoto(
   companyId: string,
@@ -67,8 +67,8 @@ export async function uploadItemPhoto(
     if (error) throw error;
     uploaded = true;
   } catch {
-    // Degradación con gracia: `uploaded` sigue en false y se guarda
-    // la ruta pendiente en el ítem (ver el update de abajo).
+    // Degradação graciosa: `uploaded` continua em false e é salvo
+    // o caminho pendente no item (ver o update abaixo).
   }
 
   const finalPath = uploaded ? storagePath : `${PENDING_PHOTO_PREFIX}${safeName}`;
@@ -84,9 +84,9 @@ export async function uploadItemPhoto(
 }
 
 /**
- * Sube un archivo sin ítem guardado todavía (formulario de creación):
- * devuelve la ruta que debe guardarse con el ítem (real o pendiente).
- * No toca la base de datos.
+ * Envia um arquivo sem item salvo ainda (formulário de criação):
+ * retorna o caminho que deve ser salvo com o item (real ou pendente).
+ * Não toca a base de dados.
  */
 export async function uploadPhotoForNewItem(
   companyId: string,
@@ -107,7 +107,7 @@ export async function uploadPhotoForNewItem(
   }
 }
 
-/** URL firmada de corta duración para ver una foto (null si no hay archivo). */
+/** URL assinada de curta duração para ver uma foto (null se não há arquivo). */
 export async function getItemPhotoSignedUrl(storagePath: string): Promise<string | null> {
   if (isPendingPhotoPath(storagePath)) return null;
   const supabase = requireSupabase();

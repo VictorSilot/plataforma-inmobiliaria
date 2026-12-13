@@ -17,7 +17,7 @@ vi.mock('@/lib/supabase', () => ({
   requireSupabase: () => ({ from: (table: string) => mockFrom(table) }),
 }));
 
-/** Contrato del seed 007: comisión de administración 10 %. */
+/** Contrato do seed 007: comissão de administração 10 %. */
 const DEMO_RENTAL = {
   id: 'rental-1',
   company_id: 'comp-1',
@@ -42,7 +42,7 @@ const DEMO_RENTAL = {
   updated_at: '2025-12-01T00:00:00.000Z',
 } as RentalContract;
 
-/** Pago de enero del seed: R$ 2.000,00 el 2026-01-09. */
+/** Pagamento de janeiro do seed: R$ 2.000,00 em 2026-01-09. */
 const JANUARY_PAYMENT = {
   id: 'payment-1',
   company_id: 'comp-1',
@@ -57,8 +57,8 @@ const JANUARY_PAYMENT = {
   updated_at: '2026-01-09T12:00:00.000Z',
 } as RentPayment;
 
-describe('computeMonthlySettlement (liquidación con valores del seed 007)', () => {
-  it('enero: pagado 2.000,00 − comisión 10 % (200,00) − gastos 50,00 = neto 1.750,00', () => {
+describe('computeMonthlySettlement (repasse com valores do seed 007)', () => {
+  it('janeiro: pago 2.000,00 − comissão 10 % (200,00) − despesas 50,00 = líquido 1.750,00', () => {
     const settlement = computeMonthlySettlement([JANUARY_PAYMENT], '2026-01', DEMO_RENTAL, 50);
     expect(settlement).toEqual({
       tenantPaidValue: 2000,
@@ -69,7 +69,7 @@ describe('computeMonthlySettlement (liquidación con valores del seed 007)', () 
     });
   });
 
-  it('solo suma los pagos del mes de referencia', () => {
+  it('soma apenas os pagamentos do mês de referência', () => {
     const februaryPayment = { ...JANUARY_PAYMENT, id: 'payment-2', paid_at: '2026-02-10T12:00:00.000Z', value: 1000 };
     const settlement = computeMonthlySettlement(
       [JANUARY_PAYMENT, februaryPayment],
@@ -81,7 +81,7 @@ describe('computeMonthlySettlement (liquidación con valores del seed 007)', () 
     expect(settlement.netValue).toBe(1800);
   });
 
-  it('sin comisión configurada el neto es pagado − gastos', () => {
+  it('sem comissão configurada o líquido é pago − despesas', () => {
     const rentalWithoutCommission = { ...DEMO_RENTAL, admin_commission_percent: null };
     const settlement = computeMonthlySettlement([JANUARY_PAYMENT], '2026-01', rentalWithoutCommission, 50);
     expect(settlement.commissionValue).toBe(0);
@@ -89,7 +89,7 @@ describe('computeMonthlySettlement (liquidación con valores del seed 007)', () 
     expect(settlement.hasCommissionRule).toBe(false);
   });
 
-  it('mes sin pagos: todo en cero', () => {
+  it('mês sem pagamentos: tudo em zero', () => {
     const settlement = computeMonthlySettlement([], '2026-03', DEMO_RENTAL, 0);
     expect(settlement).toEqual({
       tenantPaidValue: 0,
@@ -101,7 +101,7 @@ describe('computeMonthlySettlement (liquidación con valores del seed 007)', () 
   });
 });
 
-describe('createSettlementForRental (persistencia, Etapa 7)', () => {
+describe('createSettlementForRental (persistência, Etapa 7)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -129,7 +129,7 @@ describe('createSettlementForRental (persistencia, Etapa 7)', () => {
     });
   });
 
-  it('crea la liquidación con el neto verificado a mano (1.750,00)', async () => {
+  it('cria o repasse com o líquido verificado manualmente (1.750,00)', async () => {
     const settlement = await createSettlementForRental('comp-1', DEMO_RENTAL, {
       reference_month: '2026-01',
       tenantPaidValue: 2000,
@@ -150,7 +150,7 @@ describe('createSettlementForRental (persistencia, Etapa 7)', () => {
     });
   });
 
-  it('marca la liquidación como pagada con su fecha de transferencia', async () => {
+  it('marca o repasse como pago com sua data de transferência', async () => {
     results.set('owner_settlements', { default: { data: null, error: null } });
     await markSettlementPaid('settlement-1', '2026-01-15');
     const update = calls.find((c) => c.table === 'owner_settlements' && c.method === 'update');
@@ -186,17 +186,17 @@ describe('listSettlementsByMonth (Etapa 7)', () => {
         error: null,
       },
     });
-    results.set('contacts', { default: { data: [{ id: 'owner-1', full_name: 'María Propietaria' }], error: null } });
+    results.set('contacts', { default: { data: [{ id: 'owner-1', full_name: 'Maria Proprietária' }], error: null } });
     results.set('rental_contracts', { default: { data: [{ id: 'rental-1', property_id: 'prop-1' }], error: null } });
-    results.set('properties', { default: { data: [{ id: 'prop-1', title: 'Casa de prueba' }], error: null } });
+    results.set('properties', { default: { data: [{ id: 'prop-1', title: 'Casa de teste' }], error: null } });
   });
 
-  it('resuelve propietario e inmueble y distingue recibido, retenido y transferido', async () => {
+  it('resolve proprietário e imóvel e distingue recebido, retido e transferido', async () => {
     const settlements = await listSettlementsByMonth('comp-1', '2026-01');
     expect(settlements).toHaveLength(1);
     expect(settlements[0]).toMatchObject({
-      owner_name: 'María Propietaria',
-      property_title: 'Casa de prueba',
+      owner_name: 'Maria Proprietária',
+      property_title: 'Casa de teste',
       tenant_paid_value: 2000,
       commission_value: 200,
       expenses_value: 50,
@@ -207,7 +207,7 @@ describe('listSettlementsByMonth (Etapa 7)', () => {
   });
 });
 
-describe('createCommission (regla configurada, Etapa 7)', () => {
+describe('createCommission (regra configurada, Etapa 7)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -217,7 +217,7 @@ describe('createCommission (regla configurada, Etapa 7)', () => {
         data: {
           id: 'rule-1',
           company_id: 'comp-1',
-          name: 'Administración de alquiler — EJEMPLO DE PRUEBA',
+          name: 'Administração de locação — EXEMPLO DE TESTE',
           type: 'administration',
           percent: 10,
           min_value: null,
@@ -252,7 +252,7 @@ describe('createCommission (regla configurada, Etapa 7)', () => {
     });
   });
 
-  it('calcula la comisión con la regla: base 2.000,00 × 10 % = 200,00', async () => {
+  it('calcula a comissão com a regra: base 2.000,00 × 10 % = 200,00', async () => {
     const commission = await createCommission('comp-1', {
       broker_id: 'broker-1',
       commission_rule_id: 'rule-1',
@@ -272,7 +272,7 @@ describe('createCommission (regla configurada, Etapa 7)', () => {
     });
   });
 
-  it('rechaza una regla inactiva', async () => {
+  it('rejeita uma regra inativa', async () => {
     results.set('commission_rules', {
       maybeSingle: {
         data: {
@@ -298,6 +298,6 @@ describe('createCommission (regla configurada, Etapa 7)', () => {
         source_id: 'rental-1',
         base_value: 2000,
       }),
-    ).rejects.toThrow('inactiva');
+    ).rejects.toThrow('inativa');
   });
 });

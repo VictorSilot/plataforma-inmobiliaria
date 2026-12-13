@@ -19,15 +19,15 @@ import { INSPECTION_STATUS_LABELS, INSPECTION_TYPE_LABELS } from '../types';
 import { inspectionSchema, type InspectionFormValues } from '../validation';
 
 /**
- * Formulario de vistoria (Etapa 8): crear y editar.
+ * Formulário de vistoria (Etapa 8): criar e editar.
  *
- * La vistoria se vincula a un alquiler (que fija el inmueble) o, si es
- * periódica y no tiene alquiler, directamente a un inmueble. El
- * checklist se edita ítem por ítem con ambiente, elemento, estado,
- * descripción y fotos; la plantilla base es un ejemplo editable.
+ * A vistoria se vincula a uma locação (que define o imóvel) ou, se é
+ * periódica e não tem locação, diretamente a um imóvel. O
+ * checklist é editado item por item com ambiente, elemento, estado,
+ * descrição e fotos; o modelo base é um exemplo editável.
  *
- * Las fotos nuevas se suben al guardar: si Storage no está disponible
- * quedan como `pendiente/<archivo>` y hay que volver a subirlas.
+ * As fotos novas são enviadas ao salvar: se Storage não está disponível
+ * ficam como `pendiente/<arquivo>` e é preciso enviá-las novamente.
  */
 
 function toDatetimeLocal(iso: string): string {
@@ -140,8 +140,8 @@ export function InspectionFormPage() {
       const inspection = isEdit
         ? await updateInspection(companyId, id as string, values)
         : await createInspection(companyId, values);
-      // Las fotos pendientes se guardan por id de campo; el servicio
-      // las espera por índice del ítem en el formulario.
+      // As fotos pendentes se salvam por id de campo; o serviço
+      // as espera por índice do item no formulário.
       const pendingByIndex = new Map<number, File[]>();
       fields.forEach((field, index) => {
         const files = pendingFiles.get(field.id);
@@ -152,15 +152,15 @@ export function InspectionFormPage() {
       await queryClient.invalidateQueries({ queryKey: ['company', companyId, 'inspection', inspection.id] });
       navigate(`/vistorias/${inspection.id}`);
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'No se pudo guardar la vistoria.');
+      setSubmitError(error instanceof Error ? error.message : 'Não foi possível salvar a vistoria.');
     }
   }
 
   if (isEdit && existingQuery.isLoading) {
-    return <p className="text-slate-600">Cargando vistoria…</p>;
+    return <p className="text-slate-600">Carregando vistoria…</p>;
   }
   if (isEdit && !existing) {
-    return <Alert variant="error">La vistoria no existe o no pertenece a esta empresa.</Alert>;
+    return <Alert variant="error">A vistoria não existe ou não pertence a esta empresa.</Alert>;
   }
 
   return (
@@ -168,34 +168,34 @@ export function InspectionFormPage() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            {isEdit ? 'Editar vistoria' : 'Nueva vistoria'}
+            {isEdit ? 'Editar vistoria' : 'Nova vistoria'}
           </h1>
           <p className="text-slate-600">
-            Vistoria de entrada, salida o periódica, con checklist por ambiente y fotos por ítem.
+            Vistoria de entrada, saída ou periódica, com checklist por ambiente e fotos por item.
           </p>
         </div>
 
         {optionsQuery.isError && (
-          <Alert variant="error">No se pudieron cargar los datos para el formulario.</Alert>
+          <Alert variant="error">Não foi possível carregar os dados para o formulário.</Alert>
         )}
 
         <Card>
           <CardHeader
-            title="Datos de la vistoria"
-            subtitle="El alquiler fija el inmueble. Una vistoria periódica puede ir sin alquiler, directamente al inmueble."
+            title="Dados da vistoria"
+            subtitle="A locação define o imóvel. Uma vistoria periódica pode ir sem locação, diretamente ao imóvel."
           />
           <CardBody>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               {submitError && <Alert variant="error">{submitError}</Alert>}
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Alquiler (opcional)" error={form.formState.errors.rental_contract_id?.message}>
+                <Field label="Locação (opcional)" error={form.formState.errors.rental_contract_id?.message}>
                   <Select
                     {...form.register('rental_contract_id', {
                       setValueAs: (value: string) => (value === '' ? null : value),
                     })}
                     disabled={!options}
                   >
-                    <option value="">Sin alquiler (periódica)</option>
+                    <option value="">Sem locação (periódica)</option>
                     {options?.rentals.map((rental) => (
                       <option key={rental.id} value={rental.id}>
                         {rental.property_code} — {rental.property_title}
@@ -204,9 +204,9 @@ export function InspectionFormPage() {
                     ))}
                   </Select>
                 </Field>
-                <Field label="Inmueble" error={form.formState.errors.property_id?.message}>
+                <Field label="Imóvel" error={form.formState.errors.property_id?.message}>
                   <Select {...form.register('property_id')} disabled={!options}>
-                    <option value="">Selecciona…</option>
+                    <option value="">Selecione…</option>
                     {options?.properties.map((property) => (
                       <option key={property.id} value={property.id}>
                         {property.code} — {property.title}
@@ -223,14 +223,14 @@ export function InspectionFormPage() {
                     ))}
                   </Select>
                 </Field>
-                <Field label="Inspector (opcional)" error={form.formState.errors.inspector_id?.message}>
+                <Field label="Inspetor (opcional)" error={form.formState.errors.inspector_id?.message}>
                   <Select
                     {...form.register('inspector_id', {
                       setValueAs: (value: string) => (value === '' ? null : value),
                     })}
                     disabled={!options}
                   >
-                    <option value="">Sin inspector asignado</option>
+                    <option value="">Sem inspetor atribuído</option>
                     {options?.inspectors.map((inspector) => (
                       <option key={inspector.id} value={inspector.id}>
                         {inspector.full_name}
@@ -238,7 +238,7 @@ export function InspectionFormPage() {
                     ))}
                   </Select>
                 </Field>
-                <Field label="Fecha y hora" error={form.formState.errors.inspection_date?.message}>
+                <Field label="Data e hora" error={form.formState.errors.inspection_date?.message}>
                   <Input type="datetime-local" {...form.register('inspection_date')} />
                 </Field>
                 <Field label="Estado" error={form.formState.errors.status?.message}>
@@ -251,10 +251,10 @@ export function InspectionFormPage() {
                   </Select>
                 </Field>
                 <div className="sm:col-span-2">
-                  <Field label="Observaciones generales" error={form.formState.errors.general_notes?.message}>
+                  <Field label="Observações gerais" error={form.formState.errors.general_notes?.message}>
                     <Textarea
                       rows={3}
-                      placeholder="Observaciones generales de la vistoria (opcional)"
+                      placeholder="Observações gerais da vistoria (opcional)"
                       {...form.register('general_notes')}
                     />
                   </Field>
@@ -275,7 +275,7 @@ export function InspectionFormPage() {
 
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" loading={form.formState.isSubmitting}>
-                  {isEdit ? 'Guardar cambios' : 'Crear vistoria'}
+                  {isEdit ? 'Salvar alterações' : 'Criar vistoria'}
                 </Button>
                 <Button type="button" variant="secondary" onClick={() => navigate(isEdit ? `/vistorias/${id}` : '/vistorias')}>
                   Cancelar

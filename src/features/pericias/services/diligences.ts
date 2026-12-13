@@ -3,12 +3,12 @@ import { errorMessage } from '@/lib/utils';
 import type { CaseDiligence, DiligenceType } from '../types';
 
 /**
- * Servicio de diligencias (Etapa 11, modelo §13.4).
+ * Serviço de diligências (Etapa 11, modelo §13.4).
  *
- * Una diligencia es el trabajo de campo de la pericia (inspección,
- * medición, fotos, entrevista, recolección de documentos). Al
- * registrarla queda en el historial del expediente junto a los
- * andamientos (ver services/proceedings.ts, buildCaseHistory).
+ * Uma diligência é o trabalho de campo da perícia (inspeção,
+ * medição, fotos, entrevista, coleta de documentos). Ao
+ * registrá-la fica no histórico do processo junto aos
+ * andamentos (ver services/proceedings.ts, buildCaseHistory).
  */
 
 export interface AddCaseDiligenceInput {
@@ -18,7 +18,7 @@ export interface AddCaseDiligenceInput {
   property_id?: string | null;
 }
 
-/** Diligencias del expediente, de la más próxima a la más antigua. */
+/** Diligências do processo, da mais próxima à mais antiga. */
 export async function listCaseDiligences(
   companyId: string,
   caseId: string,
@@ -35,7 +35,7 @@ export async function listCaseDiligences(
   return (data ?? []) as CaseDiligence[];
 }
 
-/** Una diligencia del expediente, o null. */
+/** Uma diligência do processo, ou null. */
 export async function getCaseDiligence(
   companyId: string,
   caseId: string,
@@ -53,7 +53,7 @@ export async function getCaseDiligence(
   return data as CaseDiligence | null;
 }
 
-/** Registra una diligencia (agendada por defecto). */
+/** Registra uma diligência (agendada por padrão). */
 export async function addCaseDiligence(
   companyId: string,
   caseId: string,
@@ -77,7 +77,7 @@ export async function addCaseDiligence(
   return data as CaseDiligence;
 }
 
-/** Marca una diligencia como realizada (con fecha y hora de realización). */
+/** Marca uma diligência como realizada (com data e hora de realização). */
 export async function completeDiligence(
   companyId: string,
   caseId: string,
@@ -85,12 +85,12 @@ export async function completeDiligence(
 ): Promise<CaseDiligence> {
   const supabase = requireSupabase();
   const current = await getCaseDiligence(companyId, caseId, diligenceId);
-  if (!current) throw new Error('Diligencia no encontrada.');
+  if (!current) throw new Error('Diligência não encontrada.');
   if (current.status === 'done') {
-    throw new Error('La diligencia ya está marcada como realizada.');
+    throw new Error('A diligência já está marcada como realizada.');
   }
   if (current.status === 'cancelled') {
-    throw new Error('No se puede completar una diligencia cancelada.');
+    throw new Error('Não é possível concluir uma diligência cancelada.');
   }
   const { data, error } = await supabase
     .from('case_diligences')
@@ -104,7 +104,7 @@ export async function completeDiligence(
   return data as CaseDiligence;
 }
 
-/** Cancela una diligencia agendada o pendiente. */
+/** Cancela uma diligência agendada ou pendente. */
 export async function cancelDiligence(
   companyId: string,
   caseId: string,
@@ -112,9 +112,9 @@ export async function cancelDiligence(
 ): Promise<CaseDiligence> {
   const supabase = requireSupabase();
   const current = await getCaseDiligence(companyId, caseId, diligenceId);
-  if (!current) throw new Error('Diligencia no encontrada.');
+  if (!current) throw new Error('Diligência não encontrada.');
   if (current.status === 'done') {
-    throw new Error('No se puede cancelar una diligencia ya realizada.');
+    throw new Error('Não é possível cancelar uma diligência já realizada.');
   }
   const { data, error } = await supabase
     .from('case_diligences')

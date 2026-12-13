@@ -30,40 +30,40 @@ describe('RequireRole', () => {
     mockedUseCurrentUser.mockReturnValue(mockUser({ roleNames: ['administrador'] }));
     render(
       <RequireRole roles={['admin']}>
-        <p>Contenido protegido</p>
+        <p>Conteúdo protegido</p>
       </RequireRole>,
     );
-    expect(screen.getByText('Contenido protegido')).toBeInTheDocument();
+    expect(screen.getByText('Conteúdo protegido')).toBeInTheDocument();
   });
 
   it('muestra el contenido cuando el usuario tiene uno de los roles exigidos', () => {
     mockedUseCurrentUser.mockReturnValue(mockUser({ roleNames: ['financiero'] }));
     render(
       <RequireRole roles={['admin', 'financial']}>
-        <p>Contenido protegido</p>
+        <p>Conteúdo protegido</p>
       </RequireRole>,
     );
-    expect(screen.getByText('Contenido protegido')).toBeInTheDocument();
+    expect(screen.getByText('Conteúdo protegido')).toBeInTheDocument();
   });
 
   it('niega el acceso cuando el usuario no tiene ninguno de los roles', () => {
     mockedUseCurrentUser.mockReturnValue(mockUser({ roleNames: ['corredor'] }));
     render(
       <RequireRole roles={['admin']}>
-        <p>Contenido protegido</p>
+        <p>Conteúdo protegido</p>
       </RequireRole>,
     );
-    expect(screen.queryByText('Contenido protegido')).not.toBeInTheDocument();
-    expect(screen.getByText('Acceso denegado')).toBeInTheDocument();
+    expect(screen.queryByText('Conteúdo protegido')).not.toBeInTheDocument();
+    expect(screen.getByText('Acesso negado')).toBeInTheDocument();
   });
 
   it('muestra un cargando mientras se resuelven los roles', () => {
     mockedUseCurrentUser.mockReturnValue(mockUser({ isLoading: true }));
     render(
       <RequireRole roles={['admin']}>
-        <p>Contenido protegido</p>
+        <p>Conteúdo protegido</p>
       </RequireRole>,
     );
-    expect(screen.getByText('Cargando…')).toBeInTheDocument();
+    expect(screen.getByText('Carregando…')).toBeInTheDocument();
   });
 });

@@ -23,7 +23,7 @@ function project(overrides: Partial<RepairProject> = {}): RepairProject {
     property_id: 'prop-1',
     owner_id: 'owner-1',
     rental_contract_id: null,
-    title: 'Reparación del techo',
+    title: 'Reparação do teto',
     description: null,
     kind: 'repair',
     status: 'planned',
@@ -42,14 +42,14 @@ function project(overrides: Partial<RepairProject> = {}): RepairProject {
 }
 
 describe('isAllowedTransition', () => {
-  it('permite el flujo pendiente → presupuestada → aprobada → en ejecución → concluida', () => {
+  it('permite o fluxo pendente → orçada → aprovada → em execução → concluída', () => {
     expect(isAllowedTransition('planned', 'quoted')).toBe(true);
     expect(isAllowedTransition('quoted', 'approved')).toBe(true);
     expect(isAllowedTransition('approved', 'in_progress')).toBe(true);
     expect(isAllowedTransition('in_progress', 'done')).toBe(true);
   });
 
-  it('rechaza saltos y retrocesos (concluida no vuelve a aprobada, pendiente no salta a ejecución)', () => {
+  it('rejeita saltos e retrocessos (concluída não volta a aprovada, pendente não salta para a execução)', () => {
     expect(isAllowedTransition('done', 'approved')).toBe(false);
     expect(isAllowedTransition('planned', 'in_progress')).toBe(false);
     expect(isAllowedTransition('done', 'in_progress')).toBe(false);
@@ -64,7 +64,7 @@ describe('createRepair', () => {
     vi.clearAllMocks();
   });
 
-  it('crea el proyecto pendiente, con su clasificación y su empresa', async () => {
+  it('cria o projeto pendente, com sua classificação e sua empresa', async () => {
     const created = project();
     mock.results.set('repair_projects', { single: { data: created, error: null } });
 
@@ -74,7 +74,7 @@ describe('createRepair', () => {
         property_id: 'prop-1',
         owner_id: 'owner-1',
         rental_contract_id: null,
-        title: 'Reparación del techo',
+        title: 'Reparação do teto',
         description: null,
         kind: 'repair',
         estimated_value: 1000,
@@ -96,8 +96,8 @@ describe('createRepair', () => {
     expect(payload.created_by).toBe('user-1');
   });
 
-  it('crea una inversión (no una reparación) cuando la clasificación es investment', async () => {
-    const created = project({ kind: 'investment', title: 'Mejora de la cocina' });
+  it('cria um investimento (não uma reparação) quando a classificação é investment', async () => {
+    const created = project({ kind: 'investment', title: 'Melhoria da cozinha' });
     mock.results.set('repair_projects', { single: { data: created, error: null } });
 
     await createRepair(
@@ -106,7 +106,7 @@ describe('createRepair', () => {
         property_id: 'prop-1',
         owner_id: null,
         rental_contract_id: null,
-        title: 'Mejora de la cocina',
+        title: 'Melhoria da cozinha',
         description: null,
         kind: 'investment',
         estimated_value: 1000,
@@ -129,7 +129,7 @@ describe('approveRepair', () => {
     vi.clearAllMocks();
   });
 
-  it('aprobar cambia el estado a approved y registra quién aprobó, cuándo y el monto', async () => {
+  it('aprovar altera o estado a approved e registra quem aprovou, quando e o valor', async () => {
     mock.results.set('repair_projects', {
       maybeSingle: { data: project({ status: 'planned' }), error: null },
       single: {
@@ -159,7 +159,7 @@ describe('approveRepair', () => {
     expect(payload.approved_value).toBe(1200);
   });
 
-  it('también aprueba un proyecto presupuestado (quoted)', async () => {
+  it('também aprova um projeto orçado (quoted)', async () => {
     mock.results.set('repair_projects', {
       maybeSingle: { data: project({ status: 'quoted' }), error: null },
       single: { data: project({ status: 'approved', approved_value: 1200 }), error: null },
@@ -168,13 +168,13 @@ describe('approveRepair', () => {
     expect(result.status).toBe('approved');
   });
 
-  it('no permite aprobar dos veces ni aprobar un proyecto concluido', async () => {
+  it('não permite aprovar duas vezes nem aprovar um projeto concluído', async () => {
     mock.results.set('repair_projects', {
       maybeSingle: { data: project({ status: 'approved', approved_value: 1200 }), error: null },
       single: { data: null, error: null },
     });
     await expect(approveRepair(COMPANY_ID, 'repair-1', APPROVER_ID, 1200)).rejects.toThrow(
-      'Solo se puede aprobar un gasto pendiente o presupuestado.',
+      'Só é possível aprovar um gasto pendente ou orçado.',
     );
     expect(callsTo(mock, 'repair_projects', 'update')).toHaveLength(0);
 
@@ -183,17 +183,17 @@ describe('approveRepair', () => {
       single: { data: null, error: null },
     });
     await expect(approveRepair(COMPANY_ID, 'repair-1', APPROVER_ID, 1200)).rejects.toThrow(
-      'Solo se puede aprobar un gasto pendiente o presupuestado.',
+      'Só é possível aprovar um gasto pendente ou orçado.',
     );
   });
 
-  it('rechaza un valor aprobado de 0 o negativo', async () => {
+  it('rejeita um valor aprovado de 0 ou negativo', async () => {
     mock.results.set('repair_projects', {
       maybeSingle: { data: project({ status: 'planned' }), error: null },
       single: { data: null, error: null },
     });
     await expect(approveRepair(COMPANY_ID, 'repair-1', APPROVER_ID, 0)).rejects.toThrow(
-      'El valor aprobado debe ser mayor que 0.',
+      'O valor aprovado deve ser maior que 0.',
     );
     expect(callsTo(mock, 'repair_projects', 'update')).toHaveLength(0);
   });
@@ -206,7 +206,7 @@ describe('setRepairStatus', () => {
     vi.clearAllMocks();
   });
 
-  it('avanza de aprobada a en ejecución', async () => {
+  it('avança de aprovada a em execução', async () => {
     mock.results.set('repair_projects', {
       maybeSingle: { data: project({ status: 'approved' }), error: null },
       single: { data: project({ status: 'in_progress' }), error: null },
@@ -215,13 +215,13 @@ describe('setRepairStatus', () => {
     expect(result.status).toBe('in_progress');
   });
 
-  it('rechaza una transición no permitida sin escribir nada', async () => {
+  it('rejeita uma transição não permitida sem escrever nada', async () => {
     mock.results.set('repair_projects', {
       maybeSingle: { data: project({ status: 'planned' }), error: null },
       single: { data: null, error: null },
     });
     await expect(setRepairStatus(COMPANY_ID, 'repair-1', 'done')).rejects.toThrow(
-      'No se puede pasar de "planned" a "done".',
+      'Não é possível passar de "planned" para "done".',
     );
     expect(callsTo(mock, 'repair_projects', 'update')).toHaveLength(0);
   });

@@ -11,8 +11,8 @@ import type { RegisterPaymentResult } from '../services/payments';
 import { getCharge, getRental } from '../services/rentals';
 
 /**
- * Registro de pago de un cargo (Etapa 7).
- * El pago es un registro manual con su comprobante; nunca se simula.
+ * Registro de pagamento de uma cobrança (Etapa 7).
+ * O pagamento é um registro manual com seu comprovante; nunca é simulado.
  */
 export function PaymentFormPage() {
   const { id, chargeId } = useParams<{ id: string; chargeId: string }>();
@@ -40,41 +40,41 @@ export function PaymentFormPage() {
   }
 
   if (rentalQuery.isLoading || chargeQuery.isLoading) {
-    return <p className="text-slate-600">Cargando…</p>;
+    return <p className="text-slate-600">Carregando…</p>;
   }
   if (rentalQuery.isError || chargeQuery.isError || !rental || !charge) {
-    return <Alert variant="error">No se pudo cargar el alquiler o el cargo.</Alert>;
+    return <Alert variant="error">Não foi possível carregar a locação ou a cobrança.</Alert>;
   }
 
   return (
     <RequireRole roles={['admin', 'assistant', 'financial']}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Registrar pago</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Registrar pagamento</h1>
           <p className="text-slate-600">
-            {rental.property_title} · {rental.tenant_name} · Mes {charge.reference_month} · Valor
+            {rental.property_title} · {rental.tenant_name} · Mês {charge.reference_month} · Valor
             esperado {formatBRL(charge.expected_value)}
           </p>
         </div>
 
         {registered ? (
-          <Alert variant="success" title="Pago registrado">
-            Se registró el pago de {formatBRL(registered.payment.value)} y se generó el recibo{' '}
-            {registered.receipt.receipt_number}. Saldo pendiente del cargo:{' '}
+          <Alert variant="success" title="Pagamento registrado">
+            Foi registrado o pagamento de {formatBRL(registered.payment.value)} e gerado o recibo{' '}
+            {registered.receipt.receipt_number}. Saldo pendente da cobrança:{' '}
             {formatBRL(registered.chargePending)}.
             <span className="mt-2 block">
               <Link to={`/alquileres/recibos/${registered.receipt.id}`} className="font-medium text-emerald-700 hover:underline">
-                Ver el recibo →
+                Ver o recibo →
               </Link>{' '}
               ·{' '}
               <Link to={`/alquileres/${rental.id}`} className="font-medium text-emerald-700 hover:underline">
-                Volver a la ficha del alquiler
+                Voltar à ficha da locação
               </Link>
             </span>
           </Alert>
         ) : (
           <Card>
-            <CardHeader title="Pago manual" subtitle="Registra el cobro con su comprobante. La plataforma no procesa pagos bancarios." />
+            <CardHeader title="Pagamento manual" subtitle="Registre a cobrança com seu comprovante. A plataforma não processa pagamentos bancários." />
             <CardBody>
               <PaymentForm
                 companyId={companyId as string}
@@ -92,7 +92,7 @@ export function PaymentFormPage() {
           onClick={() => navigate(`/alquileres/${rental.id}`)}
           className="text-sm text-emerald-700 hover:underline"
         >
-          ← Volver a la ficha del alquiler
+          ← Voltar à ficha da locação
         </button>
       </div>
     </RequireRole>

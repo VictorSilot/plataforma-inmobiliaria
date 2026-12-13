@@ -9,14 +9,14 @@ import type {
 } from '../types';
 
 /**
- * Servicio de plantillas de contrato (Etapa 6, modelo §6.1).
+ * Serviço de modelos de contrato (Etapa 6, modelo §6.1).
  *
- * Versionado: editar una plantilla crea una NUEVA versión (nueva fila
- * con version + 1) y archiva la anterior. Los contratos ya generados
- * guardan template_id + template_version y no cambian.
+ * Versionamento: editar um modelo cria uma NOVA versão (nova linha
+ * com version + 1) e arquiva a anterior. Os contratos já gerados
+ * guardam template_id + template_version e não mudam.
  *
- * La plataforma solo guarda el texto que Victor o su asesor jurídico
- * aportan; no redacta ni inventa cláusulas legales.
+ * A plataforma só guarda o texto que Victor ou seu assessor jurídico
+ * fornecem; não redige nem inventa cláusulas legais.
  */
 
 export interface TemplateFilters {
@@ -45,7 +45,7 @@ function toDbRow(input: CreateTemplateInput) {
   };
 }
 
-/** Plantillas de la empresa, con búsqueda y filtros. */
+/** Modelos da empresa, com busca e filtros. */
 export async function listTemplates(
   companyId: string,
   filters: TemplateFilters = {},
@@ -70,7 +70,7 @@ export async function listTemplates(
   return (data ?? []) as ContractTemplate[];
 }
 
-/** Una plantilla de la empresa, o null si no existe / no es de la empresa. */
+/** Um modelo da empresa, ou null se não existir / não for da empresa. */
 export async function getTemplate(
   companyId: string,
   templateId: string,
@@ -86,7 +86,7 @@ export async function getTemplate(
   return data as ContractTemplate | null;
 }
 
-/** Crea una plantilla nueva (versión 1, activa). */
+/** Cria um modelo novo (versão 1, ativo). */
 export async function createTemplate(
   companyId: string,
   input: CreateTemplateInput,
@@ -109,8 +109,8 @@ export async function createTemplate(
 }
 
 /**
- * Edita una plantilla creando una nueva versión: inserta una fila con
- * version + 1 y archiva la anterior. Devuelve la plantilla nueva.
+ * Edita um modelo criando uma nova versão: insere uma linha com
+ * version + 1 e arquiva a anterior. Retorna o modelo novo.
  */
 export async function updateTemplate(
   companyId: string,
@@ -120,7 +120,7 @@ export async function updateTemplate(
 ): Promise<ContractTemplate> {
   const supabase = requireSupabase();
   const current = await getTemplate(companyId, templateId);
-  if (!current) throw new Error('Plantilla no encontrada.');
+  if (!current) throw new Error('Modelo não encontrado.');
 
   const { data, error } = await supabase
     .from('contract_templates')
@@ -145,7 +145,7 @@ export async function updateTemplate(
   return data as ContractTemplate;
 }
 
-/** Archiva una plantilla (deja de ofrecerse para contratos nuevos). */
+/** Arquiva um modelo (deixa de ser oferecido para contratos novos). */
 export async function archiveTemplate(companyId: string, templateId: string): Promise<void> {
   const supabase = requireSupabase();
   const { error } = await supabase

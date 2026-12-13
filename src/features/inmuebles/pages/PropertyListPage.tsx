@@ -15,7 +15,7 @@ import {
 import { listProperties } from '../services/properties';
 import { PropertyFiltersForm } from '../components/PropertyFiltersForm';
 
-/** Lista de inmuebles con búsqueda y filtros avanzados. */
+/** Lista de imóveis com busca e filtros avançados. */
 export function PropertyListPage() {
   const { company, companyId } = useCurrentCompany();
   const [filters, setFilters] = useState<PropertyFilters>({});
@@ -31,13 +31,13 @@ export function PropertyListPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Inmuebles</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Imóveis</h1>
           <p className="text-slate-600">
-            {company?.trade_name ?? company?.legal_name ?? ''} · {properties.length} inmueble(s)
+            {company?.trade_name ?? company?.legal_name ?? ''} · {properties.length} imóvel(is)
           </p>
         </div>
         <Link to="/inmuebles/nuevo">
-          <Button>Nuevo inmueble</Button>
+          <Button>Novo imóvel</Button>
         </Link>
       </div>
 
@@ -52,20 +52,20 @@ export function PropertyListPage() {
       </Card>
 
       {propertiesQuery.isError && (
-        <Alert variant="error">No se pudieron cargar los inmuebles.</Alert>
+        <Alert variant="error">Não foi possível carregar os imóveis.</Alert>
       )}
 
       <Card>
-        <CardHeader title="Inmuebles de la empresa" />
+        <CardHeader title="Imóveis da empresa" />
         <CardBody className="px-0 py-0">
           {propertiesQuery.isLoading ? (
-            <p className="px-5 py-6 text-sm text-slate-500">Cargando…</p>
+            <p className="px-5 py-6 text-sm text-slate-500">Carregando…</p>
           ) : (
             <Table
-              headers={['Código', 'Inmueble', 'Tipo', 'Finalidad', 'Valor', 'Estado']}
+              headers={['Código', 'Imóvel', 'Tipo', 'Finalidade', 'Valor', 'Status']}
               emptyMessage={
                 properties.length === 0
-                  ? 'No hay inmuebles con estos filtros. Crea el primero con «Nuevo inmueble».'
+                  ? 'Não há imóveis com estes filtros. Crie o primeiro com «Novo imóvel».'
                   : undefined
               }
             >
@@ -91,7 +91,7 @@ export function PropertyListPage() {
                       <p className="text-xs text-slate-500">
                         {[property.address_neighborhood, property.address_city]
                           .filter(Boolean)
-                          .join(' · ') || 'Sin dirección registrada'}
+                          .join(' · ') || 'Sem endereço cadastrado'}
                       </p>
                     </TableCell>
                     <TableCell>{PROPERTY_TYPE_LABELS[property.type]}</TableCell>

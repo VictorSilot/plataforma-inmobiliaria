@@ -4,8 +4,8 @@ import { loadCompanyDataSnapshot } from '../../../src/features/ia/services/compa
 import { logAssistantInteraction } from '../../../src/features/ia/services/audit';
 
 /**
- * Pruebas de la carga de datos del asistente y de su registro en
- * audit_log (Etapa 14). El cliente de Supabase está simulado.
+ * Testes do carregamento de dados do assistente e do seu registro em
+ * audit_log (Etapa 14). O cliente do Supabase está simulado.
  */
 
 const mock = makeMockSupabase();
@@ -22,13 +22,13 @@ vi.mock('@/lib/supabase', () => ({
 const NOW = new Date('2026-03-05T10:00:00.000Z');
 
 const CONTACTS = [
-  { id: 'c-tenant', full_name: 'João Inquilino de Prueba', status: 'prospect', created_at: '2026-02-20T10:00:00Z' },
-  { id: 'c-owner', full_name: 'María Propietaria de Prueba', status: 'active', created_at: '2026-02-01T10:00:00Z' },
+  { id: 'c-tenant', full_name: 'João Inquilino de Teste', status: 'prospect', created_at: '2026-02-20T10:00:00Z' },
+  { id: 'c-owner', full_name: 'Maria Proprietária de Teste', status: 'active', created_at: '2026-02-01T10:00:00Z' },
 ];
 
 const PROPERTIES = [
-  { id: 'p1', code: 'APT-9001', title: 'Apartamento de prueba en el centro', status: 'available' },
-  { id: 'p2', code: 'CAS-9002', title: 'Casa de prueba en el barrio', status: 'rented' },
+  { id: 'p1', code: 'APT-9001', title: 'Apartamento de teste no centro', status: 'available' },
+  { id: 'p2', code: 'CAS-9002', title: 'Casa de teste no bairro', status: 'rented' },
 ];
 
 const CONTRACTS = [
@@ -93,30 +93,30 @@ describe('loadCompanyDataSnapshot', () => {
     mock.results.set('visits', { default: { data: VISITS, error: null } });
   });
 
-  it('clasifica vencidos y próximos desde los cargos reales', async () => {
+  it('classifica vencidos e próximos a partir das cobranças reais', async () => {
     const snapshot = await loadCompanyDataSnapshot('comp-1', NOW);
     expect(snapshot.contactsTotal).toBe(2);
     expect(snapshot.activeRentalsCount).toBe(1);
     expect(snapshot.availablePropertiesCount).toBe(1);
     expect(snapshot.overdueCharges).toHaveLength(1);
     expect(snapshot.overdueCharges[0].id).toBe('ch-overdue');
-    expect(snapshot.overdueCharges[0].tenantName).toBe('João Inquilino de Prueba');
-    // El cargo de abril vence en 5 días: está en próximos, no en vencidos.
+    expect(snapshot.overdueCharges[0].tenantName).toBe('João Inquilino de Teste');
+    // A cobrança de abril vence em 5 dias: está em próximos, não em vencidos.
     expect(snapshot.upcomingCharges).toHaveLength(1);
     expect(snapshot.upcomingCharges[0].id).toBe('ch-upcoming');
-    // El cargo de mayo queda fuera de la ventana de 7 días.
+    // A cobrança de maio fica fora da janela de 7 dias.
     expect(snapshot.upcomingCharges.map((c) => c.id)).not.toContain('ch-future');
   });
 
-  it('incluye el contrato que vence en 30 días y la visita próxima', async () => {
+  it('inclui o contrato que vence em 30 dias e a próxima visita', async () => {
     const snapshot = await loadCompanyDataSnapshot('comp-1', NOW);
     expect(snapshot.expiringContracts).toHaveLength(1);
     expect(snapshot.expiringContracts[0].endDate).toBe('2026-03-20');
     expect(snapshot.upcomingVisits).toHaveLength(1);
-    expect(snapshot.upcomingVisits[0].clientName).toBe('María Propietaria de Prueba');
+    expect(snapshot.upcomingVisits[0].clientName).toBe('Maria Proprietária de Teste');
   });
 
-  it('consulta solo la empresa del usuario (filtro company_id en cada tabla)', async () => {
+  it('consulta somente a empresa do usuário (filtro company_id em cada tabela)', async () => {
     await loadCompanyDataSnapshot('comp-1', NOW);
     for (const table of ['contacts', 'properties', 'rental_contracts', 'rent_charges', 'visits']) {
       const companyFilter = mock.calls.find(
@@ -126,7 +126,7 @@ describe('loadCompanyDataSnapshot', () => {
           (call.args as unknown[])[0] === 'company_id' &&
           (call.args as unknown[])[1] === 'comp-1',
       );
-      expect(companyFilter, `falta el filtro company_id en ${table}`).toBeDefined();
+      expect(companyFilter, `falta o filtro company_id em ${table}`).toBeDefined();
     }
   });
 });
@@ -138,12 +138,12 @@ describe('logAssistantInteraction', () => {
     mock.results.set('audit_log', { default: { data: null, error: null } });
   });
 
-  it('registra la interacción en audit_log con table_name ai_assistant', async () => {
+  it('registra a interação em audit_log com table_name ai_assistant', async () => {
     const result = await logAssistantInteraction('comp-1', 'user-1', {
-      question: '¿Qué alquileres vencen?',
+      question: 'Quais aluguéis vencem?',
       mode: 'local',
       sources: ['rent_charges'],
-      suggestedAction: 'Revisar el cargo en Alquileres.',
+      suggestedAction: 'Revisar a cobrança em Aluguéis.',
       approved: null,
     });
     expect(result.logged).toBe(true);
@@ -156,12 +156,12 @@ describe('logAssistantInteraction', () => {
     expect((row.new_data as { mode: string }).mode).toBe('local');
   });
 
-  it('si audit_log rechaza el registro, no lanza: devuelve logged=false con el motivo', async () => {
+  it('se audit_log rejeitar o registro, não lança: retorna logged=false com o motivo', async () => {
     mock.results.set('audit_log', {
       default: { data: null, error: { message: 'permission denied' } },
     });
     const result = await logAssistantInteraction('comp-1', 'user-1', {
-      question: '¿Qué alquileres vencen?',
+      question: 'Quais aluguéis vencem?',
       mode: 'local',
       sources: ['rent_charges'],
       suggestedAction: null,

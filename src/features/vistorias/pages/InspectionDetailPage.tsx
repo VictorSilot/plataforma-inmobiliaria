@@ -40,14 +40,14 @@ const conditionBadge: Record<string, 'success' | 'info' | 'default' | 'warning' 
 
 function PhotoActions({ paths }: { paths: string[] }) {
   const [error, setError] = useState<string | null>(null);
-  if (paths.length === 0) return <span className="text-sm text-slate-500">Sin fotos</span>;
+  if (paths.length === 0) return <span className="text-sm text-slate-500">Sem fotos</span>;
   return (
     <div className="space-y-1">
       {paths.map((path) => (
         <div key={path} className="text-sm">
           {isPendingPhotoPath(path) ? (
             <span className="text-amber-700">
-              Pendiente de subir: {path.replace('pendiente/', '')}
+              Pendente de envio: {path.replace('pendiente/', '')}
             </span>
           ) : (
             <button
@@ -58,9 +58,9 @@ function PhotoActions({ paths }: { paths: string[] }) {
                 try {
                   const url = await getItemPhotoSignedUrl(path);
                   if (url) window.open(url, '_blank', 'noopener');
-                  else setError('No se pudo obtener la foto.');
+                  else setError('Não foi possível obter a foto.');
                 } catch {
-                  setError('No se pudo obtener la foto.');
+                  setError('Não foi possível obter a foto.');
                 }
               }}
             >
@@ -111,20 +111,20 @@ function ConfirmationRow({
   return (
     <div className="rounded-lg border border-slate-200 px-3 py-2">
       <p className="mb-2 text-sm font-medium text-slate-800">
-        {CONFIRMATION_PARTY_LABELS[party]}: pendiente de confirmación
+        {CONFIRMATION_PARTY_LABELS[party]}: pendente de confirmação
       </p>
       {!canConfirm && (
         <p className="mb-2 text-xs text-slate-500">
-          Solo se puede confirmar una vistoria realizada.
+          Só é possível confirmar uma vistoria realizada.
         </p>
       )}
       <div className="flex flex-wrap gap-2">
         <div className="min-w-48 flex-1">
-          <Field label="Nombre de quien confirma" error={error ?? undefined}>
+          <Field label="Nome de quem confirma" error={error ?? undefined}>
             <Input
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Nombre completo"
+              placeholder="Nome completo"
               disabled={!canConfirm || saving}
             />
           </Field>
@@ -135,7 +135,7 @@ function ConfirmationRow({
             disabled={!canConfirm || saving}
             onClick={async () => {
               if (name.trim().length < 2) {
-                setError('Escribe el nombre de quien confirma.');
+                setError('Digite o nome de quem confirma.');
                 return;
               }
               setError(null);
@@ -144,13 +144,13 @@ function ConfirmationRow({
                 await confirmInspection(companyId, inspection.id, party, name.trim());
                 onConfirmed();
               } catch (err) {
-                setError(err instanceof Error ? err.message : 'No se pudo registrar la confirmación.');
+                setError(err instanceof Error ? err.message : 'Não foi possível registrar a confirmação.');
               } finally {
                 setSaving(false);
               }
             }}
           >
-            Registrar confirmación
+            Registrar confirmação
           </Button>
         </div>
       </div>
@@ -190,15 +190,15 @@ export function InspectionDetailPage() {
       await setInspectionStatus(companyId, inspection.id, status);
       await refresh();
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'No se pudo cambiar el estado.');
+      setActionError(error instanceof Error ? error.message : 'Não foi possível alterar o estado.');
     }
   }
 
   if (inspectionQuery.isLoading) {
-    return <p className="text-slate-600">Cargando vistoria…</p>;
+    return <p className="text-slate-600">Carregando vistoria…</p>;
   }
   if (!inspection) {
-    return <Alert variant="error">La vistoria no existe o no pertenece a esta empresa.</Alert>;
+    return <Alert variant="error">A vistoria não existe ou não pertence a esta empresa.</Alert>;
   }
 
   const rooms = [...new Set(inspection.items.map((item) => item.room))];
@@ -220,13 +220,13 @@ export function InspectionDetailPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to={`/vistorias/${inspection.id}/informe`}>
-              <Button variant="secondary">Informe en PDF</Button>
+              <Button variant="secondary">Relatório em PDF</Button>
             </Link>
             <Link to={`/vistorias/${inspection.id}/editar`}>
               <Button variant="secondary">Editar</Button>
             </Link>
             <Link to="/vistorias">
-              <Button variant="secondary">Volver a la lista</Button>
+              <Button variant="secondary">Voltar à lista</Button>
             </Link>
           </div>
         </div>
@@ -235,8 +235,8 @@ export function InspectionDetailPage() {
 
         <Card>
           <CardHeader
-            title={`${INSPECTION_TYPE_LABELS[inspection.type]} — ${inspection.items.length} ítem(es)`}
-            subtitle={inspection.general_notes ?? 'Sin observaciones generales.'}
+            title={`${INSPECTION_TYPE_LABELS[inspection.type]} — ${inspection.items.length} item(ns)`}
+            subtitle={inspection.general_notes ?? 'Sem observações gerais.'}
           />
           <CardBody>
             <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -262,8 +262,8 @@ export function InspectionDetailPage() {
 
             {pendingPhotos > 0 && (
               <Alert variant="warning">
-                {pendingPhotos} ítem(es) tienen fotos pendientes de subir: el bucket de fotos no
-                estaba disponible cuando se guardaron. Vuelve a subirlas cuando Storage esté configurado.
+                {pendingPhotos} item(ns) têm fotos pendentes de envio: o bucket de fotos não
+                estava disponível quando foram salvas. Envie-as novamente quando o Storage estiver configurado.
               </Alert>
             )}
 
@@ -271,20 +271,20 @@ export function InspectionDetailPage() {
               <div className="mb-4">
                 <Link to={`/vistorias/comparar/${inspection.type === 'entry' ? inspection.id : counterpart.id}/${inspection.type === 'entry' ? counterpart.id : inspection.id}`}>
                   <Button variant="secondary">
-                    Comparar con la vistoria de {counterpartLabel} ({formatDateTime(counterpart.inspection_date)})
+                    Comparar com a vistoria de {counterpartLabel} ({formatDateTime(counterpart.inspection_date)})
                   </Button>
                 </Link>
               </div>
             )}
             {!counterpart && inspection.rental_contract_id && (
               <p className="mb-4 text-sm text-slate-600">
-                Todavía no hay vistoria de {counterpartLabel} para este alquiler: la comparación
-                entrada/salida estará disponible cuando se registre.
+                Ainda não há vistoria de {counterpartLabel} para esta locação: a comparação
+                entrada/saída estará disponível quando for registrada.
               </p>
             )}
 
             {rooms.length === 0 && (
-              <p className="text-sm text-slate-600">Esta vistoria no tiene ítems todavía.</p>
+              <p className="text-sm text-slate-600">Esta vistoria não tem itens ainda.</p>
             )}
             {rooms.map((room) => (
               <div key={room} className="mb-6">
@@ -321,8 +321,8 @@ export function InspectionDetailPage() {
 
         <Card>
           <CardHeader
-            title="Confirmaciones"
-            subtitle="Registro de quién confirma y cuándo, por parte. No es una firma electrónica certificada: es un registro interno de aceptación."
+            title="Confirmações"
+            subtitle="Registro de quem confirma e quando, por parte. Não é uma assinatura eletrônica certificada: é um registro interno de aceitação."
           />
           <CardBody>
             <div className="space-y-3">

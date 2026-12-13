@@ -11,7 +11,7 @@ export interface CurrentUser {
   session: Session | null;
   /** Perfil en public.profiles (null si el usuario aun no tiene empresa). */
   profile: Profile | null;
-  /** Nombres de rol en español (roles.name) del usuario en su empresa. */
+  /** Nomes de perfil em espanhol (roles.name) do usuário na sua empresa. */
   roleNames: string[];
   /** Roles resueltos del usuario. */
   roles: Role[];

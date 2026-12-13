@@ -8,9 +8,9 @@ import { ReconciliationPage } from './pages/ReconciliationPage';
 import { ReportsPage } from './pages/ReportsPage';
 
 /**
- * Módulo de finanzas y administración (Etapa 12).
- * Todas las rutas van dentro del layout protegido (RequireAuth + menú).
- * La ruta estática (/movimientos/nuevo) va antes que las dinámicas.
+ * Módulo de finanças e administração (Etapa 12).
+ * Todos os caminhos vão dentro do layout protegido (RequireAuth + menu).
+ * A caminho estática (/movimientos/nuevo) vai antes que as dinâmicas.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/finanzas', element: <FinanceDashboardPage /> },
@@ -24,7 +24,7 @@ export const featureRoutes: RouteObject[] = [
 export const navItems: NavItem[] = [
   {
     to: '/finanzas',
-    label: 'Finanzas',
+    label: 'Finanças',
     roles: ['admin', 'financial'],
   },
 ];

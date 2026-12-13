@@ -5,21 +5,21 @@ import type { FeatureModule, NavItem } from '@/types';
 import { HomePage } from '@/features/home/HomePage';
 
 /**
- * Descubrimiento automático de módulos.
+ * Descoberta automática de módulos.
  *
  * Cada módulo de src/features/<modulo>/routes.tsx exporta `featureRoutes`
- * (RouteObject[]) y `navItems` (NavItem[]). Añadir un módulo nuevo en
- * una etapa posterior es solo crear su carpeta con su routes.tsx: este
- * archivo NO se edita para enchufarlo.
+ * (RouteObject[]) e `navItems` (NavItem[]). Adicionar um módulo novo em
+ * uma etapa posterior é só criar sua pasta com seu routes.tsx: este
+ * arquivo NÃO é editado para conectá-lo.
  *
- * Las rutas de autenticación (/login, /registro, ...) y del portal
- * público (/portal, /portal/:listingId) son públicas y viven fuera del
- * layout; el resto va dentro de RequireAuth + AppLayout.
+ * As rotas de autenticação (/login, /registro, ...) e do portal
+ * público (/portal, /portal/:listingId) são públicas e vivem fora do
+ * layout; o resto vai dentro de RequireAuth + AppLayout.
  *
- * La página principal pública (/) vive en el módulo `landing`
- * (Etapa 17): es la web de la inmobiliaria, sin sesión. El inicio del
- * panel de administración se mudó de `/` a `/panel` para dejar la raíz
- * libre para la página pública.
+ * A página principal pública (/) vive no módulo `landing`
+ * (Etapa 17): é o site da imobiliária, sem sessão. O início do
+ * painel de administração mudou de `/` para `/panel` para deixar a raiz
+ * livre para a página pública.
  */
 const featureModules = import.meta.glob<FeatureModule>('./features/*/routes.tsx', {
   eager: true,
@@ -41,7 +41,7 @@ const AUTH_PATHS = new Set([
 
 const publicRoutes: RouteObject[] = [];
 const protectedRoutes: RouteObject[] = [];
-const allNavItems: NavItem[] = [{ to: '/panel', label: 'Inicio', end: true }];
+const allNavItems: NavItem[] = [{ to: '/panel', label: 'Início', end: true }];
 
 for (const module of Object.values(featureModules)) {
   for (const route of module.featureRoutes) {
@@ -72,10 +72,10 @@ export const appRoutes: RouteObject[] = [
 function NotFoundPage() {
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2 text-center">
-      <h1 className="text-2xl font-bold text-slate-900">Página no encontrada</h1>
-      <p className="text-slate-600">La dirección no existe o ya no está disponible.</p>
+      <h1 className="text-2xl font-bold text-slate-900">Página não encontrada</h1>
+      <p className="text-slate-600">O endereço não existe ou não está mais disponível.</p>
       <a href="/" className="text-emerald-700 hover:underline">
-        Volver al inicio
+        Voltar ao início
       </a>
     </div>
   );

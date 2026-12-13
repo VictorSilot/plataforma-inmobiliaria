@@ -19,15 +19,15 @@ import {
 } from '../validation';
 
 /**
- * Formulario de agendamiento de visita (Etapa 5).
+ * Formulário de agendamento de visita (Etapa 5).
  *
- * Regla de solapamiento: si el corredor ya tiene una visita en ese
- * horario, se muestra una ADVERTENCIA clara con las visitas en
- * conflicto y un botón para agendar de todos modos. No es un bloqueo:
- * la decisión final es de quien agenda.
+ * Regra de sobreposição: se o corretor já tiver uma visita nesse
+ * horário, é exibido um AVISO claro com as visitas em
+ * conflito e um botão para agendar mesmo assim. Não é um bloqueio:
+ * a decisão final é de quem agenda.
  *
- * `checkOverlap` la aporta la página (consulta al servicio); el
- * formulario solo presenta el aviso y pide confirmación explícita.
+ * `checkOverlap` é fornecida pela página (consulta ao serviço); o
+ * formulário só apresenta o aviso e pede confirmação explícita.
  */
 export function VisitForm({
   visit,
@@ -36,7 +36,7 @@ export function VisitForm({
   onSubmit,
   onCancel,
 }: {
-  /** Visita a editar (null al crear). */
+  /** Visita a editar (null ao criar). */
   visit?: VisitWithRelations | null;
   options: VisitOptions;
   checkOverlap: (
@@ -48,12 +48,12 @@ export function VisitForm({
   const [error, setError] = useState<string | null>(null);
   const [overlaps, setOverlaps] = useState<VisitWithRelations[] | null>(null);
   /**
-   * Firma de la visita cuya advertencia de solapamiento ya se confirmó
-   * (corredor + fecha/hora + duración). Es un ref, no un estado: el
-   * botón "Agendar de todos modos" la fija y reenvía el formulario en
-   * el mismo gesto, y el estado aún no estaría actualizado. Si el
-   * usuario cambia el corredor, la fecha, la hora o la duración, la
-   * firma ya no coincide y la comprobación se vuelve a hacer.
+   * Assinatura da visita cujo aviso de sobreposição já foi confirmado
+   * (corretor + data/hora + duração). É um ref, não um estado: o
+   * botão "Agendar mesmo assim" a fixa e reenvia o formulário no
+   * mesmo gesto, e o estado ainda não estaria atualizado. Se o
+   * usuário mudar o corretor, a data, a hora ou a duração, a
+   * assinatura não coincide mais e a verificação é feita novamente.
    */
   const confirmedSignatureRef = useRef<string | null>(null);
 
@@ -107,16 +107,16 @@ export function VisitForm({
       {error && <Alert variant="error">{error}</Alert>}
       {noOptions && (
         <Alert variant="warning">
-          Para agendar una visita hacen falta al menos un inmueble disponible, un cliente y un
-          corredor activo en la empresa. Revisa esos módulos antes de agendar.
+          Para agendar uma visita são necessários pelo menos um imóvel disponível, um cliente e um
+          corretor ativo na empresa. Verifique esses módulos antes de agendar.
         </Alert>
       )}
 
       {overlaps && overlaps.length > 0 && (
-        <Alert variant="warning" title="El corredor ya tiene una visita en ese horario">
+        <Alert variant="warning" title="O corretor já tem uma visita nesse horário">
           <p>
-            Estas visitas se solapan con el horario elegido. Puedes agendarla de todos modos, pero
-            revisa antes si hay un conflicto real:
+            Estas visitas se sobrepõem ao horário escolhido. Você pode agendá-la mesmo assim, mas
+            verifique antes se há um conflito real:
           </p>
           <ul className="mt-2 list-disc space-y-1 pl-5">
             {overlaps.map((overlap) => (
@@ -135,7 +135,7 @@ export function VisitForm({
                 setOverlaps(null);
               }}
             >
-              Cambiar el horario
+              Mudar o horário
             </Button>
             <Button
               type="button"
@@ -148,13 +148,13 @@ export function VisitForm({
                 void form.handleSubmit(handleSubmit)();
               }}
             >
-              Agendar de todos modos
+              Agendar mesmo assim
             </Button>
           </div>
         </Alert>
       )}
 
-      <Field label="Inmueble *" error={form.formState.errors.property_id?.message}>
+      <Field label="Imóvel *" error={form.formState.errors.property_id?.message}>
         <Select {...form.register('property_id')}>
           {options.properties.map((property) => (
             <option key={property.id} value={property.id}>
@@ -175,7 +175,7 @@ export function VisitForm({
         </Select>
       </Field>
 
-      <Field label="Corredor *" error={form.formState.errors.broker_id?.message}>
+      <Field label="Corretor *" error={form.formState.errors.broker_id?.message}>
         <Select {...form.register('broker_id')}>
           {options.brokers.map((broker) => (
             <option key={broker.id} value={broker.id}>
@@ -186,14 +186,14 @@ export function VisitForm({
       </Field>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        <Field label="Fecha *" error={form.formState.errors.date?.message}>
+        <Field label="Data *" error={form.formState.errors.date?.message}>
           <Input type="date" {...form.register('date')} />
         </Field>
         <Field label="Hora *" error={form.formState.errors.time?.message}>
           <Input type="time" {...form.register('time')} />
         </Field>
         <Field
-          label="Duración prevista (min) *"
+          label="Duração prevista (min) *"
           error={form.formState.errors.duration_minutes?.message}
         >
           <Input
@@ -206,13 +206,13 @@ export function VisitForm({
       </div>
 
       {visit && (
-        <Field label="Estado" error={form.formState.errors.status?.message}>
+        <Field label="Status" error={form.formState.errors.status?.message}>
           <Select {...form.register('status')}>
             <option value="scheduled">Agendada</option>
             <option value="confirmed">Confirmada</option>
             <option value="rescheduled">Reagendada</option>
             <option value="cancelled">Cancelada</option>
-            <option value="no_show">No asistió</option>
+            <option value="no_show">Não compareceu</option>
             <option value="done">Realizada</option>
           </Select>
         </Field>
@@ -223,7 +223,7 @@ export function VisitForm({
           Cancelar
         </Button>
         <Button type="submit" loading={form.formState.isSubmitting} disabled={noOptions && !visit}>
-          {visit ? 'Guardar cambios' : 'Agendar visita'}
+          {visit ? 'Salvar alterações' : 'Agendar visita'}
         </Button>
       </div>
     </form>

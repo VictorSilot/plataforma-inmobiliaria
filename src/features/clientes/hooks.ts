@@ -28,11 +28,11 @@ import {
 } from './services/documents';
 
 /**
- * Hooks de datos del módulo CRM (Etapa 3).
+ * Hooks de dados do módulo CRM (Etapa 3).
  *
- * Las claves de caché separan por empresa y por contacto; cada mutación
- * invalida lo que cambia. `useCurrentUserId` es el usuario que registra
- * interacciones, tareas y consentimientos (para la trazabilidad LGPD).
+ * As chaves de cache separam por empresa e por contato; cada mutação
+ * invalida o que muda. `useCurrentUserId` é o usuário que registra
+ * interações, tarefas e consentimentos (para a rastreabilidade LGPD).
  */
 
 export function useCurrentUserId(): string | null {

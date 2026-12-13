@@ -5,17 +5,17 @@ import type { Visit, VisitOptions, VisitStatus, VisitWithRelations } from '../ty
 import type { VisitResultFormValues, VisitScheduleFormValues } from '../validation';
 
 /**
- * Servicio de visitas (Etapa 5).
+ * Serviço de visitas (Etapa 5).
  *
- * Las consultas unen inmueble, cliente y corredor en JavaScript (como
- * listCompanyMembers en la Etapa 2) en lugar de usar incrustaciones de
- * PostgREST, para no depender del nombre generado de la clave foránea.
+ * As consultas juntam imóvel, cliente e corretor em JavaScript (como
+ * listCompanyMembers na Etapa 2) em vez de usar incorporações do
+ * PostgREST, para não depender do nome gerado da chave estrangeira.
  *
- * Estados: scheduled (agendada) → confirmed (confirmada) → done
- * (realizada, con resultado) | cancelled | no_show | rescheduled.
- * El solapamiento de agenda es una ADVERTENCIA, no un bloqueo: el
- * servicio expone findOverlappingVisits y el formulario muestra el
- * aviso y deja confirmar.
+ * Status: scheduled (agendada) → confirmed (confirmada) → done
+ * (realizada, com resultado) | cancelled | no_show | rescheduled.
+ * A sobreposição de agenda é um AVISO, não um bloqueio: o
+ * serviço expõe findOverlappingVisits e o formulário mostra o
+ * aviso e deixa confirmar.
  */
 
 interface PropertyRow {
@@ -100,11 +100,11 @@ async function enrichVisits(visits: Visit[]): Promise<VisitWithRelations[]> {
     return {
       ...visit,
       property_code: property?.code ?? '—',
-      property_title: property?.title ?? 'Inmueble sin título',
+      property_title: property?.title ?? 'Imóvel sem título',
       property_address: propertyAddress(property),
-      client_name: client?.full_name ?? 'Cliente sin nombre',
+      client_name: client?.full_name ?? 'Cliente sem nome',
       client_phone: client?.phone ?? null,
-      broker_name: brokerProfile?.full_name ?? 'Corredor sin nombre',
+      broker_name: brokerProfile?.full_name ?? 'Corretor sem nome',
       broker_creci: broker ? `${broker.creci} · ${broker.creci_state}` : '—',
     };
   });
@@ -113,13 +113,13 @@ async function enrichVisits(visits: Visit[]): Promise<VisitWithRelations[]> {
 export interface VisitFilters {
   brokerId?: string;
   status?: VisitStatus;
-  /** Desde (yyyy-MM-dd, inclusive). */
+  /** De (yyyy-MM-dd, inclusive). */
   fromDate?: string;
-  /** Hasta (yyyy-MM-dd, inclusive). */
+  /** Até (yyyy-MM-dd, inclusive). */
   toDate?: string;
 }
 
-/** Visitas de la empresa con filtros opcionales, ordenadas por fecha. */
+/** Visitas da empresa com filtros opcionais, ordenadas por data. */
 export async function listVisits(
   companyId: string,
   filters: VisitFilters = {},
@@ -140,7 +140,7 @@ export async function listVisits(
   return enrichVisits((data ?? []) as Visit[]);
 }
 
-/** Una visita con sus relaciones, o null si no existe en esta empresa. */
+/** Uma visita com suas relações, ou null se não existir nesta empresa. */
 export async function getVisit(
   companyId: string,
   visitId: string,
@@ -158,7 +158,7 @@ export async function getVisit(
   return enriched;
 }
 
-/** Agenda una visita (estado inicial: agendada, salvo que se indique otro). */
+/** Agenda uma visita (status inicial: agendada, salvo indicação contrária). */
 export async function createVisit(
   companyId: string,
   input: VisitScheduleFormValues & { scheduled_at: string },
@@ -183,7 +183,7 @@ export async function createVisit(
   return data as Visit;
 }
 
-/** Edita los datos de agendamiento de una visita (fecha, hora, duración, participantes). */
+/** Edita os dados de agendamento de uma visita (data, hora, duração, participantes). */
 export async function updateVisit(
   visitId: string,
   input: VisitScheduleFormValues & { scheduled_at: string },
@@ -203,7 +203,7 @@ export async function updateVisit(
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Cambia el estado de una visita (confirmar, cancelar, no asistió, reagendada). */
+/** Altera o status de uma visita (confirmar, cancelar, não compareceu, reagendada). */
 export async function setVisitStatus(visitId: string, status: VisitStatus): Promise<void> {
   const supabase = requireSupabase();
   const { error } = await supabase.from('visits').update({ status }).eq('id', visitId);
@@ -211,10 +211,10 @@ export async function setVisitStatus(visitId: string, status: VisitStatus): Prom
 }
 
 /**
- * Registra el resultado de una visita realizada: marca la visita como
- * 'done' y guarda resultado, nivel de interés, propuesta, comentario y
- * próxima acción. Si el resultado es "sin interés", el comentario es el
- * motivo del descarte (lo exige la validación).
+ * Registra o resultado de uma visita realizada: marca a visita como
+ * 'done' e salva resultado, nível de interesse, proposta, comentário e
+ * próxima ação. Se o resultado for "sem interesse", o comentário é o
+ * motivo do descarte (exigido pela validação).
  */
 export async function recordVisitResult(
   visitId: string,
@@ -237,9 +237,9 @@ export async function recordVisitResult(
 }
 
 /**
- * Visitas próximas (recordatorios básicos): agendadas o confirmadas
- * desde ahora hasta dentro de `daysAhead` días. Es la lista de
- * recordatorios de la agenda; los avisos por WhatsApp llegan en la
+ * Próximas visitas (lembretes básicos): agendadas ou confirmadas
+ * de agora até daqui a `daysAhead` dias. É a lista de
+ * lembretes da agenda; os avisos por WhatsApp chegam na
  * Etapa 14.
  */
 export async function listUpcomingVisits(
@@ -265,7 +265,7 @@ export async function listUpcomingVisits(
   return enrichVisits((data ?? []) as Visit[]);
 }
 
-/** Historial de visitas de un inmueble, de la más reciente a la más antigua. */
+/** Histórico de visitas de um imóvel, da mais recente para a mais antiga. */
 export async function listVisitsByProperty(
   companyId: string,
   propertyId: string,
@@ -281,7 +281,7 @@ export async function listVisitsByProperty(
   return enrichVisits((data ?? []) as Visit[]);
 }
 
-/** Historial de visitas de un cliente, de la más reciente a la más antigua. */
+/** Histórico de visitas de um cliente, da mais recente para a mais antiga. */
 export async function listVisitsByClient(
   companyId: string,
   clientId: string,
@@ -298,8 +298,8 @@ export async function listVisitsByClient(
 }
 
 /**
- * Visitas del corredor que se solapan con el horario propuesto.
- * Advertencia, no bloqueo: el formulario las muestra y deja confirmar.
+ * Visitas do corretor que se sobrepõem ao horário proposto.
+ * Aviso, não bloqueio: o formulário as mostra e deixa confirmar.
  */
 export async function findOverlappingVisitsForScheduling(
   companyId: string,
@@ -307,8 +307,8 @@ export async function findOverlappingVisitsForScheduling(
 ): Promise<VisitWithRelations[]> {
   const supabase = requireSupabase();
   const start = new Date(candidate.scheduled_at);
-  // Ventana amplia (±1 día) para traer las candidatas; el solape exacto
-  // lo calcula la función pura con la duración de cada visita.
+  // Janela ampla (±1 dia) para trazer as candidatas; a sobreposição exata
+  // é calculada pela função pura com a duração de cada visita.
   const windowStart = new Date(start.getTime() - 24 * 60 * 60 * 1000).toISOString();
   const windowEnd = new Date(start.getTime() + 24 * 60 * 60 * 1000).toISOString();
   const { data, error } = await supabase
@@ -324,7 +324,7 @@ export async function findOverlappingVisitsForScheduling(
   return enrichVisits(overlapping as Visit[]);
 }
 
-/** Datos para los desplegables del formulario de visita. */
+/** Dados para os seletores do formulário de visita. */
 export async function listVisitOptions(companyId: string): Promise<VisitOptions> {
   const supabase = requireSupabase();
   const { data: properties, error: propertiesError } = await supabase
@@ -369,7 +369,7 @@ export async function listVisitOptions(companyId: string): Promise<VisitOptions>
     })),
     brokers: brokerRows.map((b) => ({
       id: b.id,
-      full_name: profileById.get(b.user_id)?.full_name ?? 'Corredor sin nombre',
+      full_name: profileById.get(b.user_id)?.full_name ?? 'Corretor sem nome',
       creci: b.creci,
       creci_state: b.creci_state,
     })),

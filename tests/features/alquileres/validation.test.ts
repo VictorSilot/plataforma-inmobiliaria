@@ -8,11 +8,11 @@ import {
 } from '@/features/alquileres/validation';
 
 /**
- * Validación de formularios de alquileres (Etapa 7, RHF + Zod).
+ * Validação de formulários de locações (Etapa 7, RHF + Zod).
  *
- * Lo importante aquí: ningún campo financiero tiene valor por defecto.
- * La comisión, la multa y el interés son opcionales (null si no se
- * definen) y el porcentaje de una regla de comisión es obligatorio.
+ * O importante aqui: nenhum campo financeiro tem valor padrão.
+ * A comissão, a multa e os juros são opcionais (null se não forem
+ * definidos) e a porcentagem de uma regra de comissão é obrigatória.
  */
 
 const BASE_RENTAL = {
@@ -35,12 +35,12 @@ const BASE_RENTAL = {
 };
 
 describe('rentalContractSchema', () => {
-  it('acepta un contrato sin comisión ni regla de mora (todo opcional)', () => {
+  it('aceita um contrato sem comissão nem regra de mora (tudo opcional)', () => {
     const result = rentalContractSchema.safeParse(BASE_RENTAL);
     expect(result.success).toBe(true);
   });
 
-  it('acepta un contrato con comisión y mora definidas', () => {
+  it('aceita um contrato com comissão e mora definidas', () => {
     const result = rentalContractSchema.safeParse({
       ...BASE_RENTAL,
       admin_commission_percent: 10,
@@ -50,7 +50,7 @@ describe('rentalContractSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('rechaza fin de vigencia anterior al inicio', () => {
+  it('rejeita fim de vigência anterior ao início', () => {
     const result = rentalContractSchema.safeParse({
       ...BASE_RENTAL,
       start_date: '2026-12-31',
@@ -59,16 +59,16 @@ describe('rentalContractSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('rechaza día de vencimiento fuera de 1–31', () => {
+  it('rejeita dia de vencimento fora de 1–31', () => {
     expect(rentalContractSchema.safeParse({ ...BASE_RENTAL, due_day: 0 }).success).toBe(false);
     expect(rentalContractSchema.safeParse({ ...BASE_RENTAL, due_day: 32 }).success).toBe(false);
   });
 
-  it('rechaza valor mensual no positivo', () => {
+  it('rejeita valor mensal não positivo', () => {
     expect(rentalContractSchema.safeParse({ ...BASE_RENTAL, monthly_value: 0 }).success).toBe(false);
   });
 
-  it('rechaza comisión mayor que 100 %', () => {
+  it('rejeita comissão maior que 100 %', () => {
     expect(
       rentalContractSchema.safeParse({ ...BASE_RENTAL, admin_commission_percent: 101 }).success,
     ).toBe(false);
@@ -76,20 +76,20 @@ describe('rentalContractSchema', () => {
 });
 
 describe('paymentSchema', () => {
-  it('acepta un pago completo válido', () => {
+  it('aceita um pagamento completo válido', () => {
     const result = paymentSchema.safeParse({
       rent_charge_id: '11111111-1111-4111-8111-111111111111',
       value: 2000,
       paid_at: '2026-01-09',
       payment_method: 'pix',
-      reference: 'Comprobante PIX 123',
+      reference: 'Comprovante PIX 123',
       discount_value: 0,
       duplicate_confirmed: false,
     });
     expect(result.success).toBe(true);
   });
 
-  it('rechaza valor no positivo', () => {
+  it('rejeita valor não positivo', () => {
     const result = paymentSchema.safeParse({
       rent_charge_id: '11111111-1111-4111-8111-111111111111',
       value: 0,
@@ -104,7 +104,7 @@ describe('paymentSchema', () => {
 });
 
 describe('paymentCorrectionSchema', () => {
-  it('exige el motivo de la corrección (trazabilidad)', () => {
+  it('exige o motivo da correção (rastreabilidade)', () => {
     const result = paymentCorrectionSchema.safeParse({
       value: 1200,
       paid_at: '2026-01-09',
@@ -115,20 +115,20 @@ describe('paymentCorrectionSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('acepta una corrección con motivo', () => {
+  it('aceita uma correção com motivo', () => {
     const result = paymentCorrectionSchema.safeParse({
       value: 1200,
       paid_at: '2026-01-09',
       payment_method: 'pix',
       reference: null,
-      reason: 'Valor digitado incorrectamente.',
+      reason: 'Valor digitado incorretamente.',
     });
     expect(result.success).toBe(true);
   });
 });
 
 describe('settlementSchema', () => {
-  it('acepta la liquidación de enero del seed (2.000,00 − 10 % − 50,00)', () => {
+  it('aceita o repasse de janeiro do seed (2.000,00 − 10 % − 50,00)', () => {
     const result = settlementSchema.safeParse({
       rental_contract_id: '11111111-1111-4111-8111-111111111111',
       reference_month: '2026-01',
@@ -139,7 +139,7 @@ describe('settlementSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('acepta una liquidación sin comisión configurada', () => {
+  it('aceita um repasse sem comissão configurada', () => {
     const result = settlementSchema.safeParse({
       rental_contract_id: '11111111-1111-4111-8111-111111111111',
       reference_month: '2026-01',
@@ -152,9 +152,9 @@ describe('settlementSchema', () => {
 });
 
 describe('commissionRuleSchema', () => {
-  it('exige el porcentaje: no hay valor por defecto', () => {
+  it('exige a porcentagem: não há valor padrão', () => {
     const result = commissionRuleSchema.safeParse({
-      name: 'Administración de alquiler',
+      name: 'Administração de locação',
       type: 'administration',
       min_value: null,
       max_value: null,
@@ -163,9 +163,9 @@ describe('commissionRuleSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('acepta una regla con porcentaje explícito', () => {
+  it('aceita uma regra com porcentagem explícita', () => {
     const result = commissionRuleSchema.safeParse({
-      name: 'Administración de alquiler',
+      name: 'Administração de locação',
       type: 'administration',
       percent: 10,
       min_value: null,
@@ -175,9 +175,9 @@ describe('commissionRuleSchema', () => {
     expect(result.success).toBe(true);
   });
 
-  it('rechaza porcentaje mayor que 100', () => {
+  it('rejeita porcentagem maior que 100', () => {
     const result = commissionRuleSchema.safeParse({
-      name: 'Administración de alquiler',
+      name: 'Administração de locação',
       type: 'administration',
       percent: 150,
       min_value: null,

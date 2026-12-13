@@ -33,7 +33,7 @@ function fixtureCard(overrides: Partial<PublicListingCard> = {}): PublicListingC
       status: 'published',
       is_featured: true,
       priority: 1,
-      public_title: 'Casa de prueba en Centro',
+      public_title: 'Casa de teste no Centro',
       public_description: null,
       seo_data: {},
       published_at: '2026-12-09T10:00:00Z',
@@ -43,7 +43,7 @@ function fixtureCard(overrides: Partial<PublicListingCard> = {}): PublicListingC
     property: {
       id: 'prop-1',
       code: 'CAS-0001',
-      title: 'Casa de prueba en Centro',
+      title: 'Casa de teste no Centro',
       description: null,
       type: 'house',
       purpose: 'sale',
@@ -77,7 +77,7 @@ function PortalStub() {
   return <p>Portal: {location.search}</p>;
 }
 
-describe('LandingPage (página principal pública)', () => {
+describe('LandingPage (página inicial pública)', () => {
   beforeEach(() => {
     window.localStorage.clear();
     mockListPublicListings.mockClear();
@@ -86,7 +86,7 @@ describe('LandingPage (página principal pública)', () => {
     mockGetPublicPhotoUrl.mockResolvedValue('https://example.com/foto.jpg');
   });
 
-  it('renderiza en / sin sesión: héroe, secciones y estado vacío sin inmuebles inventados', async () => {
+  it('renderiza em / sem sessão: hero, seções e estado vazio sem imóveis inventados', async () => {
     const router = createMemoryRouter(appRoutes, { initialEntries: ['/'] });
     render(
       <QueryClientProvider client={createTestQueryClient()}>
@@ -94,17 +94,17 @@ describe('LandingPage (página principal pública)', () => {
       </QueryClientProvider>,
     );
 
-    // Es la web pública, no el inicio de sesión del panel.
+    // É o site público, não a tela de entrada do painel.
     expect(
       await screen.findByRole('heading', { name: /Encontre o imóvel perfeito para você/ }),
     ).toBeInTheDocument();
-    expect(screen.queryByText('Iniciar sesión')).not.toBeInTheDocument();
+    expect(screen.queryByText('Entrar')).not.toBeInTheDocument();
 
-    // Botón de acceso al panel y estado vacío honesto.
+    // Botão de acesso ao painel e estado vazio honesto.
     expect(screen.getByRole('link', { name: 'Administrador' })).toHaveAttribute('href', '/login');
     expect(await screen.findByText('Nenhum imóvel em destaque no momento.')).toBeInTheDocument();
 
-    // Secciones del sitio de referencia.
+    // Seções do site de referência.
     expect(screen.getByRole('heading', { name: /Como posso te ajudar/ })).toBeInTheDocument();
     expect(screen.getByText('Corretora Pública')).toBeInTheDocument();
     expect(screen.getByText('Perita Judicial Imobiliária')).toBeInTheDocument();
@@ -113,7 +113,7 @@ describe('LandingPage (página principal pública)', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('(67) 99204-0452')).toBeInTheDocument();
 
-    // Sección «Conheça Mariel López»: sin biografía inventada.
+    // Seção «Conheça Mariel López»: sem biografia inventada.
     expect(
       screen.getByRole('heading', { name: 'Conheça Mariel López' }),
     ).toBeInTheDocument();
@@ -121,7 +121,7 @@ describe('LandingPage (página principal pública)', () => {
     expect(screen.getByText('Transparência')).toBeInTheDocument();
   });
 
-  it('muestra los anuncios publicados y enlaza cada tarjeta a su ficha', async () => {
+  it('mostra os anúncios publicados e leva cada card à sua ficha', async () => {
     mockListPublicListings.mockResolvedValue([fixtureCard()]);
     const router = createMemoryRouter(appRoutes, { initialEntries: ['/'] });
     render(
@@ -130,10 +130,10 @@ describe('LandingPage (página principal pública)', () => {
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByText('Casa de prueba en Centro')).toBeInTheDocument();
-    // Precio como en la tarjeta del sitio de referencia: sin decimales.
+    expect(await screen.findByText('Casa de teste no Centro')).toBeInTheDocument();
+    // Preço como no card do site de referência: sem decimais.
     expect(screen.getByText('R$ 650.000')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Casa de prueba en Centro/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Casa de teste no Centro/ })).toHaveAttribute(
       'href',
       '/portal/listing-1',
     );
@@ -141,7 +141,7 @@ describe('LandingPage (página principal pública)', () => {
     expect(screen.queryByText('Nenhum imóvel em destaque no momento.')).not.toBeInTheDocument();
   });
 
-  it('la búsqueda navega a /portal con la consulta', async () => {
+  it('a busca navega para /portal com a consulta', async () => {
     const user = userEvent.setup();
     const router = createMemoryRouter(
       [
@@ -165,7 +165,7 @@ describe('LandingPage (página principal pública)', () => {
     expect(await screen.findByText('Portal: ?q=Centro')).toBeInTheDocument();
   });
 
-  it('los favoritos solo viven en el navegador y se filtran desde el menú', async () => {
+  it('os favoritos vivem apenas no navegador e são filtrados pelo menu', async () => {
     const user = userEvent.setup();
     mockListPublicListings.mockResolvedValue([fixtureCard()]);
     const router = createMemoryRouter(
@@ -181,7 +181,7 @@ describe('LandingPage (página principal pública)', () => {
       </QueryClientProvider>,
     );
 
-    expect(await screen.findByText('Casa de prueba en Centro')).toBeInTheDocument();
+    expect(await screen.findByText('Casa de teste no Centro')).toBeInTheDocument();
 
     await user.click(
       screen.getByRole('button', { name: /Adicionar .* aos favoritos/ }),
@@ -191,7 +191,7 @@ describe('LandingPage (página principal pública)', () => {
     );
 
     await user.click(screen.getByRole('link', { name: 'Favoritos' }));
-    expect(screen.getByText('Casa de prueba en Centro')).toBeInTheDocument();
+    expect(screen.getByText('Casa de teste no Centro')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Remover .* dos favoritos/ }));
     expect(
@@ -199,7 +199,7 @@ describe('LandingPage (página principal pública)', () => {
     ).toBeInTheDocument();
   });
 
-  it('el diálogo de solicitud de servicio abre WhatsApp con los datos', async () => {
+  it('o diálogo de solicitação de serviço abre o WhatsApp com os dados', async () => {
     const user = userEvent.setup();
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
     const router = createMemoryRouter(
@@ -235,7 +235,7 @@ describe('LandingPage (página principal pública)', () => {
     openSpy.mockRestore();
   });
 
-  it('las páginas legales mínimas renderizan sin sesión', async () => {
+  it('as páginas legais mínimas renderizam sem sessão', async () => {
     const router = createMemoryRouter(appRoutes, { initialEntries: ['/privacidade'] });
     render(
       <QueryClientProvider client={createTestQueryClient()}>

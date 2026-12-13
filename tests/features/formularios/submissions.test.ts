@@ -18,7 +18,7 @@ import {
 const mockCreateContact = vi.hoisted(() =>
   vi.fn(async () => ({
     id: 'contact-1',
-    full_name: 'Candidato de Prueba',
+    full_name: 'Candidato de Teste',
     roles: ['future_tenant'],
     contact_profiles: [],
   })),
@@ -40,7 +40,7 @@ const RENTAL_FORM: PublicForm = {
   id: '16161616-1616-1616-1616-161616161616',
   company_id: COMPANY_ID,
   type: 'rental_candidate',
-  title: 'Formulario de candidato a alquiler (PRUEBA)',
+  title: 'Formulário de candidato a aluguel (TESTE)',
   description: null,
   secure_token: 'a1616161-6161-4616-8616-161616161616',
   property_id: null,
@@ -49,9 +49,9 @@ const RENTAL_FORM: PublicForm = {
   status: 'open',
   is_active: true,
   fields_schema: [
-    { key: 'full_name', label: 'Nombre completo', type: 'text', required: true },
-    { key: 'email', label: 'Correo electrónico', type: 'email', required: true },
-    { key: 'proof_of_income', label: 'Comprobante de ingresos', type: 'file', required: true },
+    { key: 'full_name', label: 'Nome completo', type: 'text', required: true },
+    { key: 'email', label: 'E-mail', type: 'email', required: true },
+    { key: 'proof_of_income', label: 'Comprovante de renda', type: 'file', required: true },
     { key: 'rg', label: 'RG', type: 'file', required: true },
   ],
   created_by: null,
@@ -66,8 +66,8 @@ function makeSubmission(overrides: Partial<FormSubmission> = {}): FormSubmission
     public_form_id: RENTAL_FORM.id,
     contact_id: null,
     payload: {
-      full_name: 'Candidato de Prueba',
-      email: 'candidato@prueba.invalid',
+      full_name: 'Candidato de Teste',
+      email: 'candidato@teste.invalid',
       phone: '+55 67 99999-0016',
     },
     status: 'received',
@@ -86,7 +86,7 @@ describe('listSubmissions', () => {
     mock.results.clear();
   });
 
-  it('une cada envío con el título de su formulario y el nº de documentos', async () => {
+  it('une cada envio ao título do seu formulário e ao nº de documentos', async () => {
     const submission = makeSubmission();
     mock.results.set('form_submissions', { default: { data: [submission], error: null } });
     mock.results.set('public_forms', {
@@ -105,7 +105,7 @@ describe('listSubmissions', () => {
     expect(items[0].documents_count).toBe(1);
   });
 
-  it('filtra por estado cuando se pide', async () => {
+  it('filtra por estado quando solicitado', async () => {
     mock.results.set('form_submissions', { default: { data: [], error: null } });
     await listSubmissions(COMPANY_ID, { status: 'received' });
     expect(callsTo(mock, 'form_submissions', 'eq')).toContainEqual({
@@ -122,7 +122,7 @@ describe('getSubmission', () => {
     mock.results.clear();
   });
 
-  it('devuelve el envío con su formulario y sus documentos', async () => {
+  it('retorna o envio com seu formulário e seus documentos', async () => {
     const submission = makeSubmission();
     mock.results.set('form_submissions', { single: { data: submission, error: null } });
     mock.results.set('public_forms', {
@@ -142,7 +142,7 @@ describe('setSubmissionStatus', () => {
     mock.results.clear();
   });
 
-  it('mueve el envío a un estado de triaje', async () => {
+  it('move o envio para um estado de triagem', async () => {
     const updated = makeSubmission({ status: 'in_review' });
     mock.results.set('form_submissions', { single: { data: updated, error: null } });
     const result = await setSubmissionStatus(COMPANY_ID, updated.id, 'in_review');
@@ -151,12 +151,12 @@ describe('setSubmissionStatus', () => {
     expect((updates[0].args[0] as Record<string, unknown>).status).toBe('in_review');
   });
 
-  it('NUNCA aprueba ni rechaza desde el cambio de estado', async () => {
+  it('NUNCA aprova nem rejeita a partir da mudança de estado', async () => {
     await expect(setSubmissionStatus(COMPANY_ID, 'x', 'approved')).rejects.toThrow(
-      /es una decisión/,
+      /é uma decisão/,
     );
     await expect(setSubmissionStatus(COMPANY_ID, 'x', 'rejected')).rejects.toThrow(
-      /es una decisión/,
+      /é uma decisão/,
     );
     expect(callsTo(mock, 'form_submissions', 'update')).toHaveLength(0);
   });
@@ -168,12 +168,12 @@ describe('recordDecision', () => {
     mock.results.clear();
   });
 
-  it('la decisión queda registrada con aprobador, fecha y motivo', async () => {
+  it('a decisão fica registrada com aprovador, data e motivo', async () => {
     const decided = makeSubmission({
       status: 'approved',
       reviewed_by: USER_ID,
       reviewed_at: '2026-12-08T15:00:00Z',
-      decision_reason: 'Documentación completa y comprobante válido.',
+      decision_reason: 'Documentação completa e comprovante válido.',
     });
     mock.results.set('form_submissions', { single: { data: decided, error: null } });
     const result = await recordDecision(
@@ -181,21 +181,21 @@ describe('recordDecision', () => {
       decided.id,
       USER_ID,
       'approved',
-      'Documentación completa y comprobante válido.',
+      'Documentação completa e comprovante válido.',
     );
     expect(result.status).toBe('approved');
     expect(result.reviewed_by).toBe(USER_ID);
-    expect(result.decision_reason).toBe('Documentación completa y comprobante válido.');
+    expect(result.decision_reason).toBe('Documentação completa e comprovante válido.');
     const updates = callsTo(mock, 'form_submissions', 'update');
     expect(updates).toHaveLength(1);
     const row = updates[0].args[0] as Record<string, unknown>;
     expect(row.status).toBe('approved');
     expect(row.reviewed_by).toBe(USER_ID);
     expect(typeof row.reviewed_at).toBe('string');
-    expect(row.decision_reason).toBe('Documentación completa y comprobante válido.');
+    expect(row.decision_reason).toBe('Documentação completa e comprovante válido.');
   });
 
-  it('sin motivo no hay decisión', async () => {
+  it('sem motivo não há decisão', async () => {
     await expect(recordDecision(COMPANY_ID, 'x', USER_ID, 'approved', '  ')).rejects.toThrow(
       /motivo/,
     );
@@ -210,7 +210,7 @@ describe('createContactFromSubmission', () => {
     mockCreateContact.mockClear();
   });
 
-  it('un envío aprobado de candidato a alquiler puede crear el contacto en el CRM', async () => {
+  it('um envio aprovado de candidato a aluguel pode criar o contato no CRM', async () => {
     const submission = makeSubmission({ status: 'approved' });
     const result = await createContactFromSubmission(COMPANY_ID, submission, RENTAL_FORM);
     expect(result.contactId).toBe('contact-1');
@@ -219,20 +219,20 @@ describe('createContactFromSubmission', () => {
       COMPANY_ID,
       expect.objectContaining({
         type: 'person',
-        fullName: 'Candidato de Prueba',
-        email: 'candidato@prueba.invalid',
+        fullName: 'Candidato de Teste',
+        email: 'candidato@teste.invalid',
         origin: 'portal',
         status: 'prospect',
         roles: ['future_tenant'],
       }),
     );
-    // El envío queda vinculado al contacto creado.
+    // O envio fica vinculado ao contato criado.
     const updates = callsTo(mock, 'form_submissions', 'update');
     expect(updates).toHaveLength(1);
     expect((updates[0].args[0] as Record<string, unknown>).contact_id).toBe('contact-1');
   });
 
-  it('un envío de comprador crea el contacto con el papel buyer', async () => {
+  it('um envio de comprador cria o contato com o papel buyer', async () => {
     const buyerForm: PublicForm = { ...RENTAL_FORM, type: 'buyer', title: 'Comprador' };
     const submission = makeSubmission({ status: 'approved' });
     await createContactFromSubmission(COMPANY_ID, submission, buyerForm);
@@ -242,43 +242,43 @@ describe('createContactFromSubmission', () => {
     );
   });
 
-  it('un envío no aprobado NO crea contacto', async () => {
+  it('um envio não aprovado NÃO cria contato', async () => {
     await expect(
       createContactFromSubmission(COMPANY_ID, makeSubmission({ status: 'received' }), RENTAL_FORM),
-    ).rejects.toThrow(/aprobado/);
+    ).rejects.toThrow(/aprovado/);
     expect(mockCreateContact).not.toHaveBeenCalled();
   });
 
-  it('un envío que ya tiene contacto NO crea otro', async () => {
+  it('um envio que já tem contato NÃO cria outro', async () => {
     await expect(
       createContactFromSubmission(
         COMPANY_ID,
         makeSubmission({ status: 'approved', contact_id: 'contact-9' }),
         RENTAL_FORM,
       ),
-    ).rejects.toThrow(/ya tiene un contacto/);
+    ).rejects.toThrow(/já tem um contato/);
     expect(mockCreateContact).not.toHaveBeenCalled();
   });
 
-  it('un formulario de propietario NO crea contacto desde el envío', async () => {
+  it('um formulário de proprietário NÃO cria contato a partir do envio', async () => {
     const ownerForm: PublicForm = { ...RENTAL_FORM, type: 'owner' };
     await expect(
       createContactFromSubmission(COMPANY_ID, makeSubmission({ status: 'approved' }), ownerForm),
-    ).rejects.toThrow(/no crea contactos/);
+    ).rejects.toThrow(/não cria contatos/);
     expect(mockCreateContact).not.toHaveBeenCalled();
   });
 });
 
-describe('missingDocuments y extractContactCandidate', () => {
-  it('señala los campos file obligatorios sin documento adjunto', () => {
+describe('missingDocuments e extractContactCandidate', () => {
+  it('aponta os campos file obrigatórios sem documento anexado', () => {
     const documents: FormDocument[] = [
       {
         id: 'd1',
         company_id: COMPANY_ID,
         form_submission_id: 's1',
         document_type: 'proof_of_income',
-        file_name: 'comprobante.pdf',
-        storage_path: 'x/comprobante.pdf',
+        file_name: 'comprovante.pdf',
+        storage_path: 'x/comprovante.pdf',
         mime_type: 'application/pdf',
         created_at: '2026-12-08T12:00:00Z',
         updated_at: '2026-12-08T12:00:00Z',
@@ -288,10 +288,10 @@ describe('missingDocuments y extractContactCandidate', () => {
     expect(missing.map((f) => f.key)).toEqual(['rg']);
   });
 
-  it('extrae nombre, correo y teléfono del payload', () => {
+  it('extrai nome, e-mail e telefone do payload', () => {
     expect(
-      extractContactCandidate({ full_name: 'Ana', email: 'ana@prueba.invalid', phone: '123' }),
-    ).toEqual({ fullName: 'Ana', email: 'ana@prueba.invalid', phone: '123' });
-    expect(extractContactCandidate({ email: 'sin-nombre@prueba.invalid' })).toBeNull();
+      extractContactCandidate({ full_name: 'Ana', email: 'ana@teste.invalid', phone: '123' }),
+    ).toEqual({ fullName: 'Ana', email: 'ana@teste.invalid', phone: '123' });
+    expect(extractContactCandidate({ email: 'sem-nome@teste.invalid' })).toBeNull();
   });
 });

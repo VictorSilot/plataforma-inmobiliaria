@@ -19,12 +19,12 @@ interface PhotoGalleryProps {
 }
 
 /**
- * Galería de fotos del inmueble.
+ * Galeria de fotos do imóvel.
  *
- * Las fotos se suben a Supabase Storage (bucket `property-photos`) y se
- * muestran con URL firmada. Si Storage no está disponible, el metadato
- * queda guardado con ruta `pendiente/...` y la foto se muestra como
- * pendiente de subir (ver services/photos.ts).
+ * As fotos são enviadas ao Supabase Storage (bucket `property-photos`) e
+ * exibidas com URL assinada. Se o Storage não estiver disponível, o metadado
+ * fica salvo com o caminho `pendiente/...` e a foto é exibida como
+ * pendente de envio (ver services/photos.ts).
  */
 export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryProps) {
   const queryClient = useQueryClient();
@@ -37,7 +37,7 @@ export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryPro
   });
   const media = mediaQuery.data ?? [];
 
-  // Carga las URLs firmadas de las fotos ya subidas.
+  // Carrega as URLs assinadas das fotos já enviadas.
   useEffect(() => {
     let cancelled = false;
     async function loadUrls() {
@@ -48,7 +48,7 @@ export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryPro
           const url = await getPhotoSignedUrl(item);
           if (url) entries[item.id] = url;
         } catch {
-          // Sin URL: la foto se muestra con su nombre (sin miniatura).
+          // Sem URL: a foto é exibida com seu nome (sem miniatura).
         }
       }
       if (!cancelled) setUrls(entries);
@@ -73,10 +73,10 @@ export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryPro
     onSuccess: (result) => {
       setMessage(
         result.uploaded
-          ? { type: 'success', text: 'Foto subida correctamente.' }
+          ? { type: 'success', text: 'Foto enviada com sucesso.' }
           : {
               type: 'error',
-              text: 'No se pudo subir la foto a Storage (proyecto de Supabase sin configurar o sin bucket). El registro quedó guardado como pendiente: vuelve a subir la foto cuando Storage esté disponible.',
+              text: 'Não foi possível enviar a foto ao Storage (projeto do Supabase não configurado ou sem bucket). O registro ficou salvo como pendente: envie a foto novamente quando o Storage estiver disponível.',
             },
       );
       refresh();
@@ -103,9 +103,9 @@ export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryPro
       )}
 
       {mediaQuery.isLoading ? (
-        <p className="text-sm text-slate-500">Cargando fotos…</p>
+        <p className="text-sm text-slate-500">Carregando fotos…</p>
       ) : media.length === 0 ? (
-        <p className="text-sm text-slate-500">Este inmueble todavía no tiene fotos.</p>
+        <p className="text-sm text-slate-500">Este imóvel ainda não tem fotos.</p>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {media.map((item) => (
@@ -113,14 +113,14 @@ export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryPro
               <CardBody className="space-y-2">
                 {isPendingPhoto(item) ? (
                   <div className="flex h-32 items-center justify-center rounded-lg bg-amber-50 text-center text-xs text-amber-800">
-                    Foto pendiente de subir
+                    Foto pendente de envio
                     <br />
                     {item.file_name ?? ''}
                   </div>
                 ) : urls[item.id] ? (
                   <img
                     src={urls[item.id]}
-                    alt={item.caption ?? item.file_name ?? 'Foto del inmueble'}
+                    alt={item.caption ?? item.file_name ?? 'Foto do imóvel'}
                     className="h-32 w-full rounded-lg object-cover"
                   />
                 ) : (
@@ -129,7 +129,7 @@ export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryPro
                   </div>
                 )}
                 <div className="flex flex-wrap items-center gap-2">
-                  {item.is_cover && <Badge variant="success">Portada</Badge>}
+                  {item.is_cover && <Badge variant="success">Capa</Badge>}
                   {item.caption && <span className="text-xs text-slate-600">{item.caption}</span>}
                 </div>
                 {canEdit && (
@@ -141,7 +141,7 @@ export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryPro
                         loading={coverMutation.isPending}
                         onClick={() => coverMutation.mutate(item.id)}
                       >
-                        Portada
+                        Capa
                       </Button>
                     )}
                     <Button
@@ -150,7 +150,7 @@ export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryPro
                       loading={deleteMutation.isPending}
                       onClick={() => deleteMutation.mutate(item)}
                     >
-                      Eliminar
+                      Excluir
                     </Button>
                   </div>
                 )}
@@ -162,7 +162,7 @@ export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryPro
 
       {canEdit && (
         <label className="block">
-          <span className="mb-1 block text-sm font-medium text-slate-700">Añadir foto</span>
+          <span className="mb-1 block text-sm font-medium text-slate-700">Adicionar foto</span>
           <input
             type="file"
             accept="image/*"
@@ -175,8 +175,8 @@ export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryPro
             className="block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-emerald-800"
           />
           <span className="mt-1 block text-xs text-slate-500">
-            La foto se sube a Supabase Storage. Sin proyecto de Supabase configurado, el registro
-            queda guardado como pendiente.
+            A foto é enviada ao Supabase Storage. Sem projeto do Supabase configurado, o registro
+            fica salvo como pendente.
           </span>
         </label>
       )}

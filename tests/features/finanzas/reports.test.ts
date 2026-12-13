@@ -17,10 +17,10 @@ vi.mock('@/lib/supabase', async () => {
 const COMPANY_ID = '11111111-1111-1111-1111-111111111111';
 
 /**
- * Reportes con los movimientos registrados del seed
- * seed_012_finanzas.sql (enero y febrero 2026) y con dos pendientes
- * vencidos (por cobrar 1.000,00 vence 2026-02-10; por pagar 350,00
- * vence 2026-11-30). "Hoy" es 2026-12-08.
+ * Relatórios com as movimentações registradas do seed
+ * seed_012_finanzas.sql (janeiro e fevereiro 2026) e com duas pendentes
+ * vencidos (a receber 1.000,00 vence 2026-02-10; a pagar 350,00
+ * vence 2026-11-30). "Hoje" é 2026-12-08.
  */
 
 function tx(overrides: Partial<FinancialTransaction>): FinancialTransaction {
@@ -31,7 +31,7 @@ function tx(overrides: Partial<FinancialTransaction>): FinancialTransaction {
     category_id: null,
     transaction_type: 'expense',
     money_type: 'own',
-    description: 'Movimiento de prueba',
+    description: 'Movimentação de teste',
     value: 100,
     due_date: '2026-01-15',
     paid_at: '2026-01-15T10:00:00-04:00',
@@ -66,7 +66,7 @@ describe('getCashFlow', () => {
     });
   });
 
-  it('el flujo de enero 2026 cuadra con los movimientos registrados: propio +200, terceros +250', async () => {
+  it('o fluxo de janeiro 2026 bate com as movimentações registradas: próprio +200, terceiros +250', async () => {
     const flow = await getCashFlow(COMPANY_ID, '2026-01-01', '2026-01-31');
     expect(flow.ownIncome).toBe(200);
     expect(flow.ownExpense).toBe(0);
@@ -78,7 +78,7 @@ describe('getCashFlow', () => {
     expect(flow.movementCount).toBe(3);
   });
 
-  it('el flujo de febrero 2026 cuadra: propio −1.320, terceros 0', async () => {
+  it('o fluxo de fevereiro 2026 bate: próprio −1.320, terceiros 0', async () => {
     const flow = await getCashFlow(COMPANY_ID, '2026-02-01', '2026-02-28');
     expect(flow.ownIncome).toBe(0);
     expect(flow.ownExpense).toBe(1320);
@@ -88,7 +88,7 @@ describe('getCashFlow', () => {
   });
 });
 
-describe('getMonthlyResult y recalculateMonthlyResult', () => {
+describe('getMonthlyResult e recalculateMonthlyResult', () => {
   beforeEach(() => {
     mock.calls.length = 0;
     mock.results.clear();
@@ -98,7 +98,7 @@ describe('getMonthlyResult y recalculateMonthlyResult', () => {
     });
   });
 
-  it('el resultado de 2026-01 coincide con el seed: neto propio 200', async () => {
+  it('o resultado de 2026-01 coincide com o seed: líquido próprio 200', async () => {
     const result = await getMonthlyResult(COMPANY_ID, '2026-01');
     expect(result).toEqual({
       total_income: 200,
@@ -109,7 +109,7 @@ describe('getMonthlyResult y recalculateMonthlyResult', () => {
     });
   });
 
-  it('recalcular guarda el resumen derivado con los mismos valores', async () => {
+  it('recalcular guarda o resumo derivado com os mesmos valores', async () => {
     const saved = {
       id: 'mr-1',
       company_id: COMPANY_ID,
@@ -144,12 +144,12 @@ describe('vencidos', () => {
     vi.clearAllMocks();
   });
 
-  it('una cuenta por pagar vencida aparece marcada como vencida (energía 350, vence 2026-11-30)', async () => {
+  it('uma conta a pagar vencida aparece marcada como vencida (energia 350, vence 2026-11-30)', async () => {
     const overduePayable = tx({
       id: 'tx-overdue-payable',
       transaction_type: 'expense',
       money_type: 'own',
-      description: 'Energía eléctrica de la oficina — noviembre',
+      description: 'Energia elétrica do escritório — novembro',
       value: 350,
       due_date: '2026-11-30',
       paid_at: null,
@@ -164,9 +164,9 @@ describe('vencidos', () => {
       paid_at: '2026-02-05T10:00:00-04:00',
       status: 'paid',
     });
-    // listTransactions se llama dos veces (payable y expense): el
-    // mock devuelve lo mismo en ambas, así que se configura solo el
-    // pendiente vencido y el pagado (que no es vencido).
+    // listTransactions é chamada duas vezes (payable e expense): o
+    // mock retorna o mesmo em ambas, portanto se configura apenas o
+    // pendente vencido e o pago (que não é vencido).
     mock.results.set('financial_transactions', {
       default: { data: [overduePayable, paidExpense], error: null },
     });
@@ -175,20 +175,20 @@ describe('vencidos', () => {
     mock.results.set('financial_categories', { default: { data: [], error: null } });
 
     const overdue = await listOverduePayables(COMPANY_ID, '2026-12-08');
-    // El mock devuelve la misma lista en las dos llamadas (payable y
-    // expense): el vencido aparece dos veces, una por cada tipo.
+    // O mock retorna a mesma lista nas duas chamadas (payable e
+    // expense): o vencido aparece duas vezes, uma para cada tipo.
     expect(overdue.length).toBeGreaterThanOrEqual(1);
     expect(overdue[0].transaction.value).toBe(350);
     expect(overdue[0].daysOverdue).toBe(8);
     expect(overdue.every((item) => item.transaction.value === 350)).toBe(true);
   });
 
-  it('una cuenta por cobrar vencida aparece marcada como vencida (saldo alquiler 1.000, vence 2026-02-10)', async () => {
+  it('uma conta a receber vencida aparece marcada como vencida (saldo aluguel 1.000, vence 2026-02-10)', async () => {
     const overdueReceivable = tx({
       id: 'tx-overdue-receivable',
       transaction_type: 'receivable',
       money_type: 'third_party',
-      description: 'Saldo pendiente del alquiler de febrero 2026',
+      description: 'Saldo pendente do aluguel de fevereiro 2026',
       value: 1000,
       due_date: '2026-02-10',
       paid_at: null,
@@ -199,10 +199,10 @@ describe('vencidos', () => {
       default: { data: [overdueReceivable], error: null },
     });
     mock.results.set('accounts', {
-      default: { data: [{ id: 'acc-banco', name: 'Banco — Cuenta corriente' }], error: null },
+      default: { data: [{ id: 'acc-banco', name: 'Banco — Conta corrente' }], error: null },
     });
     mock.results.set('contacts', {
-      default: { data: [{ id: 'tenant-1', full_name: 'João Inquilino de Prueba' }], error: null },
+      default: { data: [{ id: 'tenant-1', full_name: 'João Inquilino de Teste' }], error: null },
     });
     mock.results.set('financial_categories', { default: { data: [], error: null } });
 
@@ -211,6 +211,6 @@ describe('vencidos', () => {
     expect(overdue[0].transaction.value).toBe(1000);
     expect(overdue[0].transaction.money_type).toBe('third_party');
     expect(overdue[0].daysOverdue).toBe(301);
-    expect(overdue[0].transaction.contact_name).toBe('João Inquilino de Prueba');
+    expect(overdue[0].transaction.contact_name).toBe('João Inquilino de Teste');
   });
 });

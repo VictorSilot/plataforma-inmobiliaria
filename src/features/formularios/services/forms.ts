@@ -4,14 +4,14 @@ import type { FormStatus, FormType, PublicForm } from '../types';
 import { formFieldDefinitionSchema, publicFormSchema, type PublicFormFormValues } from './schemas';
 
 /**
- * Servicio de administración de formularios (Etapa 16, con sesión).
+ * Serviço de administração de formulários (Etapa 16, com sessão).
  *
- * Todo pasa por RLS: las consultas solo ven formularios de la empresa
- * del usuario. El token público se genera en el cliente
- * (crypto.randomUUID()) y nunca es el id de la fila (modelo §16.1).
- * Desactivar un formulario (is_active = false) lo retira del público
- * de inmediato: la política `public_forms_public_read` y el servicio
- * público ya no lo devuelven.
+ * Tudo passa por RLS: as consultas só veem formulários da empresa
+ * do usuário. O token público é gerado no cliente
+ * (crypto.randomUUID()) e nunca é o id da linha (modelo §16.1).
+ * Desativar um formulário (is_active = false) o retira do público
+ * imediatamente: a política `public_forms_public_read` e o serviço
+ * público não o retornam mais.
  */
 
 const FORM_SELECT =
@@ -74,7 +74,7 @@ export async function createPublicForm(
 ): Promise<PublicForm> {
   const parsed = publicFormSchema.safeParse(input);
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Revisa el formulario.');
+    throw new Error(parsed.error.issues[0]?.message ?? 'Revise o formulário.');
   }
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -106,7 +106,7 @@ export async function updatePublicForm(
 ): Promise<PublicForm> {
   const parsed = publicFormSchema.safeParse(input);
   if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'Revisa el formulario.');
+    throw new Error(parsed.error.issues[0]?.message ?? 'Revise o formulário.');
   }
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -127,7 +127,7 @@ export async function updatePublicForm(
   return toPublicForm(data as Record<string, unknown>);
 }
 
-/** Activa o desactiva un formulario (lo publica o lo retira del público). */
+/** Ativa ou desativa um formulário (publica ou retira do público). */
 export async function setFormActive(
   companyId: string,
   formId: string,

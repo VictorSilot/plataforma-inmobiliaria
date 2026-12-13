@@ -89,7 +89,7 @@ const EMPTY_VALUES: PropertyFormValues = {
   entrada_minima: null,
 };
 
-/** Formulario de alta y edición de inmuebles (React Hook Form + Zod). */
+/** Formulário de cadastro e edição de imóveis (React Hook Form + Zod). */
 export function PropertyFormPage() {
   const { id } = useParams<{ id: string }>();
   const isEdit = Boolean(id);
@@ -111,21 +111,21 @@ export function PropertyFormPage() {
   });
 
   const form = useForm<PropertyFormValues>({
-    // z.coerce.number() acepta string en la entrada (lo que da el <input>)
-    // y number en la salida: el resolver genérico de zod no infiere esa
-    // asimetría, así que se tipa explícitamente con el tipo de salida.
+    // z.coerce.number() aceita string na entrada (o que o <input> fornece)
+    // e number na saída: o resolver genérico do zod não infere essa
+    // assimetria, então é tipado explicitamente com o tipo de saída.
     resolver: zodResolver(propertyFormSchema) as unknown as Resolver<PropertyFormValues>,
     defaultValues: EMPTY_VALUES,
   });
 
-  // Al cargar el inmueble a editar, rellena el formulario.
+  // Ao carregar o imóvel a editar, preenche o formulário.
   useEffect(() => {
     if (propertyQuery.data) form.reset(formValuesFromProperty(propertyQuery.data));
   }, [propertyQuery.data, form]);
 
   const saveMutation = useMutation({
     mutationFn: async (values: PropertyFormValues) => {
-      if (!companyId) throw new Error('Falta la empresa.');
+      if (!companyId) throw new Error('Empresa não informada.');
       const input = {
         code: values.code?.trim() || undefined,
         title: values.title,
@@ -177,22 +177,22 @@ export function PropertyFormPage() {
   const owners = ownersQuery.data ?? [];
 
   if (isEdit && propertyQuery.isLoading) {
-    return <p className="text-sm text-slate-500">Cargando inmueble…</p>;
+    return <p className="text-sm text-slate-500">Carregando imóvel…</p>;
   }
   if (isEdit && (propertyQuery.isError || !propertyQuery.data)) {
-    return <Alert variant="error">No se pudo cargar el inmueble para editarlo.</Alert>;
+    return <Alert variant="error">Não foi possível carregar o imóvel para editá-lo.</Alert>;
   }
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">
-          {isEdit ? 'Editar inmueble' : 'Nuevo inmueble'}
+          {isEdit ? 'Editar imóvel' : 'Novo imóvel'}
         </h1>
         <p className="text-slate-600">
           {isEdit
-            ? 'Los cambios de precio y de propietario quedan en el historial del inmueble.'
-            : 'El código se genera automáticamente si lo dejas vacío. El propietario se puede asignar ahora o después.'}
+            ? 'As alterações de preço e de proprietário ficam no histórico do imóvel.'
+            : 'O código é gerado automaticamente se ficar vazio. O proprietário pode ser atribuído agora ou depois.'}
         </p>
       </div>
 
@@ -200,12 +200,12 @@ export function PropertyFormPage() {
 
       <form onSubmit={form.handleSubmit((values) => saveMutation.mutate(values))} className="space-y-6" noValidate>
         <Card>
-          <CardHeader title="Datos básicos" />
+          <CardHeader title="Dados básicos" />
           <CardBody className="grid gap-4 sm:grid-cols-2">
             <Field label="Título *" error={errors.title?.message}>
-              <Input placeholder="Apartamento 2 dormitorios en el centro" {...form.register('title')} />
+              <Input placeholder="Apartamento 2 quartos no centro" {...form.register('title')} />
             </Field>
-            <Field label="Código" hint="Vacío = automático (p. ej. APT-0001). Único por empresa." error={errors.code?.message}>
+            <Field label="Código" hint="Vazio = automático (ex.: APT-0001). Único por empresa." error={errors.code?.message}>
               <Input placeholder="APT-0001" {...form.register('code')} />
             </Field>
             <Field label="Tipo *" error={errors.type?.message}>
@@ -217,7 +217,7 @@ export function PropertyFormPage() {
                 ))}
               </Select>
             </Field>
-            <Field label="Finalidad *" error={errors.purpose?.message}>
+            <Field label="Finalidade *" error={errors.purpose?.message}>
               <Select {...form.register('purpose')}>
                 {Object.entries(PROPERTY_PURPOSE_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -226,7 +226,7 @@ export function PropertyFormPage() {
                 ))}
               </Select>
             </Field>
-            <Field label="Estado *" error={errors.status?.message}>
+            <Field label="Status *" error={errors.status?.message}>
               <Select {...form.register('status')}>
                 {Object.entries(PROPERTY_STATUS_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -235,9 +235,9 @@ export function PropertyFormPage() {
                 ))}
               </Select>
             </Field>
-            <Field label="Condición">
+            <Field label="Condição">
               <Select {...form.register('condition')} value={form.watch('condition') ?? ''}>
-                <option value="">Sin informar</option>
+                <option value="">Não informado</option>
                 {Object.entries(PROPERTY_CONDITION_LABELS).map(([value, label]) => (
                   <option key={value} value={value}>
                     {label}
@@ -245,9 +245,9 @@ export function PropertyFormPage() {
                 ))}
               </Select>
             </Field>
-            <Field label="Propietario" hint="Contacto del CRM. Sin propietario, el inmueble no se puede registrar como captación activa.">
+            <Field label="Proprietário" hint="Contato do CRM. Sem proprietário, o imóvel não pode ser registrado como captação ativa.">
               <Select {...form.register('owner_id')}>
-                <option value="">Sin propietario todavía</option>
+                <option value="">Ainda sem proprietário</option>
                 {owners.map((owner) => (
                   <option key={owner.id} value={owner.id}>
                     {owner.full_name}
@@ -256,17 +256,17 @@ export function PropertyFormPage() {
               </Select>
             </Field>
             <div className="sm:col-span-2">
-              <Field label="Descripción">
-                <Textarea placeholder="Descripción del inmueble…" {...form.register('description')} />
+              <Field label="Descrição">
+                <Textarea placeholder="Descrição do imóvel…" {...form.register('description')} />
               </Field>
             </div>
           </CardBody>
         </Card>
 
         <Card>
-          <CardHeader title="Dirección" />
+          <CardHeader title="Endereço" />
           <CardBody className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Calle">
+            <Field label="Rua">
               <Input {...form.register('address_street')} />
             </Field>
             <Field label="Número">
@@ -275,10 +275,10 @@ export function PropertyFormPage() {
             <Field label="Complemento">
               <Input {...form.register('address_complement')} />
             </Field>
-            <Field label="Barrio">
+            <Field label="Bairro">
               <Input {...form.register('address_neighborhood')} />
             </Field>
-            <Field label="Ciudad">
+            <Field label="Cidade">
               <Input {...form.register('address_city')} />
             </Field>
             <Field label="UF">
@@ -291,12 +291,12 @@ export function PropertyFormPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Valores y medidas" />
+          <CardHeader title="Valores e medidas" />
           <CardBody className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Precio de venta (R$)" error={errors.sale_price?.message}>
+            <Field label="Preço de venda (R$)" error={errors.sale_price?.message}>
               <Input type="number" min={0} step="0.01" {...form.register('sale_price')} />
             </Field>
-            <Field label="Precio de alquiler mensual (R$)" error={errors.rent_price?.message}>
+            <Field label="Preço de aluguel mensal (R$)" error={errors.rent_price?.message}>
               <Input type="number" min={0} step="0.01" {...form.register('rent_price')} />
             </Field>
             <Field label="Condomínio (R$)" error={errors.condo_fee?.message}>
@@ -305,19 +305,19 @@ export function PropertyFormPage() {
             <Field label="Área total (m²)" error={errors.total_area_m2?.message}>
               <Input type="number" min={0} step="0.01" {...form.register('total_area_m2')} />
             </Field>
-            <Field label="Área construida (m²)" error={errors.built_area_m2?.message}>
+            <Field label="Área construída (m²)" error={errors.built_area_m2?.message}>
               <Input type="number" min={0} step="0.01" {...form.register('built_area_m2')} />
             </Field>
             <Field label="Valor IPTU (R$)">
               <Input type="number" min={0} step="0.01" {...form.register('iptu_value')} />
             </Field>
-            <Field label="Dormitorios">
+            <Field label="Quartos">
               <Input type="number" min={0} step={1} {...form.register('bedrooms')} />
             </Field>
             <Field label="Suites">
               <Input type="number" min={0} step={1} {...form.register('suites')} />
             </Field>
-            <Field label="Baños">
+            <Field label="Banheiros">
               <Input type="number" min={0} step={1} {...form.register('bathrooms')} />
             </Field>
             <Field label="Vagas">
@@ -326,14 +326,14 @@ export function PropertyFormPage() {
             <Field label="Matrícula">
               <Input {...form.register('registration_number')} />
             </Field>
-            <Field label="Inscripción IPTU">
+            <Field label="Inscrição IPTU">
               <Input {...form.register('iptu_number')} />
             </Field>
           </CardBody>
         </Card>
 
         <Card>
-          <CardHeader title="Características y negociación" />
+          <CardHeader title="Características e negociação" />
           <CardBody className="space-y-4">
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {(Object.keys(PROPERTY_FEATURE_LABELS) as Array<keyof PropertyFeatures>).map((key) => (
@@ -350,11 +350,11 @@ export function PropertyFormPage() {
             <div className="grid gap-4 sm:grid-cols-3">
               <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input type="checkbox" className="h-4 w-4 accent-emerald-700" {...form.register('acepta_permuta')} />
-                Acepta permuta
+                Aceita permuta
               </label>
               <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input type="checkbox" className="h-4 w-4 accent-emerald-700" {...form.register('acepta_financiacion')} />
-                Acepta financiación
+                Aceita financiamento
               </label>
               <Field label="Entrada mínima (R$)">
                 <Input type="number" min={0} step="0.01" {...form.register('entrada_minima')} />
@@ -365,7 +365,7 @@ export function PropertyFormPage() {
 
         <div className="flex gap-2">
           <Button type="submit" loading={saveMutation.isPending}>
-            {isEdit ? 'Guardar cambios' : 'Crear inmueble'}
+            {isEdit ? 'Salvar alterações' : 'Criar imóvel'}
           </Button>
           <Button type="button" variant="secondary" onClick={() => navigate(-1)}>
             Cancelar

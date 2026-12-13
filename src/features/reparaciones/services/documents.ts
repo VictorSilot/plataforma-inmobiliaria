@@ -2,30 +2,30 @@ import { requireSupabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/utils';
 
 /**
- * Documentos de reparaciones (Etapa 9): presupuestos y comprobantes.
+ * Documentos de reparações (Etapa 9): orçamentos e comprovantes.
  *
- * Bucket de Storage: `repair-documents` (privado; las URLs se firman
- * por acceso). El bucket debe crearse en el proyecto de Supabase antes
- * de subir archivos reales — todavía no existe proyecto de Supabase
- * (ver STAGE_LOG, bloqueos externos) — por eso la subida degrada con
- * gracia, con el mismo patrón que las fotos de la Etapa 4
+ * Bucket de Storage: `repair-documents` (privado; as URLs são assinadas
+ * por acesso). O bucket deve ser criado no projeto de Supabase antes
+ * de enviar arquivos reais — ainda não existe projeto de Supabase
+ * (ver STAGE_LOG, bloqueios externos) — por isso o envio degrada
+ * graciosamente, com o mesmo padrão que as fotos da Etapa 4
  * (inmuebles/services/photos.ts):
  *
- * - Si Supabase no está configurado o la subida a Storage falla, el
- *   metadato se guarda igualmente con `storage_path =
- *   "pendiente/<nombre-del-archivo>"`. La ficha muestra ese registro
- *   como "documento pendiente de subir" y no inventa una URL. El
- *   archivo debe volver a subirse cuando Storage esté disponible.
- * - Si la subida funciona, `storage_path` es la ruta real
- *   `<company_id>/reparaciones/<repair_project_id>/<archivo>` y la
- *   ficha pide una URL firmada.
+ * - Se Supabase não está configurado ou o envio ao Storage falha, o
+ *   metadado é salvo igualmente com `storage_path =
+ *   "pendiente/<nome-do-arquivo>"`. A ficha mostra esse registro
+ *   como "documento pendente de envio" e não inventa uma URL. O
+ *   arquivo deve ser enviado novamente quando Storage esteja disponível.
+ * - Se o envio funciona, `storage_path` é o caminho real
+ *   `<company_id>/reparaciones/<repair_project_id>/<arquivo>` e a
+ *   ficha pede uma URL assinada.
  *
- * En la base solo se guarda la ruta, nunca el binario (modelo §1.1).
+ * Na base só é salvo o caminho, nunca o binário (modelo §1.1).
  */
 
 export const REPAIR_DOCUMENTS_BUCKET = 'repair-documents';
 
-/** Prefijo de las rutas cuyo archivo aún no está en Storage. */
+/** Prefixo dos caminhos cujo arquivo ainda não está em Storage. */
 export const PENDING_DOCUMENT_PREFIX = 'pendiente/';
 
 export function isPendingDocument(storagePath: string | null | undefined): boolean {
@@ -33,16 +33,16 @@ export function isPendingDocument(storagePath: string | null | undefined): boole
 }
 
 export interface UploadRepairDocumentResult {
-  /** Ruta a guardar en document_storage_path / receipt_storage_path. */
+  /** Caminho a ser salvo em document_storage_path / receipt_storage_path. */
   storagePath: string;
-  /** false cuando el archivo no llegó a Storage (ver encabezado). */
+  /** false quando o arquivo não chegou ao Storage (ver cabeçalho). */
   uploaded: boolean;
 }
 
 /**
- * Sube un presupuesto o comprobante a Storage. Nunca lanza por un
- * fallo de Storage: degrada a la ruta pendiente y el llamador guarda
- * el metadato igualmente.
+ * Envia um orçamento ou comprovante ao Storage. Nunca lança por uma
+ * falha de Storage: degrada para o caminho pendente e o chamador salva
+ * o metadado igualmente.
  */
 export async function uploadRepairDocument(
   companyId: string,
@@ -61,8 +61,8 @@ export async function uploadRepairDocument(
     if (error) throw error;
     uploaded = true;
   } catch {
-    // Degradación con gracia: `uploaded` sigue en false y se guarda
-    // la ruta pendiente (ver el llamador).
+    // Degradação graciosa: `uploaded` continua em false e é salvo
+    // o caminho pendente (ver o chamador).
   }
 
   return {
@@ -71,7 +71,7 @@ export async function uploadRepairDocument(
   };
 }
 
-/** URL firmada de corta duración para ver un documento (null si no hay archivo). */
+/** URL assinada de curta duração para ver um documento (null se não há arquivo). */
 export async function getRepairDocumentSignedUrl(
   storagePath: string | null | undefined,
 ): Promise<string | null> {
@@ -84,7 +84,7 @@ export async function getRepairDocumentSignedUrl(
   return data.signedUrl;
 }
 
-/** Quién aprobó un gasto: nombre del perfil, o null si no se encuentra. */
+/** Quem aprovou um gasto: nome do perfil, ou null se não for encontrado. */
 export async function getProfileDisplayName(
   profileId: string | null | undefined,
 ): Promise<string | null> {

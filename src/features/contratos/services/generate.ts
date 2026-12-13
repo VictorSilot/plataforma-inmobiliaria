@@ -6,33 +6,33 @@ import { generateContractPdf } from './pdf';
 import { uploadContractPdf } from './storage';
 
 /**
- * Generación y regeneración del documento de un contrato (Etapa 6).
+ * Geração e regeneração do documento de um contrato (Etapa 6).
  *
- * Cada generación crea una NUEVA versión inmutable (contract_versions)
- * con su instantánea de `data` y su propio PDF; las versiones anteriores
- * se conservan. El contrato apunta siempre al PDF de la versión más
- * reciente.
+ * Cada geração cria uma NOVA versão imutável (contract_versions)
+ * com seu retrato de `data` e seu próprio PDF; as versões anteriores
+ * são conservadas. O contrato aponta sempre para o PDF da versão mais
+ * recente.
  *
- * Flujo: rellenar la plantilla con los datos → generar el PDF (idioma
- * de la plantilla) → subirlo a Storage (con degradación a `pendiente/…`
- * si Storage no está disponible) → registrar la versión → actualizar
- * el contrato. Si falta algún dato, el PDF se genera igual con el
- * marcador visible y se informa en `missingVariables`: nunca se
- * inventa un valor para completar el documento.
+ * Fluxo: preencher o modelo com os dados → gerar o PDF (idioma
+ * do modelo) → enviá-lo ao Storage (com degradação para `pendiente/…`
+ * se o Storage não estiver disponível) → registrar a versão → atualizar
+ * o contrato. Se faltar algum dado, o PDF é gerado mesmo assim com o
+ * marcador visível e isso é informado em `missingVariables`: nunca se
+ * inventa um valor para completar o documento.
  */
 
 export interface GenerateContractDocumentResult {
-  /** Versión creada (la más reciente). */
+  /** Versão criada (a mais recente). */
   version: ContractVersion;
-  /** Contrato actualizado (datos + ruta del PDF más reciente). */
+  /** Contrato atualizado (dados + caminho do PDF mais recente). */
   contract: Contract;
-  /** Bytes del PDF generado. */
+  /** Bytes do PDF gerado. */
   pdfBytes: Uint8Array;
-  /** Ruta guardada en la base (real o `pendiente/…`). */
+  /** Caminho guardado no banco (real ou `pendiente/…`). */
   storagePath: string;
-  /** false cuando el PDF no llegó a Storage (ver services/storage.ts). */
+  /** false quando o PDF não chegou ao Storage (ver services/storage.ts). */
   uploaded: boolean;
-  /** Variables de la plantilla sin valor en esta generación. */
+  /** Variáveis do modelo sem valor nesta geração. */
   missingVariables: string[];
 }
 
@@ -51,13 +51,13 @@ async function nextVersionNumber(companyId: string, contractId: string): Promise
 }
 
 /**
- * Genera (o regenera) el PDF de un contrato a partir de su plantilla y
- * sus datos, y registra la nueva versión. `data` sustituye a los datos
- * actuales del contrato cuando se pasa; si no, se usan los guardados.
+ * Gera (ou regenera) o PDF de um contrato a partir de seu modelo e
+ * seus dados, e registra a nova versão. `data` substitui os dados
+ * atuais do contrato quando é passado; se não, são usados os guardados.
  *
- * Solo se puede regenerar un contrato en borrador, pendiente de firma
- * o vigente: un contrato rescindido, vencido o cancelado no se
- * regenera (su historial queda cerrado).
+ * Só é possível regenerar um contrato em rascunho, pendente de assinatura
+ * ou vigente: um contrato rescindido, vencido ou cancelado não é
+ * regenerado (seu histórico fica fechado).
  */
 export async function generateContractDocument(
   companyId: string,
@@ -67,7 +67,7 @@ export async function generateContractDocument(
   data?: ContractData,
 ): Promise<GenerateContractDocumentResult> {
   if (contract.status === 'terminated' || contract.status === 'expired' || contract.status === 'cancelled') {
-    throw new Error(`No se puede generar el documento de un contrato en estado "${contract.status}".`);
+    throw new Error(`Não é possível gerar o documento de um contrato no estado "${contract.status}".`);
   }
   const supabase = requireSupabase();
   const finalData = data ?? contract.data;

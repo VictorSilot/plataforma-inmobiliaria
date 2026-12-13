@@ -16,30 +16,30 @@ import type {
 } from '../validation';
 
 /**
- * Servicio de pagos y recibos (Etapa 7).
+ * Serviço de pagamentos e recibos (Etapa 7).
  *
- * Los pagos se registran MANUALMENTE: la plataforma nunca simula un
- * pago ni se conecta a bancos o pasarelas (ver plan de ejecución,
- * Etapa 7 "Explícitamente NO incluido").
+ * Os pagamentos são registrados MANUALMENTE: a plataforma nunca simula um
+ * pagamento nem se conecta a bancos ou gateways (ver plano de execução,
+ * Etapa 7 "Explicitamente NÃO incluído").
  *
- * Registrar un pago:
- *   1. Calcula multa e interés SOLO con la regla de mora del propio
- *      contrato (si no hay regla, no hay multa ni interés).
- *   2. Comprueba duplicados (mismo alquiler + valor + fecha). Si hay
- *      uno y el usuario no lo confirmó, rechaza con un error claro;
- *      la interfaz muestra el aviso y deja confirmar.
- *   3. Inserta el pago, actualiza el cargo (pagado acumulado, multa,
- *      interés, descuento, estado, días de atraso) y crea el recibo.
+ * Registrar um pagamento:
+ *   1. Calcula multa e juros SÓ com a regra de mora do próprio
+ *      contrato (se não houver regra, não há multa nem juros).
+ *   2. Verifica duplicidades (mesma locação + valor + data). Se houver
+ *      uma e o usuário não a confirmou, rejeita com um erro claro;
+ *      a interface mostra o aviso e permite confirmar.
+ *   3. Insere o pagamento, atualiza a cobrança (pago acumulado, multa,
+ *      juros, desconto, estado, dias de atraso) e cria o recibo.
  *
- * Corrección con trazabilidad: un pago erróneo NUNCA se borra en
- * silencio. Se actualiza el registro y se añade una nota de corrección
- * (fecha, valores anterior/nuevo y motivo) al campo `reference` del
- * propio pago, y se recalcula el cargo. La auditoría completa en
- * audit_log (escritura vía service_role) llega en la Etapa 15; la
- * migración 001 no permite insertar en audit_log desde la aplicación.
+ * Correção com rastreabilidade: um pagamento errado NUNCA é apagado em
+ * silêncio. Atualiza-se o registro e acrescenta-se uma nota de correção
+ * (data, valores anterior/novo e motivo) ao campo `reference` do
+ * próprio pagamento, e a cobrança é recalculada. A auditoria completa em
+ * audit_log (escrita via service_role) chega na Etapa 15; a
+ * migração 001 não permite inserir em audit_log a partir da aplicação.
  */
 
-/** Fecha (yyyy-MM-dd) como instante UTC al mediodía (evita cambios de día por zona horaria). */
+/** Data (yyyy-MM-dd) como instante UTC ao meio-dia (evita mudanças de dia por fuso horário). */
 export function dateToTimestamp(date: string): string {
   return `${date}T12:00:00.000Z`;
 }
@@ -48,7 +48,7 @@ export interface DuplicatePaymentCheck {
   payment: RentPayment;
 }
 
-/** Pagos ya registrados con el mismo alquiler, valor y fecha de pago. */
+/** Pagamentos já registrados com a mesma locação, valor e data de pagamento. */
 export async function findDuplicatePayments(
   companyId: string,
   rentalContractId: string,
@@ -76,9 +76,9 @@ export interface RegisterPaymentResult {
   payment: RentPayment;
   receipt: RentReceipt;
   late: LateCharges;
-  /** Total a pagar del cargo después de aplicar multa/interés/descuento. */
+  /** Total a pagar da cobrança depois de aplicar multa/juros/desconto. */
   chargeTotalDue: number;
-  /** Saldo pendiente del cargo después de este pago. */
+  /** Saldo pendente da cobrança depois deste pagamento. */
   chargePending: number;
 }
 
@@ -97,8 +97,8 @@ function nextChargeStatus(charge: RentCharge): RentCharge['status'] {
 }
 
 /**
- * Registra un pago manual en un cargo y crea su recibo.
- * Lanza un error si ya existe un pago duplicado y no se confirmó.
+ * Registra um pagamento manual em uma cobrança e cria seu recibo.
+ * Lança um erro se já existir um pagamento duplicado e não tiver sido confirmado.
  */
 export async function registerPayment(
   companyId: string,
@@ -117,7 +117,7 @@ export async function registerPayment(
   );
   if (duplicates.length > 0 && !input.duplicate_confirmed) {
     throw new Error(
-      'Ya existe un pago con el mismo alquiler, valor y fecha. Revisa si es un duplicado y confirma para registrarlo de todos modos.',
+      'Já existe um pagamento com a mesma locação, valor e data. Verifique se é uma duplicidade e confirme para registrá-lo mesmo assim.',
     );
   }
 
@@ -206,7 +206,7 @@ export async function registerPayment(
   };
 }
 
-/** Un pago con su cargo, o null si no existe en esta empresa. */
+/** Um pagamento com sua cobrança, ou null se não existir nesta empresa. */
 export async function getPayment(
   companyId: string,
   paymentId: string,
@@ -222,7 +222,7 @@ export async function getPayment(
   return (data ?? null) as RentPayment | null;
 }
 
-/** Recibos de un alquiler (por fecha de emisión, los más recientes primero). */
+/** Recibos de uma locação (por data de emissão, os mais recentes primeiro). */
 export async function listReceiptsByRental(
   companyId: string,
   rentalId: string,
@@ -246,7 +246,7 @@ export async function listReceiptsByRental(
   return (data ?? []) as RentReceipt[];
 }
 
-/** Un recibo, o null si no existe en esta empresa. */
+/** Um recibo, ou null se não existir nesta empresa. */
 export async function getReceipt(
   companyId: string,
   receiptId: string,
@@ -262,7 +262,7 @@ export async function getReceipt(
   return (data ?? null) as RentReceipt | null;
 }
 
-/** Cancela un recibo (borrado lógico: el registro se conserva). */
+/** Cancela um recibo (exclusão lógica: o registro é conservado). */
 export async function cancelReceipt(receiptId: string): Promise<void> {
   const supabase = requireSupabase();
   const { error } = await supabase
@@ -278,11 +278,11 @@ export interface CorrectPaymentResult {
 }
 
 /**
- * Corrige un pago con trazabilidad: nunca se borra el registro. La
- * corrección actualiza valor/fecha/método y añade una nota con fecha,
- * valores anterior y nuevo, y motivo al campo `reference` del pago;
- * el cargo se recalcula con el valor corregido. Devuelve el pago
- * actualizado.
+ * Corrige um pagamento com rastreabilidade: o registro nunca é apagado. A
+ * correção atualiza valor/data/método e acrescenta uma nota com data,
+ * valores anterior e novo, e motivo ao campo `reference` do pagamento;
+ * a cobrança é recalculada com o valor corrigido. Retorna o pagamento
+ * atualizado.
  */
 export async function correctPayment(
   payment: RentPayment,
@@ -295,8 +295,8 @@ export async function correctPayment(
   const oldValue = roundMoney(Number(payment.value));
   const oldDate = String(payment.paid_at).slice(0, 10);
   const correctionNote =
-    `[Corrección ${today}] Valor ${oldValue.toFixed(2)} → ${input.value.toFixed(2)}; ` +
-    `fecha ${oldDate} → ${input.paid_at}. Motivo: ${input.reason.trim()}`;
+    `[Correção ${today}] Valor ${oldValue.toFixed(2)} → ${input.value.toFixed(2)}; ` +
+    `data ${oldDate} → ${input.paid_at}. Motivo: ${input.reason.trim()}`;
   const newReference = [payment.reference, correctionNote].filter(Boolean).join(' | ');
 
   const updatedCharge: RentCharge = {
@@ -340,7 +340,7 @@ export async function correctPayment(
   };
 }
 
-/** Estado de exhibición de un cargo (para el calendario y la ficha). */
+/** Estado de exibição de uma cobrança (para o calendário e a ficha). */
 export function getChargeDisplayStatus(charge: RentCharge, today: Date = new Date()) {
   return chargeDisplayStatus(
     {

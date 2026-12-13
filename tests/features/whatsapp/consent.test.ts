@@ -6,21 +6,21 @@ import {
 } from '../../../src/features/whatsapp/services/consent';
 
 /**
- * Pruebas del registro de consentimiento (Etapa 14): sin consentimiento
- * registrado, ningún mensaje se encola.
+ * Testes do registro de consentimento (Etapa 14): sem consentimento
+ * registrado, nenhuma mensagem é enfileirada.
  */
 
 const WITH_CONSENT: ContactConsent = {
   id: 'c1',
-  full_name: 'João Inquilino de Prueba',
+  full_name: 'João Inquilino de Teste',
   whatsapp: '+55 67 99999-6666',
   consent_lgpd_at: '2026-12-01T10:00:00Z',
-  consent_lgpd_source: 'formulario de captación (prueba)',
+  consent_lgpd_source: 'formulário de captação (teste)',
 };
 
 const WITHOUT_CONSENT: ContactConsent = {
   id: 'c2',
-  full_name: 'Comprador Sin Consentimiento',
+  full_name: 'Comprador Sem Consentimento',
   whatsapp: '+55 67 99999-4445',
   consent_lgpd_at: null,
   consent_lgpd_source: null,
@@ -33,34 +33,34 @@ const WITHOUT_PHONE: ContactConsent = {
 };
 
 describe('hasWhatsAppConsent', () => {
-  it('true con consentimiento registrado', () => {
+  it('true com consentimento registrado', () => {
     expect(hasWhatsAppConsent(WITH_CONSENT)).toBe(true);
   });
 
-  it('false sin consentimiento', () => {
+  it('false sem consentimento', () => {
     expect(hasWhatsAppConsent(WITHOUT_CONSENT)).toBe(false);
   });
 
-  it('false sin contacto', () => {
+  it('false sem contato', () => {
     expect(hasWhatsAppConsent(null)).toBe(false);
     expect(hasWhatsAppConsent(undefined)).toBe(false);
   });
 });
 
 describe('assertWhatsAppConsent', () => {
-  it('no lanza con consentimiento y número', () => {
+  it('não lança com consentimento e número', () => {
     expect(() => assertWhatsAppConsent(WITH_CONSENT)).not.toThrow();
   });
 
-  it('lanza sin consentimiento registrado', () => {
-    expect(() => assertWhatsAppConsent(WITHOUT_CONSENT)).toThrow('no tiene consentimiento de WhatsApp');
+  it('lança sem consentimento registrado', () => {
+    expect(() => assertWhatsAppConsent(WITHOUT_CONSENT)).toThrow('não tem consentimento de WhatsApp');
   });
 
-  it('lanza sin número de WhatsApp aunque haya consentimiento', () => {
-    expect(() => assertWhatsAppConsent(WITHOUT_PHONE)).toThrow('no tiene número de WhatsApp');
+  it('lança sem número de WhatsApp mesmo havendo consentimento', () => {
+    expect(() => assertWhatsAppConsent(WITHOUT_PHONE)).toThrow('não tem número de WhatsApp');
   });
 
-  it('lanza sin contacto', () => {
-    expect(() => assertWhatsAppConsent(null)).toThrow('Contacto no encontrado');
+  it('lança sem contato', () => {
+    expect(() => assertWhatsAppConsent(null)).toThrow('Contato não encontrado');
   });
 });

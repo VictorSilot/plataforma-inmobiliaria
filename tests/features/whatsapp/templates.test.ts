@@ -11,8 +11,8 @@ import {
 } from '../../../src/features/whatsapp/services/templates';
 
 /**
- * Pruebas de plantillas de mensajes (Etapa 14): sustitución de
- * variables, creación y activación.
+ * Testes de modelos de mensagens (Etapa 14): substituição de
+ * variáveis, criação e ativação.
  */
 
 const mock = makeMockSupabase();
@@ -27,41 +27,41 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 describe('extractVariables / renderTemplate', () => {
-  it('extrae las variables {{...}} sin duplicados', () => {
-    expect(extractVariables('Hola {{nombre}}, tu alquiler de {{valor}} vence el {{vencimiento}}. {{nombre}}')).toEqual([
+  it('extrai as variáveis {{...}} sem duplicados', () => {
+    expect(extractVariables('Olá {{nombre}}, seu aluguel de {{valor}} vence em {{vencimiento}}. {{nombre}}')).toEqual([
       'nombre',
       'valor',
       'vencimiento',
     ]);
   });
 
-  it('sustituye las variables con valores reales', () => {
-    const result = renderTemplate('Hola {{nombre}}, tu alquiler de {{valor}} vence el {{vencimiento}}.', {
+  it('substitui as variáveis por valores reais', () => {
+    const result = renderTemplate('Olá {{nombre}}, seu aluguel de {{valor}} vence em {{vencimiento}}.', {
       nombre: 'João',
       valor: 'R$ 2.000,00',
       vencimiento: '10/03/2026',
     });
-    expect(result.text).toBe('Hola João, tu alquiler de R$ 2.000,00 vence el 10/03/2026.');
+    expect(result.text).toBe('Olá João, seu aluguel de R$ 2.000,00 vence em 10/03/2026.');
     expect(result.missing).toEqual([]);
   });
 
-  it('no inventa valores: las variables sin valor quedan como {{...}} y se reportan', () => {
-    const result = renderTemplate('Hola {{nombre}}, tu visita es el {{fecha}} a las {{hora}}.', {
-      nombre: 'María',
+  it('não inventa valores: as variáveis sem valor ficam como {{...}} e são reportadas', () => {
+    const result = renderTemplate('Olá {{nombre}}, sua visita é em {{fecha}} às {{hora}}.', {
+      nombre: 'Maria',
     });
     expect(result.text).toContain('{{fecha}}');
     expect(result.text).toContain('{{hora}}');
     expect(result.missing).toEqual(['fecha', 'hora']);
   });
 
-  it('la vista previa usa solo valores de ejemplo, nunca datos reales', () => {
-    const result = renderTemplate('Hola {{nombre}}, visita a {{inmueble}} el {{fecha}}.', TEMPLATE_PREVIEW_VALUES);
-    expect(result.text).toContain('Cliente de Prueba');
+  it('a prévia usa somente valores de exemplo, nunca dados reais', () => {
+    const result = renderTemplate('Olá {{nombre}}, visita a {{inmueble}} em {{fecha}}.', TEMPLATE_PREVIEW_VALUES);
+    expect(result.text).toContain('Cliente de Teste');
     expect(result.missing).toEqual([]);
   });
 });
 
-describe('servicio de plantillas (Supabase simulado)', () => {
+describe('serviço de modelos (Supabase simulado)', () => {
   beforeEach(() => {
     mock.calls.length = 0;
     mock.results.clear();
@@ -69,7 +69,7 @@ describe('servicio de plantillas (Supabase simulado)', () => {
 
   it('listTemplates filtra por empresa', async () => {
     mock.results.set('message_templates', {
-      default: { data: [{ id: 't1', name: 'recordatorio_vencimiento' }], error: null },
+      default: { data: [{ id: 't1', name: 'lembrete_vencimento' }], error: null },
     });
     const templates = await listTemplates('comp-1');
     expect(templates).toHaveLength(1);
@@ -79,29 +79,29 @@ describe('servicio de plantillas (Supabase simulado)', () => {
     expect(filter).toBeDefined();
   });
 
-  it('createTemplate inserta la plantilla con su canal y cuerpo', async () => {
-    const created = { id: 't1', company_id: 'comp-1', name: 'recordatorio_vencimiento', channel: 'whatsapp', body: 'Hola {{nombre}}' };
+  it('createTemplate insere o modelo com seu canal e corpo', async () => {
+    const created = { id: 't1', company_id: 'comp-1', name: 'lembrete_vencimento', channel: 'whatsapp', body: 'Olá {{nombre}}' };
     mock.results.set('message_templates', { single: { data: created, error: null } });
     const template = await createTemplate('comp-1', {
-      name: 'recordatorio_vencimiento',
+      name: 'lembrete_vencimento',
       channel: 'whatsapp',
-      body: 'Hola {{nombre}}',
+      body: 'Olá {{nombre}}',
     });
     expect(template.id).toBe('t1');
     const insert = mock.calls.find((call) => call.table === 'message_templates' && call.method === 'insert');
     expect(insert).toBeDefined();
     const row = (insert?.args as unknown[])[0] as Record<string, unknown>;
     expect(row.company_id).toBe('comp-1');
-    expect(row.body).toBe('Hola {{nombre}}');
+    expect(row.body).toBe('Olá {{nombre}}');
   });
 
-  it('createTemplate rechaza un cuerpo vacío', async () => {
+  it('createTemplate rejeita um corpo vazio', async () => {
     await expect(
-      createTemplate('comp-1', { name: 'vacia', channel: 'whatsapp', body: '   ' }),
-    ).rejects.toThrow('obligatorio');
+      createTemplate('comp-1', { name: 'vazio', channel: 'whatsapp', body: '   ' }),
+    ).rejects.toThrow('obrigatório');
   });
 
-  it('setTemplateActive desactiva una plantilla', async () => {
+  it('setTemplateActive desativa um modelo', async () => {
     mock.results.set('message_templates', { default: { data: null, error: null } });
     await setTemplateActive('comp-1', 't1', false);
     const update = mock.calls.find((call) => call.table === 'message_templates' && call.method === 'update');
@@ -109,7 +109,7 @@ describe('servicio de plantillas (Supabase simulado)', () => {
     expect((update?.args as unknown[])[0]).toEqual({ is_active: false });
   });
 
-  it('getTemplate devuelve null cuando no existe', async () => {
+  it('getTemplate retorna null quando não existe', async () => {
     mock.results.set('message_templates', { maybeSingle: { data: null, error: null } });
     expect(await getTemplate('comp-1', 'inexistente')).toBeNull();
   });

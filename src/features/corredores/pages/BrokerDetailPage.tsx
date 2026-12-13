@@ -44,16 +44,16 @@ const VISIT_STATUS_LABELS: Record<string, string> = {
   confirmed: 'Confirmada',
   done: 'Realizada',
   cancelled: 'Cancelada',
-  no_show: 'No asistió',
+  no_show: 'Não compareceu',
   rescheduled: 'Reagendada',
 };
 
 const VISIT_OUTCOME_LABELS: Record<string, string> = {
   interested: 'Interesado',
-  not_interested: 'Sin interés',
-  proposal: 'Quiere propuesta',
+  not_interested: 'Sem interesse',
+  proposal: 'Quer proposta',
   undecided: 'Indeciso',
-  no_answer: 'Sin respuesta',
+  no_answer: 'Sem resposta',
 };
 
 export function BrokerDetailPage() {
@@ -80,7 +80,7 @@ export function BrokerDetailPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (values: BrokerFormValues) => {
-      if (!id) throw new Error('Falta el corredor.');
+      if (!id) throw new Error('Corretor não informado.');
       await updateBroker(id, {
         creci: values.creci,
         creci_state: values.creci_state,
@@ -91,7 +91,7 @@ export function BrokerDetailPage() {
       });
     },
     onSuccess: () => {
-      setMessage({ type: 'success', text: 'Corredor actualizado.' });
+      setMessage({ type: 'success', text: 'Corretor atualizado.' });
       setEditOpen(false);
       refresh();
     },
@@ -107,9 +107,9 @@ export function BrokerDetailPage() {
   return (
     <RequireRole roles={['admin', 'assistant', 'broker']}>
       <div className="space-y-6">
-        {dashboardQuery.isLoading && <p className="text-sm text-slate-500">Cargando…</p>}
+        {dashboardQuery.isLoading && <p className="text-sm text-slate-500">Carregando…</p>}
         {dashboardQuery.isError && (
-          <Alert variant="error">No se pudo cargar la ficha del corredor.</Alert>
+          <Alert variant="error">Não foi possível carregar a ficha do corretor.</Alert>
         )}
         {message && (
           <Alert variant={message.type === 'success' ? 'success' : 'error'}>{message.text}</Alert>
@@ -127,7 +127,7 @@ export function BrokerDetailPage() {
               </div>
               <div className="flex gap-2">
                 <Link to="/corredores" className="text-sm font-medium text-emerald-700 hover:underline">
-                  ← Volver a corredores
+                  ← Voltar para corretores
                 </Link>
                 {isAdmin && (
                   <>
@@ -144,7 +144,7 @@ export function BrokerDetailPage() {
                         )
                       }
                     >
-                      {dashboard.broker.status === 'active' ? 'Desactivar' : 'Activar'}
+                      {dashboard.broker.status === 'active' ? 'Desativar' : 'Ativar'}
                     </Button>
                   </>
                 )}
@@ -153,10 +153,10 @@ export function BrokerDetailPage() {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               {[
-                { label: 'Clientes asignados', value: dashboard.counts.assignedClients },
-                { label: 'Captaciones activas', value: dashboard.counts.activeCaptures },
-                { label: 'Visitas totales', value: dashboard.counts.totalVisits },
-                { label: 'Visitas próximas', value: dashboard.counts.upcomingVisits },
+                { label: 'Clientes atribuídos', value: dashboard.counts.assignedClients },
+                { label: 'Captações ativas', value: dashboard.counts.activeCaptures },
+                { label: 'Visitas totais', value: dashboard.counts.totalVisits },
+                { label: 'Próximas visitas', value: dashboard.counts.upcomingVisits },
                 { label: 'Visitas realizadas', value: dashboard.counts.doneVisits },
               ].map((stat) => (
                 <Card key={stat.label}>
@@ -169,14 +169,14 @@ export function BrokerDetailPage() {
             </div>
 
             <Card>
-              <CardHeader title="Datos profesionales" />
+              <CardHeader title="Dados profissionais" />
               <CardBody className="space-y-2 text-sm">
                 <p>
-                  <span className="font-medium text-slate-700">Correo: </span>
+                  <span className="font-medium text-slate-700">E-mail: </span>
                   {dashboard.broker.email}
                 </p>
                 <p>
-                  <span className="font-medium text-slate-700">Teléfono: </span>
+                  <span className="font-medium text-slate-700">Telefone: </span>
                   {dashboard.broker.phone ?? '—'}
                 </p>
                 <p>
@@ -192,13 +192,13 @@ export function BrokerDetailPage() {
                         .join(', ')}
                 </p>
                 <p>
-                  <span className="font-medium text-slate-700">Contratado el: </span>
+                  <span className="font-medium text-slate-700">Contratado em: </span>
                   {formatDate(dashboard.broker.hired_at)}
                 </p>
                 <div>
-                  <p className="font-medium text-slate-700">Documentos profesionales:</p>
+                  <p className="font-medium text-slate-700">Documentos profissionais:</p>
                   {dashboard.broker.documents.length === 0 ? (
-                    <p className="text-slate-500">Sin documentos registrados.</p>
+                    <p className="text-slate-500">Sem documentos cadastrados.</p>
                   ) : (
                     <ul className="mt-1 list-disc space-y-1 pl-5">
                       {dashboard.broker.documents.map((doc, index) => (
@@ -207,7 +207,7 @@ export function BrokerDetailPage() {
                           {doc.file_name} ·{' '}
                           <span className="text-slate-500">{doc.storage_path}</span>
                           {doc.verified_at && (
-                            <> · verificado el {formatDate(doc.verified_at)}</>
+                            <> · verificado em {formatDate(doc.verified_at)}</>
                           )}
                         </li>
                       ))}
@@ -218,13 +218,13 @@ export function BrokerDetailPage() {
             </Card>
 
             <Card>
-              <CardHeader title={`Clientes asignados (${dashboard.assignedClients.length})`} />
+              <CardHeader title={`Clientes atribuídos (${dashboard.assignedClients.length})`} />
               <CardBody className="px-0 py-0">
                 <Table
-                  headers={['Cliente', 'Estado']}
+                  headers={['Cliente', 'Status']}
                   emptyMessage={
                     dashboard.assignedClients.length === 0
-                      ? 'Este corredor no tiene clientes asignados todavía.'
+                      ? 'Este corretor ainda não tem clientes atribuídos.'
                       : undefined
                   }
                 >
@@ -239,13 +239,13 @@ export function BrokerDetailPage() {
             </Card>
 
             <Card>
-              <CardHeader title={`Captaciones (${dashboard.captures.length})`} />
+              <CardHeader title={`Captações (${dashboard.captures.length})`} />
               <CardBody className="px-0 py-0">
                 <Table
-                  headers={['Inmueble', 'Estado', 'Captación', 'Vigencia hasta']}
+                  headers={['Imóvel', 'Status', 'Captação', 'Vigência até']}
                   emptyMessage={
                     dashboard.captures.length === 0
-                      ? 'Este corredor no tiene captaciones todavía.'
+                      ? 'Este corretor ainda não tem captações.'
                       : undefined
                   }
                 >
@@ -272,16 +272,16 @@ export function BrokerDetailPage() {
                     to={`/visitas?corredor=${dashboard.broker.id}`}
                     className="text-sm font-medium text-emerald-700 hover:underline"
                   >
-                    Ver agenda del corredor →
+                    Ver agenda do corretor →
                   </Link>
                 }
               />
               <CardBody className="px-0 py-0">
                 <Table
-                  headers={['Fecha y hora', 'Inmueble', 'Cliente', 'Estado', 'Resultado']}
+                  headers={['Data e hora', 'Imóvel', 'Cliente', 'Status', 'Resultado']}
                   emptyMessage={
                     dashboard.visits.length === 0
-                      ? 'Este corredor no tiene visitas todavía.'
+                      ? 'Este corretor ainda não tem visitas.'
                       : undefined
                   }
                 >
@@ -315,7 +315,7 @@ export function BrokerDetailPage() {
       </div>
 
       {dashboard && (
-        <Modal open={editOpen} title="Editar corredor" onClose={() => setEditOpen(false)}>
+        <Modal open={editOpen} title="Editar corretor" onClose={() => setEditOpen(false)}>
           <BrokerForm
             broker={dashboard.broker}
             availableProfiles={[]}

@@ -7,9 +7,9 @@ import { VisitHistoryPage } from './pages/VisitHistoryPage';
 
 /**
  * Módulo de visitas (Etapa 5).
- * Todas las rutas van dentro del layout protegido (RequireAuth + menú).
- * Las rutas estáticas (/nueva, /historial) van antes que la dinámica
- * (/:id) para que no se confundan.
+ * Todas as rotas ficam dentro do layout protegido (RequireAuth + menu).
+ * As rotas estáticas (/nueva, /historial) vão antes da dinâmica
+ * (/:id) para não se confundirem.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/visitas', element: <VisitsPage /> },
@@ -21,5 +21,5 @@ export const featureRoutes: RouteObject[] = [
 
 export const navItems: NavItem[] = [
   { to: '/visitas', label: 'Visitas', roles: ['admin', 'assistant', 'broker'] },
-  { to: '/visitas/historial', label: 'Historial de visitas', roles: ['admin', 'assistant', 'broker'] },
+  { to: '/visitas/historial', label: 'Histórico de visitas', roles: ['admin', 'assistant', 'broker'] },
 ];

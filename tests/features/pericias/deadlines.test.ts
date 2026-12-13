@@ -29,7 +29,7 @@ function makeProceeding(overrides: Partial<CaseProceeding>): CaseProceeding {
     company_id: 'comp-1',
     judicial_case_id: 'case-1',
     type: 'deadline',
-    description: 'Plazo de prueba.',
+    description: 'Prazo de teste.',
     occurred_at: '2026-11-25T10:00:00-04:00',
     deadline_at: null,
     document_storage_path: null,
@@ -48,20 +48,20 @@ beforeEach(() => {
   mock.from.mockClear();
 });
 
-describe('pericias: plazos vencidos (regla pura)', () => {
-  it('un plazo pasado sin atender está vencido', () => {
+describe('perícias: prazos vencidos (regra pura)', () => {
+  it('um prazo passado sem atender está vencido', () => {
     const proceeding = makeProceeding({ deadline_at: '2026-12-01T17:00:00-04:00' });
     expect(isDeadlineOverdue(proceeding, NOW)).toBe(true);
     expect(toCaseDeadline(proceeding, NOW).deadlineLabel).toBe('Vencido');
   });
 
-  it('un plazo futuro sin atender es próximo, no vencido', () => {
+  it('um prazo futuro sem atender é próximo, não vencido', () => {
     const proceeding = makeProceeding({ deadline_at: '2026-12-20T17:00:00-04:00' });
     expect(isDeadlineOverdue(proceeding, NOW)).toBe(false);
     expect(toCaseDeadline(proceeding, NOW).deadlineLabel).toBe('Próximo');
   });
 
-  it('un plazo pasado pero atendido ya no está vencido', () => {
+  it('um prazo passado mas atendido já não está vencido', () => {
     const proceeding = makeProceeding({
       deadline_at: '2026-12-01T17:00:00-04:00',
       deadline_resolved_at: '2026-12-05T09:00:00-04:00',
@@ -71,14 +71,14 @@ describe('pericias: plazos vencidos (regla pura)', () => {
     expect(toCaseDeadline(proceeding, NOW).deadlineLabel).toBe('Atendido');
   });
 
-  it('un andamiento sin plazo nunca está vencido', () => {
+  it('um andamento sem prazo nunca está vencido', () => {
     const proceeding = makeProceeding({ type: 'filing', deadline_at: null });
     expect(isDeadlineOverdue(proceeding, NOW)).toBe(false);
   });
 });
 
-describe('pericias: plazos ordenados por vencimiento', () => {
-  it('ordena por fecha de vencimiento, la más próxima primero', () => {
+describe('perícias: prazos ordenados por vencimento', () => {
+  it('ordena por data de vencimento, a mais próxima primeiro', () => {
     const late = makeProceeding({ id: 'proc-late', deadline_at: '2026-12-20T17:00:00-04:00' });
     const early = makeProceeding({ id: 'proc-early', deadline_at: '2026-12-01T17:00:00-04:00' });
     const middle = makeProceeding({ id: 'proc-middle', deadline_at: '2026-12-10T17:00:00-04:00' });
@@ -86,13 +86,13 @@ describe('pericias: plazos ordenados por vencimiento', () => {
     expect(sorted.map((p) => p.id)).toEqual(['proc-early', 'proc-middle', 'proc-late']);
   });
 
-  it('listCaseDeadlines devuelve solo andamientos con plazo, ordenados y con etiqueta', async () => {
+  it('listCaseDeadlines retorna apenas andamentos com prazo, ordenados e com rótulo', async () => {
     const rows = [
       makeProceeding({ id: 'proc-late', deadline_at: '2026-12-20T17:00:00-04:00' }),
       makeProceeding({
         id: 'proc-filing',
         type: 'filing',
-        description: 'Protocolo sin plazo.',
+        description: 'Protocolo sem prazo.',
         deadline_at: null,
       }),
       makeProceeding({ id: 'proc-early', deadline_at: '2026-12-01T17:00:00-04:00' }),
@@ -106,7 +106,7 @@ describe('pericias: plazos ordenados por vencimiento', () => {
     expect(deadlines[1].deadlineLabel).toBe('Próximo');
   });
 
-  it('listAllDeadlines ordena por vencimiento en la consulta y trae el número de proceso', async () => {
+  it('listAllDeadlines ordena por vencimento na consulta e traz o número de processo', async () => {
     const rows = [
       {
         ...makeProceeding({ id: 'proc-1', deadline_at: '2026-12-01T17:00:00-04:00' }),
@@ -128,8 +128,8 @@ describe('pericias: plazos ordenados por vencimiento', () => {
   });
 });
 
-describe('pericias: atender un plazo', () => {
-  it('marca el plazo como atendido con fecha y usuario', async () => {
+describe('perícias: atender um prazo', () => {
+  it('marca o prazo como atendido com data e usuário', async () => {
     const resolved = makeProceeding({
       deadline_at: '2026-12-01T17:00:00-04:00',
       deadline_resolved_at: '2026-12-08T12:00:00-04:00',

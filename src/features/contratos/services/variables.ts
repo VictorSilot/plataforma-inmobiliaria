@@ -10,17 +10,17 @@ import type {
 import { DATE_VARIABLES, MONEY_VARIABLES } from '../types';
 
 /**
- * Variables de plantilla y relleno con datos reales (Etapa 6).
+ * Variáveis de modelo e preenchimento com dados reais (Etapa 6).
  *
- * La plataforma SOLO sustituye marcadores {{clave}} por valores que ya
- * existen en el sistema o que el usuario escribió en el generador. Si
- * un marcador no tiene valor, se deja sin rellenar y se informa como
- * faltante: nunca se inventa un dato, una cláusula ni un valor.
+ * A plataforma SÓ substitui marcadores {{chave}} por valores que já
+ * existem no sistema ou que o usuário escreveu no gerador. Se
+ * um marcador não tiver valor, ele fica sem preencher e é informado como
+ * faltante: nunca se inventa um dado, uma cláusula nem um valor.
  */
 
 const VARIABLE_PATTERN = /\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g;
 
-/** Variables usadas en el cuerpo de una plantilla, en orden de aparición. */
+/** Variáveis usadas no corpo de um modelo, em ordem de aparição. */
 export function extractVariables(body: string): string[] {
   const found: string[] = [];
   const seen = new Set<string>();
@@ -35,9 +35,9 @@ export function extractVariables(body: string): string[] {
 }
 
 export interface FillResult {
-  /** Texto con los marcadores sustituidos por sus valores. */
+  /** Texto com os marcadores substituídos por seus valores. */
   text: string;
-  /** Variables del cuerpo sin valor (quedan como {{clave}} en el texto). */
+  /** Variáveis do corpo sem valor (ficam como {{chave}} no texto). */
   missing: string[];
 }
 
@@ -54,17 +54,17 @@ function formatVariableValue(
   const text = value.trim();
   if (text === '') return null;
   if (DATE_VARIABLES.has(key) || fieldTypes.get(key) === 'date') {
-    // Las fechas se guardan como YYYY-MM-DD; se muestran como dd/MM/yyyy.
+    // As datas são guardadas como YYYY-MM-DD; são exibidas como dd/MM/yyyy.
     return /^\d{4}-\d{2}-\d{2}$/.test(text) ? formatDate(`${text}T12:00:00`) : text;
   }
   return text;
 }
 
 /**
- * Sustituye los marcadores del cuerpo por los valores de `data`. Los
- * campos de `fields` (fields_schema de la plantilla) definen cómo se
- * formatea cada valor (dinero, fecha). Devuelve el texto y la lista de
- * variables sin valor.
+ * Substitui os marcadores do corpo pelos valores de `data`. Os
+ * campos de `fields` (fields_schema do modelo) definem como cada
+ * valor é formatado (valor, data). Retorna o texto e a lista de
+ * variáveis sem valor.
  */
 export function fillTemplate(
   body: string,
@@ -84,7 +84,7 @@ export function fillTemplate(
   return { text, missing };
 }
 
-/** Une las partes de una dirección en una sola línea legible. */
+/** Une as partes de um endereço em uma única linha legível. */
 export function formatAddress(parts: {
   street: string | null;
   number: string | null;
@@ -111,19 +111,19 @@ export interface BuildContractDataInput {
   owner?: ContractParty | null;
   property?: ContractProperty | null;
   broker?: ContractBroker | null;
-  /** Valores que el usuario escribe en el generador (fechas, plazo, valores). */
+  /** Valores que o usuário escreve no gerador (datas, prazo, valores). */
   extra?: ContractData;
 }
 
 /**
- * Construye el mapa de datos de un contrato a partir de entidades reales
- * del sistema. `extra` (lo que el usuario escribe) tiene prioridad sobre
- * lo autocompletado: el usuario puede corregir un valor rellenado.
+ * Constrói o mapa de dados de um contrato a partir de entidades reais
+ * do sistema. `extra` (o que o usuário escreve) tem prioridade sobre
+ * o preenchido automaticamente: o usuário pode corrigir um valor preenchido.
  *
- * No se calcula ningún valor financiero: los precios vienen del inmueble
- * y el resto lo escribe el usuario. `fecha_fin` solo se deriva de
- * `fecha_inicio` + `plazo_meses` cuando el usuario dio ambos datos (es
- * aritmética de calendario, no una regla de negocio).
+ * Nenhum valor financeiro é calculado: os preços vêm do imóvel
+ * e o restante o usuário escreve. `fecha_fin` só é derivado de
+ * `fecha_inicio` + `plazo_meses` quando o usuário informou ambos os dados (é
+ * aritmética de calendário, não uma regra de negócio).
  */
 export function buildContractData(input: BuildContractDataInput): ContractData {
   const { company, client, owner, property, broker, extra } = input;
@@ -201,7 +201,7 @@ export function buildContractData(input: BuildContractDataInput): ContractData {
     }
   }
 
-  // fecha_fin derivada solo si el usuario dio inicio y plazo.
+  // fecha_fin derivado só se o usuário informou início e prazo.
   if (!data.fecha_fin && typeof data.fecha_inicio === 'string' && typeof data.plazo_meses === 'number') {
     const start = new Date(`${data.fecha_inicio}T12:00:00`);
     if (!Number.isNaN(start.getTime())) {

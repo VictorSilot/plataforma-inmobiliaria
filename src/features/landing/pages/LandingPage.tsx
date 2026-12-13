@@ -42,43 +42,43 @@ import {
 } from '../components/icons';
 
 /**
- * Página principal pública (Etapa 17).
+ * Página inicial pública (Etapa 17).
  *
- * Replica la página pública del sitio de referencia de Victor
- * (https://corretora-mariel-lopez.vercel.app/): encabezado fijo, héroe
- * a pantalla casi completa, «Imóveis em Destaque», servicios, «Conheça
- * Mariel López», llamada final y pie. La única diferencia de contenido
- * es que los destacados se alimentan de los anuncios PUBLICADOS por el
- * administrador en esta plataforma (no de datos de prueba ni de
- * anuncios inventados): si no hay anuncios publicados, la sección
- * muestra el estado vacío, sin romper.
+ * Replica a página pública do site de referência de Victor
+ * (https://corretora-mariel-lopez.vercel.app/): cabeçalho fixo, hero
+ * em tela quase cheia, «Imóveis em Destaque», serviços, «Conheça
+ * Mariel López», chamada final e rodapé. A única diferença de conteúdo
+ * é que os destaques são alimentados pelos anúncios PUBLICADOS pelo
+ * administrador nesta plataforma (não por dados de teste nem por
+ * anúncios inventados): se não houver anúncios publicados, a seção
+ * mostra o estado vazio, sem quebrar.
  *
- * La página es pública: no pide sesión. La ruta «/» es pública y el
- * inicio protegido del panel vive en «/panel» (ver src/routes.tsx).
- * El panel de administración sigue en español; esta página está en
- * portugués, como el sitio de referencia.
+ * A página é pública: não pede sessão. A rota «/» é pública e o
+ * início protegido do painel fica em «/panel» (ver src/routes.tsx).
+ * Esta página está em
+ * português, como o site de referência.
  *
- * Adaptaciones respecto al sitio de referencia (no cambios de diseño):
- *  - Los enlaces del pie usan palabras en portugués
- *    (/portal?type=casa|apartamento|comercial); PortalListPage los
- *    acepta además de los valores de enum (ver su
+ * Adaptações em relação ao site de referência (não são mudanças de design):
+ *  - Os links do rodapé usam palavras em português
+ *    (/portal?type=casa|apartamento|comercial); PortalListPage as
+ *    aceita além dos valores de enum (ver seu
  *    portalFiltersFromSearchParams).
- *  - El botón de acceso dice «Administrador» y lleva a /login (la
- *    referencia dice «Entrar» y abre un diálogo de acceso).
- *  - «Favoritos» filtra los destacados marcados en este navegador; no
- *    hay tabla de favoritos en Supabase (la Etapa 17 no toca el
- *    esquema) y el portal completo vive en /portal.
- *  - Los enlaces de Instagram/Facebook del pie NO se copian: en el
- *    sitio de referencia son marcadores (instagram.com/seuusuario,
- *    facebook.com/suapagina), no cuentas reales. Solo el WhatsApp usa
- *    el teléfono real.
- *  - La sección «Conheça Mariel López» no muestra biografía: el sitio
- *    de referencia no tiene texto (su about_text está vacío) y aquí no
- *    se inventa ninguno. Falta que Victor aporte texto y foto.
- *  - «CRECI/MS 12345» es el sello del sitio de referencia (un
- *    marcador, no un número real) y «Registro CRECI não configurado» /
- *    «Registro CNAI não configurado» son sus textos: hay que
- *    sustituirlos por los números reales.
+ *  - O botão de acesso diz «Administrador» e leva para /login (a
+ *    referência diz «Entrar» e abre um diálogo de acesso).
+ *  - «Favoritos» filtra os destaques marcados neste navegador; não
+ *    há tabela de favoritos no Supabase (a Etapa 17 não toca o
+ *    esquema) e o portal completo fica em /portal.
+ *  - Os links de Instagram/Facebook do rodapé NÃO são copiados: no
+ *    site de referência, eles são marcadores (instagram.com/seuusuario,
+ *    facebook.com/suapagina), não contas reais. Só o WhatsApp usa
+ *    o telefone real.
+ *  - A seção «Conheça Mariel López» não mostra biografia: o site
+ *    de referência não tem texto (seu about_text está vazio) e aqui nenhuma
+ *    é inventada. Falta Victor fornecer texto e foto.
+ *  - «CRECI/MS 12345» é o selo do site de referência (um
+ *    marcador, não um número real) e «Registro CRECI não configurado» /
+ *    «Registro CNAI não configurado» são seus textos: é preciso
+ *    substituí-los pelos números reais.
  */
 
 const NAV_ITEMS = [
@@ -101,12 +101,12 @@ export function LandingPage() {
   const [requestedService, setRequestedService] = useState<AgencyService | null>(null);
 
   const { favorites, toggleFavorite } = useFavorites();
-  // El servicio ya ordena destacados primero, luego por prioridad y
-  // fecha de publicación; la página muestra los 6 primeros, como el
-  // sitio de referencia (límite 6, destacados primero).
+  // O serviço já ordena destaques primeiro, depois por prioridade e
+  // data de publicação; a página mostra os 6 primeiros, como o
+  // site de referência (limite 6, destaques primeiro).
   const featured = usePublicListings({});
 
-  // El héroe rota las mismas tres fotos del sitio de referencia cada 5 s.
+  // O hero alterna as mesmas três fotos do site de referência a cada 5 s.
   useEffect(() => {
     const timer = window.setInterval(
       () => setHeroIndex((current) => (current + 1) % HERO_IMAGES.length),
@@ -124,7 +124,7 @@ export function LandingPage() {
   const goToSection = (href: string, favorites: boolean) => {
     setFavoritesOnly(favorites);
     setMenuOpen(false);
-    // scrollIntoView no existe en jsdom (tests): llamada opcional.
+    // scrollIntoView não existe no jsdom (testes): chamada opcional.
     document.querySelector(href)?.scrollIntoView?.({ behavior: 'smooth' });
   };
 
@@ -135,7 +135,7 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white font-sans text-slate-900">
-      {/* Encabezado fijo */}
+      {/* Cabeçalho fixo */}
       <header className="glass fixed left-0 right-0 top-0 z-50">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <a href="#inicio" className="flex items-center gap-3" aria-label={AGENCY_NAME}>
@@ -236,7 +236,7 @@ export function LandingPage() {
         )}
       </header>
 
-      {/* Héroe */}
+      {/* Hero */}
       <section id="inicio" className="relative h-[90vh] min-h-[600px] overflow-hidden">
         {HERO_IMAGES.map((src, index) => (
           <img
@@ -539,7 +539,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Llamada final */}
+      {/* Chamada final */}
       <section className="relative overflow-hidden bg-[#141f38] py-20">
         <div className="absolute inset-0 opacity-[0.05]" aria-hidden="true">
           <svg className="h-full w-full">
@@ -585,7 +585,7 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Pie */}
+      {/* Rodapé */}
       <footer id="contato" className="bg-[#141f38] text-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">

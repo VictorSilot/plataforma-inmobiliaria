@@ -5,11 +5,11 @@ import { PAYMENT_METHOD_LABELS } from '@/features/alquileres/types';
 import { repairPaymentSchema, type RepairPaymentFormValues } from '../validation';
 
 /**
- * Formulario inline para registrar un pago manual de reparación.
- * La plataforma NUNCA simula ni ejecuta un pago: esto es solo el
- * registro de un pago ya realizado. El comprobante (foto o PDF) es
- * opcional; si la subida a Storage falla, se guarda como
- * "pendiente/<archivo>".
+ * Formulário inline para registrar um pagamento manual de reparação.
+ * A plataforma NUNCA simula nem executa um pagamento: isto é só o
+ * registro de um pagamento já realizado. O comprovante (foto ou PDF) é
+ * opcional; se o envio ao Storage falha, é salvo como
+ * "pendiente/<arquivo>".
  */
 export function RepairPaymentForm({
   onSubmit,
@@ -48,10 +48,10 @@ export function RepairPaymentForm({
       className="space-y-4"
     >
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Fecha de pago" error={errors.paid_at?.message}>
+        <Field label="Data de pagamento" error={errors.paid_at?.message}>
           <Input type="date" {...register('paid_at')} />
         </Field>
-        <Field label="Valor pagado (R$)" error={errors.value?.message}>
+        <Field label="Valor pago (R$)" error={errors.value?.message}>
           <Input
             type="number"
             step="0.01"
@@ -60,9 +60,9 @@ export function RepairPaymentForm({
             {...register('value', { valueAsNumber: true })}
           />
         </Field>
-        <Field label="Método de pago" error={errors.payment_method?.message}>
+        <Field label="Método de pagamento" error={errors.payment_method?.message}>
           <Select {...register('payment_method')}>
-            <option value="">Sin informar</option>
+            <option value="">Sem informar</option>
             {Object.entries(PAYMENT_METHOD_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
@@ -71,7 +71,7 @@ export function RepairPaymentForm({
           </Select>
         </Field>
       </div>
-      <Field label="Comprobante (foto o PDF del pago)">
+      <Field label="Comprovante (foto ou PDF do pagamento)">
         <Input id="repair-payment-receipt" type="file" accept=".pdf,image/*" />
       </Field>
       {submitError && (
@@ -80,10 +80,10 @@ export function RepairPaymentForm({
         </p>
       )}
       <Button type="submit" loading={submitting} size="sm">
-        Registrar pago
+        Registrar pagamento
       </Button>
       <p className="text-xs text-slate-500">
-        Esto registra un pago ya realizado; no ejecuta ni simula ningún pago.
+        Isto registra um pagamento já realizado; não executa nem simula nenhum pagamento.
       </p>
     </form>
   );

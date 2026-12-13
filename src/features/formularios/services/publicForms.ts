@@ -8,40 +8,40 @@ import {
 } from './schemas';
 
 /**
- * Servicio público de formularios (Etapa 16).
+ * Serviço público de formulários (Etapa 16).
  *
- * Lo consume un visitante SIN sesión, con la clave anónima (rol `anon`).
- * La seguridad pública tiene dos capas (ver db/migrations/016_formularios_publicos.sql):
+ * É consumido por um visitante SEM sessão, com a chave anônima (papel `anon`).
+ * A segurança pública tem duas camadas (ver db/migrations/016_formularios_publicos.sql):
  *
- *   1. FILAS (RLS en la migración): `anon` solo lee formularios
- *      activos/abiertos/sin caducar, y solo INSERTA envíos (con
- *      status = 'received') y documentos sobre esos formularios.
- *   2. COLUMNAS (aquí): este servicio selecciona SOLO las columnas de
- *      la lista blanca PUBLIC_FORM_COLUMNS. NUNCA se hace `select('*')`
- *      desde la página pública. La lista blanca excluye siempre:
- *      contact_id (destinatario interno), created_by y cualquier dato
- *      de otros envíos.
+ *   1. LINHAS (RLS na migração): `anon` só lê formulários
+ *      ativos/abertos/não expirados, e só INSERE envios (com
+ *      status = 'received') e documentos sobre esses formulários.
+ *   2. COLUNAS (aqui): este serviço seleciona SOMENTE as colunas da
+ *      lista branca PUBLIC_FORM_COLUMNS. NUNCA é feito `select('*')`
+ *      a partir da página pública. A lista branca exclui sempre:
+ *      contact_id (destinatário interno), created_by e qualquer dado
+ *      de outros envios.
  *
- * `anon` NO puede leer envíos ni documentos: este servicio nunca hace
- * SELECT sobre form_submissions ni form_documents, y el id del envío
- * se genera en el cliente (mismo patrón que el lead del portal en la
- * Etapa 13: un `.select('id')` tras el insert exigiría SELECT, que
- * `anon` no tiene).
+ * `anon` NÃO pode ler envios nem documentos: este serviço nunca faz
+ * SELECT sobre form_submissions nem form_documents, e o id do envio
+ * é gerado no cliente (mesmo padrão do lead do portal na
+ * Etapa 13: um `.select('id')` após o insert exigiria SELECT, que
+ * `anon` não tem).
  */
 
 // ---------------------------------------------------------------------------
-// Lista blanca de columnas públicas (ver encabezado del archivo)
+// Lista branca de colunas públicas (ver cabeçalho do arquivo)
 // ---------------------------------------------------------------------------
 
 export const PUBLIC_FORM_COLUMNS =
   'id, company_id, type, title, description, secure_token, property_id, expires_at, status, is_active, fields_schema, created_at, updated_at';
 
-/** Ruta pública de un formulario por su token. */
+/** Rota pública de um formulário pelo seu token. */
 export function publicFormPath(token: string): string {
   return `/formularios/${token}`;
 }
 
-/** ¿El formulario está vigente para el público (activo, abierto, sin caducar)? */
+/** O formulário está vigente para o público (ativo, aberto, não expirado)? */
 export function isPublicFormAvailable(form: PublicForm, now: Date = new Date()): boolean {
   if (!form.is_active) return false;
   if (form.status !== 'open') return false;
@@ -50,9 +50,9 @@ export function isPublicFormAvailable(form: PublicForm, now: Date = new Date()):
 }
 
 /**
- * Un formulario público por su token seguro, o null si no existe, no
- * está activo/abierto o caducó. No revela cuál de los motivos aplica:
- * la página pública muestra el mismo "no disponible" en todos.
+ * Um formulário público pelo seu token seguro, ou null se não existir, não
+ * estiver ativo/aberto ou tiver expirado. Não revela qual dos motivos se aplica:
+ * a página pública mostra o mesmo "não disponível" em todos.
  */
 export async function getPublicFormByToken(token: string): Promise<PublicForm | null> {
   const supabase = requireSupabase();
@@ -70,15 +70,15 @@ export async function getPublicFormByToken(token: string): Promise<PublicForm | 
   return form;
 }
 
-/** Archivo adjuntado por el visitante en un campo file del formulario. */
+/** Arquivo anexado pelo visitante em um campo file do formulário. */
 export interface PublicFormFileInput {
-  /** Clave del campo file (document_type en form_documents). */
+  /** Chave do campo file (document_type em form_documents). */
   fieldKey: string;
   fileName: string;
   mimeType: string;
 }
 
-/** Ruta prevista en Storage para un documento de un envío. */
+/** Rota prevista no Storage para um documento de um envio. */
 export function formDocumentStoragePath(
   companyId: string,
   submissionId: string,
@@ -93,16 +93,16 @@ export interface SubmitPublicFormResult {
 }
 
 /**
- * Envía un formulario público. El envío queda con status `received`
- * (nunca con otro estado: es el estado inicial del flujo). Valida las
- * respuestas contra la definición de campos del formulario y exige
- * los archivos obligatorios antes de insertar nada.
+ * Envia um formulário público. O envio fica com status `received`
+ * (nunca com outro estado: é o estado inicial do fluxo). Valida as
+ * respostas contra a definição de campos do formulário e exige
+ * os arquivos obrigatórios antes de inserir qualquer coisa.
  *
- * DOCUMENTOS: la metadata del archivo (tipo, nombre, ruta prevista,
- * mime) se registra en form_documents. La subida del binario al
- * bucket `form-documents` es un pendiente abierto (ver migración 016):
- * hasta que el bucket exista, el archivo capturado queda registrado
- * por su metadata y la revisión muestra qué declaró el cliente.
+ * DOCUMENTOS: os metadados do arquivo (tipo, nome, rota prevista,
+ * mime) são registrados em form_documents. O upload do binário para o
+ * bucket `form-documents` é uma pendência aberta (ver migração 016):
+ * até o bucket existir, o arquivo capturado fica registrado
+ * pelos seus metadados e a revisão mostra o que o cliente declarou.
  */
 export async function submitPublicForm(
   token: string,
@@ -110,32 +110,32 @@ export async function submitPublicForm(
   files: PublicFormFileInput[],
 ): Promise<SubmitPublicFormResult> {
   const form = await getPublicFormByToken(token);
-  if (!form) throw new Error('Este formulario ya no está disponible.');
+  if (!form) throw new Error('Este formulário não está mais disponível.');
 
-  // Validación de respuestas: los campos obligatorios bloquean el envío.
+  // Validação de respostas: os campos obrigatórios bloqueiam o envio.
   const schema = buildPayloadSchema(form.fields_schema);
   const parsed = schema.safeParse(values);
   if (!parsed.success) {
     const firstIssue = parsed.error.issues[0];
     throw new Error(
-      firstIssue ? `Revisa el formulario: ${firstIssue.message}` : 'Revisa el formulario.',
+      firstIssue ? `Revise o formulário: ${firstIssue.message}` : 'Revise o formulário.',
     );
   }
   const payload = coercePayloadValues(form.fields_schema, parsed.data);
 
-  // Archivos obligatorios: sin el archivo, el envío no se crea.
+  // Arquivos obrigatórios: sem o arquivo, o envio não é criado.
   const missing = requiredFileFieldsMissing(
     form.fields_schema,
     Object.fromEntries(files.map((f) => [f.fieldKey, true])),
   );
   if (missing.length > 0) {
-    throw new Error(`Falta adjuntar: ${missing.map((f) => f.label).join(', ')}.`);
+    throw new Error(`Falta anexar: ${missing.map((f) => f.label).join(', ')}.`);
   }
 
   const supabase = requireSupabase();
 
-  // Id generado en el cliente (ver encabezado: `anon` no tiene SELECT
-  // sobre form_submissions y un `.select('id')` fallaría).
+  // Id gerado no cliente (ver cabeçalho: `anon` não tem SELECT
+  // sobre form_submissions e um `.select('id')` falharia).
   const submissionId = crypto.randomUUID();
   const { error: submissionError } = await supabase.from('form_submissions').insert({
     id: submissionId,

@@ -1,10 +1,10 @@
 /**
- * Tipos del módulo CRM / clientes (Etapa 3).
+ * Tipos do módulo CRM / clientes (Etapa 3).
  *
- * Espejan las columnas de `contacts` y `contact_profiles` (migración 001)
- * y de `contact_documents`, `contact_interactions` y `contact_tasks`
- * (migración 003), según docs/modelo-de-datos.md §4. Los tipos viven aquí
- * y no en src/types/database.ts, que cubre solo las tablas de la Etapa 2.
+ * Espelham as colunas de `contacts` e `contact_profiles` (migração 001)
+ * e de `contact_documents`, `contact_interactions` e `contact_tasks`
+ * (migração 003), conforme docs/modelo-de-datos.md §4. Os tipos vivem aqui
+ * e não em src/types/database.ts, que cobre apenas as tabelas da Etapa 2.
  */
 
 export type ContactType = 'person' | 'company';
@@ -34,7 +34,7 @@ export type InteractionChannel = 'phone' | 'whatsapp' | 'email' | 'in_person' | 
 export type TaskStatus = 'pending' | 'in_progress' | 'done' | 'cancelled' | 'overdue';
 export type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
 
-/** Tipos de documento controlados en la aplicación (la columna es texto libre). */
+/** Tipos de documento controlados na aplicação (a coluna é texto livre). */
 export type DocumentType =
   | 'rg'
   | 'cpf'
@@ -72,7 +72,7 @@ export interface Contact {
   notes: string | null;
   created_at: string;
   updated_at: string;
-  /** Papeles del contacto (contact_profiles), cuando se pidieron con el select. */
+  /** Perfis do contato (contact_profiles), quando pedidos com o select. */
   contact_profiles?: ContactProfile[];
 }
 
@@ -133,53 +133,53 @@ export interface ContactTask {
   updated_at: string;
 }
 
-/** Un contacto con sus papeles resueltos (lista y ficha). */
+/** Um contato com seus perfis resolvidos (lista e ficha). */
 export type ContactWithRoles = Contact & { roles: ContactRole[] };
 
-/** Etiquetas en español para la interfaz. */
+/** Rótulos em português para a interface. */
 export const CONTACT_TYPE_LABELS: Record<ContactType, string> = {
-  person: 'Persona',
+  person: 'Pessoa',
   company: 'Empresa',
 };
 
 export const CONTACT_STATUS_LABELS: Record<ContactStatus, string> = {
-  active: 'Activo',
-  prospect: 'Prospecto',
-  inactive: 'Inactivo',
-  archived: 'Archivado',
+  active: 'Ativo',
+  prospect: 'Lead',
+  inactive: 'Inativo',
+  archived: 'Arquivado',
   blocked: 'Bloqueado',
 };
 
 export const CONTACT_ORIGIN_LABELS: Record<ContactOrigin, string> = {
-  referral: 'Referencia',
+  referral: 'Indicação',
   portal: 'Portal',
   whatsapp: 'WhatsApp',
   instagram: 'Instagram',
   walk_in: 'Presencial',
-  advertisement: 'Publicidad',
-  other: 'Otro',
+  advertisement: 'Publicidade',
+  other: 'Outro',
 };
 
 export const MARITAL_STATUS_LABELS: Record<MaritalStatus, string> = {
-  single: 'Soltero/a',
-  married: 'Casado/a',
-  divorced: 'Divorciado/a',
-  widowed: 'Viudo/a',
-  stable_union: 'Unión estable',
-  other: 'Otro',
+  single: 'Solteiro(a)',
+  married: 'Casado(a)',
+  divorced: 'Divorciado(a)',
+  widowed: 'Viúvo(a)',
+  stable_union: 'União estável',
+  other: 'Outro',
 };
 
 export const CONTACT_ROLE_LABELS: Record<ContactRole, string> = {
-  owner: 'Propietario',
+  owner: 'Proprietário',
   buyer: 'Comprador',
   seller: 'Vendedor',
   tenant: 'Inquilino',
   future_tenant: 'Futuro inquilino',
-  investor: 'Inversionista',
-  lawyer: 'Abogado',
-  supplier: 'Proveedor',
-  worker: 'Trabajador',
-  other: 'Otro',
+  investor: 'Investidor',
+  lawyer: 'Advogado',
+  supplier: 'Fornecedor',
+  worker: 'Trabalhador',
+  other: 'Outro',
 };
 
 export const ALL_CONTACT_ROLES: ContactRole[] = [
@@ -196,34 +196,34 @@ export const ALL_CONTACT_ROLES: ContactRole[] = [
 ];
 
 export const INTERACTION_TYPE_LABELS: Record<InteractionType, string> = {
-  call: 'Llamada',
+  call: 'Ligação',
   whatsapp: 'WhatsApp',
-  email: 'Correo',
-  meeting: 'Reunión',
+  email: 'E-mail',
+  meeting: 'Reunião',
   visit: 'Visita',
   note: 'Nota',
-  other: 'Otra',
+  other: 'Outro',
 };
 
 export const INTERACTION_CHANNEL_LABELS: Record<InteractionChannel, string> = {
-  phone: 'Teléfono',
+  phone: 'Telefone',
   whatsapp: 'WhatsApp',
-  email: 'Correo',
+  email: 'E-mail',
   in_person: 'Presencial',
   portal: 'Portal',
 };
 
 export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
-  pending: 'Pendiente',
-  in_progress: 'En curso',
-  done: 'Completada',
+  pending: 'Pendente',
+  in_progress: 'Em andamento',
+  done: 'Concluída',
   cancelled: 'Cancelada',
   overdue: 'Vencida',
 };
 
 export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
-  low: 'Baja',
-  medium: 'Media',
+  low: 'Baixa',
+  medium: 'Média',
   high: 'Alta',
   urgent: 'Urgente',
 };
@@ -232,12 +232,12 @@ export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
   rg: 'RG',
   cpf: 'CPF',
   cnpj: 'CNPJ',
-  proof_of_address: 'Comprobante de domicilio',
-  proof_of_income: 'Comprobante de ingresos',
-  other: 'Otro documento',
+  proof_of_address: 'Comprovante de residência',
+  proof_of_income: 'Comprovante de renda',
+  other: 'Outro documento',
 };
 
-/** Extrae los papeles de un contacto (del select anidado o de una lista plana). */
+/** Extrai os perfis de um contato (do select aninhado ou de uma lista simples). */
 export function contactRoles(contact: Contact): ContactRole[] {
   return (contact.contact_profiles ?? []).map((profile) => profile.role);
 }

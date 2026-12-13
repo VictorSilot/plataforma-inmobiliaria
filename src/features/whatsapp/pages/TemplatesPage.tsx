@@ -19,9 +19,9 @@ export function TemplatesPage() {
   const [body, setBody] = useState('');
   const [previewFor, setPreviewFor] = useState<MessageTemplate | null>(null);
 
-  if (companyLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía. Crea una empresa para gestionar plantillas.</Alert>;
+    return <Alert variant="warning">Você ainda não tem empresa. Crie uma empresa para gerenciar modelos.</Alert>;
   }
 
   const variables = extractVariables(body);
@@ -46,53 +46,53 @@ export function TemplatesPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Plantillas de mensajes</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Modelos de mensagens</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Plantillas con variables <code>{'{{nombre}}'}</code>, <code>{'{{inmueble}}'}</code>,{' '}
-          <code>{'{{valor}}'}</code>… que se rellenan con datos reales al enviar. Solo las plantillas aprobadas por
-          Meta se usan para mensajes iniciados por la empresa; mientras no haya cuenta de WhatsApp Business, las
-          plantillas solo se usan en modo simulación.
+          Modelos com variáveis <code>{'{{nombre}}'}</code>, <code>{'{{inmueble}}'}</code>,{' '}
+          <code>{'{{valor}}'}</code>… que são preenchidas com dados reais ao enviar. Somente os modelos aprovados pela
+          Meta são usados para mensagens iniciadas pela empresa; enquanto não houver conta do WhatsApp Business, os
+          modelos só são usados em modo simulação.
         </p>
       </div>
 
       <Card>
         <CardBody>
-          <h2 className="mb-3 text-base font-semibold text-slate-900">Nueva plantilla</h2>
+          <h2 className="mb-3 text-base font-semibold text-slate-900">Novo modelo</h2>
           <form onSubmit={submit} className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Nombre (único por canal)">
+              <Field label="Nome (único por canal)">
                 <Input
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Ej.: recordatorio_vencimiento"
+                  placeholder="Ex.: lembrete_vencimento"
                 />
               </Field>
               <Field label="Canal">
                 <Select value={channel} onChange={(event) => setChannel(event.target.value as MessageChannel)}>
                   <option value="whatsapp">WhatsApp</option>
-                  <option value="email">Correo</option>
+                  <option value="email">E-mail</option>
                   <option value="sms">SMS</option>
                 </Select>
               </Field>
             </div>
             <Field
-              label="Cuerpo del mensaje"
-              hint="Usa variables entre llaves dobles, por ejemplo {{nombre}} y {{vencimiento}}. Las variables sin valor bloquean el envío: nunca se inventa un valor."
+              label="Corpo da mensagem"
+              hint="Use variáveis entre chaves duplas, por exemplo {{nombre}} e {{vencimiento}}. As variáveis sem valor bloqueiam o envio: nunca se inventa um valor."
             >
               <Textarea
                 value={body}
                 onChange={(event) => setBody(event.target.value)}
-                placeholder="Hola {{nombre}}, te recordamos que tu alquiler de {{valor}} vence el {{vencimiento}}."
+                placeholder="Olá {{nombre}}, lembramos que seu aluguel de {{valor}} vence em {{vencimiento}}."
               />
             </Field>
             {variables.length > 0 && (
               <p className="text-sm text-slate-600">
-                Variables detectadas: {variables.map((v) => `{{${v}}}`).join(', ')}
+                Variáveis detectadas: {variables.map((v) => `{{${v}}}`).join(', ')}
               </p>
             )}
             {create.isError && <Alert variant="error">{create.error.message}</Alert>}
             <Button type="submit" loading={create.isPending} disabled={!name.trim() || !body.trim()}>
-              Crear plantilla
+              Criar modelo
             </Button>
           </form>
         </CardBody>
@@ -100,21 +100,21 @@ export function TemplatesPage() {
 
       <Card>
         <CardBody>
-          <h2 className="mb-3 text-base font-semibold text-slate-900">Plantillas de la empresa</h2>
-          {isLoading && <p className="text-sm text-slate-500">Cargando plantillas…</p>}
-          {isError && <Alert variant="error">No se pudieron cargar las plantillas: {error.message}</Alert>}
+          <h2 className="mb-3 text-base font-semibold text-slate-900">Modelos da empresa</h2>
+          {isLoading && <p className="text-sm text-slate-500">Carregando modelos…</p>}
+          {isError && <Alert variant="error">Não foi possível carregar os modelos: {error.message}</Alert>}
           {!isLoading && !isError && (!templates || templates.length === 0) && (
-            <p className="text-sm text-slate-500">Todavía no hay plantillas. Crea la primera con el formulario.</p>
+            <p className="text-sm text-slate-500">Ainda não há modelos. Crie o primeiro com o formulário.</p>
           )}
           {templates && templates.length > 0 && (
-            <Table headers={['Nombre', 'Canal', 'Estado', 'Cuerpo', 'Acciones']}>
+            <Table headers={['Nome', 'Canal', 'Estado', 'Corpo', 'Ações']}>
               {templates.map((template) => (
                 <TableRow key={template.id}>
                   <TableCell>{template.name}</TableCell>
                   <TableCell>{MESSAGE_CHANNEL_LABELS[template.channel]}</TableCell>
                   <TableCell>
                     <Badge variant={template.is_active ? 'success' : 'default'}>
-                      {template.is_active ? 'Activa' : 'Inactiva'}
+                      {template.is_active ? 'Ativo' : 'Inativo'}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -122,13 +122,13 @@ export function TemplatesPage() {
                       {template.body}
                     </span>
                     <span className="mt-1 block text-xs text-slate-500">
-                      Variables: {extractVariables(template.body).join(', ') || 'ninguna'}
+                      Variáveis: {extractVariables(template.body).join(', ') || 'nenhuma'}
                     </span>
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" variant="secondary" onClick={() => setPreviewFor(template)}>
-                        Vista previa
+                        Prévia
                       </Button>
                       <Button
                         size="sm"
@@ -138,7 +138,7 @@ export function TemplatesPage() {
                           setActive.mutate({ templateId: template.id, isActive: !template.is_active })
                         }
                       >
-                        {template.is_active ? 'Desactivar' : 'Activar'}
+                        {template.is_active ? 'Desativar' : 'Ativar'}
                       </Button>
                     </div>
                   </TableCell>
@@ -153,16 +153,16 @@ export function TemplatesPage() {
         <Card>
           <CardBody className="space-y-2">
             <h2 className="text-base font-semibold text-slate-900">
-              Vista previa de «{previewFor.name}» (valores de ejemplo, no reales)
+              Prévia de «{previewFor.name}» (valores de exemplo, não reais)
             </h2>
             <p className="whitespace-pre-line text-sm text-slate-900">{preview.text}</p>
             {preview.missing.length > 0 && (
               <Alert variant="warning">
-                Variables sin valor de ejemplo: {preview.missing.map((v) => `{{${v}}}`).join(', ')}.
+                Variáveis sem valor de exemplo: {preview.missing.map((v) => `{{${v}}}`).join(', ')}.
               </Alert>
             )}
             <Button variant="secondary" size="sm" onClick={() => setPreviewFor(null)}>
-              Cerrar vista previa
+              Fechar prévia
             </Button>
           </CardBody>
         </Card>

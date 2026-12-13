@@ -1,73 +1,73 @@
 import { z } from 'zod';
 
 /**
- * Validación de alquileres (Etapa 7).
+ * Validação de locações (Etapa 7).
  *
- * Los campos numéricos se convierten con valueAsNumber / setValueAs al
- * registrarlos (sin .default() ni z.coerce, para que el tipo de entrada
- * y el de salida coincidan, como en visitas/validation.ts).
+ * Os campos numéricos são convertidos com valueAsNumber / setValueAs ao
+ * registrá-los (sem .default() nem z.coerce, para que o tipo de entrada
+ * e o de saída coincidam, como em visitas/validation.ts).
  *
- * Ningún campo financiero tiene valor por defecto: la comisión de
- * administración, la multa y el interés son opcionales y quedan en
- * blanco si la empresa no los define. Un contrato sin multa ni interés
- * NO tiene regla de mora (la interfaz lo dice y no se calcula nada).
+ * Nenhum campo financeiro tem valor padrão: a comissão de
+ * administração, a multa e os juros são opcionais e ficam em
+ * branco se a empresa não os definir. Um contrato sem multa nem juros
+ * NÃO tem regra de mora (a interface diz isso e nada é calculado).
  */
 
 export const rentalContractSchema = z
   .object({
-    property_id: z.string().uuid('Selecciona el inmueble.'),
-    owner_id: z.string().uuid('Selecciona el propietario.'),
-    tenant_id: z.string().uuid('Selecciona el inquilino.'),
-    broker_id: z.string().uuid('Selecciona el corredor.').optional().nullable(),
-    start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha de inicio es obligatoria.'),
-    end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha de fin es obligatoria.'),
+    property_id: z.string().uuid('Selecione o imóvel.'),
+    owner_id: z.string().uuid('Selecione o proprietário.'),
+    tenant_id: z.string().uuid('Selecione o locatário.'),
+    broker_id: z.string().uuid('Selecione o corretor.').optional().nullable(),
+    start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A data de início é obrigatória.'),
+    end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A data de término é obrigatória.'),
     monthly_value: z
       .number()
-      .positive('El valor mensual debe ser mayor que 0.'),
+      .positive('O valor mensal deve ser maior que 0.'),
     due_day: z
       .number()
-      .int('El día de vencimiento debe ser un número entero.')
-      .min(1, 'El día de vencimiento debe estar entre 1 y 31.')
-      .max(31, 'El día de vencimiento debe estar entre 1 y 31.'),
+      .int('O dia de vencimento deve ser um número inteiro.')
+      .min(1, 'O dia de vencimento deve estar entre 1 e 31.')
+      .max(31, 'O dia de vencimento deve estar entre 1 e 31.'),
     guarantee_type: z.enum(['deposit', 'guarantor', 'insurance', 'bank_guarantee', 'none']),
     guarantee_details: z
       .string()
-      .max(1000, 'Los detalles de la garantía no pueden superar 1000 caracteres.')
+      .max(1000, 'Os detalhes da garantia não podem superar 1000 caracteres.')
       .optional()
       .nullable(),
     admin_commission_percent: z
       .number()
-      .min(0, 'La comisión no puede ser negativa.')
-      .max(100, 'La comisión no puede superar 100 %.')
+      .min(0, 'A comissão não pode ser negativa.')
+      .max(100, 'A comissão não pode superar 100 %.')
       .optional()
       .nullable(),
     adjustment_index: z
       .string()
-      .max(50, 'El índice de reajuste no puede superar 50 caracteres.')
+      .max(50, 'O índice de reajuste não pode superar 50 caracteres.')
       .optional()
       .nullable(),
     adjustment_period_months: z
       .number()
-      .int('La periodicidad debe ser un número entero de meses.')
-      .positive('La periodicidad debe ser mayor que 0.')
+      .int('A periodicidade deve ser um número inteiro de meses.')
+      .positive('A periodicidade deve ser maior que 0.')
       .optional()
       .nullable(),
     fine_percent: z
       .number()
-      .min(0, 'La multa no puede ser negativa.')
-      .max(100, 'La multa no puede superar 100 %.')
+      .min(0, 'A multa não pode ser negativa.')
+      .max(100, 'A multa não pode superar 100 %.')
       .optional()
       .nullable(),
     interest_percent_monthly: z
       .number()
-      .min(0, 'El interés no puede ser negativo.')
-      .max(100, 'El interés no puede superar 100 %.')
+      .min(0, 'Os juros não podem ser negativos.')
+      .max(100, 'Os juros não podem superar 100 %.')
       .optional()
       .nullable(),
     status: z.enum(['draft', 'active', 'expired', 'terminated', 'cancelled', 'under_renewal']),
   })
   .refine((values) => values.start_date < values.end_date, {
-    message: 'La fecha de fin debe ser posterior a la fecha de inicio.',
+    message: 'A data de término deve ser posterior à data de início.',
     path: ['end_date'],
   });
 
@@ -76,62 +76,62 @@ export type RentalContractFormValues = z.infer<typeof rentalContractSchema>;
 export const rentChargeSchema = z.object({
   reference_month: z
     .string()
-    .regex(/^\d{4}-\d{2}$/, 'El mes de referencia debe tener formato AAAA-MM.'),
-  due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha de vencimiento es obligatoria.'),
-  expected_value: z.number().positive('El valor esperado debe ser mayor que 0.'),
-  correction_value: z.number().min(0, 'La corrección no puede ser negativa.').optional().nullable(),
-  discount_value: z.number().min(0, 'El descuento no puede ser negativo.').optional().nullable(),
+    .regex(/^\d{4}-\d{2}$/, 'O mês de referência deve ter o formato AAAA-MM.'),
+  due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A data de vencimento é obrigatória.'),
+  expected_value: z.number().positive('O valor esperado deve ser maior que 0.'),
+  correction_value: z.number().min(0, 'A correção não pode ser negativa.').optional().nullable(),
+  discount_value: z.number().min(0, 'O desconto não pode ser negativo.').optional().nullable(),
 });
 
 export type RentChargeFormValues = z.infer<typeof rentChargeSchema>;
 
 export const paymentSchema = z.object({
-  rent_charge_id: z.string().uuid('Selecciona el cargo a pagar.'),
-  value: z.number().positive('El valor del pago debe ser mayor que 0.'),
-  paid_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha de pago es obligatoria.'),
+  rent_charge_id: z.string().uuid('Selecione a cobrança a pagar.'),
+  value: z.number().positive('O valor do pagamento deve ser maior que 0.'),
+  paid_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A data de pagamento é obrigatória.'),
   payment_method: z.enum(['pix', 'bank_transfer', 'boleto', 'cash', 'card', 'other']).optional().nullable(),
   reference: z
     .string()
-    .max(500, 'La referencia no puede superar 500 caracteres.')
+    .max(500, 'A referência não pode superar 500 caracteres.')
     .optional()
     .nullable(),
-  /** Descuento autorizado a aplicar a este cargo (no es el valor del pago). */
-  discount_value: z.number().min(0, 'El descuento no puede ser negativo.').optional().nullable(),
-  /** El usuario confirma que revisó el aviso de posible duplicado. */
+  /** Desconto autorizado a aplicar a esta cobrança (não é o valor do pagamento). */
+  discount_value: z.number().min(0, 'O desconto não pode ser negativo.').optional().nullable(),
+  /** O usuário confirma que revisou o aviso de possível duplicidade. */
   duplicate_confirmed: z.boolean(),
 });
 
 export type PaymentFormValues = z.infer<typeof paymentSchema>;
 
-/** Corrección de un pago con trazabilidad: el motivo es obligatorio. */
+/** Correção de um pagamento com rastreabilidade: o motivo é obrigatório. */
 export const paymentCorrectionSchema = z.object({
-  value: z.number().positive('El valor corregido debe ser mayor que 0.'),
-  paid_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'La fecha de pago es obligatoria.'),
+  value: z.number().positive('O valor corrigido deve ser maior que 0.'),
+  paid_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'A data de pagamento é obrigatória.'),
   payment_method: z.enum(['pix', 'bank_transfer', 'boleto', 'cash', 'card', 'other']).optional().nullable(),
-  reference: z.string().max(500, 'La referencia no puede superar 500 caracteres.').optional().nullable(),
+  reference: z.string().max(500, 'A referência não pode superar 500 caracteres.').optional().nullable(),
   reason: z
     .string()
     .trim()
-    .min(1, 'Indica el motivo de la corrección (queda registrado).')
-    .max(1000, 'El motivo no puede superar 1000 caracteres.'),
+    .min(1, 'Informe o motivo da correção (fica registrado).')
+    .max(1000, 'O motivo não pode superar 1000 caracteres.'),
 });
 
 export type PaymentCorrectionFormValues = z.infer<typeof paymentCorrectionSchema>;
 
 export const settlementSchema = z.object({
-  rental_contract_id: z.string().uuid('Selecciona el alquiler.'),
+  rental_contract_id: z.string().uuid('Selecione a locação.'),
   reference_month: z
     .string()
-    .regex(/^\d{4}-\d{2}$/, 'El mes de referencia debe tener formato AAAA-MM.'),
-  tenant_paid_value: z.number().min(0, 'Lo pagado por el inquilino no puede ser negativo.'),
-  /** % de comisión de administración aplicado (null = sin regla configurada). */
+    .regex(/^\d{4}-\d{2}$/, 'O mês de referência deve ter o formato AAAA-MM.'),
+  tenant_paid_value: z.number().min(0, 'O valor pago pelo locatário não pode ser negativo.'),
+  /** % de comissão de administração aplicado (null = sem regra configurada). */
   commission_percent: z
     .number()
-    .min(0, 'La comisión no puede ser negativa.')
-    .max(100, 'La comisión no puede superar 100 %.')
+    .min(0, 'A comissão não pode ser negativa.')
+    .max(100, 'A comissão não pode superar 100 %.')
     .optional()
     .nullable(),
-  expenses_value: z.number().min(0, 'Los gastos no pueden ser negativos.'),
+  expenses_value: z.number().min(0, 'As despesas não podem ser negativas.'),
 });
 
 export type SettlementFormValues = z.infer<typeof settlementSchema>;
@@ -140,27 +140,27 @@ export const commissionRuleSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, 'El nombre de la regla es obligatorio.')
-    .max(120, 'El nombre no puede superar 120 caracteres.'),
+    .min(1, 'O nome da regra é obrigatório.')
+    .max(120, 'O nome não pode superar 120 caracteres.'),
   type: z.enum(['sale', 'rent', 'capture', 'administration', 'referral']),
-  /** Sin valor por defecto: la empresa debe definir el porcentaje explícitamente. */
+  /** Sem valor padrão: a empresa deve definir a porcentagem explicitamente. */
   percent: z
     .number()
-    .min(0, 'El porcentaje no puede ser negativo.')
-    .max(100, 'El porcentaje no puede superar 100 %.'),
-  min_value: z.number().min(0, 'El piso no puede ser negativo.').optional().nullable(),
-  max_value: z.number().min(0, 'El techo no puede ser negativo.').optional().nullable(),
+    .min(0, 'A porcentagem não pode ser negativa.')
+    .max(100, 'A porcentagem não pode superar 100 %.'),
+  min_value: z.number().min(0, 'O piso não pode ser negativo.').optional().nullable(),
+  max_value: z.number().min(0, 'O teto não pode ser negativo.').optional().nullable(),
   is_active: z.boolean(),
 });
 
 export type CommissionRuleFormValues = z.infer<typeof commissionRuleSchema>;
 
 export const commissionSchema = z.object({
-  broker_id: z.string().uuid('Selecciona el corredor.'),
-  commission_rule_id: z.string().uuid('Selecciona la regla de comisión.'),
+  broker_id: z.string().uuid('Selecione o corretor.'),
+  commission_rule_id: z.string().uuid('Selecione a regra de comissão.'),
   source_type: z.enum(['sale', 'rent', 'capture', 'administration', 'referral']),
-  source_id: z.string().uuid('Selecciona el origen (alquiler, venta o captación).'),
-  base_value: z.number().positive('La base de cálculo debe ser mayor que 0.'),
+  source_id: z.string().uuid('Selecione a origem (locação, venda ou captação).'),
+  base_value: z.number().positive('A base de cálculo deve ser maior que 0.'),
 });
 
 export type CommissionFormValues = z.infer<typeof commissionSchema>;

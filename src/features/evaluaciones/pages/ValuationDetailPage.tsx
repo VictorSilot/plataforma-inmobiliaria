@@ -37,18 +37,18 @@ import {
 import { conclusionSchema, type ConclusionFormValues } from '../validation';
 
 /**
- * Ficha de una evaluación (Etapa 10).
+ * Ficha de uma avaliação (Etapa 10).
  *
- * Reúne: datos del inmueble (con fotos), solicitante y evaluador,
- * comparables vinculados con sus ajustes, memoria de cálculo, valor
- * concluido, aprobación del PTAM, entrega e historial de evaluaciones
- * del mismo inmueble.
+ * Reúne: dados do imóvel (com fotos), solicitante e avaliador,
+ * comparáveis vinculados com seus ajustes, memória de cálculo, valor
+ * concluído, aprovação do PTAM, entrega e histórico de avaliações
+ * do mesmo imóvel.
  *
- * El cálculo es transparente: el usuario escribe el ajuste en R$ y el
- * motivo de cada comparable, ve el estimado en vivo y lo guarda. Si
- * algún comparable no tiene fuente registrada, el cálculo se bloquea
- * y la pantalla dice cuál es (la base ya lo impide con NOT NULL; este
- * es el segundo cerrojo, en la aplicación).
+ * O cálculo é transparente: o usuário escreve o ajuste em R$ e o
+ * motivo de cada comparável, vê o estimado ao vivo e o salva. Se
+ * algum comparável não tem fonte registrada, o cálculo é bloqueado
+ * e a tela diz qual é (a base já o impede com NOT NULL; este
+ * é a segunda trava, na aplicação).
  */
 
 interface AdjustmentDraft {
@@ -56,7 +56,7 @@ interface AdjustmentDraft {
   reason: string;
 }
 
-/** Extrae el motivo del ajuste de la descripción guardada en valuation_items. */
+/** Extrai o motivo do ajuste da descrição salva em valuation_items. */
 function parseAdjustmentReason(description: string): string {
   const marker = 'Ajuste: ';
   const index = description.indexOf(marker);
@@ -122,7 +122,7 @@ export function ValuationDetailPage() {
   });
   const library = libraryQuery.data ?? [];
 
-  // Inicializa los ajustes editables desde la memoria guardada.
+  // Inicializa os ajustes editáveis a partir da memória salva.
   if (valuation && adjustmentsInitFor !== valuation.id && calculationQuery.data) {
     const initial: Record<string, AdjustmentDraft> = {};
     for (const item of items) {
@@ -138,7 +138,7 @@ export function ValuationDetailPage() {
     setAdjustmentsInitFor(valuation.id);
   }
 
-  // Estimado en vivo con los ajustes actuales (sin guardar).
+  // Estimado ao vivo com os ajustes atuais (sem salvar).
   const liveResult: { result: CalculationResult | null; error: string | null } = useMemo(() => {
     if (comparables.length === 0) return { result: null, error: null };
     try {
@@ -153,11 +153,11 @@ export function ValuationDetailPage() {
       );
       return { result, error: null };
     } catch (error) {
-      return { result: null, error: error instanceof Error ? error.message : 'No se pudo calcular.' };
+      return { result: null, error: error instanceof Error ? error.message : 'Não foi possível calcular.' };
     }
   }, [comparables, adjustments]);
 
-  // Memoria guardada (la última calculada y persistida).
+  // Memória salva (a última calculada e persistida).
   const savedResult: CalculationResult | null = useMemo(() => {
     if (items.length === 0) return null;
     const comparableById = new Map(comparables.map((c) => [c.id, c]));
@@ -190,7 +190,7 @@ export function ValuationDetailPage() {
     defaultValues: { conclusion_value: undefined, conclusion_notes: '' },
   });
 
-  // Rellena el formulario del valor concluido cuando llega la evaluación.
+  // Preenche o formulário do valor concluído quando chega a avaliação.
   useEffect(() => {
     if (valuation) {
       conclusionForm.reset({
@@ -207,9 +207,9 @@ export function ValuationDetailPage() {
   }
 
   /**
-   * Ejecuta una acción y muestra su aviso. La acción puede devolver
-   * el aviso (cuando depende del resultado, como el estimado) o
-   * dejárselo al parámetro `notice`.
+   * Executa uma ação e mostra seu aviso. A ação pode retornar
+   * o aviso (quando depende do resultado, como o estimado) ou
+   * deixá-lo ao parâmetro `notice`.
    */
   async function runAction(action: () => Promise<string | void>, notice = '') {
     setActionError(null);
@@ -219,7 +219,7 @@ export function ValuationDetailPage() {
       setActionNotice(actionNotice || notice);
       await refresh();
     } catch (error) {
-      setActionError(error instanceof Error ? error.message : 'No se pudo completar la acción.');
+      setActionError(error instanceof Error ? error.message : 'Não foi possível completar a ação.');
     }
   }
 
@@ -236,7 +236,7 @@ export function ValuationDetailPage() {
           adjustmentReason: adjustments[comparable.id]?.reason?.trim() || null,
         })),
       );
-      return `Cálculo guardado. Valor estimado: ${formatBRL(result.estimate)}.`;
+      return `Cálculo salvo. Valor estimado: ${formatBRL(result.estimate)}.`;
     });
   }
 
@@ -244,7 +244,7 @@ export function ValuationDetailPage() {
     if (!valuation) return;
     await runAction(async () => {
       await updateConclusion(valuation, values);
-      return 'Valor concluido actualizado. Si la evaluación estaba aprobada, la aprobación se limpió y hay que volver a aprobar.';
+      return 'Valor concluído atualizado. Se a avaliação estava aprovada, a aprovação foi limpa e é preciso aprovar novamente.';
     });
   }
 
@@ -252,14 +252,14 @@ export function ValuationDetailPage() {
     if (!valuation || !profile) return;
     await runAction(async () => {
       await approveValuation(valuation, profile.id);
-    }, 'PTAM aprobado. Ya no es un borrador.');
+    }, 'PTAM aprovado. Já não é um rascunho.');
   }
 
   async function onDeliver() {
     if (!valuation) return;
     await runAction(async () => {
       await markValuationDelivered(valuation);
-    }, 'Evaluación marcada como entregada.');
+    }, 'Avaliação marcada como entregue.');
   }
 
   async function onLinkLibrary() {
@@ -267,25 +267,25 @@ export function ValuationDetailPage() {
     await runAction(async () => {
       await linkComparableToValuation(libraryComparableId, id as string);
       setLibraryComparableId('');
-    }, 'Comparable de la biblioteca vinculado a la evaluación.');
+    }, 'Comparável da biblioteca vinculado à avaliação.');
   }
 
   async function onUnlink(comparable: Comparable) {
     await runAction(async () => {
       await unlinkComparable(comparable.id);
-    }, 'Comparable desvinculado y devuelto a la biblioteca. Recalcula para actualizar el estimado.');
+    }, 'Comparável desvinculado e devolvido à biblioteca. Recalcula para atualizar o estimado.');
   }
 
   if (valuationQuery.isLoading || calculationQuery.isLoading) {
-    return <p className="text-slate-600">Cargando…</p>;
+    return <p className="text-slate-600">Carregando…</p>;
   }
 
   if (!valuation) {
     return (
       <div className="space-y-4">
-        <Alert variant="error">La evaluación no existe o no pertenece a esta empresa.</Alert>
+        <Alert variant="error">A avaliação não existe ou não pertence a esta empresa.</Alert>
         <Link to="/evaluaciones" className="text-emerald-700 hover:underline">
-          Volver a evaluaciones
+          Voltar às avaliações
         </Link>
       </div>
     );
@@ -299,7 +299,7 @@ export function ValuationDetailPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">
-              {valuation.property_title ?? 'Evaluación sin inmueble'}
+              {valuation.property_title ?? 'Avaliação sem imóvel'}
             </h1>
             <p className="text-slate-600">
               {valuation.property_code ?? '—'} · Solicitada el {formatDate(valuation.requested_at)} ·{' '}
@@ -311,7 +311,7 @@ export function ValuationDetailPage() {
               <Button variant="secondary">Ver PTAM</Button>
             </Link>
             <Link to="/evaluaciones">
-              <Button variant="secondary">Volver</Button>
+              <Button variant="secondary">Voltar</Button>
             </Link>
           </div>
         </div>
@@ -322,23 +322,23 @@ export function ValuationDetailPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={statusBadge[valuation.status]}>{VALUATION_STATUS_LABELS[valuation.status]}</Badge>
           <Badge variant={approved ? 'success' : 'warning'}>
-            {approved ? PTAM_STATUS_LABELS.approved : 'PTAM: Borrador'}
+            {approved ? PTAM_STATUS_LABELS.approved : 'PTAM: Rascunho'}
           </Badge>
           <span className="text-sm text-slate-600">
             {valuation.conclusion_value !== null
-              ? `Valor concluido: ${formatBRL(valuation.conclusion_value)}`
-              : 'Sin valor concluido todavía'}
+              ? `Valor concluído: ${formatBRL(valuation.conclusion_value)}`
+              : 'Sem valor concluído ainda'}
           </span>
         </div>
 
         <Card>
-          <CardHeader title="Inmueble evaluado" subtitle="Datos del inmueble, solicitante y evaluador." />
+          <CardHeader title="Imóvel avaliado" subtitle="Dados do imóvel, solicitante e avaliador." />
           <CardBody>
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <div>
-                <dt className="font-medium text-slate-700">Inmueble</dt>
+                <dt className="font-medium text-slate-700">Imóvel</dt>
                 <dd className="text-slate-900">
-                  {valuation.property_title ?? 'Sin inmueble vinculado'} ({valuation.property_code ?? '—'})
+                  {valuation.property_title ?? 'Sem imóvel vinculado'} ({valuation.property_code ?? '—'})
                 </dd>
                 <dd className="text-slate-600">{valuation.property_address}</dd>
               </div>
@@ -361,9 +361,9 @@ export function ValuationDetailPage() {
                 <dd className="text-slate-900">{valuation.requester_name}</dd>
               </div>
               <div>
-                <dt className="font-medium text-slate-700">Evaluador</dt>
+                <dt className="font-medium text-slate-700">Avaliador</dt>
                 <dd className="text-slate-900">
-                  {valuation.appraiser_name ?? 'Sin asignar'}
+                  {valuation.appraiser_name ?? 'Não atribuído'}
                   {valuation.appraiser_creci ? ` · CRECI ${valuation.appraiser_creci}` : ''}
                 </dd>
               </div>
@@ -372,19 +372,19 @@ export function ValuationDetailPage() {
                 <dd className="text-slate-900">{VALUATION_METHOD_LABELS[valuation.method]}</dd>
               </div>
               <div>
-                <dt className="font-medium text-slate-700">Datos de mercado</dt>
+                <dt className="font-medium text-slate-700">Dados de mercado</dt>
                 <dd className="text-slate-900">
-                  {valuation.market_data.indice_referencia ?? 'Sin índice de referencia'}
+                  {valuation.market_data.indice_referencia ?? 'Sem índice de referência'}
                 </dd>
                 <dd className="text-slate-600">
-                  {valuation.market_data.fuente_datos_mercado ?? 'Sin fuente de datos de mercado'}
+                  {valuation.market_data.fuente_datos_mercado ?? 'Sem fonte de dados de mercado'}
                 </dd>
               </div>
             </dl>
             {photos.length > 0 && (
               <div className="mt-4">
                 <p className="mb-2 text-sm font-medium text-slate-700">
-                  Fotos del inmueble ({photos.length})
+                  Fotos do imóvel ({photos.length})
                 </p>
                 <ul className="space-y-1 text-sm text-slate-600">
                   {photos.map((photo) => (
@@ -392,7 +392,7 @@ export function ValuationDetailPage() {
                       {photo.is_cover ? '★ ' : ''}
                       {photo.caption ?? photo.file_name ?? photo.storage_path}
                       {photo.storage_path.startsWith('pendiente/')
-                        ? ' — pendiente de subir a Storage'
+                        ? ' — pendente de envio ao Storage'
                         : ` — ${photo.storage_path}`}
                     </li>
                   ))}
@@ -404,20 +404,20 @@ export function ValuationDetailPage() {
                 <Button
                   variant="secondary"
                   onClick={() =>
-                    runAction(() => setValuationStatus(valuation.id, 'in_progress'), 'Evaluación en curso.')
+                    runAction(() => setValuationStatus(valuation.id, 'in_progress'), 'Avaliação em andamento.')
                   }
                 >
-                  Iniciar evaluación
+                  Iniciar avaliação
                 </Button>
               )}
               {valuation.status !== 'cancelled' && valuation.status !== 'delivered' && (
                 <Button
                   variant="danger"
                   onClick={() =>
-                    runAction(() => setValuationStatus(valuation.id, 'cancelled'), 'Evaluación cancelada.')
+                    runAction(() => setValuationStatus(valuation.id, 'cancelled'), 'Avaliação cancelada.')
                   }
                 >
-                  Cancelar evaluación
+                  Cancelar avaliação
                 </Button>
               )}
             </div>
@@ -426,16 +426,16 @@ export function ValuationDetailPage() {
 
         <Card>
           <CardHeader
-            title="Comparables vinculados"
-            subtitle="Cada comparable muestra su fuente. Sin fuente no entra en el cálculo: la pantalla lo bloquea."
+            title="Comparáveis vinculados"
+            subtitle="Cada comparável mostra sua fonte. Sem fonte não entra no cálculo: a tela o bloqueia."
           />
           <CardBody>
             {comparables.length === 0 ? (
               <p className="text-sm text-slate-600">
-                Todavía no hay comparables vinculados. Añade uno de la biblioteca o crea uno nuevo.
+                Ainda não há comparáveis vinculados. Adicione um da biblioteca ou crie um novo.
               </p>
             ) : (
-              <Table headers={['Comparable', 'Valor', 'Ajuste (R$)', 'Motivo del ajuste', 'Ajustado', '']}>
+              <Table headers={['Comparável', 'Valor', 'Ajuste (R$)', 'Motivo do ajuste', 'Ajustado', '']}>
                 {comparables.map((comparable) => {
                   const draft = adjustments[comparable.id] ?? { amount: 0, reason: '' };
                   const adjusted = Math.round((comparable.value + draft.amount) * 100) / 100;
@@ -443,11 +443,11 @@ export function ValuationDetailPage() {
                     <TableRow key={comparable.id}>
                       <TableCell>
                         <span className="font-medium text-slate-900">
-                          {comparable.address_neighborhood ?? 'Sin barrio'}
+                          {comparable.address_neighborhood ?? 'Sem bairro'}
                           {comparable.address_city ? ` · ${comparable.address_city}` : ''}
                         </span>
                         <span className="block text-xs text-slate-500">
-                          Fuente: {COMPARABLE_SOURCE_LABELS[comparable.source]}
+                          Fonte: {COMPARABLE_SOURCE_LABELS[comparable.source]}
                           {comparable.reference_date ? ` · ${formatDate(comparable.reference_date)}` : ''}
                         </span>
                       </TableCell>
@@ -466,13 +466,13 @@ export function ValuationDetailPage() {
                               },
                             }))
                           }
-                          aria-label={`Ajuste del comparable ${comparable.address_neighborhood ?? ''}`}
+                          aria-label={`Ajuste do comparável ${comparable.address_neighborhood ?? ''}`}
                         />
                       </TableCell>
                       <TableCell>
                         <Input
                           value={draft.reason}
-                          placeholder="Motivo del ajuste"
+                          placeholder="Motivo do ajuste"
                           onChange={(event) =>
                             setAdjustments((prev) => ({
                               ...prev,
@@ -482,7 +482,7 @@ export function ValuationDetailPage() {
                               },
                             }))
                           }
-                          aria-label={`Motivo del ajuste del comparable ${comparable.address_neighborhood ?? ''}`}
+                          aria-label={`Motivo do ajuste do comparável ${comparable.address_neighborhood ?? ''}`}
                         />
                       </TableCell>
                       <TableCell>{formatBRL(adjusted)}</TableCell>
@@ -498,12 +498,12 @@ export function ValuationDetailPage() {
             )}
             <div className="mt-4 flex flex-wrap items-end gap-2">
               <div className="min-w-64 flex-1">
-                <Field label="Añadir comparable de la biblioteca">
+                <Field label="Adicionar comparável da biblioteca">
                   <Select value={libraryComparableId} onChange={(event) => setLibraryComparableId(event.target.value)}>
-                    <option value="">Selecciona…</option>
+                    <option value="">Selecione…</option>
                     {library.map((comparable) => (
                       <option key={comparable.id} value={comparable.id}>
-                        {comparable.address_neighborhood ?? 'Sin barrio'} · {formatBRL(comparable.value)} ·{' '}
+                        {comparable.address_neighborhood ?? 'Sem bairro'} · {formatBRL(comparable.value)} ·{' '}
                         {COMPARABLE_SOURCE_LABELS[comparable.source]}
                       </option>
                     ))}
@@ -514,7 +514,7 @@ export function ValuationDetailPage() {
                 Vincular
               </Button>
               <Link to={`/evaluaciones/comparables?valuation=${valuation.id}`}>
-                <Button variant="secondary">Nuevo comparable</Button>
+                <Button variant="secondary">Novo comparável</Button>
               </Link>
             </div>
           </CardBody>
@@ -522,35 +522,35 @@ export function ValuationDetailPage() {
 
         <Card>
           <CardHeader
-            title="Cálculo del valor estimado"
-            subtitle="Promedio simple de los valores ajustados. El método definitivo lo confirma Victor (decisión 10, pendiente)."
+            title="Cálculo do valor estimado"
+            subtitle="Média simples dos valores ajustados. O método definitivo é confirmado por Victor (decisão 10, pendente)."
           />
           <CardBody>
             {liveResult.error && <Alert variant="error">{liveResult.error}</Alert>}
             {liveResult.result && (
               <div className="mb-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm">
                 <p>
-                  Valor estimado en vivo:{' '}
+                  Valor estimado ao vivo:{' '}
                   <strong className="text-emerald-800">{formatBRL(liveResult.result.estimate)}</strong>{' '}
-                  (promedio de {liveResult.result.count} comparables ajustados)
+                  (média de {liveResult.result.count} comparáveis ajustados)
                 </p>
               </div>
             )}
             {comparables.length === 0 && (
               <p className="mb-4 text-sm text-slate-600">
-                Añade al menos un comparable con fuente para calcular el valor estimado.
+                Adicione ao menos um comparável com fonte para calcular o valor estimado.
               </p>
             )}
             <Button
               disabled={comparables.length === 0 || Boolean(liveResult.error)}
               onClick={() => void onSaveCalculation()}
             >
-              Guardar cálculo y fijar valor concluido
+              Salvar cálculo e definir valor concluído
             </Button>
             <p className="mt-2 text-xs text-slate-500">
-              Al guardar, el valor concluido queda igual al valor estimado y la evaluación pasa a
-              &ldquo;Concluida&rdquo;. El evaluador puede ajustar después el valor concluido con su
-              fundamentación.
+              Ao salvar, o valor concluído fica igual ao valor estimado e a avaliação passa a
+              &ldquo;Concluída&rdquo;. O avaliador pode ajustar depois o valor concluído com seu
+              fundamentação.
             </p>
           </CardBody>
         </Card>
@@ -558,13 +558,13 @@ export function ValuationDetailPage() {
         <CalculationMemory
           comparables={comparables}
           result={savedResult}
-          note="Memoria guardada del último cálculo. Si cambias los ajustes o los comparables, guarda el cálculo de nuevo para actualizarla."
+          note="Memória salva do último cálculo. Se você alterar os ajustes ou os comparáveis, salve o cálculo novamente para atualizá-la."
         />
 
         <Card>
           <CardHeader
-            title="Valor concluido y aprobación del PTAM"
-            subtitle="El valor concluido es juicio del evaluador. El PTAM solo es final cuando un profesional lo aprueba."
+            title="Valor concluído e aprovação do PTAM"
+            subtitle="O valor concluído é julgamento do avaliador. O PTAM só é final quando um profissional o aprove."
           />
           <CardBody>
             <form
@@ -572,7 +572,7 @@ export function ValuationDetailPage() {
               className="space-y-4"
             >
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Valor concluido (R$) *" error={conclusionForm.formState.errors.conclusion_value?.message}>
+                <Field label="Valor concluído (R$) *" error={conclusionForm.formState.errors.conclusion_value?.message}>
                   <Input
                     type="number"
                     step="0.01"
@@ -580,41 +580,41 @@ export function ValuationDetailPage() {
                     {...conclusionForm.register('conclusion_value', { valueAsNumber: true })}
                   />
                 </Field>
-                <Field label="Fundamentación" error={conclusionForm.formState.errors.conclusion_notes?.message}>
+                <Field label="Fundamentação" error={conclusionForm.formState.errors.conclusion_notes?.message}>
                   <Textarea {...conclusionForm.register('conclusion_notes')} />
                 </Field>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" variant="secondary" loading={conclusionForm.formState.isSubmitting}>
-                  Guardar valor concluido
+                  Salvar valor concluído
                 </Button>
                 {canApprove && !approved && valuation.status === 'done' && (
                   <Button type="button" onClick={() => void onApprove()}>
-                    Aprobar PTAM
+                    Aprovar PTAM
                   </Button>
                 )}
                 {approved && valuation.status !== 'delivered' && (
                   <Button type="button" variant="secondary" onClick={() => void onDeliver()}>
-                    Marcar como entregada
+                    Marcar como entregue
                   </Button>
                 )}
               </div>
             </form>
             {approved ? (
               <p className="mt-3 text-sm text-slate-600">
-                PTAM aprobado por {valuation.approved_by_name ?? '—'} el{' '}
-                {formatDateTime(valuation.approved_at)}. Si el valor concluido cambia, la aprobación se
-                limpia y hay que volver a aprobar.
+                PTAM aprovado por {valuation.approved_by_name ?? '—'} em{' '}
+                {formatDateTime(valuation.approved_at)}. Se o valor concluído mudar, a aprovação é
+                limpa e é preciso aprovar novamente.
               </p>
             ) : (
               <p className="mt-3 text-sm text-amber-800">
-                PTAM en BORRADOR: sin aprobación de un profesional, el documento no es final y así lo
-                indica en cada página.
+                PTAM em RASCUNHO: sem aprovação de um profissional, o documento não é final e assim o
+                indica em cada página.
                 {!canApprove &&
-                  ' Solo un evaluador (perito) o un administrador puede aprobarlo.'}
+                  ' Só um avaliador (perito) ou um administrador pode aprová-lo.'}
                 {canApprove &&
                   valuation.status !== 'done' &&
-                  ' Para aprobarlo, la evaluación debe estar concluida (guarda el cálculo primero).'}
+                  ' Para aprová-lo, a avaliação deve estar concluída (salve o cálculo primeiro).'}
               </p>
             )}
           </CardBody>
@@ -623,14 +623,14 @@ export function ValuationDetailPage() {
         {valuation.property_id && (
           <Card>
             <CardHeader
-              title="Historial de evaluaciones del inmueble"
-              subtitle="Otras evaluaciones del mismo inmueble, de la más reciente a la más antigua."
+              title="Histórico de avaliações do imóvel"
+              subtitle="Outras avaliações do mesmo imóvel, da mais recente à mais antiga."
             />
             <CardBody>
               {history.length === 0 ? (
-                <p className="text-sm text-slate-600">Esta es la única evaluación del inmueble.</p>
+                <p className="text-sm text-slate-600">Esta é a única avaliação do imóvel.</p>
               ) : (
-                <Table headers={['Solicitada', 'Finalidad', 'Valor concluido', 'Estado', 'PTAM', '']}>
+                <Table headers={['Solicitada', 'Finalidade', 'Valor concluído', 'Estado', 'PTAM', '']}>
                   {history.map((item) => (
                     <TableRow key={item.id}>
                       <TableCell>{formatDate(item.requested_at)}</TableCell>
@@ -643,7 +643,7 @@ export function ValuationDetailPage() {
                       </TableCell>
                       <TableCell>
                         <Badge variant={isPtamApproved(item) ? 'success' : 'warning'}>
-                          {isPtamApproved(item) ? 'Aprobado' : 'Borrador'}
+                          {isPtamApproved(item) ? 'Aprovado' : 'Rascunho'}
                         </Badge>
                       </TableCell>
                       <TableCell>

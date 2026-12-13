@@ -17,12 +17,12 @@ import { useAuditActors, useAuditEntries } from '../hooks';
 import { AUDITED_TABLES, AUDIT_ACTION_LABELS, type AuditAction } from '../types';
 
 const ACTION_OPTIONS: Array<{ value: AuditAction | ''; label: string }> = [
-  { value: '', label: 'Todas las acciones' },
-  { value: 'insert', label: 'Creación' },
-  { value: 'update', label: 'Edición' },
-  { value: 'delete', label: 'Eliminación' },
-  { value: 'login', label: 'Inicio de sesión' },
-  { value: 'export', label: 'Exportación' },
+  { value: '', label: 'Todas as ações' },
+  { value: 'insert', label: 'Criação' },
+  { value: 'update', label: 'Edição' },
+  { value: 'delete', label: 'Exclusão' },
+  { value: 'login', label: 'Início de sessão' },
+  { value: 'export', label: 'Exportação' },
   { value: 'view', label: 'Consulta' },
 ];
 
@@ -50,11 +50,11 @@ export function AuditPage() {
     to: to ? `${to}T23:59:59.999Z` : undefined,
   });
 
-  if (companyLoading) return <p className="text-sm text-slate-500">Cargando…</p>;
+  if (companyLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
     return (
       <Alert variant="warning">
-        No tienes empresa todavía. Crea una empresa para ver la auditoría.
+        Você ainda não tem empresa. Crie uma empresa para ver a auditoria.
       </Alert>
     );
   }
@@ -63,12 +63,12 @@ export function AuditPage() {
     <RequireRole roles={['admin', 'financial']}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Auditoría</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Auditoria</h1>
           <p className="mt-1 text-sm text-slate-500">
-            Quién hizo qué, cuándo y sobre qué registro. El registro es de solo inserción: ni
-            siquiera un administrador puede editarlo ni borrarlo. Lo escribe automáticamente el
-            sistema en cada creación, edición o eliminación de contactos, inmuebles, contratos,
-            alquileres, pagos, liquidaciones, movimientos financieros, evaluaciones y pericias.
+            Quem fez o quê, quando e sobre qual registro. O registro é somente de inserção: nem
+            mesmo um administrador pode editá-lo ou apagá-lo. Ele é escrito automaticamente pelo
+            sistema a cada criação, edição ou exclusão de contatos, imóveis, contratos,
+            aluguéis, pagamentos, liquidações, movimentações financeiras, avaliações e perícias.
           </p>
         </div>
 
@@ -76,7 +76,7 @@ export function AuditPage() {
           <CardBody>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-slate-700">Usuario</span>
+                <span className="mb-1 block font-medium text-slate-700">Usuário</span>
                 <Select value={actorId} onChange={(e) => setActorId(e.target.value)}>
                   <option value="">Todos</option>
                   {(actors ?? []).map((actor) => (
@@ -87,7 +87,7 @@ export function AuditPage() {
                 </Select>
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-slate-700">Tabla</span>
+                <span className="mb-1 block font-medium text-slate-700">Tabela</span>
                 <Select value={tableName} onChange={(e) => setTableName(e.target.value)}>
                   <option value="">Todas</option>
                   {TABLE_OPTIONS.map((table) => (
@@ -98,7 +98,7 @@ export function AuditPage() {
                 </Select>
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-slate-700">Acción</span>
+                <span className="mb-1 block font-medium text-slate-700">Ação</span>
                 <Select
                   value={action}
                   onChange={(e) => setAction(e.target.value as AuditAction | '')}
@@ -115,7 +115,7 @@ export function AuditPage() {
                 <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
               </label>
               <label className="text-sm">
-                <span className="mb-1 block font-medium text-slate-700">Hasta</span>
+                <span className="mb-1 block font-medium text-slate-700">Até</span>
                 <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
               </label>
             </div>
@@ -124,21 +124,21 @@ export function AuditPage() {
 
         <Card>
           <CardBody>
-            {isLoading && <p className="text-sm text-slate-500">Cargando entradas…</p>}
+            {isLoading && <p className="text-sm text-slate-500">Carregando registros…</p>}
             {isError && (
-              <Alert variant="error">No se pudieron cargar las entradas: {error.message}</Alert>
+              <Alert variant="error">Não foi possível carregar os registros: {error.message}</Alert>
             )}
             {!isLoading && !isError && (!entries || entries.length === 0) && (
               <p className="text-sm text-slate-500">
-                Todavía no hay entradas de auditoría para estos filtros.
+                Ainda não há registros de auditoria para estes filtros.
               </p>
             )}
             {entries && entries.length > 0 && (
-              <Table headers={['Fecha', 'Usuario', 'Acción', 'Tabla', 'Registro']}>
+              <Table headers={['Data', 'Usuário', 'Ação', 'Tabela', 'Registro']}>
                 {entries.map((entry) => (
                   <TableRow key={entry.id}>
                     <TableCell>{formatDateTime(entry.created_at)}</TableCell>
-                    <TableCell>{entry.actor_name ?? 'Sistema / sin sesión'}</TableCell>
+                    <TableCell>{entry.actor_name ?? 'Sistema / sem sessão'}</TableCell>
                     <TableCell>
                       <Badge>{AUDIT_ACTION_LABELS[entry.action]}</Badge>
                     </TableCell>
@@ -154,9 +154,9 @@ export function AuditPage() {
             )}
             {entries && entries.length > 0 && (
               <p className="mt-3 text-xs text-slate-500">
-                {entries.length} entrada(s). El detalle de los valores anterior y nuevo de cada
-                cambio se guarda en la base (old_data / new_data) y se consulta desde la base de
-                datos.
+                {entries.length} registro(s). O detalhe dos valores anterior e novo de cada
+                alteração fica guardado no banco (old_data / new_data) e é consultado a partir do banco de
+                dados.
               </p>
             )}
           </CardBody>

@@ -5,21 +5,21 @@ import type { RepairQuote, QuoteStatus } from '../types';
 import type { RepairQuoteFormValues } from '../validation';
 
 /**
- * Servicio de presupuestos (Etapa 9).
+ * Serviço de orçamentos (Etapa 9).
  *
- * El documento del presupuesto (PDF o foto) se sube al bucket
- * `repair-documents`. Si Storage no está disponible, la subida degrada
- * con gracia a "pendiente/<archivo>" (ver services/documents.ts) y el
- * presupuesto se guarda igualmente con esa ruta.
+ * O documento do orçamento (PDF ou foto) é enviado ao bucket
+ * `repair-documents`. Se Storage não está disponível, o envio degrada
+ * graciosamente para "pendiente/<arquivo>" (ver services/documents.ts) e o
+ * orçamento se salva igualmente com esse caminho.
  *
- * Cuando se crea el primer presupuesto de un proyecto pendiente, el
- * proyecto pasa a 'quoted' (presupuestada). Aprobar un presupuesto es
- * la aceptación del proveedor elegido; la aprobación del GASTO es
- * otra acción (services/repairs.ts: approveRepair) y es la que
- * registra quién aprobó, cuándo y el monto aprobado.
+ * Quando é criado o primeiro orçamento de um projeto pendente, o
+ * projeto passa para 'quoted' (orçada). Aprovar um orçamento é
+ * a aceitação do fornecedor escolhido; a aprovação do GASTO é
+ * outra ação (services/repairs.ts: approveRepair) e é a que
+ * registra quem aprovou, quando e o valor aprovado.
  */
 
-/** Presupuestos de un proyecto, del más reciente al más antiguo. */
+/** Orçamentos de um projeto, do mais recente ao mais antigo. */
 export async function listRepairQuotes(
   companyId: string,
   repairProjectId: string,
@@ -36,9 +36,9 @@ export async function listRepairQuotes(
 }
 
 /**
- * Crea un presupuesto. Si se adjunta un archivo, se sube a Storage
- * (con degradación a "pendiente/..." si falla). Devuelve el
- * presupuesto creado y si el documento llegó a Storage.
+ * Cria um orçamento. Se um arquivo é anexado, é enviado ao Storage
+ * (com degradação para "pendiente/..." se falhar). Retorna o
+ * orçamento criado e se o documento chegou ao Storage.
  */
 export async function createRepairQuote(
   companyId: string,
@@ -72,7 +72,7 @@ export async function createRepairQuote(
     .single();
   if (error) throw new Error(errorMessage(error));
 
-  // El proyecto pasa a "presupuestada" al recibir su primer presupuesto.
+  // O projeto passa para "orçada" ao receber seu primeiro orçamento.
   const { data: project, error: projectError } = await supabase
     .from('repair_projects')
     .select('id, status')
@@ -93,8 +93,8 @@ export async function createRepairQuote(
 }
 
 /**
- * Cambia el estado de un presupuesto (pendiente → aprobado, rechazado
- * o vencido). Solo un presupuesto pendiente puede cambiar de estado.
+ * Altera o estado de um orçamento (pendente → aprovado, rejeitado
+ * ou vencido). Só um orçamento pendente pode mudar de estado.
  */
 export async function setRepairQuoteStatus(
   companyId: string,
@@ -109,9 +109,9 @@ export async function setRepairQuoteStatus(
     .eq('id', quoteId)
     .maybeSingle();
   if (readError) throw new Error(errorMessage(readError));
-  if (!current) throw new Error('Presupuesto no encontrado o no pertenece a tu empresa.');
+  if (!current) throw new Error('Orçamento não encontrado ou não pertence à sua empresa.');
   if ((current as RepairQuote).status !== 'pending') {
-    throw new Error('Solo se puede cambiar el estado de un presupuesto pendiente.');
+    throw new Error('Só é possível alterar o estado de um orçamento pendente.');
   }
 
   const { data, error } = await supabase

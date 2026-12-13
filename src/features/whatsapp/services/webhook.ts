@@ -1,29 +1,29 @@
 /**
- * Webhook entrante de WhatsApp — STUB DE SERVIDOR (Etapa 14).
+ * Webhook de entrada do WhatsApp — STUB DE SERVIDOR (Etapa 14).
  *
- * ESTADO: documentado, NO desplegado. La recepción real de mensajes
- * de WhatsApp necesita un backend que Meta pueda llamar: una Edge
- * Function de Supabase (`whatsapp-webhook`) con la URL registrada en
- * la aplicación de Meta y el token de verificación guardado como
- * secreto (arquitectura §10). Este archivo documenta el contrato
- * exacto que esa función deberá cumplir y aporta las funciones puras
- * (verificación del handshake y parseo del payload) para que la
- * Etapa 15 las reutilice sin reescribirlas.
+ * ESTADO: documentado, NÃO implantado. O recebimento real de mensagens
+ * do WhatsApp precisa de um backend que a Meta possa chamar: uma Edge
+ * Function do Supabase (`whatsapp-webhook`) com a URL registrada no
+ * aplicativo da Meta e o token de verificação guardado como
+ * segredo (arquitetura §10). Este arquivo documenta o contrato
+ * exato que essa função deverá cumprir e fornece as funções puras
+ * (verificação do handshake e parsing do payload) para a
+ * Etapa 15 reutilizá-las sem reescrevê-las.
  *
- * QUÉ FALTA PARA ACTIVARLO (decisión 4 del plan, pendiente de Victor):
- *  1. Crear la cuenta de WhatsApp Business y completar la verificación
- *     de Meta (empresa, número dedicado, perfil comercial).
- *  2. Desplegar la Edge Function `whatsapp-webhook` con el secreto
- *     WHATSAPP_VERIFY_TOKEN (nunca en el frontend ni en el repositorio).
- *  3. Registrar la URL del webhook en Meta y suscribirse a los eventos
- *     `messages` (entrantes) y `message_status` (entregas/lecturas).
- *  4. Conectar el registro entrante con el contacto por su número de
- *     WhatsApp (contacts.whatsapp) y con la operación vinculada.
+ * O QUE FALTA PARA ATIVÁ-LO (decisão 4 do plano, pendente de Victor):
+ *  1. Criar a conta do WhatsApp Business e concluir a verificação
+ *     da Meta (empresa, número dedicado, perfil comercial).
+ *  2. Implantar a Edge Function `whatsapp-webhook` com o segredo
+ *     WHATSAPP_VERIFY_TOKEN (nunca no frontend nem no repositório).
+ *  3. Registrar a URL do webhook na Meta e assinar os eventos
+ *     `messages` (de entrada) e `message_status` (entregas/leituras).
+ *  4. Conectar o registro de entrada com o contato pelo seu número de
+ *     WhatsApp (contacts.whatsapp) e com a operação vinculada.
  *
- * SEGURIDAD: el token de verificación NUNCA se escribe en el frontend
- * ni se compara aquí con un valor real; `verifyWebhookHandshake`
- * recibe el token esperado como argumento (en producción lo lee la
- * Edge Function de sus secretos).
+ * SEGURANÇA: o token de verificação NUNCA é escrito no frontend
+ * nem comparado aqui com um valor real; `verifyWebhookHandshake`
+ * recebe o token esperado como argumento (em produção a Edge Function
+ * o lê dos seus segredos).
  */
 
 export interface WebhookHandshakeQuery {
@@ -33,10 +33,10 @@ export interface WebhookHandshakeQuery {
 }
 
 /**
- * Handshake de verificación de Meta (GET del webhook).
- * Devuelve el `hub.challenge` solo si mode = 'subscribe' y el token
- * coincide; en cualquier otro caso devuelve null (Meta rechaza el
- * webhook). Función pura, probada en tests.
+ * Handshake de verificação da Meta (GET do webhook).
+ * Retorna o `hub.challenge` somente se mode = 'subscribe' e o token
+ * coincidir; em qualquer outro caso retorna null (a Meta rejeita o
+ * webhook). Função pura, testada em testes.
  */
 export function verifyWebhookHandshake(
   query: WebhookHandshakeQuery,
@@ -49,21 +49,21 @@ export function verifyWebhookHandshake(
 }
 
 export interface InboundWhatsAppEvent {
-  /** Número del remitente en formato internacional. */
+  /** Número do remetente em formato internacional. */
   from: string;
-  /** Texto del mensaje (solo mensajes de tipo texto en esta etapa). */
+  /** Texto da mensagem (somente mensagens do tipo texto nesta etapa). */
   text: string | null;
-  /** id del mensaje en Meta (wamid.…). */
+  /** id da mensagem na Meta (wamid.…). */
   providerMessageId: string;
-  /** Instante del mensaje (ISO). */
+  /** Instante da mensagem (ISO). */
   timestamp: string;
 }
 
 /**
- * Extrae los mensajes de texto entrantes de un payload de webhook de
- * Meta (estructura entry[].changes[].value.messages[]). Ignora los
- * eventos que no son mensajes de texto (estados, imágenes, etc.) y
- * los payloads malformados: nunca lanza.
+ * Extrai as mensagens de texto de entrada de um payload de webhook da
+ * Meta (estrutura entry[].changes[].value.messages[]). Ignora os
+ * eventos que não são mensagens de texto (estados, imagens etc.) e
+ * os payloads malformados: nunca lança.
  */
 export function parseInboundWebhook(payload: unknown): InboundWhatsAppEvent[] {
   if (typeof payload !== 'object' || payload === null) return [];

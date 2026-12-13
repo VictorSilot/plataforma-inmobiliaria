@@ -1,19 +1,19 @@
 import { vi } from 'vitest';
 
 /**
- * Ayudante para probar los servicios de pericias con el cliente de
+ * Auxiliar para testar os serviços de perícias com o cliente de
  * Supabase simulado (Etapa 11).
  *
- * Sigue el patrón de tests/features/mockSupabase.ts y de
- * tests/features/contratos/mockClient.ts: un constructor de consultas
- * encadenables (insert/select/update/delete/eq/or/order/limit/not/
- * single/maybeSingle...) donde cada tabla resuelve con el resultado que
- * se le configure en `results` y todas las llamadas quedan registradas
- * en `calls`. Además simula Storage (upload/createSignedUrl/remove) con
- * un comportamiento configurable por prueba.
+ * Segue o padrão de tests/features/mockSupabase.ts e de
+ * tests/features/contratos/mockClient.ts: um construtor de consultas
+ * encadeáveis (insert/select/update/delete/eq/or/order/limit/not/
+ * single/maybeSingle...) onde cada tabela resolve com o resultado que
+ * lhe for configurado em `results` e todas as chamadas ficam registradas
+ * em `calls`. Além disso simulao Storage (upload/createSignedUrl/remove) com
+ * um comportamento configurável por teste.
  *
- * Este archivo NO es una prueba (no termina en .test.ts) y Vitest no
- * lo ejecuta como tal.
+ * Este arquivo NÃO é um teste (não termina em .test.ts) e Vitest não
+ * o executa como tal.
  */
 
 export interface TableResult {
@@ -61,7 +61,7 @@ export interface MockSupabase {
   from: ReturnType<typeof vi.fn>;
   storageFrom: ReturnType<typeof vi.fn>;
   storageCalls: StorageCall[];
-  /** Error que devuelve el próximo upload (null = éxito). */
+  /** Erro que retorna o próximo upload (null = sucesso). */
   storageBehavior: { uploadError: unknown; signedUrl: string | null };
 }
 
@@ -107,7 +107,7 @@ export function makeMockSupabase(): MockSupabase {
       record('maybeSingle', args);
       return results.get(table)?.maybeSingle ?? { data: null, error: null };
     };
-    // Como el cliente real de Supabase, el constructor es "thenable".
+    // Como o cliente real de Supabase, o construtor é "thenable".
     builder.then = (resolve: (value: { data: unknown; error: unknown }) => void) => {
       const result = results.get(table)?.default ?? { data: null, error: null };
       return Promise.resolve(result).then((value) => {

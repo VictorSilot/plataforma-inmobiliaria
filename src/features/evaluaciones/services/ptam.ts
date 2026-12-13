@@ -11,27 +11,27 @@ import { getValuation, getValuationCalculation } from './valuations';
 import { listPropertyPhotos } from './lookups';
 
 /**
- * Datos del PTAM (Etapa 10).
+ * Dados do PTAM (Etapa 10).
  *
- * Reúne todo lo que el PTAM necesita —evaluación, inmueble, solicitante,
- * evaluador, comparables con fuentes, memoria de cálculo y aprobación—
- * en una sola estructura, usada igual por la vista previa (PtamPage) y
- * por el PDF (services/ptamPdf.ts). Así la vista previa y el PDF nunca
- * divergen: muestran los mismos datos.
+ * Reúne tudo o que o PTAM precisa —avaliação, imóvel, solicitante,
+ * avaliador, comparáveis com fontes, memória de cálculo e aprovação—
+ * em uma única estrutura, usada igualmente pela pré-visualização (PtamPage) e
+ * pelo PDF (services/ptamPdf.ts). Assim a pré-visualização e o PDF nunca
+ * divergem: mostram os mesmos dados.
  *
- * REGLA: el PTAM es BORRADOR mientras `approved_at` sea NULL. Esta
- * estructura lo expresa con `status: 'draft' | 'approved'` y el PDF y
- * la vista previa lo muestran tal cual. Nada aquí convierte un
- * borrador en final.
+ * REGRA: o PTAM é RASCUNHO enquanto `approved_at` seja NULL. Esta
+ * estrutura o expressa com `status: 'draft' | 'approved'` e o PDF e
+ * a pré-visualização o mostram tal como está. Nada aqui converte um
+ * rascunho em final.
  */
 
 export interface PtamComparableRow {
   comparable: Comparable;
-  /** Línea de memoria de cálculo de este comparable, si existe. */
+  /** Linha de memória de cálculo deste comparável, se existe. */
   item: ValuationItem | null;
-  /** Ajuste en R$ de la línea (null si no hay línea guardada). */
+  /** Ajuste em R$ da linha (null se não há linha salva). */
   adjustmentAmount: number | null;
-  /** Valor ajustado de la línea (null si no hay línea guardada). */
+  /** Valor ajustado da linha (null se não há linha salva). */
   adjustedValue: number | null;
 }
 
@@ -41,15 +41,15 @@ export interface PtamData {
   isApproved: boolean;
   photos: ValuationPropertyPhoto[];
   rows: PtamComparableRow[];
-  /** Suma de los valores ajustados guardados (null si no hay cálculo). */
+  /** Soma dos valores ajustados salvos (null se não há cálculo). */
   totalAdjusted: number | null;
-  /** Promedio de los valores ajustados guardados (null si no hay cálculo). */
+  /** Média dos valores ajustados salvos (null se não há cálculo). */
   averageAdjusted: number | null;
-  /** Valor concluido formateado, o '—' si no hay. */
+  /** Valor concluído formatado, ou '—' se não há. */
   conclusionFormatted: string;
 }
 
-/** Carga todos los datos del PTAM de una evaluación. */
+/** Carrega todos os dados do PTAM de uma avaliação. */
 export async function loadPtamData(
   companyId: string,
   valuationId: string,

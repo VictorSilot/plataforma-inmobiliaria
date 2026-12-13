@@ -52,7 +52,7 @@ export interface Profile {
 export interface Role {
   id: string;
   company_id: string;
-  /** Nombre en español: administrador, corredor, asistente, financiero, perito. */
+  /** Nome em espanhol (dado): administrador, corredor, asistente, financiero, perito. */
   name: string;
   description: string | null;
   is_system: boolean;

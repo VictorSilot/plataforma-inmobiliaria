@@ -24,7 +24,7 @@ function baseListing(overrides: Partial<Listing> = {}): Listing {
     status: 'draft',
     is_featured: false,
     priority: 0,
-    public_title: 'Apartamento de prueba',
+    public_title: 'Apartamento de teste',
     public_description: null,
     seo_data: {},
     published_at: null,
@@ -40,7 +40,7 @@ describe('publishListing', () => {
     mock.results.clear();
   });
 
-  it('publica un inmueble disponible con published_at', async () => {
+  it('publica um imóvel disponível com published_at', async () => {
     mock.results.set('properties', {
       maybeSingle: { data: { id: 'prop-1', status: 'available' }, error: null },
     });
@@ -59,18 +59,18 @@ describe('publishListing', () => {
     expect(typeof row.published_at).toBe('string');
   });
 
-  it('se niega a publicar un inmueble no disponible', async () => {
+  it('recusa publicar um imóvel indisponível', async () => {
     mock.results.set('properties', {
       maybeSingle: { data: { id: 'prop-2', status: 'rented' }, error: null },
     });
     await expect(publishListing(COMPANY_ID, 'prop-2')).rejects.toThrow(
-      'Solo se puede publicar un inmueble disponible.',
+      'Só é possível publicar um imóvel disponível.',
     );
     expect(callsTo(mock, 'listings', 'insert')).toHaveLength(0);
     expect(callsTo(mock, 'listings', 'update')).toHaveLength(0);
   });
 
-  it('republica el anuncio existente en lugar de duplicarlo', async () => {
+  it('republica o anúncio existente em vez de duplicá-lo', async () => {
     mock.results.set('properties', {
       maybeSingle: { data: { id: 'prop-1', status: 'available' }, error: null },
     });
@@ -92,7 +92,7 @@ describe('unpublishListing', () => {
     mock.results.clear();
   });
 
-  it('despublica de inmediato: borrador y sin fecha de publicación', async () => {
+  it('despublica imediatamente: rascunho e sem data de publicação', async () => {
     mock.results.set('listings', {
       single: { data: baseListing({ status: 'draft', published_at: null }), error: null },
     });
@@ -112,7 +112,7 @@ describe('updateListing', () => {
     mock.results.clear();
   });
 
-  it('marca el anuncio como destacado', async () => {
+  it('marca o anúncio como destaque', async () => {
     mock.results.set('listings', {
       single: { data: baseListing({ is_featured: true }), error: null },
     });
@@ -128,7 +128,7 @@ describe('listListings', () => {
     mock.results.clear();
   });
 
-  it('une cada anuncio con los datos de su inmueble', async () => {
+  it('junta cada anúncio aos dados de seu imóvel', async () => {
     mock.results.set('listings', {
       default: { data: [baseListing({ status: 'published' })], error: null },
     });
@@ -153,7 +153,7 @@ describe('getListingStats', () => {
     mock.results.clear();
   });
 
-  it('devuelve ceros cuando el anuncio aún no tiene estadísticas', async () => {
+  it('retorna zeros quando o anúncio ainda não tem estatísticas', async () => {
     mock.results.set('listing_stats', { maybeSingle: { data: null, error: null } });
     const stats = await getListingStats(COMPANY_ID, 'listing-1');
     expect(stats.views_count).toBe(0);
@@ -161,7 +161,7 @@ describe('getListingStats', () => {
     expect(stats.clicks_count).toBe(0);
   });
 
-  it('devuelve la fila cuando existe', async () => {
+  it('retorna a linha quando ela existe', async () => {
     mock.results.set('listing_stats', {
       maybeSingle: {
         data: {

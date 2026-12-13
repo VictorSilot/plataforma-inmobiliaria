@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { portalFiltersFromSearchParams } from '@/features/portal/pages/PortalListPage';
 
 /**
- * Filtros desde la URL del portal (Etapa 17): el pie de la página
- * principal usa palabras en portugués (/portal?type=casa|apartamento|
- * comercial), las mismas que el pie del sitio de referencia.
+ * Filtros a partir da URL do portal (Etapa 17): o rodapé da página
+ * inicial usa palavras em português (/portal?type=casa|apartamento|
+ * comercial), as mesmas do rodapé do site de referência.
  */
 describe('portalFiltersFromSearchParams', () => {
-  it('acepta palabras en portugués para el tipo', () => {
+  it('aceita palavras em português para o tipo', () => {
     expect(
       portalFiltersFromSearchParams(new URLSearchParams('type=casa')),
     ).toEqual({ type: 'house' });
@@ -25,7 +25,7 @@ describe('portalFiltersFromSearchParams', () => {
     ).toEqual({ type: 'studio' });
   });
 
-  it('sigue aceptando los valores de enum en inglés', () => {
+  it('continua aceitando os valores de enum em inglês', () => {
     expect(
       portalFiltersFromSearchParams(new URLSearchParams('type=house')),
     ).toEqual({ type: 'house' });
@@ -34,9 +34,9 @@ describe('portalFiltersFromSearchParams', () => {
     ).toEqual({ type: 'rural' });
   });
 
-  it('ignora valores de tipo desconocidos y combina con la búsqueda', () => {
+  it('ignora valores de tipo desconhecidos e combina com a busca', () => {
     expect(
-      portalFiltersFromSearchParams(new URLSearchParams('type=castillo')),
+      portalFiltersFromSearchParams(new URLSearchParams('type=castelo')),
     ).toEqual({});
     expect(
       portalFiltersFromSearchParams(new URLSearchParams('q=Centro&type=casa')),

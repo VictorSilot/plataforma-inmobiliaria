@@ -21,10 +21,10 @@ vi.mock('@/lib/supabase', () => ({
 }));
 
 /**
- * Constructor de consultas encadenables de Supabase (mismo patrón que
- * src/features/empresas/services/companies.test.ts). Cada tabla resuelve
- * con el resultado configurado en `results`; todas las llamadas quedan
- * registradas en `calls`.
+ * Construtor de consultas encadeáveis do Supabase (mesmo padrão de
+ * src/features/empresas/services/companies.test.ts). Cada tabela resolve
+ * com o resultado configurado em `results`; todas as chamadas ficam
+ * registradas em `calls`.
  */
 interface TableResult {
   single?: { data: unknown; error: unknown };
@@ -85,7 +85,7 @@ const DEMO_CONTACT = {
   id: 'contact-1',
   company_id: 'comp-1',
   type: 'person',
-  full_name: 'María de Prueba',
+  full_name: 'Maria de Teste',
   cpf: '123.456.789-00',
   cnpj: null,
   rg: null,
@@ -94,7 +94,7 @@ const DEMO_CONTACT = {
   profession: null,
   phone: '+55 67 99999-0000',
   whatsapp: null,
-  email: 'maria@ejemplo.invalid',
+  email: 'maria@exemplo.invalid',
   address_street: null,
   address_number: null,
   address_complement: null,
@@ -113,7 +113,7 @@ const DEMO_CONTACT = {
   contact_profiles: [{ id: 'cp-1', role: 'owner' }],
 };
 
-describe('createContact (alta de cliente, Etapa 3)', () => {
+describe('createContact (cadastro de cliente, Etapa 3)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -127,12 +127,12 @@ describe('createContact (alta de cliente, Etapa 3)', () => {
     results.set('contact_interactions', { default: { data: null, error: null } });
   });
 
-  it('crea el contacto en la empresa con estado prospect y registra sus papeles', async () => {
+  it('cria o contato na empresa com status prospect e registra seus perfis', async () => {
     const created = await createContact('comp-1', {
       type: 'person',
-      fullName: 'María de Prueba',
+      fullName: 'Maria de Teste',
       cpf: '123.456.789-00',
-      email: 'maria@ejemplo.invalid',
+      email: 'maria@exemplo.invalid',
       origin: 'referral',
       roles: ['owner', 'seller'],
     });
@@ -143,12 +143,12 @@ describe('createContact (alta de cliente, Etapa 3)', () => {
     expect(contactInsert?.args[0]).toMatchObject({
       company_id: 'comp-1',
       type: 'person',
-      full_name: 'María de Prueba',
+      full_name: 'Maria de Teste',
       cpf: '123.456.789-00',
       status: 'prospect',
     });
 
-    // Los papeles se insertan en contact_profiles con company_id y contact_id.
+    // Os perfis são inseridos em contact_profiles com company_id e contact_id.
     const profilesInsert = calls.find(
       (c) => c.table === 'contact_profiles' && c.method === 'insert',
     );
@@ -158,19 +158,19 @@ describe('createContact (alta de cliente, Etapa 3)', () => {
     ]);
   });
 
-  it('propaga el error si el alta falla (p. ej. CPF duplicado en la empresa)', async () => {
+  it('propaga o erro se o cadastro falhar (ex.: CPF duplicado na empresa)', async () => {
     results.set('contacts', {
       single: { data: null, error: { message: 'duplicate key value violates unique constraint' } },
     });
     await expect(
       createContact('comp-1', { type: 'person', fullName: 'X', roles: [] }),
     ).rejects.toThrow('duplicate key');
-    // Sin contacto no se registran papeles.
+    // Sem contato, nenhum perfil é registrado.
     expect(calls.some((c) => c.table === 'contact_profiles')).toBe(false);
   });
 });
 
-describe('listContacts (búsqueda y filtros)', () => {
+describe('listContacts (busca e filtros)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -184,20 +184,20 @@ describe('listContacts (búsqueda y filtros)', () => {
     });
   });
 
-  it('busca por nombre/correo/CPF con ilike y filtra por estado', async () => {
-    const found = await listContacts('comp-1', { search: 'María', status: 'prospect' });
+  it('busca por nome/e-mail/CPF com ilike e filtra por status', async () => {
+    const found = await listContacts('comp-1', { search: 'Maria', status: 'prospect' });
     expect(found).toHaveLength(1);
     expect(found[0].roles).toEqual(['owner']);
 
     const orCall = calls.find((c) => c.table === 'contacts' && c.method === 'or');
-    expect(String(orCall?.args[0])).toContain('full_name.ilike.%María%');
+    expect(String(orCall?.args[0])).toContain('full_name.ilike.%Maria%');
     const statusCall = calls.find(
       (c) => c.table === 'contacts' && c.method === 'eq' && c.args[0] === 'status',
     );
     expect(statusCall?.args[1]).toBe('prospect');
   });
 
-  it('filtra por papel consultando contact_profiles y restringiendo los ids', async () => {
+  it('filtra por perfil consultando contact_profiles e restringindo os ids', async () => {
     const found = await listContacts('comp-1', { role: 'owner' });
     expect(found).toHaveLength(1);
     const profilesEq = calls.find(
@@ -208,7 +208,7 @@ describe('listContacts (búsqueda y filtros)', () => {
     expect(inCall?.args).toEqual(['id', ['contact-1']]);
   });
 
-  it('devuelve vacío sin consultar contacts si ningún contacto tiene ese papel', async () => {
+  it('retorna vazio sem consultar contacts se nenhum contato tiver esse perfil', async () => {
     results.set('contact_profiles', { default: { data: [], error: null } });
     const found = await listContacts('comp-1', { role: 'lawyer' });
     expect(found).toEqual([]);
@@ -230,9 +230,9 @@ describe('getContact / updateContact', () => {
     results.set('contact_profiles', { default: { data: null, error: null } });
   });
 
-  it('lee un contacto de la empresa con sus papeles', async () => {
+  it('lê um contato da empresa com seus perfis', async () => {
     const contact = await getContact('comp-1', 'contact-1');
-    expect(contact?.full_name).toBe('María de Prueba');
+    expect(contact?.full_name).toBe('Maria de Teste');
     expect(contact?.roles).toEqual(['owner']);
     const eqCompany = calls.find(
       (c) => c.table === 'contacts' && c.method === 'eq' && c.args[0] === 'company_id',
@@ -240,7 +240,7 @@ describe('getContact / updateContact', () => {
     expect(eqCompany?.args[1]).toBe('comp-1');
   });
 
-  it('actualiza los datos y sincroniza los papeles cuando se pasan roles', async () => {
+  it('atualiza os dados e sincroniza os perfis quando roles é passado', async () => {
     const updated = await updateContact('comp-1', 'contact-1', {
       phone: '+55 67 98888-1111',
       roles: ['buyer'],
@@ -248,7 +248,7 @@ describe('getContact / updateContact', () => {
     expect(updated.phone).toBeDefined();
     const updateCall = calls.find((c) => c.table === 'contacts' && c.method === 'update');
     expect(updateCall?.args[0]).toMatchObject({ phone: '+55 67 98888-1111' });
-    // Sincronización: borra los papeles anteriores y crea los nuevos.
+    // Sincronização: apaga os perfis anteriores e cria os novos.
     expect(
       calls.some((c) => c.table === 'contact_profiles' && c.method === 'delete'),
     ).toBe(true);
@@ -261,7 +261,7 @@ describe('getContact / updateContact', () => {
   });
 });
 
-describe('consentimiento LGPD (registrar y revocar)', () => {
+describe('consentimento LGPD (registrar e revogar)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -271,12 +271,12 @@ describe('consentimiento LGPD (registrar y revocar)', () => {
     results.set('contact_interactions', { default: { data: null, error: null } });
   });
 
-  it('registrar: guarda fecha y origen en el contacto y una nota en el historial', async () => {
-    await grantConsent('comp-1', 'contact-1', 'user-1', 'formulario presencial');
+  it('registrar: salva data e origem no contato e uma nota no histórico', async () => {
+    await grantConsent('comp-1', 'contact-1', 'user-1', 'formulário presencial');
 
     const updateCall = calls.find((c) => c.table === 'contacts' && c.method === 'update');
     expect(updateCall?.args[0]).toMatchObject({
-      consent_lgpd_source: 'formulario presencial',
+      consent_lgpd_source: 'formulário presencial',
     });
     expect(typeof (updateCall?.args[0] as Record<string, unknown>).consent_lgpd_at).toBe(
       'string',
@@ -290,14 +290,14 @@ describe('consentimiento LGPD (registrar y revocar)', () => {
       contact_id: 'contact-1',
       user_id: 'user-1',
       type: 'note',
-      subject: 'Consentimiento LGPD registrado',
+      subject: 'Consentimento LGPD registrado',
     });
     expect(String((noteInsert?.args[0] as Record<string, unknown>).notes)).toContain(
-      'formulario presencial',
+      'formulário presencial',
     );
   });
 
-  it('revocar: limpia fecha y origen y registra la revocación con fecha y usuario', async () => {
+  it('revogar: limpa data e origem e registra a revogação com data e usuário', async () => {
     await revokeConsent('comp-1', 'contact-1', 'user-1');
 
     const updateCall = calls.find((c) => c.table === 'contacts' && c.method === 'update');
@@ -314,12 +314,12 @@ describe('consentimiento LGPD (registrar y revocar)', () => {
       contact_id: 'contact-1',
       user_id: 'user-1',
       type: 'note',
-      subject: 'Consentimiento LGPD revocado',
+      subject: 'Consentimento LGPD revogado',
     });
   });
 });
 
-describe('anonymizeContact (anonimización LGPD)', () => {
+describe('anonymizeContact (anonimização LGPD)', () => {
   beforeEach(() => {
     calls.length = 0;
     results.clear();
@@ -329,7 +329,7 @@ describe('anonymizeContact (anonimización LGPD)', () => {
     results.set('contact_interactions', { default: { data: null, error: null } });
   });
 
-  it('enmascara los datos personales, archiva y deja constancia, sin tocar los registros vinculados', async () => {
+  it('mascara os dados pessoais, arquiva e deixa registro, sem tocar nos registros vinculados', async () => {
     await anonymizeContact('comp-1', 'contact-1', 'user-1');
 
     const updateCall = calls.find((c) => c.table === 'contacts' && c.method === 'update');
@@ -350,7 +350,7 @@ describe('anonymizeContact (anonimización LGPD)', () => {
       status: 'archived',
     });
 
-    // No se borra nada vinculado: ni papeles, ni interacciones, ni tareas.
+    // Nada vinculado é apagado: nem perfis, nem interações, nem tarefas.
     expect(calls.some((c) => c.method === 'delete')).toBe(false);
 
     const noteInsert = calls.find(

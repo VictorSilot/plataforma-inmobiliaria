@@ -7,11 +7,11 @@ import { ComparablesPage } from './pages/ComparablesPage';
 import { PtamPage } from './pages/PtamPage';
 
 /**
- * Módulo de evaluaciones inmobiliarias y PTAM (Etapa 10).
- * Todas las rutas van dentro del layout protegido (RequireAuth + menú).
- * Las rutas estáticas (/evaluaciones/nueva, /evaluaciones/comparables)
- * van antes que las dinámicas /evaluaciones/:id para que no se
- * confundan.
+ * Módulo de avaliações imobiliárias e PTAM (Etapa 10).
+ * Todos os caminhos vão dentro do layout protegido (RequireAuth + menu).
+ * Os caminhos estáticos (/evaluaciones/nueva, /evaluaciones/comparables)
+ * vão antes que os dinâmicos /evaluaciones/:id para que não se
+ * confundam.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/evaluaciones', element: <ValuationsListPage /> },
@@ -22,10 +22,10 @@ export const featureRoutes: RouteObject[] = [
 ];
 
 export const navItems: NavItem[] = [
-  { to: '/evaluaciones', label: 'Evaluaciones', roles: ['admin', 'assistant', 'broker', 'appraiser'] },
+  { to: '/evaluaciones', label: 'Avaliações', roles: ['admin', 'assistant', 'broker', 'appraiser'] },
   {
     to: '/evaluaciones/comparables',
-    label: 'Comparables',
+    label: 'Comparáveis',
     roles: ['admin', 'assistant', 'broker', 'appraiser'],
   },
 ];

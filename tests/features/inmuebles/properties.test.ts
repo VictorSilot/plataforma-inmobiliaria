@@ -22,7 +22,7 @@ function baseProperty(overrides: Partial<Property> = {}): Property {
     id: 'prop-1',
     company_id: COMPANY_ID,
     code: 'APT-0001',
-    title: 'Apartamento de prueba',
+    title: 'Apartamento de teste',
     description: null,
     type: 'apartment',
     purpose: 'sale',
@@ -58,7 +58,7 @@ function baseProperty(overrides: Partial<Property> = {}): Property {
   };
 }
 
-/** Constructor falso que solo registra las llamadas (para applyPropertyFilters). */
+/** Construtor falso que só registra as chamadas (para applyPropertyFilters). */
 function recordingBuilder() {
   const calls: Array<{ method: string; args: unknown[] }> = [];
   const builder = {} as PropertyQueryBuilder;
@@ -72,7 +72,7 @@ function recordingBuilder() {
 }
 
 describe('applyPropertyFilters', () => {
-  it('aplica tipo, estado, barrio y ciudad', () => {
+  it('aplica tipo, status, bairro e cidade', () => {
     const { builder, calls } = recordingBuilder();
     applyPropertyFilters(builder, {
       type: 'apartment',
@@ -86,7 +86,7 @@ describe('applyPropertyFilters', () => {
     expect(calls).toContainEqual({ method: 'ilike', args: ['address_city', '%Campo Grande%'] });
   });
 
-  it('aplica el rango de valor a venta y a alquiler a la vez', () => {
+  it('aplica a faixa de valor à venda e ao aluguel ao mesmo tempo', () => {
     const { builder, calls } = recordingBuilder();
     applyPropertyFilters(builder, { minValue: 100000, maxValue: 500000 });
     expect(calls).toContainEqual({
@@ -99,7 +99,7 @@ describe('applyPropertyFilters', () => {
     });
   });
 
-  it('sin filtros solo ordena por actualización', () => {
+  it('sem filtros, só ordena por atualização', () => {
     const { builder, calls } = recordingBuilder();
     applyPropertyFilters(builder, {});
     expect(calls).toEqual([{ method: 'order', args: ['updated_at', { ascending: false }] }]);
@@ -112,7 +112,7 @@ describe('listProperties', () => {
     mock.results.clear();
   });
 
-  it('filtra por empresa y por tipo, y devuelve la lista', async () => {
+  it('filtra por empresa e por tipo, e retorna a lista', async () => {
     const rows = [baseProperty(), baseProperty({ id: 'prop-2', code: 'CAS-0002' })];
     mock.results.set('properties', { default: { data: rows, error: null } });
     const result = await listProperties(COMPANY_ID, { type: 'apartment' });
@@ -136,11 +136,11 @@ describe('createProperty', () => {
     mock.results.clear();
   });
 
-  it('genera un código automático con el prefijo del tipo cuando no se informa', async () => {
+  it('gera um código automático com o prefixo do tipo quando não é informado', async () => {
     const created = baseProperty({ code: 'APT-1234' });
     mock.results.set('properties', { single: { data: created, error: null } });
     const result = await createProperty(COMPANY_ID, {
-      title: 'Apartamento de prueba',
+      title: 'Apartamento de teste',
       type: 'apartment',
       purpose: 'sale',
     });
@@ -149,14 +149,14 @@ describe('createProperty', () => {
     expect(inserts).toHaveLength(1);
     const payload = inserts[0].args[0] as Record<string, unknown>;
     expect(payload.company_id).toBe(COMPANY_ID);
-    expect(payload.title).toBe('Apartamento de prueba');
+    expect(payload.title).toBe('Apartamento de teste');
     expect(String(payload.code)).toMatch(/^APT-\d{4}$/);
     expect(payload.status).toBe('capture');
     expect(payload.address_city).toBe('Campo Grande');
     expect(payload.address_state).toBe('MS');
   });
 
-  it('propaga el error de Supabase (p. ej. código duplicado)', async () => {
+  it('propaga o erro do Supabase (ex.: código duplicado)', async () => {
     mock.results.set('properties', {
       single: { data: null, error: { message: 'duplicate key value' } },
     });
@@ -172,7 +172,7 @@ describe('changePropertyStatus', () => {
     mock.results.clear();
   });
 
-  it('actualiza el estado y registra el cambio en property_history', async () => {
+  it('atualiza o status e registra a alteração em property_history', async () => {
     const current = baseProperty({ status: 'capture' });
     const updated = baseProperty({ status: 'available' });
     mock.results.set('properties', {
@@ -200,7 +200,7 @@ describe('changePropertyStatus', () => {
     expect(event.property_id).toBe('prop-1');
   });
 
-  it('no escribe nada si el estado ya es el pedido', async () => {
+  it('não escreve nada se o status já for o pedido', async () => {
     const current = baseProperty({ status: 'available' });
     mock.results.set('properties', { maybeSingle: { data: current, error: null } });
     const result = await changePropertyStatus(COMPANY_ID, 'prop-1', 'available');
@@ -216,7 +216,7 @@ describe('updateProperty', () => {
     mock.results.clear();
   });
 
-  it('registra un evento price_change cuando cambia el precio de venta', async () => {
+  it('registra um evento price_change quando o preço de venda muda', async () => {
     const current = baseProperty({ sale_price: 430000, rent_price: 2800 });
     const updated = baseProperty({ sale_price: 450000, rent_price: 2800 });
     mock.results.set('properties', {
@@ -242,7 +242,7 @@ describe('updateProperty', () => {
     expect(String(event.description)).toContain('450');
   });
 
-  it('no registra historial cuando no cambia ningún precio', async () => {
+  it('não registra histórico quando nenhum preço muda', async () => {
     const current = baseProperty();
     mock.results.set('properties', {
       maybeSingle: { data: current, error: null },

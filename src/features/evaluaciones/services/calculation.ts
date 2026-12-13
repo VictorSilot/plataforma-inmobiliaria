@@ -1,78 +1,78 @@
 /**
- * Cálculo del valor estimado de una evaluación (Etapa 10).
+ * Cálculo do valor estimado de uma avaliação (Etapa 10).
  *
- * MÓDULO PURO Y AISLADO: no importa Supabase, no lee la base de datos
- * y no tiene efectos secundarios. Toda la lógica de cálculo vive aquí
- * y solo aquí, para que el método pueda sustituirse cuando Victor
- * confirme el suyo (decisión 10 del plan, PENDIENTE).
+ * MÓDULO PURO E ISOLADO: não importa Supabase, não lê a base de dados
+ * e não tem efeitos colaterais. Toda a lógica de cálculo vive aqui
+ * e só aqui, para que o método possa ser substituído quando Victor
+ * confirme o seu (decisão 10 do plano, PENDENTE).
  *
- * MÉTODO PROVISIONAL (sin ponderación inventada): el valor estimado
- * es el PROMEDIO SIMPLE de los valores ajustados de los comparables.
- * Cada comparable aporta:
- *   valor ajustado = valor del comparable + ajuste en R$ (lo escribe
- *   el evaluador; positivo o negativo, 0 = sin ajuste)
- *   factor = valor ajustado / valor (1,0000 = sin ajuste; se guarda
- *   con 4 decimales en valuation_items.factor, según el modelo §12.3)
- *   valor estimado = promedio de los valores ajustados.
+ * MÉTODO PROVISÓRIO (sem ponderação inventada): o valor estimado
+ * é a MÉDIA SIMPLES dos valores ajustados dos comparáveis.
+ * Cada comparável fornece:
+ *   valor ajustado = valor do comparável + ajuste em R$ (escrito pelo
+ *   avaliador; positivo ou negativo, 0 = sem ajuste)
+ *   fator = valor ajustado / valor (1,0000 = sem ajuste; é salvo
+ *   com 4 decimais em valuation_items.fator, segundo o modelo §12.3)
+ *   valor estimado = média dos valores ajustados.
  *
- * REGLAS:
- * - Un comparable SIN FUENTE no puede usarse en el cálculo. La base
- *   ya lo impide (comparables.source es NOT NULL), pero esta función
- *   lo vuelve a comprobar y rechaza el cálculo: nunca se calcula un
- *   estimado con datos sin origen.
- * - Sin comparables no hay estimado: la función lanza un error claro.
- * - El redondeo es a 2 decimales (centavos de real), mitad hacia
- *   arriba (Math.round), aplicado solo al resultado final y a cada
- *   valor ajustado, no a los pasos intermedios.
+ * REGRAS:
+ * - Um comparável SEM FONTE não pode ser usado no cálculo. A base
+ *   já o impede (comparáveis.source é NOT NULL), mas esta função
+ *   volta a verificar e rejeita o cálculo: nunca se calcula um
+ *   estimado com dados sem origem.
+ * - Sem comparáveis não há estimado: a função lança um erro claro.
+ * - O arredondamento é a 2 decimais (centavos de real), metade para
+ *   acima (Math.round), aplicado só ao resultado final e a cada
+ *   valor ajustado, não aos passos intermediários.
  */
 
 import type { ComparableSource } from '../types';
 
-/** Lo mínimo que el cálculo necesita de un comparable. */
+/** O mínimo que o cálculo precisa de um comparável. */
 export interface ComparableForCalculation {
   id: string;
-  /** Valor del comparable en R$. */
+  /** Valor do comparável em R$. */
   value: number;
-  /** Fuente registrada del comparable. Sin fuente no hay cálculo. */
+  /** Fonte registrada do comparável. Sem fonte não há cálculo. */
   source: ComparableSource | null | undefined;
-  /** Ajuste en R$ introducido por el evaluador (0 = sin ajuste). */
+  /** Ajuste em R$ introducido pelo avaliador (0 = sem ajuste). */
   adjustmentAmount?: number;
-  /** Motivo del ajuste, en palabras del evaluador. */
+  /** Motivo do ajuste, em palavras do avaliador. */
   adjustmentReason?: string;
 }
 
-/** Una línea de la memoria de cálculo. */
+/** Uma linha da memória de cálculo. */
 export interface CalculationLine {
   comparableId: string;
   value: number;
   adjustmentAmount: number;
   adjustmentReason: string | null;
   adjustedValue: number;
-  /** Factor derivado: adjustedValue / value, con 4 decimales. */
+  /** Fator derivado: adjustedValue / value, com 4 decimais. */
   factor: number;
 }
 
 export interface CalculationResult {
   lines: CalculationLine[];
-  /** Suma de los valores ajustados. */
+  /** Soma dos valores ajustados. */
   totalAdjusted: number;
-  /** Valor estimado: promedio simple de los valores ajustados. */
+  /** Valor estimado: média simples dos valores ajustados. */
   estimate: number;
-  /** Número de comparables usados. */
+  /** Número de comparáveis usados. */
   count: number;
 }
 
-/** Redondea un valor monetario a 2 decimales (mitad hacia arriba). */
+/** Arredonda um valor monetário a 2 decimais (metade para cima). */
 export function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
-/** Redondea un factor de ajuste a 4 decimales. */
+/** Arredonda um fator de ajuste a 4 decimais. */
 export function roundFactor(value: number): number {
   return Math.round((value + Number.EPSILON) * 10000) / 10000;
 }
 
-/** Comparables de la lista que no tienen fuente registrada. */
+/** Comparáveis da lista que não têm fonte registrada. */
 export function comparablesWithoutSource(
   comparables: ComparableForCalculation[],
 ): ComparableForCalculation[] {
@@ -80,21 +80,21 @@ export function comparablesWithoutSource(
 }
 
 /**
- * Calcula el valor estimado a partir de los comparables.
+ * Calcula o valor estimado a partir dos comparáveis.
  *
- * Lanza un Error si la lista está vacía o si algún comparable no
- * tiene fuente registrada. El mensaje nombra los comparables
- * bloqueados para que la interfaz pueda mostrarlos.
+ * Lança um erro se a lista está vazia ou se algum comparável não
+ * tem fonte registrada. A mensagem nomeia os comparáveis
+ * bloqueados para que a interface possa mostrá-los.
  */
 export function calculateEstimate(comparables: ComparableForCalculation[]): CalculationResult {
   if (comparables.length === 0) {
-    throw new Error('No hay comparables para calcular el valor estimado.');
+    throw new Error('Não há comparáveis para calcular o valor estimado.');
   }
   const withoutSource = comparablesWithoutSource(comparables);
   if (withoutSource.length > 0) {
     throw new Error(
-      `No se puede calcular el valor estimado: ${withoutSource.length} comparable(s) sin fuente registrada. ` +
-        'Cada comparable necesita una fuente (portal, base interna, registro, corretor u otra) antes de entrar en el cálculo.',
+      `Não é possível calcular o valor estimado: ${withoutSource.length} comparável(is) sem fonte registrada. ` +
+        'Cada comparável precisa de uma fonte (portal, base interna, registro, corretor ou outra) antes de entrar no cálculo.',
     );
   }
 
@@ -118,9 +118,9 @@ export function calculateEstimate(comparables: ComparableForCalculation[]): Calc
 }
 
 /**
- * Valor por m² de un comparable, cuando hay área para calcularlo.
- * Usa el área construida si existe; si no, el área total. Devuelve
- * null sin área o sin valor. Nunca inventa un valor por m².
+ * Valor por m² de um comparável, quando há área para calculá-lo.
+ * Usa a área construída se existe; se não, a área total. Retorna
+ * null sem área ou sem valor. Nunca inventa um valor por m².
  */
 export function valuePerM2(
   value: number | null | undefined,

@@ -3,11 +3,11 @@ import { errorMessage } from '@/lib/utils';
 import type { ContactTask, TaskPriority, TaskStatus } from '../types';
 
 /**
- * Servicio de tareas de seguimiento (Etapa 3).
+ * Serviço de tarefas de acompanhamento (Etapa 3).
  *
- * Una tarea pertenece a un contacto (contact_id puede ser nulo en el
- * modelo, pero en este módulo siempre se crea vinculada a un contacto).
- * Completar una tarea registra completed_at; reabrirla lo limpia.
+ * Uma tarefa pertence a um contato (contact_id pode ser nulo no
+ * modelo, mas neste módulo sempre é criada vinculada a um contato).
+ * Concluir uma tarefa registra completed_at; reabri-la limpa o campo.
  */
 
 export interface CreateTaskInput {
@@ -18,7 +18,7 @@ export interface CreateTaskInput {
   assignedTo?: string;
 }
 
-/** Tareas de un contacto: abiertas primero, por vencimiento. */
+/** Tarefas de um contato: abertas primeiro, por vencimento. */
 export async function listContactTasks(
   companyId: string,
   contactId: string,
@@ -35,7 +35,7 @@ export async function listContactTasks(
   return (data ?? []) as ContactTask[];
 }
 
-/** Crea una tarea de seguimiento para un contacto. */
+/** Cria uma tarefa de acompanhamento para um contato. */
 export async function createTask(
   companyId: string,
   contactId: string,
@@ -63,8 +63,8 @@ export async function createTask(
 }
 
 /**
- * Cambia el estado de una tarea. Al completarla se registra
- * completed_at; al reabrirla (pending/in_progress) se limpia.
+ * Altera o status de uma tarefa. Ao concluí-la, registra-se
+ * completed_at; ao reabri-la (pending/in_progress), o campo é limpo.
  */
 export async function updateTaskStatus(
   companyId: string,
@@ -82,7 +82,7 @@ export async function updateTaskStatus(
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Elimina una tarea (solo tareas sin valor legal: borradores de seguimiento). */
+/** Exclui uma tarefa (apenas tarefas sem valor legal: rascunhos de acompanhamento). */
 export async function deleteTask(companyId: string, taskId: string): Promise<void> {
   const supabase = requireSupabase();
   const { error } = await supabase

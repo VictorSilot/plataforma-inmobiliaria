@@ -3,16 +3,16 @@ import { formatBRL, formatDate } from '@/lib/utils';
 import type { ReceiptBreakdown } from './money';
 
 /**
- * Recibo en PDF (Etapa 7).
+ * Recibo em PDF (Etapa 7).
  *
- * Se genera en el navegador con pdf-lib (documento estructurado, ver
- * docs/arquitectura.md §9.2). El PDF refleja el desglose calculado por
- * services/money.ts con los datos reales del sistema; nunca se rellena
- * con valores inventados.
+ * É gerado no navegador com pdf-lib (documento estruturado, ver
+ * docs/arquitectura.md §9.2). O PDF reflete o detalhamento calculado por
+ * services/money.ts com os dados reais do sistema; nunca é preenchido
+ * com valores inventados.
  *
- * Idioma: español (idioma de la interfaz). Queda pendiente la decisión
- * de la Etapa 6 sobre si los recibos deben ir en portugués por
- * exigencia legal brasileña (plan de ejecución, decisión 9).
+ * Idioma: português (idioma da interface). Fica pendente a decisão
+ * da Etapa 6 sobre se os recibos devem ir em português por
+ * exigência legal brasileira (plano de execução, decisão 9).
  */
 
 const MARGIN = 56;
@@ -22,7 +22,7 @@ function brl(value: number): string {
   return formatBRL(value);
 }
 
-/** Genera el PDF del recibo y devuelve sus bytes. */
+/** Gera o PDF do recibo e retorna seus bytes. */
 export async function buildReceiptPdf(
   breakdown: ReceiptBreakdown,
   companyName: string,
@@ -35,7 +35,7 @@ export async function buildReceiptPdf(
 
   const black = rgb(0.1, 0.1, 0.1);
   const muted = rgb(0.35, 0.35, 0.35);
-  const accent = rgb(0.04, 0.45, 0.32); // verde de la plataforma
+  const accent = rgb(0.04, 0.45, 0.32); // verde da plataforma
 
   let y = height - MARGIN;
 
@@ -52,19 +52,19 @@ export async function buildReceiptPdf(
     });
   };
 
-  text('RECIBO DE ALQUILER', { size: 18, useFont: bold, color: accent });
+  text('RECIBO DE ALUGUEL', { size: 18, useFont: bold, color: accent });
   y -= 24;
   text(companyName, { size: 12, useFont: bold });
   y -= LINE_HEIGHT;
-  text(`Recibo n.º ${breakdown.receiptNumber}  ·  Mes de referencia: ${breakdown.referenceMonth}`, {
+  text(`Recibo n.º ${breakdown.receiptNumber}  ·  Mês de referência: ${breakdown.referenceMonth}`, {
     size: 11,
     color: muted,
   });
   y -= LINE_HEIGHT;
-  text(`Fecha de pago: ${formatDate(breakdown.paidAt)}`, { size: 11, color: muted });
+  text(`Data de pagamento: ${formatDate(breakdown.paidAt)}`, { size: 11, color: muted });
   y -= 28;
 
-  text('Inquilino', { size: 10, color: muted });
+  text('Locatário', { size: 10, color: muted });
   y -= LINE_HEIGHT;
   text(breakdown.tenantName, { size: 12, useFont: bold });
   y -= LINE_HEIGHT;
@@ -77,34 +77,34 @@ export async function buildReceiptPdf(
     y -= LINE_HEIGHT;
   };
 
-  text('DESGLOSE', { size: 10, color: muted, useFont: bold });
+  text('DETALHAMENTO', { size: 10, color: muted, useFont: bold });
   y -= LINE_HEIGHT;
-  row('Valor original del alquiler', brl(breakdown.originalValue));
-  row('Fecha de vencimiento', formatDate(breakdown.dueDate));
-  row('Fecha efectiva de pago', formatDate(breakdown.paidAt));
-  row('Días de atraso', String(breakdown.daysLate));
+  row('Valor original do aluguel', brl(breakdown.originalValue));
+  row('Data de vencimento', formatDate(breakdown.dueDate));
+  row('Data efetiva de pagamento', formatDate(breakdown.paidAt));
+  row('Dias de atraso', String(breakdown.daysLate));
   if (breakdown.hasLateRule) {
     row('Multa aplicada', brl(breakdown.fineValue));
-    row('Interés aplicado', brl(breakdown.interestValue));
+    row('Juros aplicados', brl(breakdown.interestValue));
   } else {
-    row('Multa / interés', 'Sin regla de mora configurada');
+    row('Multa / juros', 'Sem regra de mora configurada');
   }
-  if (breakdown.correctionValue !== 0) row('Corrección monetaria', brl(breakdown.correctionValue));
-  if (breakdown.discountValue !== 0) row('Descuento autorizado', `− ${brl(breakdown.discountValue)}`);
+  if (breakdown.correctionValue !== 0) row('Correção monetária', brl(breakdown.correctionValue));
+  if (breakdown.discountValue !== 0) row('Desconto autorizado', `− ${brl(breakdown.discountValue)}`);
   y -= 6;
   row('Total a pagar', brl(breakdown.totalDue), true);
-  row('Total pagado', brl(breakdown.totalPaid), true);
-  row('Saldo pendiente', brl(breakdown.pendingBalance), true);
+  row('Total pago', brl(breakdown.totalPaid), true);
+  row('Saldo pendente', brl(breakdown.pendingBalance), true);
 
   y -= 28;
-  text('Este recibo registra un pago manual. La plataforma no procesa', { size: 10, color: muted });
+  text('Este recibo registra um pagamento manual. A plataforma não processa', { size: 10, color: muted });
   y -= 14;
-  text('pagos bancarios: el cobro se registra a mano con su comprobante.', { size: 10, color: muted });
+  text('pagamentos bancários: a cobrança é registrada manualmente com seu comprovante.', { size: 10, color: muted });
 
   return pdf.save();
 }
 
-/** Descarga los bytes del PDF como archivo en el navegador. */
+/** Baixa os bytes do PDF como arquivo no navegador. */
 export function downloadPdf(bytes: Uint8Array, fileName: string): void {
   const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);

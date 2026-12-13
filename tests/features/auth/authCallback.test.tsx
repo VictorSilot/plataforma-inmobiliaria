@@ -34,8 +34,8 @@ function renderCallback(initialEntry: string) {
   const router = createMemoryRouter(
     [
       { path: '/auth/callback', element: <AuthCallbackPage /> },
-      { path: '/login', element: <p>Página de inicio de sesión</p> },
-      { path: '/panel', element: <p>Panel</p> },
+      { path: '/login', element: <p>Página de entrada</p> },
+      { path: '/panel', element: <p>Painel</p> },
     ],
     { initialEntries: [initialEntry] },
   );
@@ -43,7 +43,7 @@ function renderCallback(initialEntry: string) {
   return router;
 }
 
-describe('AuthCallbackPage (confirmación de registro por correo)', () => {
+describe('AuthCallbackPage (confirmação de cadastro por e-mail)', () => {
   beforeEach(() => {
     mockExchange.mockClear();
     mockResend.mockClear();
@@ -53,7 +53,7 @@ describe('AuthCallbackPage (confirmación de registro por correo)', () => {
     mockResend.mockResolvedValue({ data: {}, error: null });
   });
 
-  it('con ?code= canjea el código PKCE en vez de quedarse esperando', async () => {
+  it('com ?code= troca o código PKCE em vez de ficar aguardando', async () => {
     renderCallback('/auth/callback?code=codigo-pkce-123');
 
     await waitFor(() => {
@@ -61,7 +61,7 @@ describe('AuthCallbackPage (confirmación de registro por correo)', () => {
     });
   });
 
-  it('si el canje falla por el verificador, explica que hay que abrir el enlace en el mismo navegador del registro', async () => {
+  it('se a troca falhar pelo verificador, explica que é preciso abrir o link no mesmo navegador do cadastro', async () => {
     mockExchange.mockResolvedValue({
       data: { session: null },
       error: { message: 'code verifier not found' },
@@ -69,18 +69,18 @@ describe('AuthCallbackPage (confirmación de registro por correo)', () => {
     renderCallback('/auth/callback?code=codigo-pkce-123');
 
     expect(
-      await screen.findByText(/otro navegador o dispositivo distinto al del registro/i),
+      await screen.findByText(/outro navegador ou dispositivo, diferente do cadastro/i),
     ).toBeInTheDocument();
   });
 
-  it('con ?error= muestra el motivo sin intentar canjear nada', async () => {
+  it('com ?error= mostra o motivo sem tentar trocar nada', async () => {
     renderCallback('/auth/callback?error=access_denied&error_description=Email+link+is+invalid+or+has+expired');
 
-    expect(await screen.findByText(/caducó/i)).toBeInTheDocument();
+    expect(await screen.findByText(/expirou/i)).toBeInTheDocument();
     expect(mockExchange).not.toHaveBeenCalled();
   });
 
-  it('cuando el enlace falla, el reenvío pide un enlace nuevo con el correo', async () => {
+  it('quando o link falha, o reenvio pede um novo link com o e-mail', async () => {
     mockExchange.mockResolvedValue({
       data: { session: null },
       error: { message: 'code verifier not found' },
@@ -89,16 +89,16 @@ describe('AuthCallbackPage (confirmación de registro por correo)', () => {
     renderCallback('/auth/callback?code=codigo-pkce-123');
 
     await user.type(
-      await screen.findByPlaceholderText('tu@correo.com'),
-      'victor@ejemplo.com',
+      await screen.findByPlaceholderText('seu@email.com'),
+      'victor@exemplo.com',
     );
-    await user.click(screen.getByRole('button', { name: /Enviar un enlace nuevo/i }));
+    await user.click(screen.getByRole('button', { name: /Enviar um novo link/i }));
 
     await waitFor(() => {
       expect(mockResend).toHaveBeenCalledWith(
-        expect.objectContaining({ type: 'signup', email: 'victor@ejemplo.com' }),
+        expect.objectContaining({ type: 'signup', email: 'victor@exemplo.com' }),
       );
     });
-    expect(await screen.findByText(/Te enviamos un enlace nuevo/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Enviamos um novo link/i)).toBeInTheDocument();
   });
 });

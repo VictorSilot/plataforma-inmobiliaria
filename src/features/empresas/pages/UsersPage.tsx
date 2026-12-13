@@ -33,7 +33,7 @@ import { SYSTEM_ROLES } from '@/lib/roles';
 import type { CompanyMember, Role } from '@/types/database';
 
 const inviteSchema = z.object({
-  email: z.string().email('Introduce un correo válido.'),
+  email: z.string().email('Informe um e-mail válido.'),
 });
 
 type InviteForm = z.infer<typeof inviteSchema>;
@@ -42,10 +42,10 @@ const statusBadge: Record<
   CompanyMember['status'],
   { variant: 'success' | 'warning' | 'default'; label: string }
 > = {
-  active: { variant: 'success', label: 'Activo' },
-  invited: { variant: 'warning', label: 'Invitado' },
-  suspended: { variant: 'warning', label: 'Suspendido' },
-  inactive: { variant: 'default', label: 'Inactivo' },
+  active: { variant: 'success', label: 'Ativo' },
+  invited: { variant: 'warning', label: 'Convidado' },
+  suspended: { variant: 'warning', label: 'Suspenso' },
+  inactive: { variant: 'default', label: 'Inativo' },
 };
 
 export function UsersPage() {
@@ -76,7 +76,7 @@ export function UsersPage() {
 
   const roleMutation = useMutation({
     mutationFn: async (input: { member: CompanyMember; role: Role; assign: boolean }) => {
-      if (!companyId || !user) throw new Error('Falta la sesión o la empresa.');
+      if (!companyId || !user) throw new Error('Falta a sessão ou a empresa.');
       if (input.assign) {
         await assignRole(companyId, input.member.id, input.role.id, user.id);
       } else {
@@ -103,7 +103,7 @@ export function UsersPage() {
       await sendInviteEmail(values.email);
       setMessage({
         type: 'success',
-        text: `Invitación enviada a ${values.email}. Cuando entre con el enlace, se unirá con el identificador de la empresa y aparecerá en esta lista sin roles; asígnaselos aquí.`,
+        text: `Convite enviado para ${values.email}. Quando a pessoa entrar pelo link, ela entrará com o identificador da empresa e aparecerá nesta lista sem perfis; atribua-os aqui.`,
       });
       inviteForm.reset();
       setInviteOpen(false);
@@ -112,17 +112,17 @@ export function UsersPage() {
     }
   }
 
-  /** No se puede quitar el último administrador ni suspender a uno mismo. */
+  /** Não é possível remover o último administrador nem suspender a si mesmo. */
   function canRemoveRole(member: CompanyMember, role: Role): { ok: boolean; reason?: string } {
     if (
       role.name === 'administrador' &&
       adminCount <= 1 &&
       member.roles.some((r) => r.name === 'administrador')
     ) {
-      return { ok: false, reason: 'Es el último administrador de la empresa.' };
+      return { ok: false, reason: 'É o último administrador da empresa.' };
     }
     if (member.id === user?.id && role.name === 'administrador') {
-      return { ok: false, reason: 'No puedes quitarte tu propio rol de administrador.' };
+      return { ok: false, reason: 'Você não pode remover seu próprio perfil de administrador.' };
     }
     return { ok: true };
   }
@@ -134,35 +134,33 @@ export function UsersPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Usuarios y roles</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Usuários e perfis</h1>
             <p className="text-slate-600">
-              {company?.trade_name ?? company?.legal_name ?? ''} · {members.length} miembro(s)
+              {company?.trade_name ?? company?.legal_name ?? ''} · {members.length} membro(s)
             </p>
           </div>
-          <Button onClick={() => setInviteOpen(true)}>Invitar usuario</Button>
+          <Button onClick={() => setInviteOpen(true)}>Convidar usuário</Button>
         </div>
 
         {message && (
           <Alert variant={message.type === 'success' ? 'success' : 'error'}>{message.text}</Alert>
         )}
         {membersQuery.isError && (
-          <Alert variant="error">No se pudieron cargar los usuarios de la empresa.</Alert>
+          <Alert variant="error">Não foi possível carregar os usuários da empresa.</Alert>
         )}
 
         <Card>
           <CardHeader
-            title="Miembros de la empresa"
-            subtitle="Marca o desmarca los roles de cada miembro. Los cambios aplican en su siguiente petición."
+            title="Membros da empresa"
+            subtitle="Marque ou desmarque os perfis de cada membro. As alterações valem na próxima requisição dele."
           />
           <CardBody className="px-0 py-0">
             {isLoading ? (
-              <p className="px-5 py-6 text-sm text-slate-500">Cargando…</p>
+              <p className="px-5 py-6 text-sm text-slate-500">Carregando…</p>
             ) : (
               <Table
-                headers={['Usuario', 'Estado', ...SYSTEM_ROLES.map((r) => r.label), 'Acciones']}
-                emptyMessage={
-                  members.length === 0 ? 'Todavía no hay miembros en la empresa.' : undefined
-                }
+                headers={['Usuário', 'Status', ...SYSTEM_ROLES.map((r) => r.label), 'Ações']}
+                emptyMessage={members.length === 0 ? 'Ainda não há membros na empresa.' : undefined}
               >
                 {members.map((member) => {
                   const badge = statusBadge[member.status];
@@ -210,7 +208,7 @@ export function UsersPage() {
                               })
                             }
                           >
-                            {member.status === 'suspended' ? 'Reactivar' : 'Suspender'}
+                            {member.status === 'suspended' ? 'Reativar' : 'Suspender'}
                           </Button>
                         )}
                       </TableCell>
@@ -223,25 +221,25 @@ export function UsersPage() {
         </Card>
 
         <Alert variant="info">
-          Roles del sistema: <strong>administrador</strong> gestiona usuarios y la empresa;{' '}
-          <strong>corredor</strong> gestiona sus captaciones; <strong>asistente</strong> apoya en
-          agenda y registros; <strong>financiero</strong> gestiona cobros y pagos;{' '}
-          <strong>perito</strong> realiza avalúos y pericias. Los roles del sistema no se pueden
-          renombrar ni borrar; solo se asignan o se quitan aquí.
+          Perfis do sistema: <strong>administrador</strong> gerencia usuários e a empresa;{' '}
+          <strong>corretor</strong> gerencia suas captações; <strong>assistente</strong> apoia na
+          agenda e nos registros; <strong>financeiro</strong> gerencia cobranças e pagamentos;{' '}
+          <strong>perito</strong> realiza avaliações e perícias. Os perfis do sistema não podem ser
+          renomeados nem excluídos; eles só são atribuídos ou removidos aqui.
         </Alert>
       </div>
 
-      <Modal open={inviteOpen} title="Invitar usuario" onClose={() => setInviteOpen(false)}>
+      <Modal open={inviteOpen} title="Convidar usuário" onClose={() => setInviteOpen(false)}>
         <form onSubmit={inviteForm.handleSubmit(onInvite)} className="space-y-4" noValidate>
           <Field
-            label="Correo electrónico *"
+            label="E-mail *"
             error={inviteForm.formState.errors.email?.message}
-            hint="El invitado recibirá un enlace de acceso por correo. Después deberá unirse con el identificador de la empresa (en «Mi empresa») y tú le asignarás sus roles aquí."
+            hint="A pessoa convidada receberá um link de acesso por e-mail. Depois, ela deverá entrar com o identificador da empresa (em «Minha empresa») e você atribuirá os perfis dela aqui."
           >
             <Input
               type="email"
               autoComplete="email"
-              placeholder="nuevo@correo.com"
+              placeholder="novo@email.com"
               {...inviteForm.register('email')}
             />
           </Field>
@@ -250,7 +248,7 @@ export function UsersPage() {
               Cancelar
             </Button>
             <Button type="submit" loading={inviteForm.formState.isSubmitting}>
-              Enviar invitación
+              Enviar convite
             </Button>
           </div>
         </form>

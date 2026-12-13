@@ -1,17 +1,17 @@
 import { vi } from 'vitest';
 
 /**
- * Ayudante para probar los servicios de evaluaciones con el cliente de
+ * Auxiliar para testar os serviços de avaliações com o cliente de
  * Supabase simulado (Etapa 10).
  *
- * Sigue el patrón de tests/features/contratos/mockClient.ts: un
- * constructor de consultas encadenables (insert/select/update/delete/
+ * Continua o padrão de tests/features/contratos/mockClient.ts: um
+ * construtor de consultas encadeáveis (insert/select/update/delete/
  * eq/neq/in/gte/lte/ilike/is/or/order/limit/single/maybeSingle...)
- * donde cada tabla resuelve con el resultado que se le configure en
- * `results` y todas las llamadas quedan registradas en `calls`.
+ * onde cada tabela resolve com o resultado que se lhe configure em
+ * `results` e todas as chamadas ficam registradas em `calls`.
  *
- * Este archivo NO es una prueba (no termina en .test.ts) y Vitest no
- * lo ejecuta como tal.
+ * Este arquivo NÃO é um teste (não termina em .test.ts) e Vitest não
+ * o executa como tal.
  */
 
 export interface TableResult {
@@ -92,7 +92,7 @@ export function makeMockSupabase(): MockSupabase {
       record('maybeSingle', args);
       return results.get(table)?.maybeSingle ?? { data: null, error: null };
     };
-    // Como el cliente real de Supabase, el constructor es "thenable".
+    // Como o cliente real de Supabase, o construtor é "thenable".
     builder.then = (resolve: (value: { data: unknown; error: unknown }) => void) => {
       const result = results.get(table)?.default ?? { data: null, error: null };
       return Promise.resolve(result).then((value) => {

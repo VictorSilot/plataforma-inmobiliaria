@@ -6,10 +6,10 @@ import { CaseFormPage } from './pages/CaseFormPage';
 import { LaudoPage } from './pages/LaudoPage';
 
 /**
- * Módulo de pericias judiciales (Etapa 11).
- * Todas las rutas van dentro del layout protegido (RequireAuth + menú).
- * Las rutas estáticas (/pericias/nuevo) las resuelve React Router antes
- * que las dinámicas /pericias/:id.
+ * Módulo de perícias judiciais (Etapa 11).
+ * Todos os caminhos vão dentro do layout protegido (RequireAuth + menu).
+ * As caminhos estáticas (/pericias/nuevo) as resolve React Router antes
+ * que as dinâmicas /pericias/:id.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/pericias', element: <CasesListPage /> },
@@ -19,4 +19,4 @@ export const featureRoutes: RouteObject[] = [
   { path: '/pericias/:id/laudo', element: <LaudoPage /> },
 ];
 
-export const navItems: NavItem[] = [{ to: '/pericias', label: 'Pericias' }];
+export const navItems: NavItem[] = [{ to: '/pericias', label: 'Perícias' }];

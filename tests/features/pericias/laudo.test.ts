@@ -14,38 +14,38 @@ function makeInput(overrides: Partial<GenerateLaudoPdfInput> = {}): GenerateLaud
     comarca: 'Campo Grande - MS',
     object: 'Avaliação do valor de mercado do imóvel CAS-9007.',
     appointmentDate: '2026-11-20',
-    plaintiffName: 'María Propietaria de Prueba',
-    defendantName: 'João Inquilino de Prueba',
-    plaintiffLawyerName: 'Ana Abogada de Prueba',
-    defendantLawyerName: 'Bruno Abogado de Prueba',
+    plaintiffName: 'Maria Proprietária de Teste',
+    defendantName: 'João Inquilino de Teste',
+    plaintiffLawyerName: 'Ana Advogada de Teste',
+    defendantLawyerName: 'Bruno Advogado de Teste',
     expertName: 'Carlos Corretor (CRECI 012345-MS)',
     feesValue: 3500,
-    feesStatusLabel: 'Pendiente',
+    feesStatusLabel: 'Pendente',
     questions: [
       {
-        askedByLabel: 'Demandante',
-        question: '¿Cuál es el valor de mercado actual del inmueble?',
+        askedByLabel: 'Autor',
+        question: 'Qual é o valor de mercado atual do imóvel?',
         answer: null,
       },
       {
         askedByLabel: 'Perito',
-        question: '¿El inmueble presenta mejoras que alteren su valor?',
-        answer: 'La cocina fue reformada en 2026.',
+        question: 'O imóvel apresenta melhorias que alterem seu valor?',
+        answer: 'A cozinha foi reformada em 2026.',
       },
     ],
     diligences: [
       {
-        typeLabel: 'Inspección',
-        description: 'Inspección del inmueble CAS-9007.',
+        typeLabel: 'Inspeção',
+        description: 'Inspeção do imóvel CAS-9007.',
         scheduledAt: '2026-12-02T09:00:00-04:00',
         doneAt: '2026-12-02T11:30:00-04:00',
         statusLabel: 'Realizada',
       },
     ],
     sections: {
-      introduccion: 'Introducción redactada por el perito.',
-      metodologia: 'Metodología descrita por el perito.',
-      conclusion: 'Conclusión redactada por el perito.',
+      introduccion: 'Introdução redigida pelo perito.',
+      metodologia: 'Metodologia descrita pelo perito.',
+      conclusion: 'Conclusão redigida pelo perito.',
       aclaraciones: '',
     },
     draft: true,
@@ -53,53 +53,53 @@ function makeInput(overrides: Partial<GenerateLaudoPdfInput> = {}): GenerateLaud
   };
 }
 
-describe('pericias: composición del laudo (texto)', () => {
-  it('compone el laudo solo con los datos del expediente y las secciones del perito', () => {
+describe('perícias: composição do laudo (texto)', () => {
+  it('compõe o laudo apenas com os dados do processo e as seções do perito', () => {
     const text = composeLaudoText(makeInput());
     expect(text).toContain('0001234-56.2026.8.12.0001');
     expect(text).toContain('Avaliação do valor de mercado do imóvel CAS-9007.');
-    expect(text).toContain('María Propietaria de Prueba');
-    expect(text).toContain('Introducción redactada por el perito.');
-    expect(text).toContain('Conclusión redactada por el perito.');
-    // Intl.NumberFormat('pt-BR') usa espacio duro (U+00A0) tras "R$".
+    expect(text).toContain('Maria Proprietária de Teste');
+    expect(text).toContain('Introdução redigida pelo perito.');
+    expect(text).toContain('Conclusão redigida pelo perito.');
+    // Intl.NumberFormat('pt-BR') usa espaço duro (U+00A0) após "R$".
     expect(text.replace(/\u00a0/g, ' ')).toContain('R$ 3.500,00');
-    expect(text).toContain('Sin respuesta registrada.');
-    expect(text).toContain('La cocina fue reformada en 2026.');
+    expect(text).toContain('Sem resposta registrada.');
+    expect(text).toContain('A cozinha foi reformada em 2026.');
   });
 
-  it('una conclusión vacía se marca como pendiente: nunca se inventa', () => {
+  it('uma conclusão vazia se marca como pendente: nunca se inventa', () => {
     const text = composeLaudoText(
       makeInput({
         sections: {
-          introduccion: 'Introducción redactada por el perito.',
+          introduccion: 'Introdução redigida pelo perito.',
           metodologia: '',
           conclusion: '',
           aclaraciones: '',
         },
       }),
     );
-    expect(text).toContain('Pendiente de redacción por el perito.');
+    expect(text).toContain('Pendente de redação pelo perito.');
     expect(text).toContain(
-      'Este laudo no contiene conclusiones técnicas hasta que el perito las redacte y apruebe.',
+      'Este laudo não contém conclusões técnicas até que o perito as redija e aprove.',
     );
     expect(text).not.toContain('se concluye que');
     expect(text).not.toContain('valor concluido');
   });
 
-  it('sin quesitos ni diligencias lo dice explícitamente', () => {
+  it('sem quesitos nem diligências o diz explicitamente', () => {
     const text = composeLaudoText(makeInput({ questions: [], diligences: [] }));
-    expect(text).toContain('No hay quesitos registrados en el expediente.');
-    expect(text).toContain('No hay diligencias registradas en el expediente.');
+    expect(text).toContain('Não há quesitos registrados no processo.');
+    expect(text).toContain('Não há diligências registradas no processo.');
   });
 
-  it('sin honorarios informados lo dice explícitamente', () => {
+  it('sem honorários informados o diz explicitamente', () => {
     const text = composeLaudoText(makeInput({ feesValue: null, feesStatusLabel: null }));
-    expect(text).toContain('Honorarios: no informados.');
+    expect(text).toContain('Honorários: não informados.');
   });
 });
 
-describe('pericias: PDF del laudo en borrador', () => {
-  it('genera un PDF no vacío con cabecera %PDF', async () => {
+describe('perícias: PDF do laudo em rascunho', () => {
+  it('gera um PDF não vazio com cabeçalho %PDF', async () => {
     const bytes = await generateLaudoPdf(makeInput());
     expect(bytes.length).toBeGreaterThan(500);
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
@@ -107,7 +107,7 @@ describe('pericias: PDF del laudo en borrador', () => {
     expect(loaded.getPageCount()).toBeGreaterThanOrEqual(1);
   });
 
-  it('genera un PDF aunque todas las secciones estén vacías', async () => {
+  it('gera um PDF embora todas as seções estejam vazias', async () => {
     const bytes = await generateLaudoPdf(
       makeInput({
         sections: { introduccion: '', metodologia: '', conclusion: '', aclaraciones: '' },
@@ -122,8 +122,8 @@ describe('pericias: PDF del laudo en borrador', () => {
     expect(loaded.getPageCount()).toBeGreaterThanOrEqual(1);
   });
 
-  it('pagina un laudo largo en varias páginas', async () => {
-    const longSection = 'Texto largo de prueba para comprobar la paginación del laudo. '.repeat(40);
+  it('pagina um laudo longo em várias páginas', async () => {
+    const longSection = 'Texto longo de teste para comprovar a paginação do laudo. '.repeat(40);
     const bytes = await generateLaudoPdf(
       makeInput({
         sections: {
@@ -138,10 +138,10 @@ describe('pericias: PDF del laudo en borrador', () => {
     expect(loaded.getPageCount()).toBeGreaterThan(1);
   });
 
-  it('el PDF en borrador y el aprobado difieren en el título', async () => {
+  it('o PDF em rascunho e o aprovado diferem no título', async () => {
     const draftBytes = await generateLaudoPdf(makeInput({ draft: true }));
     const finalBytes = await generateLaudoPdf(makeInput({ draft: false }));
-    // Los bytes difieren porque el título y el aviso cambian.
+    // Os bytes diferem porque o título e o aviso mudam.
     expect(Buffer.from(draftBytes).equals(Buffer.from(finalBytes))).toBe(false);
     expect(draftBytes.length).toBeGreaterThan(0);
     expect(finalBytes.length).toBeGreaterThan(0);

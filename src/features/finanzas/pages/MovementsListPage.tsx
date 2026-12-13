@@ -43,10 +43,10 @@ const statusBadge: Record<FinancialStatus, 'success' | 'info' | 'default' | 'war
 };
 
 /**
- * Lista de movimientos financieros (Etapa 12), con filtros por
- * cuenta, categoría, tipo, dinero (propio/de terceros), estado y
- * período de vencimiento. Desde aquí se marca un movimiento como
- * pagado (con la fecha de hoy) o se cancela uno pendiente.
+ * Lista de movimentações financeiras (Etapa 12), com filtros por
+ * conta, categoria, tipo, dinheiro (próprio/de terceiros), status y
+ * período de vencimento. Daqui marca-se uma movimentação como
+ * pago (com a data de hoje) ou cancela-se uma pendente.
  */
 export function MovementsListPage() {
   const { company, companyId } = useCurrentCompany();
@@ -128,30 +128,30 @@ export function MovementsListPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Movimientos</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Movimentações</h1>
             <p className="text-slate-600">
-              {company?.trade_name ?? company?.legal_name ?? ''} · {movements.length} movimiento(s)
+              {company?.trade_name ?? company?.legal_name ?? ''} · {movements.length} movimentação(ões)
             </p>
           </div>
           <Link to="/finanzas/movimientos/nuevo">
-            <Button>Nuevo movimiento</Button>
+            <Button>Nova movimentação</Button>
           </Link>
         </div>
 
         {movementsQuery.isError && (
-          <Alert variant="error">No se pudieron cargar los movimientos de la empresa.</Alert>
+          <Alert variant="error">Não foi possível carregar as movimentações da empresa.</Alert>
         )}
         {actionError && <Alert variant="error">{actionError}</Alert>}
 
         <Card>
           <CardHeader
-            title="Movimientos financieros"
-            subtitle="Fuente de verdad de caja. El dinero de terceros (cobros de alquiler, repasses) se distingue siempre del dinero propio. Solo los movimientos pagados mueven el saldo."
+            title="Movimentações financeiras"
+            subtitle="Fonte de verdade do caixa. O dinheiro de terceiros (recebimentos de aluguel, repasses) é sempre distinguido do dinheiro próprio. Somente as movimentações pagas movimentam o saldo."
           />
           <CardBody>
             <div className="mb-4 flex max-w-4xl flex-wrap gap-4">
               <div className="w-48">
-                <Field label="Cuenta">
+                <Field label="Conta">
                   <Select value={accountFilter} onChange={(e) => setAccountFilter(e.target.value)}>
                     <option value="">Todas</option>
                     {(options?.accounts ?? []).map((account) => (
@@ -163,7 +163,7 @@ export function MovementsListPage() {
                 </Field>
               </div>
               <div className="w-48">
-                <Field label="Categoría">
+                <Field label="Categoria">
                   <Select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
                     <option value="">Todas</option>
                     {(options?.categories ?? []).map((category) => (
@@ -187,7 +187,7 @@ export function MovementsListPage() {
                 </Field>
               </div>
               <div className="w-40">
-                <Field label="Dinero">
+                <Field label="Dinheiro">
                   <Select value={moneyFilter} onChange={(e) => setMoneyFilter(e.target.value)}>
                     <option value="">Todos</option>
                     {Object.entries(MONEY_TYPE_LABELS).map(([value, label]) => (
@@ -199,7 +199,7 @@ export function MovementsListPage() {
                 </Field>
               </div>
               <div className="w-40">
-                <Field label="Estado">
+                <Field label="Status">
                   <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                     <option value="">Todos</option>
                     {Object.entries(FINANCIAL_STATUS_LABELS).map(([value, label]) => (
@@ -211,19 +211,19 @@ export function MovementsListPage() {
                 </Field>
               </div>
               <div className="w-40">
-                <Field label="Vence desde">
+                <Field label="Vence a partir de">
                   <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
                 </Field>
               </div>
               <div className="w-40">
-                <Field label="Vence hasta">
+                <Field label="Vence até">
                   <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
                 </Field>
               </div>
             </div>
             <Table
-              headers={['Movimiento', 'Cuenta', 'Tipo', 'Dinero', 'Valor', 'Vencimiento', 'Estado', '']}
-              emptyMessage={movementsQuery.isLoading ? 'Cargando…' : 'No hay movimientos con ese filtro.'}
+              headers={['Movimentação', 'Conta', 'Tipo', 'Dinheiro', 'Valor', 'Vencimento', 'Status', '']}
+              emptyMessage={movementsQuery.isLoading ? 'Carregando…' : 'Não há movimentações com esse filtro.'}
             >
               {movements.map((tx) => {
                 const overdue = isOverdueTransaction(tx, today);
@@ -233,9 +233,9 @@ export function MovementsListPage() {
                     <TableCell>
                       <span className="font-medium text-slate-900">{tx.description}</span>
                       <span className="block text-xs text-slate-500">
-                        {tx.category_name ?? 'Sin categoría'}
+                        {tx.category_name ?? 'Sem categoria'}
                         {tx.contact_name ? ` · ${tx.contact_name}` : ''}
-                        {tx.paid_at ? ` · pagado ${formatDate(tx.paid_at)}` : ''}
+                        {tx.paid_at ? ` · pago ${formatDate(tx.paid_at)}` : ''}
                       </span>
                     </TableCell>
                     <TableCell>{tx.account_name}</TableCell>
@@ -261,7 +261,7 @@ export function MovementsListPage() {
                             loading={markPaidMutation.isPending}
                             onClick={() => markPaidMutation.mutate(tx.id)}
                           >
-                            Marcar pagado hoy
+                            Marcar como pago hoje
                           </Button>
                         )}
                         {tx.status !== 'paid' && tx.status !== 'cancelled' && (
@@ -270,7 +270,7 @@ export function MovementsListPage() {
                             size="sm"
                             loading={cancelMutation.isPending}
                             onClick={() => {
-                              if (window.confirm('¿Cancelar este movimiento? No se borra: queda como cancelado.')) {
+                              if (window.confirm('Cancelar esta movimentação? Ela não é apagada: fica como cancelada.')) {
                                 cancelMutation.mutate(tx.id);
                               }
                             }}

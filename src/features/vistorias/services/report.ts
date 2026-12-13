@@ -6,30 +6,30 @@ import type { ComparisonSummary } from './comparison';
 import { isPendingPhotoPath } from './photos';
 
 /**
- * Informe de vistoria en PDF (Etapa 8).
+ * Relatório de vistoria em PDF (Etapa 8).
  *
- * Se genera en el navegador con pdf-lib (documento estructurado, ver
- * docs/arquitectura.md §9.2), con el mismo patrón de la Etapa 6
- * (contratos/services/pdf.ts). El PDF refleja los datos reales del
- * sistema; nunca se rellena con valores inventados.
+ * É gerado no navegador com pdf-lib (documento estruturado, ver
+ * docs/arquitectura.md §9.2), com o mesmo padrão da Etapa 6
+ * (contratos/services/pdf.ts). O PDF reflete os dados reais do
+ * sistema; nunca é preenchido com valores inventados.
  *
- * Qué muestra y qué NO hace:
- * - Muestra los ítems por ambiente con su estado, descripción y fotos
- *   (cuántas hay y cuántas están pendientes de subir).
- * - Si la vistoria es de salida y existe la de entrada, muestra la
- *   comparación ítem por ítem con las diferencias marcadas.
- * - Muestra quién confirmó y cuándo, por parte.
- * - NO valora daños en dinero y NO concluye automáticamente si una
- *   diferencia es desgaste normal, daño preexistente o daño posterior:
- *   el informe registra hechos y diferencias, y dice explícitamente
- *   que esa clasificación exige revisión humana. La nota de
- *   comparación, cuando una persona la escribió, se muestra como tal.
+ * O que mostra e o que NÃO faz:
+ * - Mostra os itens por ambiente com seu estado, descrição e fotos
+ *   (quantas há e quantas estão pendentes de envio).
+ * - Se a vistoria é de saída e existe a de entrada, mostra a
+ *   comparação item por item com as diferenças marcadas.
+ * - Mostra quem confirmou e quando, por parte.
+ * - NÃO avalia danos em dinheiro e NÃO conclui automaticamente se uma
+ *   diferença é desgaste normal, dano preexistente ou dano posterior:
+ *   o relatório registra fatos e diferenças, e diz explicitamente
+ *   que essa classificação exige revisão humana. A nota de
+ *   comparação, quando uma pessoa a escreveu, é mostrada como tal.
  *
- * NOTA DE ARQUITECTURA (docs/arquitectura.md §9): la arquitectura
- * prefiere generar el PDF en una Edge Function y no en el navegador.
- * Todavía no existe infraestructura de Edge Functions en este proyecto,
- * así que la Etapa 8 genera en el cliente según lo asignado; mover la
- * generación al servidor es un pendiente de endurecimiento (Etapa 15).
+ * NOTA DE ARQUITETURA (docs/arquitectura.md §9): a arquitetura
+ * prefere gerar o PDF em uma Edge Function e não no navegador.
+ * Ainda não existe infraestrutura de Edge Functions neste projeto,
+ * por isso a Etapa 8 gera no cliente conforme o atribuído; mover a
+ * geração ao servidor é um pendente de endurecimento (Etapa 15).
  */
 
 export interface InspectionReportInput {
@@ -40,7 +40,7 @@ export interface InspectionReportInput {
   propertyCode: string;
   rentalLabel: string | null;
   inspectorName: string | null;
-  /** Comparación con la vistoria de entrada (solo para salidas con entrada). */
+  /** Comparação com a vistoria de entrada (só para saídas com entrada). */
   comparison?: {
     entryInspection: Inspection;
     summary: ComparisonSummary;
@@ -171,7 +171,7 @@ class ReportWriter {
   finish(): number {
     const total = this.pageCount;
     this.doc.getPages().forEach((page, index) => {
-      page.drawText(`Página ${index + 1} de ${total} — Generado el ${formatDateTime(this.generatedAt)}`, {
+      page.drawText(`Página ${index + 1} de ${total} — Gerado em ${formatDateTime(this.generatedAt)}`, {
         x: MARGIN,
         y: FOOTER_Y,
         size: 9,
@@ -184,14 +184,14 @@ class ReportWriter {
 }
 
 function photoSummary(paths: string[]): string {
-  if (paths.length === 0) return 'Sin fotos';
+  if (paths.length === 0) return 'Sem fotos';
   const pending = paths.filter((p) => isPendingPhotoPath(p)).length;
-  if (pending === paths.length) return `${paths.length} foto(s) pendiente(s) de subir`;
-  if (pending > 0) return `${paths.length} foto(s) (${pending} pendiente(s) de subir)`;
+  if (pending === paths.length) return `${paths.length} foto(s) pendente(s) de envio`;
+  if (pending > 0) return `${paths.length} foto(s) (${pending} pendente(s) de envio)`;
   return `${paths.length} foto(s)`;
 }
 
-/** Genera el informe de vistoria en PDF y devuelve sus bytes. */
+/** Gera o relatório de vistoria em PDF e retorna seus bytes. */
 export async function buildInspectionReportPdf(input: InspectionReportInput): Promise<Uint8Array> {
   const { inspection, items } = input;
   const generatedAt = input.generatedAt ?? new Date();
@@ -201,67 +201,67 @@ export async function buildInspectionReportPdf(input: InspectionReportInput): Pr
   const writer = new ReportWriter(doc, font, bold, generatedAt);
 
   const typeLabel = INSPECTION_TYPE_LABELS[inspection.type];
-  writer.heading(`INFORME DE VISTORIA — ${typeLabel.toUpperCase()}`);
+  writer.heading(`RELATÓRIO DE VISTORIA — ${typeLabel.toUpperCase()}`);
   writer.paragraph(input.companyName, { bold: true, size: 12 });
   writer.paragraph(
-    `Inmueble: ${input.propertyTitle} (${input.propertyCode})`,
+    `Imóvel: ${input.propertyTitle} (${input.propertyCode})`,
   );
-  if (input.rentalLabel) writer.paragraph(`Alquiler: ${input.rentalLabel}`);
+  if (input.rentalLabel) writer.paragraph(`Locação: ${input.rentalLabel}`);
   writer.paragraph(
-    `Fecha de la vistoria: ${formatDateTime(inspection.inspection_date)}  ·  Estado: ${INSPECTION_STATUS_LABELS[inspection.status]}`,
+    `Data da vistoria: ${formatDateTime(inspection.inspection_date)}  ·  Estado: ${INSPECTION_STATUS_LABELS[inspection.status]}`,
   );
-  if (input.inspectorName) writer.paragraph(`Inspector: ${input.inspectorName}`);
+  if (input.inspectorName) writer.paragraph(`Inspetor: ${input.inspectorName}`);
   if (inspection.general_notes) {
     writer.spacer();
-    writer.paragraph(`Observaciones generales: ${inspection.general_notes}`);
+    writer.paragraph(`Observações gerais: ${inspection.general_notes}`);
   }
   writer.spacer();
 
-  // Ítems por ambiente.
-  writer.heading('ÍTEMS POR AMBIENTE');
+  // Itens por ambiente.
+  writer.heading('ITENS POR AMBIENTE');
   const rooms = [...new Set(items.map((item) => item.room))];
   if (items.length === 0) {
-    writer.paragraph('Esta vistoria no tiene ítems registrados.', { color: MUTED });
+    writer.paragraph('Esta vistoria não tem itens registrados.', { color: MUTED });
   }
   for (const room of rooms) {
     writer.subheading(room);
     for (const item of items.filter((i) => i.room === room)) {
       const line = `${item.element} — ${ITEM_CONDITION_LABELS[item.condition]} — ${photoSummary(item.photo_storage_paths)}`;
       writer.bullet(line);
-      if (item.description) writer.paragraph(`Descripción: ${item.description}`, { color: MUTED });
+      if (item.description) writer.paragraph(`Descrição: ${item.description}`, { color: MUTED });
       if (item.comparison_note) {
-        writer.paragraph(`Nota de revisión (criterio humano): ${item.comparison_note}`, { color: MUTED });
+        writer.paragraph(`Nota de revisão (critério humano): ${item.comparison_note}`, { color: MUTED });
       }
     }
   }
   writer.spacer();
 
-  // Comparación entrada/salida.
+  // Comparação entrada/saída.
   if (input.comparison) {
     const { entryInspection, summary } = input.comparison;
-    writer.heading('COMPARACIÓN CON LA VISTORIA DE ENTRADA');
+    writer.heading('COMPARAÇÃO COM A VISTORIA DE ENTRADA');
     writer.paragraph(
-      `Vistoria de entrada del ${formatDateTime(entryInspection.inspection_date)}. ` +
-        `Ítems comparados: ${summary.total} — Sin cambio: ${summary.same} — Diferencias: ${summary.changed} — ` +
-        `Solo en la entrada: ${summary.onlyEntry} — Solo en la salida: ${summary.onlyExit}.`,
+      `Vistoria de entrada de ${formatDateTime(entryInspection.inspection_date)}. ` +
+        `Itens comparados: ${summary.total} — Sem alteração: ${summary.same} — Diferenças: ${summary.changed} — ` +
+        `Só na entrada: ${summary.onlyEntry} — Só na saída: ${summary.onlyExit}.`,
     );
     writer.spacer();
     const differences = summary.rows.filter((row) => row.status !== 'same');
     if (differences.length === 0) {
-      writer.paragraph('No hay diferencias entre la entrada y la salida.', { color: MUTED });
+      writer.paragraph('Não há diferenças entre a entrada e a saída.', { color: MUTED });
     }
     for (const row of differences) {
       const entry = row.entryCondition ? ITEM_CONDITION_LABELS[row.entryCondition] : '—';
       const exit = row.exitCondition ? ITEM_CONDITION_LABELS[row.exitCondition] : '—';
       writer.bullet(
-        `${row.room} — ${row.element}: entrada ${entry} / salida ${exit}`,
+        `${row.room} — ${row.element}: entrada ${entry} / saída ${exit}`,
         { color: row.status === 'changed' ? DANGER : INK },
       );
-      if (row.exitDescription) writer.paragraph(`En la salida: ${row.exitDescription}`, { color: MUTED });
+      if (row.exitDescription) writer.paragraph(`Na saída: ${row.exitDescription}`, { color: MUTED });
       if (row.comparisonNote) {
-        writer.paragraph(`Nota de revisión (criterio humano): ${row.comparisonNote}`, { color: MUTED });
+        writer.paragraph(`Nota de revisão (critério humano): ${row.comparisonNote}`, { color: MUTED });
       } else {
-        writer.paragraph('Sin nota de revisión: la clasificación de esta diferencia está pendiente.', {
+        writer.paragraph('Sem nota de revisão: a classificação desta diferença está pendente.', {
           color: MUTED,
         });
       }
@@ -269,12 +269,12 @@ export async function buildInspectionReportPdf(input: InspectionReportInput): Pr
     writer.spacer();
   }
 
-  // Confirmaciones.
-  writer.heading('CONFIRMACIONES');
+  // Confirmações.
+  writer.heading('CONFIRMAÇÕES');
   const confirmations: Array<{ party: string; name: string | null; at: string | null }> = [
-    { party: 'Propietario', name: inspection.confirmed_by_owner_name, at: inspection.confirmed_by_owner_at },
-    { party: 'Inquilino', name: inspection.confirmed_by_tenant_name, at: inspection.confirmed_by_tenant_at },
-    { party: 'Inspector', name: inspection.confirmed_by_inspector_name, at: inspection.confirmed_by_inspector_at },
+    { party: 'Proprietário', name: inspection.confirmed_by_owner_name, at: inspection.confirmed_by_owner_at },
+    { party: 'Locatário', name: inspection.confirmed_by_tenant_name, at: inspection.confirmed_by_tenant_at },
+    { party: 'Inspetor', name: inspection.confirmed_by_inspector_name, at: inspection.confirmed_by_inspector_at },
   ];
   for (const confirmation of confirmations) {
     if (confirmation.name && confirmation.at) {
@@ -282,27 +282,27 @@ export async function buildInspectionReportPdf(input: InspectionReportInput): Pr
         `${confirmation.party}: ${confirmation.name} — ${formatDateTime(confirmation.at)}`,
       );
     } else {
-      writer.paragraph(`${confirmation.party}: pendiente de confirmación`, { color: MUTED });
+      writer.paragraph(`${confirmation.party}: pendente de confirmação`, { color: MUTED });
     }
   }
   writer.spacer();
 
-  // Aviso: hechos, no conclusiones.
+  // Aviso: fatos, não conclusões.
   writer.heading('AVISO');
   writer.paragraph(
-    'Este informe registra los hechos observados en la vistoria y las diferencias respecto a la ' +
-      'vistoria de entrada, cuando existe. No incluye valoración de daños en dinero ni concluye ' +
-      'automáticamente si una diferencia es desgaste normal, daño preexistente o daño posterior: ' +
-      'esa clasificación exige revisión humana y, en su caso, se registra como nota de revisión ' +
-      'en el ítem. Los ítems que ya estaban dañados en la entrada y siguen igual se muestran como ' +
-      '"Sin cambio": el daño ya existía antes del alquiler.',
+    'Este relatório registra os fatos observados na vistoria e as diferenças em relação à ' +
+      'vistoria de entrada, quando existe. Não inclui avaliação de danos em dinheiro nem conclui ' +
+      'automaticamente se uma diferença é desgaste normal, dano preexistente ou dano posterior: ' +
+      'essa classificação exige revisão humana e, se for o caso, se registra como nota de revisão ' +
+      'no item. Os itens que já estavam danificados na entrada e continuam iguais são mostrados como ' +
+      '"Sem alteração": o dano já existia antes da locação.',
   );
 
   writer.finish();
   return doc.save();
 }
 
-/** Descarga unos bytes de PDF en el navegador con el nombre indicado. */
+/** Baixa os bytes de PDF no navegador com o nome indicado. */
 export function downloadPdfBytes(bytes: Uint8Array, fileName: string): void {
   const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);

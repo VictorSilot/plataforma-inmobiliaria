@@ -11,19 +11,19 @@ import type {
 import type { FinancialTransactionFormValues } from '../validation';
 
 /**
- * Servicio de movimientos financieros (Etapa 12, §14.3).
+ * Serviço de movimentações financeiras (Etapa 12, §14.3).
  *
- * Los movimientos son REGISTROS MANUALES de dinero ya movido. La
- * plataforma NUNCA simula ni ejecuta un pago o una transferencia:
- * registrar un movimiento es anotar que el dinero ya entró o salió.
+ * As movimentações são REGISTROS MANUAIS de dinheiro já movimentado. A
+ * plataforma NUNCA simula nem executa um pagamento ou uma transferência:
+ * registrar uma movimentação é anotar que o dinheiro já entrou ou saiu.
  *
- * Un movimiento 'paid' necesita paid_at (lo exige la validación); un
- * movimiento 'pending' es una cuenta por cobrar/pagar y no mueve el
- * saldo de caja hasta que se marca como pagado.
+ * Uma movimentação 'paid' precisa paid_at (o exige a validação); um
+ * movimentação 'pending' é uma conta a receber/pagar e não move o
+ * saldo de caixa até que é marcada como paga.
  *
- * Borrado: no hay borrado físico de movimientos; un movimiento se
- * cancela cambiando su status a 'cancelled'. Los movimientos
- * cancelados no mueven caja ni entran en los reportes.
+ * Exclusão: não há exclusão física de movimentações; uma movimentação se
+ * cancela mudando seu status a 'cancelled'. As movimentações
+ * cancelados não movimentam caixa nem entram nos relatórios.
  */
 
 interface AccountRow {
@@ -103,12 +103,12 @@ export interface TransactionFilters {
   transactionType?: TransactionType;
   moneyType?: MoneyType;
   status?: FinancialStatus;
-  /** Fecha inicial/final (AAAA-MM-DD) sobre la fecha de vencimiento. */
+  /** Data inicial/final (AAAA-MM-DD) sobre a data de vencimento. */
   startDate?: string;
   endDate?: string;
 }
 
-/** Movimientos de la empresa, con cuenta, categoría y contraparte resueltos. */
+/** Movimentações da empresa, com conta, categoria e contraparte resolvidas. */
 export async function listTransactions(
   companyId: string,
   filters: TransactionFilters = {},
@@ -134,7 +134,7 @@ export async function listTransactions(
   return enrichTransactions((data ?? []) as FinancialTransaction[]);
 }
 
-/** Un movimiento con sus relaciones, o null si no existe en esta empresa. */
+/** Uma movimentação com seus relações, ou null se não existe nesta empresa. */
 export async function getTransaction(
   companyId: string,
   transactionId: string,
@@ -153,8 +153,8 @@ export async function getTransaction(
 }
 
 /**
- * Busca la transacción única de un origen (clave de deduplicación
- * §1.4). Devuelve null si el origen aún no tiene transacción.
+ * Busca a transação única de uma origem (chave de deduplicação
+ * §1.4). Retorna null se a origem ainda não tem transação.
  */
 export async function findTransactionBySource(
   companyId: string,
@@ -174,10 +174,10 @@ export async function findTransactionBySource(
 }
 
 /**
- * Registra un movimiento manual. Si el estado es 'paid' y no se
- * informó fecha de pago, se usa la fecha de hoy. Un movimiento
- * manual nunca lleva related_entity_type/id: esos campos solo los
- * pone la conciliación (services/reconciliation.ts).
+ * Registra uma movimentação manual. Se o status é 'paid' e não se
+ * informou data de pagamento, usa-se a data de hoje. Uma movimentação
+ * manual nunca leva related_entity_type/id: esses campos apenas os
+ * coloca a conciliação (services/reconciliation.ts).
  */
 export async function createTransaction(
   companyId: string,
@@ -220,10 +220,10 @@ export async function createTransaction(
 }
 
 /**
- * Marca un movimiento pendiente como pagado: cambia el status a
- * 'paid' y registra la fecha de pago. Solo se puede pagar un
- * movimiento pendiente, vencido o pagado parcialmente; un movimiento
- * ya pagado o cancelado no se vuelve a pagar.
+ * Marca uma movimentação pendente como pago: muda o status a
+ * 'paid' e registra a data de pagamento. Apenas se pode pagar um
+ * movimentação pendente, vencido ou pago parcialmente; uma movimentação
+ * já pago ou cancelado não é paga novamente.
  */
 export async function markTransactionAsPaid(
   companyId: string,
@@ -238,13 +238,13 @@ export async function markTransactionAsPaid(
     .eq('id', transactionId)
     .maybeSingle();
   if (readError) throw new Error(errorMessage(readError));
-  if (!current) throw new Error('Movimiento no encontrado o no pertenece a tu empresa.');
+  if (!current) throw new Error('Movimentação não encontrada ou não pertence à sua empresa.');
   const transaction = current as FinancialTransaction;
   if (transaction.status === 'paid') {
-    throw new Error('El movimiento ya está marcado como pagado.');
+    throw new Error('A movimentação já está marcada como paga.');
   }
   if (transaction.status === 'cancelled') {
-    throw new Error('Un movimiento cancelado no se puede marcar como pagado.');
+    throw new Error('Uma movimentação cancelada não pode ser marcada como paga.');
   }
 
   const { data, error } = await supabase
@@ -259,11 +259,11 @@ export async function markTransactionAsPaid(
 }
 
 /**
- * Cancela un movimiento (sin borrado físico). Un movimiento
- * cancelado no mueve caja ni entra en los reportes. Solo se puede
- * cancelar un movimiento pendiente, vencido o pagado parcialmente:
- * uno ya pagado se corrige con un movimiento de ajuste, no
- * borrándolo (la trazabilidad financiera lo exige).
+ * Cancela uma movimentação (sem exclusão física). Uma movimentação
+ * cancelado não move caixa nem entra nos relatórios. Apenas se pode
+ * cancelar uma movimentação pendente, vencido ou pago parcialmente:
+ * um já pago se corrige com uma movimentação de ajuste, não
+ * apagando-a (a rastreabilidade financeira o exige).
  */
 export async function cancelTransaction(
   companyId: string,
@@ -277,15 +277,15 @@ export async function cancelTransaction(
     .eq('id', transactionId)
     .maybeSingle();
   if (readError) throw new Error(errorMessage(readError));
-  if (!current) throw new Error('Movimiento no encontrado o no pertenece a tu empresa.');
+  if (!current) throw new Error('Movimentação não encontrada ou não pertence à sua empresa.');
   const transaction = current as FinancialTransaction;
   if (transaction.status === 'paid') {
     throw new Error(
-      'Un movimiento pagado no se cancela: registra un movimiento de ajuste con el valor contrario.',
+      'Uma movimentação paga não é cancelada: registre uma movimentação de ajuste com o valor contrário.',
     );
   }
   if (transaction.status === 'cancelled') {
-    throw new Error('El movimiento ya está cancelado.');
+    throw new Error('A movimentação já está cancelada.');
   }
 
   const { data, error } = await supabase
@@ -299,7 +299,7 @@ export async function cancelTransaction(
   return data as FinancialTransaction;
 }
 
-/** Datos para los desplegables de los formularios de finanzas. */
+/** Dados para os menus suspensos dos formulários de finanças. */
 export async function listFinanceOptions(companyId: string): Promise<FinanceOptions> {
   const supabase = requireSupabase();
   const { data: accounts, error: accountsError } = await supabase

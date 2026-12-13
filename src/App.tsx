@@ -8,8 +8,8 @@ import { appRoutes } from '@/routes';
 const router = createBrowserRouter(appRoutes);
 
 /**
- * Componente raíz: si Supabase no está configurado muestra la pantalla
- * de configuración en lugar de fallar; si lo está, monta el router con
+ * Componente raiz: se o Supabase não estiver configurado, mostra a tela
+ * de configuração em vez de falhar; se estiver, monta o router com
  * TanStack Query.
  */
 export function App() {

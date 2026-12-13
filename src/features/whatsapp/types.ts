@@ -1,14 +1,14 @@
 /**
- * Tipos del módulo de WhatsApp (Etapa 14).
+ * Tipos do módulo de WhatsApp (Etapa 14).
  *
- * Espejan las columnas de `messages`, `message_templates` y `reminders`
- * (migración 014, según docs/modelo-de-datos.md §17).
+ * Espelham as colunas de `messages`, `message_templates` e `reminders`
+ * (migração 014, segundo docs/modelo-de-datos.md §17).
  *
- * MODO SIMULACIÓN: mientras no haya cuenta de WhatsApp Business ni
- * credenciales de Meta, ningún mensaje sale de la plataforma. Los
- * mensajes salientes se guardan con status = 'simulated' y la interfaz
- * los muestra siempre con la etiqueta SIMULADO. Nunca se presentan
- * como enviados.
+ * MODO SIMULAÇÃO: enquanto não houver conta do WhatsApp Business nem
+ * credenciais da Meta, nenhuma mensagem sai da plataforma. As
+ * mensagens enviadas são salvas com status = 'simulated' e a interface
+ * as mostra sempre com o rótulo SIMULADO. Nunca são apresentadas
+ * como enviadas.
  */
 
 export type MessageDirection = 'inbound' | 'outbound';
@@ -69,32 +69,32 @@ export interface Reminder {
 }
 
 export const MESSAGE_STATUS_LABELS: Record<MessageStatus, string> = {
-  queued: 'En cola',
+  queued: 'Na fila',
   sent: 'Enviado',
-  delivered: 'Entregado',
-  read: 'Leído',
-  failed: 'Fallido',
+  delivered: 'Entregue',
+  read: 'Lido',
+  failed: 'Falhou',
   received: 'Recibido',
   simulated: 'SIMULADO',
 };
 
 export const MESSAGE_DIRECTION_LABELS: Record<MessageDirection, string> = {
-  inbound: 'Entrante',
-  outbound: 'Saliente',
+  inbound: 'Recebida',
+  outbound: 'Enviada',
 };
 
 export const MESSAGE_CHANNEL_LABELS: Record<MessageChannel, string> = {
   whatsapp: 'WhatsApp',
-  email: 'Correo',
+  email: 'E-mail',
   sms: 'SMS',
 };
 
 export const REMINDER_STATUS_LABELS: Record<ReminderStatus, string> = {
-  pending: 'Pendiente',
+  pending: 'Pendente',
   sent: 'Enviado',
-  done: 'Completado',
+  done: 'Concluído',
   cancelled: 'Cancelado',
-  snoozed: 'Pospuesto',
+  snoozed: 'Adiado',
 };
 
 export const MESSAGE_STATUS_BADGE_VARIANT: Record<

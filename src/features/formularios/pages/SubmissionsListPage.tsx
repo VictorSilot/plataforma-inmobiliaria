@@ -12,12 +12,12 @@ import {
 import { usePublicForms, useSubmissions } from '../hooks';
 
 /**
- * Lista de envíos recibidos (Etapa 16, con sesión).
+ * Lista de envios recebidos (Etapa 16, com sessão).
  *
- * Todos los envíos de los formularios públicos de la empresa, con
- * filtro por estado (pendiente, recibido, en revisión, documentos
- * incompletos, aprobado, rechazado, cancelado) y por formulario.
- * El nombre que se muestra sale de las respuestas del envío.
+ * Todos os envios dos formulários públicos da empresa, com
+ * filtro por estado (pendente, recebido, em revisão, documentos
+ * incompletos, aprovado, rejeitado, cancelado) e por formulário.
+ * O nome mostrado vem das respostas do envio.
  */
 export function SubmissionsListPage() {
   const { company, companyId } = useCurrentCompany();
@@ -35,14 +35,14 @@ export function SubmissionsListPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Envíos recibidos</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Envios recebidos</h1>
           <p className="text-slate-600">
-            {company?.trade_name ?? company?.legal_name ?? ''} · Envíos de los formularios
-            públicos. Ninguna decisión es automática: la revisión la hace una persona.
+            {company?.trade_name ?? company?.legal_name ?? ''} · Envios dos formulários
+            públicos. Nenhuma decisão é automática: a revisão é feita por uma pessoa.
           </p>
         </div>
         <Link to="/formularios">
-          <Button variant="secondary">Formularios</Button>
+          <Button variant="secondary">Formulários</Button>
         </Link>
       </div>
 
@@ -52,7 +52,7 @@ export function SubmissionsListPage() {
           onChange={(e) => setStatusFilter(e.target.value as SubmissionStatus | '')}
           aria-label="Filtrar por estado"
         >
-          <option value="">Todos los estados</option>
+          <option value="">Todos os estados</option>
           {(Object.keys(SUBMISSION_STATUS_LABELS) as SubmissionStatus[]).map((status) => (
             <option key={status} value={status}>
               {SUBMISSION_STATUS_LABELS[status]}
@@ -62,9 +62,9 @@ export function SubmissionsListPage() {
         <Select
           value={formFilter}
           onChange={(e) => setFormFilter(e.target.value)}
-          aria-label="Filtrar por formulario"
+          aria-label="Filtrar por formulário"
         >
-          <option value="">Todos los formularios</option>
+          <option value="">Todos os formulários</option>
           {forms.map((form) => (
             <option key={form.id} value={form.id}>
               {form.title}
@@ -73,20 +73,20 @@ export function SubmissionsListPage() {
         </Select>
       </div>
 
-      {submissionsQuery.isError && <Alert variant="error">No se pudieron cargar los envíos.</Alert>}
+      {submissionsQuery.isError && <Alert variant="error">Não foi possível carregar os envios.</Alert>}
 
       <Card>
         <CardHeader
-          title="Envíos"
-          subtitle="Abre un envío para revisar sus respuestas y documentos y registrar la decisión."
+          title="Envios"
+          subtitle="Abra um envio para revisar suas respostas e documentos e registrar a decisão."
         />
         <CardBody className="px-0 py-0">
           {submissionsQuery.isLoading ? (
-            <p className="px-5 py-4 text-sm text-slate-500">Cargando…</p>
+            <p className="px-5 py-4 text-sm text-slate-500">Carregando…</p>
           ) : (
             <Table
-              headers={['Fecha', 'Formulario', 'Remitente', 'Estado', 'Documentos', 'Acciones']}
-              emptyMessage={items.length === 0 ? 'Todavía no hay envíos.' : undefined}
+              headers={['Data', 'Formulário', 'Remetente', 'Estado', 'Documentos', 'Ações']}
+              emptyMessage={items.length === 0 ? 'Ainda não há envios.' : undefined}
             >
               {items.map((item) => {
                 const candidate = extractContactCandidate(item.submission.payload);

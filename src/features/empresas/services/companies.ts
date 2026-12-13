@@ -3,20 +3,20 @@ import { errorMessage } from '@/lib/utils';
 import type { Company, CompanyMember, Profile, Role } from '@/types/database';
 
 /**
- * Servicio de empresas y miembros (Etapa 2).
+ * Serviço de empresas e membros (Etapa 2).
  *
- * Flujo de alta de empresa (lo ejecuta el usuario que se registra):
- *   1. INSERT en companies (la política RLS lo permite a cualquier
- *      usuario autenticado).
- *   2. INSERT del propio perfil (política RLS: id = auth.uid()).
- *   3. SELECT public.seed_system_roles(company_id): crea los 5 roles
- *      del sistema (función SECURITY DEFINER, migración 002).
- *   4. INSERT en user_roles con el rol 'administrador' (la política RLS
- *      permite el "bootstrap": asignarse administrador cuando la empresa
- *      aún no tiene ninguno).
+ * Fluxo de cadastro de empresa (executado pelo usuário que se cadastra):
+ *   1. INSERT em companies (a política RLS permite a qualquer
+ *      usuário autenticado).
+ *   2. INSERT do próprio perfil (política RLS: id = auth.uid()).
+ *   3. SELECT public.seed_system_roles(company_id): cria os 5 perfis
+ *      do sistema (função SECURITY DEFINER, migração 002).
+ *   4. INSERT em user_roles com o perfil 'administrador' (a política RLS
+ *      permite o "bootstrap": atribuir-se administrador quando a empresa
+ *      ainda não tem nenhum).
  *
- * Todo pasa por RLS: un usuario no puede crear perfiles ni asignar roles
- * en una empresa que no es la suya.
+ * Tudo passa por RLS: um usuário não pode criar perfis nem atribuir perfis
+ * em uma empresa que não é a dele.
  */
 
 export interface CreateCompanyInput {
@@ -35,14 +35,14 @@ export async function createCompanyWithAdminProfile(input: CreateCompanyInput): 
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error('No hay sesión autenticada.');
+  if (!user) throw new Error('Não há sessão autenticada.');
 
-  // El id se genera en el cliente y el INSERT va SIN .select(): la
-  // política de SELECT de companies exige ser miembro de la empresa
-  // (current_company_id()), y el creador aún no tiene perfil, así que
-  // un INSERT ... RETURNING viola RLS ("new row violates row-level
-  // security policy for table companies"). Mismo patrón que el lead
-  // público del portal (Etapa 13).
+  // O id é gerado no cliente e o INSERT vai SEM .select(): a
+  // política de SELECT de companies exige ser membro da empresa
+  // (current_company_id()), e o criador ainda não tem perfil, então
+  // um INSERT ... RETURNING viola o RLS ("new row violates row-level
+  // security policy for table companies"). Mesmo padrão do lead
+  // público do portal (Etapa 13).
   const companyId = crypto.randomUUID();
   const { error: companyError } = await supabase.from('companies').insert({
     id: companyId,
@@ -61,7 +61,7 @@ export async function createCompanyWithAdminProfile(input: CreateCompanyInput): 
   const { error: profileError } = await supabase.from('profiles').insert({
     id: user.id,
     company_id: companyId,
-    full_name: (user.user_metadata?.full_name as string | undefined) || user.email || 'Usuario',
+    full_name: (user.user_metadata?.full_name as string | undefined) || user.email || 'Usuário',
     email: user.email,
     status: 'active',
   });
@@ -88,7 +88,7 @@ export async function createCompanyWithAdminProfile(input: CreateCompanyInput): 
   });
   if (userRoleError) throw new Error(errorMessage(userRoleError));
 
-  // Ya con perfil, la política de SELECT permite leer la empresa creada.
+  // Já com perfil, a política de SELECT permite ler a empresa criada.
   const { data: company, error: readError } = await supabase
     .from('companies')
     .select('*')
@@ -119,14 +119,14 @@ export async function updateCompany(
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Unirse a una empresa con invitación (llama a la función join_company). */
+/** Entrar em uma empresa com convite (chama a função join_company). */
 export async function joinCompany(companyId: string): Promise<void> {
   const supabase = requireSupabase();
   const { error } = await supabase.rpc('join_company', { p_company_id: companyId });
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Miembros de la empresa con sus roles (solo los ve un miembro de la empresa). */
+/** Membros da empresa com seus perfis (só um membro da empresa os vê). */
 export async function listCompanyMembers(companyId: string): Promise<CompanyMember[]> {
   const supabase = requireSupabase();
   const { data: profiles, error: profilesError } = await supabase
@@ -159,7 +159,7 @@ export async function listCompanyMembers(companyId: string): Promise<CompanyMemb
   }));
 }
 
-/** Roles de la empresa (del sistema y personalizados). */
+/** Perfis da empresa (do sistema e personalizados). */
 export async function listCompanyRoles(companyId: string): Promise<Role[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -195,7 +195,7 @@ export async function removeRole(companyId: string, userId: string, roleId: stri
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Cambia el estado de un miembro (suspender/reactivar). Borrado lógico, no físico. */
+/** Altera o status de um membro (suspender/reativar). Exclusão lógica, não física. */
 export async function updateMemberStatus(
   memberId: string,
   status: 'active' | 'suspended' | 'inactive',

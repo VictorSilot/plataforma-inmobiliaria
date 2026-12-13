@@ -3,27 +3,27 @@ import { formatBRL, formatDate, formatDateTime } from '@/lib/utils';
 import type { LaudoDraftSections } from '../types';
 
 /**
- * Generación del laudo pericial en PDF con pdf-lib (Etapa 11).
+ * Geração do laudo pericial em PDF com pdf-lib (Etapa 11).
  *
- * REGLA DE ORO: la aplicación NUNCA escribe conclusiones técnicas por
- * sí misma. El PDF se compone SOLO de:
- *   1. los datos del expediente (número de proceso, tribunal, partes,
- *      objeto, honorarios tal como los introdujo el usuario), y
- *   2. las secciones redactadas por el perito (`laudo_draft`) y las
- *      respuestas a los quesitos que el perito escribió.
+ * REGRA DE OURO: a aplicação NUNCA escreve conclusões técnicas por
+ * se mesma. O PDF se compõe APENAS de:
+ *   1. os dados do processo (número de processo, tribunal, partes,
+ *      objeto, honorários tal como informados pelo usuário), e
+ *   2. as seções redigidas pelo perito (`laudo_draft`) e as
+ *      respostas aos quesitos que o perito escreveu.
  *
- * Si una sección está vacía, el PDF dice explícitamente que está
- * pendiente de redacción por el perito — nunca se rellena con texto
- * inventado. Mientras el laudo no esté aprobado (`draft === true`),
- * cada página lleva la marca BORRADOR y el aviso de que el documento
- * no es definitivo.
+ * Se uma seção está vazia, o PDF diz explicitamente que está
+ * pendente de redação pelo perito — nunca se preenche com texto
+ * inventado. Enquanto o laudo não esteja aprovado (`draft === true`),
+ * cada página leva a marca RASCUNHO e o aviso de que o documento
+ * não é definitivo.
  *
- * NOTA DE ARQUITECTURA (docs/arquitectura.md §9): la arquitectura
- * prefiere generar el PDF en una Edge Function y no en el navegador.
- * Todavía no existe infraestructura de Edge Functions en este proyecto,
- * así que la Etapa 11 genera en el cliente según lo asignado (mismo
- * precedente que las Etapas 6–9); mover la generación al servidor es
- * un pendiente de endurecimiento (Etapa 15).
+ * NOTA DE ARQUITETURA (docs/arquitectura.md §9): a arquitetura
+ * prefere gerar o PDF em uma Edge Function e não no navegador.
+ * Ainda não existe infraestrutura de Edge Functions neste projeto,
+ * portanto a Etapa 11 gera no cliente conforme o atribuído (mesmo
+ * precedente que as Etapas 6–9); mover a geração ao servidor é
+ * um pendente de endurecimento (Etapa 15).
  */
 
 export interface LaudoQuestionLine {
@@ -56,14 +56,14 @@ export interface GenerateLaudoPdfInput {
   feesStatusLabel: string | null;
   questions: LaudoQuestionLine[];
   diligences: LaudoDiligenceLine[];
-  /** Secciones redactadas por el perito (pueden estar vacías). */
+  /** Seções redigidas pelo perito (podem estar vazias). */
   sections: LaudoDraftSections;
-  /** true = borrador (marca BORRADOR en cada página). */
+  /** true = rascunho (marca RASCUNHO em cada página). */
   draft: boolean;
   generatedAt?: Date;
 }
 
-const PENDING_SECTION = 'Pendiente de redacción por el perito.';
+const PENDING_SECTION = 'Pendente de redação pelo perito.';
 
 function sectionText(value: string | undefined, pendingNote: string): string {
   const text = (value ?? '').trim();
@@ -71,86 +71,86 @@ function sectionText(value: string | undefined, pendingNote: string): string {
 }
 
 /**
- * Compone el cuerpo del laudo como texto plano (función pura, probada
- * en tests/features/pericias/laudo.test.ts). Es la única fuente del
- * contenido del PDF: si un dato no está aquí, no aparece en el PDF.
+ * Compõe o corpo do laudo como texto simples (função pura, testada
+ * em tests/features/pericias/laudo.test.ts). É a única fonte do
+ * conteúdo do PDF: se um dado não está aqui, não aparece no PDF.
  */
 export function composeLaudoText(input: GenerateLaudoPdfInput): string {
   const lines: string[] = [];
   const valueOrDash = (value: string | null | undefined) => value?.trim() || '—';
 
-  lines.push('EXPEDIENTE');
-  lines.push(`Proceso: ${input.caseNumber}`);
+  lines.push('PROCESSO');
+  lines.push(`Processo: ${input.caseNumber}`);
   lines.push(`Tribunal: ${valueOrDash(input.court)}`);
   lines.push(`Vara: ${valueOrDash(input.vara)}`);
   lines.push(`Comarca: ${valueOrDash(input.comarca)}`);
   lines.push(
-    `Fecha de nombramiento: ${input.appointmentDate ? formatDate(input.appointmentDate) : '—'}`,
+    `Data de nomeação: ${input.appointmentDate ? formatDate(input.appointmentDate) : '—'}`,
   );
-  lines.push(`Demandante: ${valueOrDash(input.plaintiffName)}`);
-  lines.push(`Demandado: ${valueOrDash(input.defendantName)}`);
-  lines.push(`Abogado/a demandante: ${valueOrDash(input.plaintiffLawyerName)}`);
-  lines.push(`Abogado/a demandado: ${valueOrDash(input.defendantLawyerName)}`);
+  lines.push(`Autor: ${valueOrDash(input.plaintiffName)}`);
+  lines.push(`Réu: ${valueOrDash(input.defendantName)}`);
+  lines.push(`Advogado(a) do autor: ${valueOrDash(input.plaintiffLawyerName)}`);
+  lines.push(`Advogado(a) do réu: ${valueOrDash(input.defendantLawyerName)}`);
   lines.push(`Perito designado: ${valueOrDash(input.expertName)}`);
   lines.push('');
-  lines.push('OBJETO DE LA PERICIA');
+  lines.push('OBJETO DA PERÍCIA');
   lines.push(input.object);
   lines.push('');
-  lines.push('INTRODUCCIÓN');
-  lines.push(sectionText(input.sections.introduccion, 'La introducción la redacta el perito.'));
+  lines.push('INTRODUÇÃO');
+  lines.push(sectionText(input.sections.introduccion, 'A introdução é redigida pelo perito.'));
   lines.push('');
-  lines.push('METODOLOGÍA');
-  lines.push(sectionText(input.sections.metodologia, 'La metodología la describe el perito.'));
+  lines.push('METODOLOGIA');
+  lines.push(sectionText(input.sections.metodologia, 'A metodologia é descrita pelo perito.'));
   lines.push('');
-  lines.push('QUESITOS Y RESPUESTAS');
+  lines.push('QUESITOS E RESPOSTAS');
   if (input.questions.length === 0) {
-    lines.push('No hay quesitos registrados en el expediente.');
+    lines.push('Não há quesitos registrados no processo.');
   } else {
     input.questions.forEach((q, index) => {
       lines.push(`${index + 1}. [${q.askedByLabel}] ${q.question}`);
-      lines.push(`Respuesta: ${q.answer?.trim() || 'Sin respuesta registrada.'}`);
+      lines.push(`Resposta: ${q.answer?.trim() || 'Sem resposta registrada.'}`);
     });
   }
   lines.push('');
-  lines.push('DILIGENCIAS REALIZADAS');
+  lines.push('DILIGÊNCIAS REALIZADAS');
   if (input.diligences.length === 0) {
-    lines.push('No hay diligencias registradas en el expediente.');
+    lines.push('Não há diligências registradas no processo.');
   } else {
     input.diligences.forEach((d, index) => {
       const when = d.doneAt
-        ? `realizada el ${formatDate(d.doneAt)}`
+        ? `realizada em ${formatDate(d.doneAt)}`
         : d.scheduledAt
-          ? `agendada para el ${formatDate(d.scheduledAt)}`
-          : 'sin fecha';
+          ? `agendada para ${formatDate(d.scheduledAt)}`
+          : 'sem data';
       lines.push(
-        `${index + 1}. ${d.typeLabel} — ${d.statusLabel} (${when}). ${d.description?.trim() || 'Sin descripción.'}`,
+        `${index + 1}. ${d.typeLabel} — ${d.statusLabel} (${when}). ${d.description?.trim() || 'Sem descrição.'}`,
       );
     });
   }
   lines.push('');
-  lines.push('CONCLUSIÓN');
+  lines.push('CONCLUSÃO');
   lines.push(
     sectionText(
       input.sections.conclusion,
-      'Este laudo no contiene conclusiones técnicas hasta que el perito las redacte y apruebe.',
+      'Este laudo não contém conclusões técnicas até que o perito as redija e aprove.',
     ),
   );
   lines.push('');
-  lines.push('ACLARACIONES');
-  lines.push(sectionText(input.sections.aclaraciones, 'Sin aclaraciones registradas por el perito.'));
+  lines.push('ESCLARECIMENTOS');
+  lines.push(sectionText(input.sections.aclaraciones, 'Sem esclarecimentos registrados pelo perito.'));
   lines.push('');
-  lines.push('HONORARIOS PERICIALES');
+  lines.push('HONORÁRIOS PERICIAIS');
   if (input.feesValue === null || input.feesValue === undefined) {
-    lines.push('Honorarios: no informados.');
+    lines.push('Honorários: não informados.');
   } else {
     lines.push(
-      `Honorarios: ${formatBRL(input.feesValue)}${input.feesStatusLabel ? ` (${input.feesStatusLabel})` : ''}.`,
+      `Honorários: ${formatBRL(input.feesValue)}${input.feesStatusLabel ? ` (${input.feesStatusLabel})` : ''}.`,
     );
   }
   return lines.join('\n');
 }
 
-/** Ancho A4 en puntos. */
+/** Largo A4 em pontos. */
 const PAGE_WIDTH = 595.28;
 const PAGE_HEIGHT = 841.89;
 const MARGIN = 56;
@@ -198,14 +198,14 @@ function layoutBody(body: string, font: PDFFont): string[] {
   return lines;
 }
 
-/** Genera el PDF del laudo y devuelve sus bytes. */
+/** Gera o PDF do laudo e retorna seus bytes. */
 export async function generateLaudoPdf(input: GenerateLaudoPdfInput): Promise<Uint8Array> {
   const generatedAt = input.generatedAt ?? new Date();
-  const title = input.draft ? 'LAUDO PERICIAL — BORRADOR' : 'LAUDO PERICIAL';
+  const title = input.draft ? 'LAUDO PERICIAL — RASCUNHO' : 'LAUDO PERICIAL';
   const draftNotice =
-    'BORRADOR — Documento no definitivo. Pendiente de revisión y aprobación del perito.';
+    'RASCUNHO — Documento não definitivo. Pendente de revisão e aprovação do perito.';
   const finalNotice =
-    'Laudo aprobado por el perito. La firma y la validez legal corresponden a las partes y al perito.';
+    'Laudo aprovado pelo perito. A assinatura e a validade jurídica cabem às partes e ao perito.';
   const body = composeLaudoText(input);
 
   const doc = await PDFDocument.create();
@@ -232,7 +232,7 @@ export async function generateLaudoPdf(input: GenerateLaudoPdfInput): Promise<Ui
   if (pages.length === 0) pages.push([]);
 
   const totalPages = pages.length;
-  const footerText = `Generado el ${formatDateTime(generatedAt)}`;
+  const footerText = `Gerado em ${formatDateTime(generatedAt)}`;
 
   pages.forEach((lines, pageIndex) => {
     const page = doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
@@ -240,12 +240,12 @@ export async function generateLaudoPdf(input: GenerateLaudoPdfInput): Promise<Ui
 
     if (pageIndex === 0) {
       if (input.draft) {
-        page.drawText('BORRADOR', { x: MARGIN, y, size: 10, font: boldFont, color: rgb(0.75, 0.15, 0.15) });
+        page.drawText('RASCUNHO', { x: MARGIN, y, size: 10, font: boldFont, color: rgb(0.75, 0.15, 0.15) });
         y -= 20;
       }
       page.drawText(title, { x: MARGIN, y, size: 16, font: boldFont, color: rgb(0.1, 0.1, 0.1) });
       y -= 16;
-      page.drawText(`Proceso ${input.caseNumber}`, {
+      page.drawText(`Processo ${input.caseNumber}`, {
         x: MARGIN,
         y,
         size: 10,
@@ -287,7 +287,7 @@ export async function generateLaudoPdf(input: GenerateLaudoPdfInput): Promise<Ui
   return doc.save();
 }
 
-/** Descarga unos bytes de PDF en el navegador con el nombre indicado. */
+/** Baixa alguns bytes de PDF no navegador com o nome indicado. */
 export function downloadPdfBytes(bytes: Uint8Array, fileName: string): void {
   const blob = new Blob([bytes as unknown as BlobPart], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);

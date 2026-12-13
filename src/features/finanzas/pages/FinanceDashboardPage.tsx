@@ -53,10 +53,10 @@ function currentMonthRange(): { start: string; end: string; label: string } {
 }
 
 /**
- * Panel financiero (Etapa 12): saldos por cuenta (con el dinero de
- * terceros separado del propio), flujo del mes actual, vencidos y
- * enlaces de conciliación pendientes. También gestiona las cuentas
- * y las categorías de la empresa.
+ * Painel financeiro (Etapa 12): saldos por conta (com o dinheiro de
+ * terceiros separado do próprio), fluxo do mês atual, vencidos y
+ * vínculos de conciliação pendentes. Também gestionàs contas
+ * e as categorias da empresa.
  */
 export function FinanceDashboardPage() {
   const { company, companyId } = useCurrentCompany();
@@ -172,61 +172,61 @@ export function FinanceDashboardPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Finanzas</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Finanças</h1>
             <p className="text-slate-600">
-              {company?.trade_name ?? company?.legal_name ?? ''} · Panel financiero
+              {company?.trade_name ?? company?.legal_name ?? ''} · Painel financeiro
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/finanzas/movimientos/nuevo">
-              <Button>Nuevo movimiento</Button>
+              <Button>Nova movimentação</Button>
             </Link>
             <Link to="/finanzas/conciliacion">
-              <Button variant="secondary">Conciliación</Button>
+              <Button variant="secondary">Conciliação</Button>
             </Link>
             <Link to="/finanzas/reportes">
-              <Button variant="secondary">Reportes</Button>
+              <Button variant="secondary">Relatórios</Button>
             </Link>
           </div>
         </div>
 
         {(accountsQuery.isError || cashFlowQuery.isError) && (
-          <Alert variant="error">No se pudieron cargar los datos financieros de la empresa.</Alert>
+          <Alert variant="error">Não foi possível carregar os dados financeiros da empresa.</Alert>
         )}
 
         {isLoading ? (
-          <p className="text-sm text-slate-500">Cargando…</p>
+          <p className="text-sm text-slate-500">Carregando…</p>
         ) : (
           summary && (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <Card>
                 <CardBody>
-                  <p className="text-sm text-slate-500">Saldo total en caja</p>
+                  <p className="text-sm text-slate-500">Saldo total em caixa</p>
                   <p className="text-2xl font-bold text-slate-900">{formatBRL(summary.totalBalance)}</p>
                   <p className="text-xs text-slate-500">
-                    Propio {formatBRL(summary.ownBalance)} · De terceros{' '}
+                    Próprio {formatBRL(summary.ownBalance)} · De terceiros{' '}
                     {formatBRL(summary.thirdPartyBalance)}
                   </p>
                 </CardBody>
               </Card>
               <Card>
                 <CardBody>
-                  <p className="text-sm text-slate-500">Resultado propio — {month.label}</p>
+                  <p className="text-sm text-slate-500">Resultado próprio — {month.label}</p>
                   <p className="text-2xl font-bold text-slate-900">{formatBRL(summary.currentMonth.netOwn)}</p>
                   <p className="text-xs text-slate-500">
-                    Ingresos {formatBRL(summary.currentMonth.ownIncome)} · Egresos{' '}
+                    Receitas {formatBRL(summary.currentMonth.ownIncome)} · Despesas{' '}
                     {formatBRL(summary.currentMonth.ownExpense)}
                   </p>
                 </CardBody>
               </Card>
               <Card>
                 <CardBody>
-                  <p className="text-sm text-slate-500">Dinero de terceros en tránsito — {month.label}</p>
+                  <p className="text-sm text-slate-500">Dinheiro de terceiros em trânsito — {month.label}</p>
                   <p className="text-2xl font-bold text-slate-900">
                     {formatBRL(summary.currentMonth.netThirdParty)}
                   </p>
                   <p className="text-xs text-slate-500">
-                    Entradas {formatBRL(summary.currentMonth.thirdPartyIn)} · Salidas{' '}
+                    Entradas {formatBRL(summary.currentMonth.thirdPartyIn)} · Saídas{' '}
                     {formatBRL(summary.currentMonth.thirdPartyOut)}
                   </p>
                 </CardBody>
@@ -238,7 +238,7 @@ export function FinanceDashboardPage() {
                     {summary.overdueReceivablesCount + summary.overduePayablesCount}
                   </p>
                   <p className="text-xs text-slate-500">
-                    Por cobrar {formatBRL(summary.overdueReceivablesTotal)} · Por pagar{' '}
+                    A receber {formatBRL(summary.overdueReceivablesTotal)} · A pagar{' '}
                     {formatBRL(summary.overduePayablesTotal)}
                   </p>
                 </CardBody>
@@ -248,24 +248,24 @@ export function FinanceDashboardPage() {
         )}
 
         {(pendingLinks?.total ?? 0) > 0 && (
-          <Alert variant="warning" title="Conciliación pendiente">
-            Hay {pendingLinks?.total} registro(s) de alquileres, reparaciones, liquidaciones o
-            comisiones sin vincular a finanzas.{' '}
+          <Alert variant="warning" title="Conciliação pendente">
+            Há {pendingLinks?.total} registro(s) de aluguéis, reparos, liquidações ou
+            comissões sem vincular às finanças.{' '}
             <Link to="/finanzas/conciliacion" className="font-medium text-amber-800 underline">
-              Ir a conciliación
+              Ir para a conciliação
             </Link>
           </Alert>
         )}
 
         <Card>
           <CardHeader
-            title="Saldos por cuenta"
-            subtitle="Saldo inicial + movimientos pagados. Los pendientes no mueven el saldo. El dinero de terceros (alquileres cobrados antes del repasse) se muestra aparte del propio."
+            title="Saldos por conta"
+            subtitle="Saldo inicial + movimentações pagas. As pendentes não movimentam o saldo. O dinheiro de terceiros (aluguéis recebidos antes do repasse) é mostrado separado do próprio."
           />
           <CardBody>
             <Table
-              headers={['Cuenta', 'Tipo', 'Saldo inicial', 'Propio', 'De terceros', 'Saldo actual', '']}
-              emptyMessage={accountsQuery.isLoading ? 'Cargando…' : 'No hay cuentas todavía.'}
+              headers={['Conta', 'Tipo', 'Saldo inicial', 'Próprio', 'De terceiros', 'Saldo atual', '']}
+              emptyMessage={accountsQuery.isLoading ? 'Carregando…' : 'Ainda não há contas.'}
             >
               {accounts.map((account) => (
                 <TableRow key={account.id}>
@@ -273,7 +273,7 @@ export function FinanceDashboardPage() {
                     <span className="font-medium text-slate-900">{account.name}</span>
                     <span className="block text-xs text-slate-500">
                       {account.bank_name ?? ''}
-                      {!account.is_active ? ' · Inactiva' : ''}
+                      {!account.is_active ? ' · Inativa' : ''}
                     </span>
                   </TableCell>
                   <TableCell>{ACCOUNT_TYPE_LABELS[account.type]}</TableCell>
@@ -294,7 +294,7 @@ export function FinanceDashboardPage() {
                         })
                       }
                     >
-                      {account.is_active ? 'Desactivar' : 'Activar'}
+                      {account.is_active ? 'Desativar' : 'Ativar'}
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -309,7 +309,7 @@ export function FinanceDashboardPage() {
                 />
               ) : (
                 <Button variant="secondary" size="sm" onClick={() => setShowAccountForm(true)}>
-                  Nueva cuenta
+                  Nova conta
                 </Button>
               )}
             </div>
@@ -318,13 +318,13 @@ export function FinanceDashboardPage() {
 
         <Card>
           <CardHeader
-            title="Movimientos recientes"
-            subtitle="Los 10 movimientos más recientes. El dinero de terceros (cobros de alquiler) nunca se muestra como ingreso propio."
+            title="Movimentações recentes"
+            subtitle="As 10 movimentações mais recentes. O dinheiro de terceiros (recebimentos de aluguel) nunca é mostrado como receita própria."
           />
           <CardBody>
             <Table
-              headers={['Movimiento', 'Cuenta', 'Tipo', 'Dinero', 'Valor', 'Estado', '']}
-              emptyMessage={recentQuery.isLoading ? 'Cargando…' : 'No hay movimientos todavía.'}
+              headers={['Movimentação', 'Conta', 'Tipo', 'Dinheiro', 'Valor', 'Status', '']}
+              emptyMessage={recentQuery.isLoading ? 'Carregando…' : 'Ainda não há movimentações.'}
             >
               {recent.map((tx) => {
                 const overdue = isOverdueTransaction(tx, today);
@@ -333,8 +333,8 @@ export function FinanceDashboardPage() {
                     <TableCell>
                       <span className="font-medium text-slate-900">{tx.description}</span>
                       <span className="block text-xs text-slate-500">
-                        {tx.category_name ?? 'Sin categoría'} ·{' '}
-                        {tx.paid_at ? `pagado ${formatDate(tx.paid_at)}` : `vence ${formatDate(tx.due_date)}`}
+                        {tx.category_name ?? 'Sem categoria'} ·{' '}
+                        {tx.paid_at ? `pago ${formatDate(tx.paid_at)}` : `vence ${formatDate(tx.due_date)}`}
                       </span>
                     </TableCell>
                     <TableCell>{tx.account_name}</TableCell>
@@ -362,7 +362,7 @@ export function FinanceDashboardPage() {
             <div className="mt-4">
               <Link to="/finanzas/movimientos">
                 <Button variant="secondary" size="sm">
-                  Ver todos los movimientos
+                  Ver todas as movimentações
                 </Button>
               </Link>
             </div>
@@ -371,19 +371,19 @@ export function FinanceDashboardPage() {
 
         <Card>
           <CardHeader
-            title="Categorías"
-            subtitle="Cada empresa define sus categorías. No hay categorías por defecto en el sistema; estas son las de tu empresa."
+            title="Categorias"
+            subtitle="Cada empresa define suas categorias. Não há categorias padrão no sistema; estas são as da sua empresa."
           />
           <CardBody>
             {categories.length === 0 ? (
               <p className="text-sm text-slate-500">
-                No hay categorías todavía. Crea la primera abajo.
+                Ainda não há categorias. Crie a primeira abaixo.
               </p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {categories.map((category) => (
                   <Badge key={category.id} variant="default">
-                    {category.name} · {category.type === 'income' ? 'Ingreso' : category.type === 'expense' ? 'Egreso' : 'Transferencia'}
+                    {category.name} · {category.type === 'income' ? 'Receita' : category.type === 'expense' ? 'Despesa' : 'Transferência'}
                   </Badge>
                 ))}
               </div>
@@ -398,7 +398,7 @@ export function FinanceDashboardPage() {
                 />
               ) : (
                 <Button variant="secondary" size="sm" onClick={() => setShowCategoryForm(true)}>
-                  Nueva categoría
+                  Nova categoria
                 </Button>
               )}
             </div>

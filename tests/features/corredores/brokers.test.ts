@@ -60,7 +60,7 @@ describe('listBrokers / getBroker (Etapa 5)', () => {
     results.set('profiles', { default: { data: [DEMO_PROFILE], error: null } });
   });
 
-  it('lista los corredores de la empresa con el nombre de su usuario', async () => {
+  it('lista os corretores da empresa com o nome do seu usuário', async () => {
     const brokers = await listBrokers('comp-1');
 
     expect(brokers).toHaveLength(1);
@@ -74,7 +74,7 @@ describe('listBrokers / getBroker (Etapa 5)', () => {
     expect(brokersQuery?.args).toEqual(['company_id', 'comp-1']);
   });
 
-  it('devuelve un corredor por id con su perfil', async () => {
+  it('retorna um corretor por id com seu perfil', async () => {
     results.set('brokers', {
       maybeSingle: { data: DEMO_BROKER, error: null },
     });
@@ -82,7 +82,7 @@ describe('listBrokers / getBroker (Etapa 5)', () => {
     expect(broker).toMatchObject({ id: 'broker-1', full_name: 'Carlos Corretor' });
   });
 
-  it('devuelve null cuando el corredor no existe en la empresa', async () => {
+  it('retorna null quando o corretor não existe na empresa', async () => {
     results.set('brokers', { maybeSingle: { data: null, error: null } });
     const broker = await getBroker('comp-1', 'inexistente');
     expect(broker).toBeNull();
@@ -101,7 +101,7 @@ describe('createBroker / updateBroker / setBrokerStatus (Etapa 5)', () => {
     results.set('profiles', { default: { data: [DEMO_PROFILE], error: null } });
   });
 
-  it('crea un corredor vinculado al usuario, con CRECI y especialidades', async () => {
+  it('cria um corretor vinculado ao usuário, com CRECI e especialidades', async () => {
     const broker = await createBroker('comp-1', {
       user_id: 'user-carlos',
       creci: '012345',
@@ -124,7 +124,7 @@ describe('createBroker / updateBroker / setBrokerStatus (Etapa 5)', () => {
     });
   });
 
-  it('guarda la UF del CRECI en mayúsculas aunque llegue en minúsculas', async () => {
+  it('salva a UF do CRECI em maiúsculas mesmo se vier em minúsculas', async () => {
     await createBroker('comp-1', {
       user_id: 'user-carlos',
       creci: '012345',
@@ -144,7 +144,7 @@ describe('createBroker / updateBroker / setBrokerStatus (Etapa 5)', () => {
     });
   });
 
-  it('propaga el error si el CRECI ya existe en la empresa', async () => {
+  it('propaga o erro se o CRECI já existir na empresa', async () => {
     results.set('brokers', {
       single: { data: null, error: { message: 'duplicate key value violates unique constraint "uq_brokers_company_creci"' } },
     });
@@ -161,7 +161,7 @@ describe('createBroker / updateBroker / setBrokerStatus (Etapa 5)', () => {
     ).rejects.toThrow('uq_brokers_company_creci');
   });
 
-  it('actualiza la ficha sin cambiar el usuario vinculado', async () => {
+  it('atualiza a ficha sem mudar o usuário vinculado', async () => {
     await updateBroker('broker-1', {
       creci: '099999',
       creci_state: 'MS',
@@ -176,7 +176,7 @@ describe('createBroker / updateBroker / setBrokerStatus (Etapa 5)', () => {
     expect(update?.args[0]).not.toHaveProperty('user_id');
   });
 
-  it('desactiva un corredor (borrado lógico, no físico)', async () => {
+  it('desativa um corretor (exclusão lógica, não física)', async () => {
     await setBrokerStatus('broker-1', 'inactive');
     const update = calls.find((c) => c.table === 'brokers' && c.method === 'update');
     expect(update?.args[0]).toEqual({ status: 'inactive' });
@@ -191,7 +191,7 @@ describe('listAvailableProfiles (Etapa 5)', () => {
     mockFrom.mockClear();
   });
 
-  it('devuelve solo los usuarios activos sin ficha de corredor', async () => {
+  it('retorna apenas os usuários ativos sem ficha de corretor', async () => {
     const ana = { ...DEMO_PROFILE, id: 'user-ana', full_name: 'Ana Administradora' };
     results.set('profiles', { default: { data: [DEMO_PROFILE, ana], error: null } });
     results.set('brokers', { default: { data: [{ user_id: 'user-carlos' }], error: null } });
@@ -208,7 +208,7 @@ describe('getBrokerDashboard (Etapa 5)', () => {
     mockFrom.mockClear();
   });
 
-  it('agrega clientes asignados, captaciones y visitas del corredor', async () => {
+  it('agrega clientes atribuídos, captações e visitas do corretor', async () => {
     results.set('brokers', { maybeSingle: { data: DEMO_BROKER, error: null } });
     results.set('profiles', {
       default: {
@@ -222,7 +222,7 @@ describe('getBrokerDashboard (Etapa 5)', () => {
     results.set('contacts', {
       default: {
         data: [
-          { id: 'contact-1', full_name: 'María Compradora', status: 'prospect' },
+          { id: 'contact-1', full_name: 'Maria Compradora', status: 'prospect' },
           { id: 'contact-2', full_name: 'João Vendedor', status: 'active' },
         ],
         error: null,
@@ -276,7 +276,7 @@ describe('getBrokerDashboard (Etapa 5)', () => {
       default: {
         data: [
           { id: 'prop-1', code: 'APT-0001', title: 'Apartamento centro' },
-          { id: 'prop-2', code: 'CAS-0002', title: 'Casa barrio' },
+          { id: 'prop-2', code: 'CAS-0002', title: 'Casa bairro' },
         ],
         error: null,
       },
@@ -297,15 +297,15 @@ describe('getBrokerDashboard (Etapa 5)', () => {
       property_title: 'Apartamento centro',
     });
     expect(dashboard.visits[0]).toMatchObject({
-      client_name: 'María Compradora',
+      client_name: 'Maria Compradora',
       property_title: 'Apartamento centro',
     });
   });
 
-  it('falla si el corredor no existe', async () => {
+  it('falha se o corretor não existir', async () => {
     results.set('brokers', { maybeSingle: { data: null, error: null } });
     await expect(getBrokerDashboard('comp-1', 'inexistente')).rejects.toThrow(
-      'Corredor no encontrado.',
+      'Corretor não encontrado.',
     );
   });
 });

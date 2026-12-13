@@ -19,7 +19,7 @@ describe('listInquiries', () => {
     mock.results.clear();
   });
 
-  it('une cada consulta con el título de su anuncio', async () => {
+  it('junta cada consulta ao título de seu anúncio', async () => {
     mock.results.set('listing_inquiries', {
       default: {
         data: [
@@ -28,10 +28,10 @@ describe('listInquiries', () => {
             company_id: COMPANY_ID,
             listing_id: 'listing-1',
             contact_id: 'contact-1',
-            visitor_name: 'Interesada de Prueba',
-            visitor_email: 'interesada@prueba.invalid',
+            visitor_name: 'Interessada de Teste',
+            visitor_email: 'interessada@teste.invalid',
             visitor_phone: null,
-            message: 'Me interesa.',
+            message: 'Tenho interesse.',
             status: 'new',
             created_at: '2026-12-08T12:00:00Z',
             updated_at: '2026-12-08T12:00:00Z',
@@ -42,17 +42,17 @@ describe('listInquiries', () => {
     });
     mock.results.set('listings', {
       default: {
-        data: [{ id: 'listing-1', public_title: 'Apartamento de prueba', status: 'published' }],
+        data: [{ id: 'listing-1', public_title: 'Apartamento de teste', status: 'published' }],
         error: null,
       },
     });
     const result = await listInquiries(COMPANY_ID);
     expect(result).toHaveLength(1);
-    expect(result[0].listing_title).toBe('Apartamento de prueba');
+    expect(result[0].listing_title).toBe('Apartamento de teste');
     expect(result[0].listing_status).toBe('published');
   });
 
-  it('filtra por estado cuando se pide', async () => {
+  it('filtra por status quando solicitado', async () => {
     mock.results.set('listing_inquiries', { default: { data: [], error: null } });
     await listInquiries(COMPANY_ID, { status: 'new' });
     expect(callsTo(mock, 'listing_inquiries', 'eq')).toContainEqual({
@@ -69,7 +69,7 @@ describe('setInquiryStatus', () => {
     mock.results.clear();
   });
 
-  it('cambia el estado de la consulta', async () => {
+  it('altera o status da consulta', async () => {
     mock.results.set('listing_inquiries', {
       single: {
         data: {
@@ -77,7 +77,7 @@ describe('setInquiryStatus', () => {
           company_id: COMPANY_ID,
           listing_id: 'listing-1',
           contact_id: 'contact-1',
-          visitor_name: 'Interesada de Prueba',
+          visitor_name: 'Interessada de Teste',
           visitor_email: null,
           visitor_phone: null,
           message: null,
@@ -96,42 +96,42 @@ describe('setInquiryStatus', () => {
 });
 
 describe('portalInquirySchema', () => {
-  it('acepta nombre + correo, o nombre + teléfono', () => {
+  it('aceita nome + e-mail, ou nome + telefone', () => {
     expect(
       portalInquirySchema.safeParse({
-        visitorName: 'Interesada',
+        visitorName: 'Interessada',
         visitorEmail: 'a@b.invalid',
         visitorPhone: '',
       }).success,
     ).toBe(true);
     expect(
       portalInquirySchema.safeParse({
-        visitorName: 'Interesada',
+        visitorName: 'Interessada',
         visitorEmail: '',
         visitorPhone: '+55 67 99999-0000',
       }).success,
     ).toBe(true);
   });
 
-  it('exige nombre y al menos un medio de contacto', () => {
+  it('exige nome e pelo menos um meio de contato', () => {
     expect(
       portalInquirySchema.safeParse({ visitorName: '', visitorEmail: '', visitorPhone: '' })
         .success,
     ).toBe(false);
     expect(
       portalInquirySchema.safeParse({
-        visitorName: 'Interesada',
+        visitorName: 'Interessada',
         visitorEmail: '',
         visitorPhone: '',
       }).success,
     ).toBe(false);
   });
 
-  it('rechaza un correo inválido', () => {
+  it('rejeita um e-mail inválido', () => {
     expect(
       portalInquirySchema.safeParse({
-        visitorName: 'Interesada',
-        visitorEmail: 'no-es-un-correo',
+        visitorName: 'Interessada',
+        visitorEmail: 'nao-e-um-email',
         visitorPhone: '',
       }).success,
     ).toBe(false);
@@ -139,10 +139,10 @@ describe('portalInquirySchema', () => {
 });
 
 describe('portalVisitSchema', () => {
-  it('acepta una visita futura', () => {
+  it('aceita uma visita futura', () => {
     expect(
       portalVisitSchema.safeParse({
-        visitorName: 'Interesada',
+        visitorName: 'Interessada',
         visitorEmail: 'a@b.invalid',
         visitorPhone: '',
         date: '2999-01-01',
@@ -151,10 +151,10 @@ describe('portalVisitSchema', () => {
     ).toBe(true);
   });
 
-  it('rechaza una visita en el pasado', () => {
+  it('rejeita uma visita no passado', () => {
     expect(
       portalVisitSchema.safeParse({
-        visitorName: 'Interesada',
+        visitorName: 'Interessada',
         visitorEmail: 'a@b.invalid',
         visitorPhone: '',
         date: '2000-01-01',

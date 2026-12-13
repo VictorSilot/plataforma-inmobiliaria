@@ -5,22 +5,22 @@ import type { Broker, BrokerDashboard, BrokerStatus, BrokerWithProfile } from '.
 import type { BrokerFormValues } from '../validation';
 
 /**
- * Servicio de corredores (Etapa 5).
+ * Serviço de corretores (Etapa 5).
  *
- * Un corredor es un perfil de usuario con CRECI (tabla brokers). Las
- * consultas unen los perfiles en JavaScript (como listCompanyMembers en
- * la Etapa 2) en lugar de usar incrustaciones de PostgREST, para no
- * depender del nombre generado de la clave foránea.
+ * Um corretor é um perfil de usuário com CRECI (tabela brokers). As
+ * consultas juntam os perfis em JavaScript (como listCompanyMembers na
+ * Etapa 2) em vez de usar incorporações do PostgREST, para não
+ * depender do nome gerado da chave estrangeira.
  *
- * Borrado: no hay borrado físico; desactivar un corredor es poner su
- * estado en 'inactive' (o 'suspended'). Los registros vinculados
- * (captaciones, visitas) se conservan.
+ * Exclusão: não há exclusão física; desativar um corretor é colocar seu
+ * status em 'inactive' (ou 'suspended'). Os registros vinculados
+ * (captações, visitas) são mantidos.
  */
 
 function toBrokerWithProfile(broker: Broker, profile: Profile | undefined): BrokerWithProfile {
   return {
     ...broker,
-    full_name: profile?.full_name ?? 'Usuario sin perfil',
+    full_name: profile?.full_name ?? 'Usuário sem perfil',
     email: profile?.email ?? '—',
     phone: profile?.phone ?? null,
     job_title: profile?.job_title ?? null,
@@ -37,7 +37,7 @@ async function fetchProfilesByIds(userIds: string[]): Promise<Map<string, Profil
   return new Map(((data ?? []) as Profile[]).map((profile) => [profile.id, profile]));
 }
 
-/** Corredores de la empresa, con el nombre y el correo de su usuario. */
+/** Corretores da empresa, com o nome e o e-mail do seu usuário. */
 export async function listBrokers(companyId: string): Promise<BrokerWithProfile[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -52,7 +52,7 @@ export async function listBrokers(companyId: string): Promise<BrokerWithProfile[
   return brokers.map((broker) => toBrokerWithProfile(broker, profiles.get(broker.user_id)));
 }
 
-/** Un corredor con su perfil, o null si no existe en esta empresa. */
+/** Um corretor com seu perfil, ou null se não existir nesta empresa. */
 export async function getBroker(
   companyId: string,
   brokerId: string,
@@ -72,7 +72,7 @@ export async function getBroker(
   return toBrokerWithProfile(broker, profiles.get(broker.user_id));
 }
 
-/** Crea la ficha de corredor vinculada a un usuario de la empresa. */
+/** Cria a ficha de corretor vinculada a um usuário da empresa. */
 export async function createBroker(
   companyId: string,
   input: BrokerFormValues,
@@ -84,7 +84,7 @@ export async function createBroker(
       company_id: companyId,
       user_id: input.user_id,
       creci: input.creci,
-      // La UF se guarda en mayúsculas (el esquema acepta minúsculas).
+      // A UF é salva em maiúsculas (o esquema aceita minúsculas).
       creci_state: input.creci_state.toUpperCase(),
       specialties: input.specialties ?? [],
       status: input.status ?? 'active',
@@ -97,7 +97,7 @@ export async function createBroker(
   return data as Broker;
 }
 
-/** Actualiza la ficha de un corredor (el usuario vinculado no cambia). */
+/** Atualiza a ficha de um corretor (o usuário vinculado não muda). */
 export async function updateBroker(
   brokerId: string,
   input: Omit<BrokerFormValues, 'user_id'>,
@@ -117,7 +117,7 @@ export async function updateBroker(
   if (error) throw new Error(errorMessage(error));
 }
 
-/** Cambia el estado de un corredor (activar / desactivar / suspender). */
+/** Altera o status de um corretor (ativar / desativar / suspender). */
 export async function setBrokerStatus(brokerId: string, status: BrokerStatus): Promise<void> {
   const supabase = requireSupabase();
   const { error } = await supabase.from('brokers').update({ status }).eq('id', brokerId);
@@ -125,8 +125,8 @@ export async function setBrokerStatus(brokerId: string, status: BrokerStatus): P
 }
 
 /**
- * Usuarios de la empresa que todavía no tienen ficha de corredor.
- * Para el formulario de alta: un usuario solo puede ser corredor una
+ * Usuários da empresa que ainda não têm ficha de corretor.
+ * Para o formulário de cadastro: um usuário só pode ser corretor uma
  * vez por empresa (UNIQUE company_id, user_id).
  */
 export async function listAvailableProfiles(companyId: string): Promise<Profile[]> {
@@ -150,9 +150,9 @@ export async function listAvailableProfiles(companyId: string): Promise<Profile[
 }
 
 /**
- * Panel de un corredor: agregados de solo lectura desde las tablas que
- * ya existen (contactos asignados, captaciones y visitas). No calcula
- * comisiones: eso es Etapa 7.
+ * Painel de um corretor: agregados somente leitura a partir das tabelas que
+ * já existem (contatos atribuídos, captações e visitas). Não calcula
+ * comissões: isso é a Etapa 7.
  */
 export async function getBrokerDashboard(
   companyId: string,
@@ -160,7 +160,7 @@ export async function getBrokerDashboard(
 ): Promise<BrokerDashboard> {
   const supabase = requireSupabase();
   const broker = await getBroker(companyId, brokerId);
-  if (!broker) throw new Error('Corredor no encontrado.');
+  if (!broker) throw new Error('Corretor não encontrado.');
 
   const { data: clients, error: clientsError } = await supabase
     .from('contacts')
@@ -233,7 +233,7 @@ export async function getBrokerDashboard(
     captures: captureRows.map((c) => ({
       id: c.id,
       property_id: c.property_id,
-      property_title: propertyById.get(c.property_id)?.title ?? 'Inmueble sin título',
+      property_title: propertyById.get(c.property_id)?.title ?? 'Imóvel sem título',
       property_code: propertyById.get(c.property_id)?.code ?? '—',
       status: c.status,
       capture_date: c.capture_date,
@@ -242,9 +242,9 @@ export async function getBrokerDashboard(
     visits: visitRows.map((v) => ({
       id: v.id,
       property_id: v.property_id,
-      property_title: propertyById.get(v.property_id)?.title ?? 'Inmueble sin título',
+      property_title: propertyById.get(v.property_id)?.title ?? 'Imóvel sem título',
       client_id: v.client_id,
-      client_name: clientById.get(v.client_id)?.full_name ?? 'Cliente sin nombre',
+      client_name: clientById.get(v.client_id)?.full_name ?? 'Cliente sem nome',
       scheduled_at: v.scheduled_at,
       status: v.status,
       outcome: v.outcome,

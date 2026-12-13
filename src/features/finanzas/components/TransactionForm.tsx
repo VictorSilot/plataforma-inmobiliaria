@@ -10,17 +10,17 @@ import {
 import { financialTransactionSchema, type FinancialTransactionFormValues } from '../validation';
 
 /**
- * Formulario para registrar un movimiento financiero manual.
- * La plataforma NUNCA simula ni ejecuta un pago o una transferencia:
- * esto es solo el registro de un movimiento ya realizado. Un
- * movimiento pagado necesita su fecha de pago; uno pendiente es una
- * cuenta por cobrar/pagar y no mueve el saldo de caja hasta que se
- * marca como pagado.
+ * Formulário para registrar uma movimentação financeira manual.
+ * A plataforma NUNCA simula nem executa um pagamento ou uma transferência:
+ * isto é apenas o registro de um movimentação já realizada. Um
+ * movimentação paga precisa seu data de pagamento; um pendente é uma
+ * conta a receber/pagar e não move o saldo de caixa até que se
+ * marca como pago.
  *
- * El dinero de terceros (p. ej. un cobro de alquiler) se distingue
- * siempre del dinero propio: la conciliación (ver
- * services/reconciliation.ts) crea esos movimientos con
- * money_type = 'third_party' y nunca como ingreso propio.
+ * O dinheiro de terceiros (p. ex. um recebimento de aluguel) se distingue
+ * sempre do dinheiro próprio: a conciliação (ver
+ * services/reconciliation.ts) cria essas movimentações com
+ * money_type = 'third_party' e nunca como receita própria.
  */
 export function TransactionForm({
   options,
@@ -60,9 +60,9 @@ export function TransactionForm({
   return (
     <form onSubmit={handleSubmit((values) => void onSubmit(values))} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Cuenta" error={errors.account_id?.message}>
+        <Field label="Conta" error={errors.account_id?.message}>
           <Select {...register('account_id')}>
-            <option value="">Selecciona la cuenta</option>
+            <option value="">Selecione a conta</option>
             {options.accounts
               .filter((account) => account.is_active)
               .map((account) => (
@@ -72,9 +72,9 @@ export function TransactionForm({
               ))}
           </Select>
         </Field>
-        <Field label="Categoría" error={errors.category_id?.message}>
+        <Field label="Categoria" error={errors.category_id?.message}>
           <Select {...register('category_id')}>
-            <option value="">Sin categoría</option>
+            <option value="">Sem categoria</option>
             {options.categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -82,7 +82,7 @@ export function TransactionForm({
             ))}
           </Select>
         </Field>
-        <Field label="Tipo de movimiento" error={errors.transaction_type?.message}>
+        <Field label="Tipo de movimentação" error={errors.transaction_type?.message}>
           <Select {...register('transaction_type')}>
             {Object.entries(TRANSACTION_TYPE_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -91,7 +91,7 @@ export function TransactionForm({
             ))}
           </Select>
         </Field>
-        <Field label="Dinero" error={errors.money_type?.message}>
+        <Field label="Dinheiro" error={errors.money_type?.message}>
           <Select {...register('money_type')}>
             {Object.entries(MONEY_TYPE_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -109,7 +109,7 @@ export function TransactionForm({
             {...register('value', { valueAsNumber: true })}
           />
         </Field>
-        <Field label="Estado" error={errors.status?.message}>
+        <Field label="Status" error={errors.status?.message}>
           <Select {...register('status')}>
             {Object.entries(FINANCIAL_STATUS_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
@@ -118,19 +118,19 @@ export function TransactionForm({
             ))}
           </Select>
         </Field>
-        <Field label="Vencimiento" error={errors.due_date?.message}>
+        <Field label="Vencimento" error={errors.due_date?.message}>
           <Input type="date" {...register('due_date')} />
         </Field>
         <Field
-          label="Fecha de pago"
+          label="Data de pagamento"
           error={errors.paid_at?.message}
-          hint={status === 'paid' ? 'Obligatoria para un movimiento pagado.' : undefined}
+          hint={status === 'paid' ? 'Obrigatória para uma movimentação paga.' : undefined}
         >
           <Input type="date" {...register('paid_at')} />
         </Field>
         <Field label="Contraparte" error={errors.contact_id?.message}>
           <Select {...register('contact_id')}>
-            <option value="">Sin contraparte</option>
+            <option value="">Sem contraparte</option>
             {options.contacts.map((contact) => (
               <option key={contact.id} value={contact.id}>
                 {contact.full_name}
@@ -139,13 +139,13 @@ export function TransactionForm({
           </Select>
         </Field>
       </div>
-      <Field label="Descripción" error={errors.description?.message}>
-        <Textarea {...register('description')} placeholder="Qué es este movimiento" />
+      <Field label="Descrição" error={errors.description?.message}>
+        <Textarea {...register('description')} placeholder="O que é esta movimentação" />
       </Field>
       {transactionType === 'receivable' && (
         <p className="text-xs text-slate-500">
-          Una cuenta por cobrar de dinero de terceros (por ejemplo, un alquiler) no es ingreso
-          propio: es dinero del propietario o del cliente en tránsito.
+          Uma conta a receber de dinheiro de terceiros (por exemplo, um aluguel) não é receita
+          própria: é dinheiro do proprietário ou do cliente em trânsito.
         </p>
       )}
       {submitError && (
@@ -154,10 +154,10 @@ export function TransactionForm({
         </p>
       )}
       <Button type="submit" loading={submitting}>
-        Registrar movimiento
+        Registrar movimentação
       </Button>
       <p className="text-xs text-slate-500">
-        Esto registra un movimiento ya realizado; no ejecuta ni simula ningún pago o transferencia.
+        Isto registra uma movimentação já realizada; não executa nem simula nenhum pagamento ou transferência.
       </p>
     </form>
   );

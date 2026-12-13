@@ -14,19 +14,19 @@ import type { InspectionFormValues, InspectionItemFormValues } from '../validati
 import { uploadPhotoForNewItem } from './photos';
 
 /**
- * Servicio de vistorias (Etapa 8).
+ * Serviço de vistorias (Etapa 8).
  *
- * Las consultas unen inmueble, alquiler e inspector en JavaScript (como
- * en alquileres/services/rentals.ts) en lugar de usar incrustaciones de
- * PostgREST, para no depender del nombre generado de la clave foránea.
+ * As consultas unem imóvel, locação e inspetor em JavaScript (como
+ * em alquileres/services/rentals.ts) em vez de usar embeds do
+ * PostgREST, para não depender do nome gerado da chave estrangeira.
  *
- * Borrado: no hay borrado físico; una vistoria se cancela cambiando su
- * estado. Los ítems se conservan (solo se borran en cascada si se
- * borra la vistoria, según el modelo §9.2).
+ * Exclusão: não há exclusão física; uma vistoria é cancelada alterando seu
+ * estado. Os itens são conservados (só são excluídos em cascada se a
+ * vistoria for excluída, segundo o modelo §9.2).
  *
- * Fotos: los archivos pendientes de un ítem se suben al guardar el
- * formulario (ver saveInspectionWithItems). Si Storage no está
- * disponible, la ruta queda como `pendiente/<archivo>` (ver
+ * Fotos: os arquivos pendentes de um item são enviados ao salvar o
+ * formulário (ver saveInspectionWithItems). Se Storage não está
+ * disponível, o caminho fica como `pendiente/<arquivo>` (ver
  * services/photos.ts).
  */
 
@@ -102,12 +102,12 @@ async function enrichInspections(
     return {
       ...inspection,
       property_code: property?.code ?? '—',
-      property_title: property?.title ?? 'Inmueble sin título',
+      property_title: property?.title ?? 'Imóvel sem título',
       rental_label: rental
-        ? `${property?.code ?? 'Inmueble'}${rentalTenant ? ` · ${rentalTenant}` : ''}`
+        ? `${property?.code ?? 'Imóvel'}${rentalTenant ? ` · ${rentalTenant}` : ''}`
         : null,
       inspector_name: inspection.inspector_id
-        ? (profileById.get(inspection.inspector_id)?.full_name ?? 'Inspector sin nombre')
+        ? (profileById.get(inspection.inspector_id)?.full_name ?? 'Inspetor sem nome')
         : null,
     };
   });
@@ -119,7 +119,7 @@ export interface InspectionFilters {
   rentalContractId?: string;
 }
 
-/** Vistorias de la empresa, de la más reciente a la más antigua. */
+/** Vistorias da empresa, da mais recente à mais antiga. */
 export async function listInspections(
   companyId: string,
   filters: InspectionFilters = {},
@@ -139,7 +139,7 @@ export async function listInspections(
   return enrichInspections((data ?? []) as Inspection[]);
 }
 
-/** Una vistoria, o null si no existe en esta empresa. */
+/** Uma vistoria, ou null se não existe nesta empresa. */
 export async function getInspection(
   companyId: string,
   inspectionId: string,
@@ -155,7 +155,7 @@ export async function getInspection(
   return (data ?? null) as Inspection | null;
 }
 
-/** Ítems de una vistoria, en el orden en que se registraron. */
+/** Itens de uma vistoria, na ordem em que foram registrados. */
 export async function listInspectionItems(
   companyId: string,
   inspectionId: string,
@@ -171,7 +171,7 @@ export async function listInspectionItems(
   return (data ?? []) as InspectionItem[];
 }
 
-/** Una vistoria con sus ítems, o null si no existe en esta empresa. */
+/** Uma vistoria com seus itens, ou null se não existe nesta empresa. */
 export async function getInspectionWithItems(
   companyId: string,
   inspectionId: string,
@@ -182,7 +182,7 @@ export async function getInspectionWithItems(
   return { ...inspection, items };
 }
 
-/** Vistorias de un alquiler, de la más antigua a la más reciente. */
+/** Vistorias de uma locação, da mais antiga à mais recente. */
 export async function listInspectionsByRental(
   companyId: string,
   rentalContractId: string,
@@ -191,8 +191,8 @@ export async function listInspectionsByRental(
 }
 
 /**
- * La vistoria del tipo opuesto (entrada ↔ salida) del mismo alquiler,
- * o null si no existe. La comparación se hace entre estas dos.
+ * A vistoria do tipo oposto (entrada ↔ saída) da mesma locação,
+ * ou null se não existe. A comparação é feita entre essas duas.
  */
 export async function findCounterpartInspection(
   companyId: string,
@@ -214,7 +214,7 @@ export async function findCounterpartInspection(
   return (data ?? null) as Inspection | null;
 }
 
-/** Crea la cabecera de una vistoria (sin ítems). */
+/** Cria a cabeçalho de uma vistoria (sem itens). */
 export async function createInspection(
   companyId: string,
   input: InspectionFormValues,
@@ -238,7 +238,7 @@ export async function createInspection(
   return data as Inspection;
 }
 
-/** Actualiza la cabecera de una vistoria (sin tocar sus ítems). */
+/** Atualiza a cabeçalho de uma vistoria (sem tocar seus itens). */
 export async function updateInspection(
   companyId: string,
   inspectionId: string,
@@ -265,10 +265,10 @@ export async function updateInspection(
 }
 
 /**
- * Guarda los ítems de una vistoria: actualiza los que ya tienen id,
- * inserta los nuevos y borra los que ya no están en la lista. Antes de
- * insertar/actualizar, sube los archivos pendientes de cada ítem (las
- * rutas que devuelve se añaden a las ya guardadas).
+ * Salva os itens de uma vistoria: atualiza os que já têm id,
+ * insere os novos e exclui os que já não estão na lista. Antes de
+ * inserir/atualizar, envia os arquivos pendentes de cada item (os
+ * caminhos retornados são adicionados aos já salvos).
  */
 export async function saveInspectionItems(
   companyId: string,
@@ -322,7 +322,7 @@ export async function saveInspectionItems(
     }
   }
 
-  // Borra los ítems que se quitaron del checklist en el formulario.
+  // Exclui os itens que foram removidos do checklist no formulário.
   const existing = await listInspectionItems(companyId, inspectionId);
   for (const oldItem of existing) {
     if (!keptIds.has(oldItem.id) && !saved.some((item) => item.id === oldItem.id)) {
@@ -338,7 +338,7 @@ export async function saveInspectionItems(
   return saved;
 }
 
-/** Cambia el estado de una vistoria (programar, iniciar, realizar, cancelar). */
+/** Altera o estado de uma vistoria (programar, iniciar, realizar, cancelar). */
 export async function setInspectionStatus(
   companyId: string,
   inspectionId: string,
@@ -354,9 +354,9 @@ export async function setInspectionStatus(
 }
 
 /**
- * Guarda la nota de revisión humana de un ítem de salida (clasificación
- * de la diferencia respecto a la entrada). Solo la escribe una persona;
- * la plataforma nunca la genera sola.
+ * Salva a nota de revisão humana de um item de saída (classificação
+ * da diferença em relação à entrada). Só é escrita por uma pessoa;
+ * a plataforma nunca a gera sozinha.
  */
 export async function updateItemComparisonNote(
   companyId: string,
@@ -382,9 +382,9 @@ const CONFIRMATION_COLUMNS: Record<
 };
 
 /**
- * Registra la confirmación de una parte (quién confirma y cuándo).
- * Solo se puede confirmar una vistoria realizada; la confirmación no
- * se puede deshacer desde la interfaz (queda registrada con fecha).
+ * Registra a confirmação de uma parte (quem confirma e quando).
+ * Só é possível confirmar uma vistoria realizada; a confirmação não
+ * pode ser desfeita pela interface (fica registrada com data).
  */
 export async function confirmInspection(
   companyId: string,
@@ -408,7 +408,7 @@ export async function confirmInspection(
   return data as Inspection;
 }
 
-/** Datos para los desplegables del formulario de vistoria. */
+/** Dados para os listas suspensas do formulário de vistoria. */
 export async function listInspectionOptions(companyId: string): Promise<InspectionOptions> {
   const supabase = requireSupabase();
   const { data: rentals, error: rentalsError } = await supabase
@@ -452,7 +452,7 @@ export async function listInspectionOptions(companyId: string): Promise<Inspecti
         id: r.id,
         property_id: r.property_id,
         property_code: property?.code ?? '—',
-        property_title: property?.title ?? 'Inmueble sin título',
+        property_title: property?.title ?? 'Imóvel sem título',
         tenant_name: contactById.get(r.tenant_id)?.full_name ?? '',
         status: r.status,
       };

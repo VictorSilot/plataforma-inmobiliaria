@@ -1,14 +1,14 @@
 import { vi } from 'vitest';
 
 /**
- * Mock del cliente de Supabase para los tests de finanzas.
- * Sigue el patrón de tests/features/reparaciones/mockClient.ts:
- * constructor encadenable (insert/select/update/upsert/eq/is/...)
- * que registra las llamadas en `calls` y resuelve con lo configurado
- * en `results` por tabla.
+ * Mock do cliente de Supabase para os tests de finanças.
+ * Segue o padrão de tests/features/reparaciones/mockClient.ts:
+ * construtor encadeável (insert/select/update/upsert/eq/is/...)
+ * que registràs chamadas em `calls` e resolve com o configurado
+ * em `results` por tabela.
  *
- * Añade `is` (usado por la conciliación para buscar enlaces
- * pendientes) y `upsert` (usado por recalculateMonthlyResult).
+ * Adiciona `is` (usado pela conciliação para buscar vínculos
+ * pendentes) e `upsert` (usado por recalculateMonthlyResult).
  */
 
 export interface TableResult {
@@ -111,10 +111,10 @@ export function createMockSupabase(): MockSupabase {
   return { client, calls, results, mockFrom };
 }
 
-/** Singleton para los tests: se crea al importar este módulo. */
+/** Singleton para os tests: se cria ao importar este módulo. */
 export const mockSupabase: MockSupabase = createMockSupabase();
 
-/** Busca las llamadas a un método de una tabla (p. ej. insert en financial_transactions). */
+/** Buscàs chamadas a um método de uma tabela (p. ex. insert em financial_transactions). */
 export function callsTo(
   mock: MockSupabase,
   table: string,

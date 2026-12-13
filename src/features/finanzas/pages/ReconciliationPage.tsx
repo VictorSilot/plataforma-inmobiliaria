@@ -33,15 +33,15 @@ import {
 } from '../services/reconciliation';
 
 /**
- * Conciliación (Etapa 12, §1.4): vincula a finanzas los cobros de
- * alquiler, los pagos de reparación, las liquidaciones a propietarios
- * y las comisiones de corredores que aún no tienen transacción.
+ * Conciliação (Etapa 12, §1.4): vincula a finanças os recebimentos de
+ * aluguel, os pagamentos de reparo, as liquidações a proprietários
+ * e as comissões de corretores que ainda não têm transação.
  *
- * Cada origen crea UNA sola transacción (deduplicación por
- * related_entity_type + related_entity_id); si ya existe, se
- * reutiliza y no se crea otra. El cobro de alquiler es dinero de
- * terceros, nunca ingreso propio; el repasse es salida de terceros y
- * la comisión de administración es ingreso propio.
+ * Cada origem cria UMA única transação (deduplicação por
+ * related_entity_type + related_entity_id); se já existe, se
+ * reutiliza e não é criada outra. O recebimento de aluguel é dinheiro de
+ * terceiros, nunca receita própria; o repasse é saída de terceiros y
+ * a comissão de administração é receita própria.
  */
 export function ReconciliationPage() {
   const { companyId } = useCurrentCompany();
@@ -91,7 +91,7 @@ export function ReconciliationPage() {
         createdBy: profile?.id ?? null,
       }),
     onSuccess: (tx) => {
-      setMessage(`Cobro vinculado a finanzas: ${formatBRL(tx.value)} (dinero de terceros).`);
+      setMessage(`Recebimento vinculado às finanças: ${formatBRL(tx.value)} (dinheiro de terceiros).`);
       setError(null);
       invalidate();
     },
@@ -106,7 +106,7 @@ export function ReconciliationPage() {
         createdBy: profile?.id ?? null,
       }),
     onSuccess: (tx) => {
-      setMessage(`Pago de reparación vinculado a finanzas: ${formatBRL(tx.value)} (gasto propio).`);
+      setMessage(`Pagamento de reparo vinculado às finanças: ${formatBRL(tx.value)} (gasto próprio).`);
       setError(null);
       invalidate();
     },
@@ -123,8 +123,8 @@ export function ReconciliationPage() {
       }),
     onSuccess: ({ repasse, commission }) => {
       setMessage(
-        `Liquidación vinculada: repasse ${formatBRL(repasse.value)} (terceros)` +
-          (commission ? ` y comisión propia ${formatBRL(commission.value)}.` : '.'),
+        `Liquidação vinculada: repasse ${formatBRL(repasse.value)} (terceiros)` +
+          (commission ? ` e comissão própria ${formatBRL(commission.value)}.` : '.'),
       );
       setError(null);
       invalidate();
@@ -140,7 +140,7 @@ export function ReconciliationPage() {
         createdBy: profile?.id ?? null,
       }),
     onSuccess: (tx) => {
-      setMessage(`Comisión vinculada a finanzas: ${formatBRL(tx.value)} (gasto propio).`);
+      setMessage(`Comissão vinculada às finanças: ${formatBRL(tx.value)} (gasto próprio).`);
       setError(null);
       invalidate();
     },
@@ -161,7 +161,7 @@ export function ReconciliationPage() {
     return (
       <Field label={label}>
         <Select value={value} onChange={(e) => onChange(e.target.value)}>
-          <option value="">Sin categoría</option>
+          <option value="">Sem categoria</option>
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}
@@ -176,28 +176,28 @@ export function ReconciliationPage() {
     <RequireRole roles={['admin', 'financial']}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Conciliación</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Conciliação</h1>
           <p className="text-slate-600">
-            Vincula a finanzas los cobros, pagos, liquidaciones y comisiones sin transacción.
-            Cada origen crea una sola transacción: si ya existe, se reutiliza.
+            Vincule às finanças os recebimentos, pagamentos, liquidações e comissões sem transação.
+            Cada origem cria uma única transação: se já existir, ela é reutilizada.
           </p>
         </div>
 
         {message && <Alert variant="success">{message}</Alert>}
         {error && <Alert variant="error">{error}</Alert>}
         {pendingQuery.isError && (
-          <Alert variant="error">No se pudieron cargar los pendientes de conciliación.</Alert>
+          <Alert variant="error">Não foi possível carregar os pendentes de conciliação.</Alert>
         )}
 
         <Card>
           <CardHeader
-            title="Cuenta y categorías para los enlaces"
-            subtitle="La cuenta es obligatoria: es donde entra o sale el dinero. Las categorías son opcionales."
+            title="Conta e categorias para os vínculos"
+            subtitle="A conta é obrigatória: é onde o dinheiro entra ou sai. As categorias são opcionais."
           />
           <CardBody>
             <div className="flex max-w-4xl flex-wrap gap-4">
               <div className="w-64">
-                <Field label="Cuenta">
+                <Field label="Conta">
                   <Select value={selectedAccount} onChange={(e) => setAccountId(e.target.value)}>
                     {accounts.map((account) => (
                       <option key={account.id} value={account.id}>
@@ -208,21 +208,21 @@ export function ReconciliationPage() {
                 </Field>
               </div>
               <div className="w-64">
-                {categorySelect('Categoría de cobros de alquiler', rentCategoryId, setRentCategoryId)}
+                {categorySelect('Categoria de recebimentos de aluguel', rentCategoryId, setRentCategoryId)}
               </div>
               <div className="w-64">
-                {categorySelect('Categoría de reparaciones', repairCategoryId, setRepairCategoryId)}
+                {categorySelect('Categoria de reparos', repairCategoryId, setRepairCategoryId)}
               </div>
               <div className="w-64">
-                {categorySelect('Categoría de repasses', repasseCategoryId, setRepasseCategoryId)}
+                {categorySelect('Categoria de repasses', repasseCategoryId, setRepasseCategoryId)}
               </div>
               <div className="w-64">
-                {categorySelect('Categoría de comisiones', commissionCategoryId, setCommissionCategoryId)}
+                {categorySelect('Categoria de comissões', commissionCategoryId, setCommissionCategoryId)}
               </div>
             </div>
             {accounts.length === 0 && (
               <p className="mt-2 text-sm text-amber-700">
-                No hay cuentas activas: crea una cuenta en el panel financiero antes de conciliar.
+                Não há contas ativas: crie uma conta no painel financeiro antes de conciliar.
               </p>
             )}
           </CardBody>
@@ -230,26 +230,26 @@ export function ReconciliationPage() {
 
         <Card>
           <CardHeader
-            title="Cobros de alquiler sin vincular"
-            subtitle="Cada cobro crea una transacción 'por cobrar' de terceros por el valor cobrado. Nunca es ingreso propio."
+            title="Recebimentos de aluguel sem vincular"
+            subtitle="Cada recebimento cria uma transação 'a receber' de terceiros pelo valor recebido. Nunca é receita própria."
           />
           <CardBody>
             <Table
-              headers={['Cobro', 'Inquilino', 'Valor', 'Fecha de pago', '']}
+              headers={['Recebimento', 'Inquilino', 'Valor', 'Data de pagamento', '']}
               emptyMessage={
                 pendingQuery.isLoading
-                  ? 'Cargando…'
-                  : 'No hay cobros de alquiler pendientes de conciliar.'
+                  ? 'Carregando…'
+                  : 'Não há recebimentos de aluguel pendentes de conciliação.'
               }
             >
               {(pending?.rentPayments ?? []).map((payment) => (
                 <TableRow key={payment.id}>
                   <TableCell>
                     <span className="font-medium text-slate-900">
-                      Alquiler {payment.reference_month ?? 'sin mes'}
+                      Aluguel {payment.reference_month ?? 'sem mês'}
                     </span>
                     <span className="block text-xs text-slate-500">
-                      Vencía {formatDate(payment.charge_due_date)}
+                      Vencia {formatDate(payment.charge_due_date)}
                     </span>
                   </TableCell>
                   <TableCell>{payment.tenant_name ?? '—'}</TableCell>
@@ -262,7 +262,7 @@ export function ReconciliationPage() {
                       disabled={!selectedAccount}
                       onClick={() => linkRentMutation.mutate(payment)}
                     >
-                      Vincular a finanzas
+                      Vincular às finanças
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -273,24 +273,24 @@ export function ReconciliationPage() {
 
         <Card>
           <CardHeader
-            title="Pagos de reparación sin vincular"
-            subtitle="Cada pago crea una transacción de egreso propio por el valor pagado."
+            title="Pagamentos de reparo sem vincular"
+            subtitle="Cada pagamento cria uma transação de despesa própria pelo valor pago."
           />
           <CardBody>
             <Table
-              headers={['Pago', 'Proyecto', 'Valor', 'Fecha de pago', '']}
+              headers={['Pagamento', 'Projeto', 'Valor', 'Data de pagamento', '']}
               emptyMessage={
                 pendingQuery.isLoading
-                  ? 'Cargando…'
-                  : 'No hay pagos de reparación pendientes de conciliar.'
+                  ? 'Carregando…'
+                  : 'Não há pagamentos de reparo pendentes de conciliação.'
               }
             >
               {(pending?.repairPayments ?? []).map((payment) => (
                 <TableRow key={payment.id}>
                   <TableCell>
-                    <span className="font-medium text-slate-900">Pago de reparación</span>
+                    <span className="font-medium text-slate-900">Pagamento de reparo</span>
                     <span className="block text-xs text-slate-500">
-                      {payment.payment_method ? PAYMENT_METHOD_LABELS[payment.payment_method] : 'Sin método informado'}
+                      {payment.payment_method ? PAYMENT_METHOD_LABELS[payment.payment_method] : 'Sem método informado'}
                     </span>
                   </TableCell>
                   <TableCell>{payment.project_title ?? '—'}</TableCell>
@@ -303,7 +303,7 @@ export function ReconciliationPage() {
                       disabled={!selectedAccount}
                       onClick={() => linkRepairMutation.mutate(payment)}
                     >
-                      Vincular a finanzas
+                      Vincular às finanças
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -314,26 +314,26 @@ export function ReconciliationPage() {
 
         <Card>
           <CardHeader
-            title="Liquidaciones sin vincular"
-            subtitle="Cada liquidación crea el repasse (por pagar de terceros por el neto) y, si hay comisión, el ingreso propio de la comisión."
+            title="Liquidações sem vincular"
+            subtitle="Cada liquidação cria o repasse (a pagar de terceiros pelo líquido) e, se houver comissão, a receita própria da comissão."
           />
           <CardBody>
             <Table
-              headers={['Liquidación', 'Propietario', 'Neto a transferir', 'Comisión', 'Estado', '']}
+              headers={['Liquidação', 'Proprietário', 'Líquido a transferir', 'Comissão', 'Status', '']}
               emptyMessage={
                 pendingQuery.isLoading
-                  ? 'Cargando…'
-                  : 'No hay liquidaciones pendientes de conciliar.'
+                  ? 'Carregando…'
+                  : 'Não há liquidações pendentes de conciliação.'
               }
             >
               {(pending?.settlements ?? []).map((settlement) => (
                 <TableRow key={settlement.id}>
                   <TableCell>
                     <span className="font-medium text-slate-900">
-                      Liquidación {settlement.reference_month}
+                      Liquidação {settlement.reference_month}
                     </span>
                     <span className="block text-xs text-slate-500">
-                      Pagado por el inquilino {formatBRL(settlement.tenant_paid_value)}
+                      Pago pelo inquilino {formatBRL(settlement.tenant_paid_value)}
                     </span>
                   </TableCell>
                   <TableCell>{settlement.owner_name ?? '—'}</TableCell>
@@ -341,7 +341,7 @@ export function ReconciliationPage() {
                   <TableCell>{formatBRL(settlement.commission_value)}</TableCell>
                   <TableCell>
                     <Badge variant={settlement.status === 'paid' ? 'success' : 'warning'}>
-                      {settlement.status === 'paid' ? 'Pagada' : settlement.status === 'partially_paid' ? 'Parcial' : 'Pendiente'}
+                      {settlement.status === 'paid' ? 'Paga' : settlement.status === 'partially_paid' ? 'Parcial' : 'Pendente'}
                     </Badge>
                   </TableCell>
                   <TableCell>
@@ -351,7 +351,7 @@ export function ReconciliationPage() {
                       disabled={!selectedAccount}
                       onClick={() => linkSettlementMutation.mutate(settlement)}
                     >
-                      Vincular a finanzas
+                      Vincular às finanças
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -362,23 +362,23 @@ export function ReconciliationPage() {
 
         <Card>
           <CardHeader
-            title="Comisiones pagadas sin vincular"
-            subtitle="Cada comisión pagada crea una transacción de egreso propio por su valor."
+            title="Comissões pagas sem vincular"
+            subtitle="Cada comissão paga cria uma transação de despesa própria pelo seu valor."
           />
           <CardBody>
             <Table
-              headers={['Comisión', 'Corredor', 'Valor', 'Fecha de pago', '']}
+              headers={['Comissão', 'Corretor', 'Valor', 'Data de pagamento', '']}
               emptyMessage={
                 pendingQuery.isLoading
-                  ? 'Cargando…'
-                  : 'No hay comisiones pagadas pendientes de conciliar.'
+                  ? 'Carregando…'
+                  : 'Não há comissões pagas pendentes de conciliação.'
               }
             >
               {(pending?.commissions ?? []).map((commission) => (
                 <TableRow key={commission.id}>
                   <TableCell>
                     <span className="font-medium text-slate-900">
-                      {commission.rule_name ?? 'Comisión'}
+                      {commission.rule_name ?? 'Comissão'}
                     </span>
                     <span className="block text-xs text-slate-500">
                       Base {formatBRL(commission.base_value)} · {commission.percent}%
@@ -394,7 +394,7 @@ export function ReconciliationPage() {
                       disabled={!selectedAccount}
                       onClick={() => linkCommissionMutation.mutate(commission)}
                     >
-                      Vincular a finanzas
+                      Vincular às finanças
                     </Button>
                   </TableCell>
                 </TableRow>

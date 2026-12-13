@@ -42,7 +42,7 @@ describe('errorMessage', () => {
   });
 
   it('devuelve un mensaje genérico para valores desconocidos', () => {
-    expect(errorMessage('texto')).toBe('Ocurrió un error inesperado.');
-    expect(errorMessage(null)).toBe('Ocurrió un error inesperado.');
+    expect(errorMessage('texto')).toBe('Ocorreu um erro inesperado.');
+    expect(errorMessage(null)).toBe('Ocorreu um erro inesperado.');
   });
 });

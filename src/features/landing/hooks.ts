@@ -15,13 +15,13 @@ function readFavorites(): string[] {
 }
 
 /**
- * Favoritos del visitante (Etapa 17): la persona guarda inmuebles
- * para verlos después, solo en su propio navegador.
+ * Favoritos do visitante (Etapa 17): a pessoa salva imóveis
+ * para vê-los depois, apenas em seu próprio navegador.
  *
- * Es una preferencia de interfaz efímera, no un dato de negocio: nunca
- * se guarda en la base de datos ni se comparte con nadie. Por eso vive
- * en localStorage, como permite la arquitectura (§3, principio 2). Sin
- * localStorage disponible, los favoritos solo viven en esta sesión.
+ * É uma preferência de interface efêmera, não um dado de negócio: nunca
+ * é salva no banco de dados nem compartilhada com ninguém. Por isso vive
+ * no localStorage, como permite a arquitetura (§3, princípio 2). Sem
+ * localStorage disponível, os favoritos vivem apenas nesta sessão.
  */
 export function useFavorites() {
   const [favorites, setFavorites] = useState<string[]>(readFavorites);
@@ -35,8 +35,8 @@ export function useFavorites() {
       try {
         window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
       } catch {
-        // Intencionado: sin almacenamiento local, los favoritos solo
-        // viven en esta sesión.
+        // Intencional: sem armazenamento local, os favoritos vivem apenas
+        // nesta sessão.
       }
     },
     [favorites],

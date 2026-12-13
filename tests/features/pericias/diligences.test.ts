@@ -25,7 +25,7 @@ const DEMO_DILIGENCE: CaseDiligence = {
   company_id: 'comp-1',
   judicial_case_id: 'case-1',
   type: 'inspection',
-  description: 'Inspección del inmueble CAS-9007.',
+  description: 'Inspeção do imóvel CAS-9007.',
   scheduled_at: '2026-12-02T09:00:00-04:00',
   done_at: null,
   status: 'scheduled',
@@ -44,14 +44,14 @@ function callsOn(table: string, method: string) {
   return mock.calls.filter((c) => c.table === table && c.method === method);
 }
 
-describe('pericias: registro de diligencias', () => {
-  it('registra una diligencia agendada en el expediente', async () => {
+describe('perícias: registro de diligências', () => {
+  it('registra uma diligência agendada no processo', async () => {
     mock.results.set('case_diligences', {
       single: { data: DEMO_DILIGENCE, error: null },
     });
     const created = await addCaseDiligence('comp-1', 'case-1', {
       type: 'inspection',
-      description: 'Inspección del inmueble CAS-9007.',
+      description: 'Inspeção do imóvel CAS-9007.',
       scheduled_at: '2026-12-02T09:00:00-04:00',
       property_id: 'prop-1',
     });
@@ -68,7 +68,7 @@ describe('pericias: registro de diligencias', () => {
     expect(payload.property_id).toBe('prop-1');
   });
 
-  it('lista las diligencias del expediente', async () => {
+  it('listàs diligências do processo', async () => {
     mock.results.set('case_diligences', {
       default: { data: [DEMO_DILIGENCE], error: null },
     });
@@ -80,7 +80,7 @@ describe('pericias: registro de diligencias', () => {
     ]);
   });
 
-  it('marca una diligencia como realizada con fecha de realización', async () => {
+  it('marca uma diligência como realizada com data de realização', async () => {
     mock.results.set('case_diligences', {
       maybeSingle: { data: DEMO_DILIGENCE, error: null },
       single: { data: { ...DEMO_DILIGENCE, status: 'done' }, error: null },
@@ -94,24 +94,24 @@ describe('pericias: registro de diligencias', () => {
     expect(typeof payload.done_at).toBe('string');
   });
 
-  it('no completa una diligencia ya realizada ni una cancelada', async () => {
+  it('não conclui uma diligência já realizada nem uma cancelada', async () => {
     mock.results.set('case_diligences', {
       maybeSingle: { data: { ...DEMO_DILIGENCE, status: 'done' }, error: null },
     });
     await expect(completeDiligence('comp-1', 'case-1', 'dil-1')).rejects.toThrow(
-      'ya está marcada como realizada',
+      'já está marcada como realizada',
     );
 
     mock.results.set('case_diligences', {
       maybeSingle: { data: { ...DEMO_DILIGENCE, status: 'cancelled' }, error: null },
     });
     await expect(completeDiligence('comp-1', 'case-1', 'dil-1')).rejects.toThrow(
-      'No se puede completar una diligencia cancelada',
+      'Não é possível concluir uma diligência cancelada',
     );
     expect(callsOn('case_diligences', 'update')).toHaveLength(0);
   });
 
-  it('cancela una diligencia agendada', async () => {
+  it('cancela uma diligência agendada', async () => {
     mock.results.set('case_diligences', {
       maybeSingle: { data: DEMO_DILIGENCE, error: null },
       single: { data: { ...DEMO_DILIGENCE, status: 'cancelled' }, error: null },
@@ -121,13 +121,13 @@ describe('pericias: registro de diligencias', () => {
   });
 });
 
-describe('pericias: la diligencia queda en el historial del expediente', () => {
+describe('perícias: a diligência fica no histórico do processo', () => {
   const proceeding: CaseProceeding = {
     id: 'proc-1',
     company_id: 'comp-1',
     judicial_case_id: 'case-1',
     type: 'filing',
-    description: 'Nombramiento del perito.',
+    description: 'Nomeação do perito.',
     occurred_at: '2026-11-20T09:00:00-04:00',
     deadline_at: null,
     document_storage_path: null,
@@ -138,7 +138,7 @@ describe('pericias: la diligencia queda en el historial del expediente', () => {
     updated_at: '2026-11-20T09:00:00Z',
   };
 
-  it('mezcla andamientos y diligencias en una línea de tiempo cronológica', () => {
+  it('mistura andamentos e diligências em uma linha de tempo cronológica', () => {
     const history = buildCaseHistory(
       [proceeding],
       [
@@ -147,21 +147,21 @@ describe('pericias: la diligencia queda en el historial del expediente', () => {
           ...DEMO_DILIGENCE,
           id: 'dil-2',
           type: 'measurement',
-          description: 'Medición de áreas.',
+          description: 'Medição de áreas.',
           scheduled_at: '2026-12-15T09:00:00-04:00',
           status: 'scheduled',
           created_at: '2026-12-05T10:00:00Z',
         },
       ],
     );
-    // La diligencia agendada (15 dic) es la más reciente; luego la
-    // inspección (2 dic); luego el nombramiento (20 nov).
+    // A diligência agendada (15 dez) é a mais recente; depois a
+    // inspeção (2 dez); depois a nomeação (20 nov).
     expect(history.map((item) => item.id)).toEqual(['dil-2', 'dil-1', 'proc-1']);
     expect(history[0].kind).toBe('diligence');
     expect(history[2].kind).toBe('proceeding');
   });
 
-  it('una diligencia realizada aparece con su fecha de realización y su estado', () => {
+  it('uma diligência realizada aparece com sua data de realização e seu status', () => {
     const history = buildCaseHistory(
       [],
       [{ ...DEMO_DILIGENCE, status: 'done', done_at: '2026-12-02T11:30:00-04:00' }],
@@ -171,7 +171,7 @@ describe('pericias: la diligencia queda en el historial del expediente', () => {
     expect(history[0].statusLabel).toBe('Realizada');
   });
 
-  it('un historial vacío no inventa entradas', () => {
+  it('um histórico vazio não inventa registros', () => {
     expect(buildCaseHistory([], [])).toEqual([]);
   });
 });

@@ -14,7 +14,7 @@ export function AuthLayout({
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
       <div className="w-full max-w-md">
         <p className="mb-6 text-center text-lg font-bold text-emerald-800">
-          Plataforma Inmobiliaria Inteligente
+          Plataforma Imobiliária Inteligente
         </p>
         <Card>
           <CardHeader title={title} subtitle={subtitle} />

@@ -54,18 +54,18 @@ export function InspectionsListPage() {
             </p>
           </div>
           <Link to="/vistorias/nuevo">
-            <Button>Nueva vistoria</Button>
+            <Button>Nova vistoria</Button>
           </Link>
         </div>
 
         {inspectionsQuery.isError && (
-          <Alert variant="error">No se pudieron cargar las vistorias de la empresa.</Alert>
+          <Alert variant="error">Não foi possível carregar as vistorias da empresa.</Alert>
         )}
 
         <Card>
           <CardHeader
-            title="Vistorias de entrada, salida y periódicas"
-            subtitle="Cada vistoria está vinculada a un inmueble y, cuando corresponde, a un alquiler. La comparación entrada/salida se ve en la ficha de cada vistoria."
+            title="Vistorias de entrada, saída e periódicas"
+            subtitle="Cada vistoria está vinculada a um imóvel e, quando aplicável, a uma locação. A comparação entrada/saída é vista na ficha de cada vistoria."
           />
           <CardBody>
             <div className="mb-4 flex max-w-xl flex-wrap gap-3">
@@ -95,8 +95,8 @@ export function InspectionsListPage() {
               </div>
             </div>
             <Table
-              headers={['Tipo', 'Inmueble', 'Alquiler', 'Fecha', 'Inspector', 'Estado', '']}
-              emptyMessage={inspectionsQuery.isLoading ? 'Cargando…' : 'No hay vistorias con ese filtro.'}
+              headers={['Tipo', 'Imóvel', 'Locação', 'Data', 'Inspetor', 'Estado', '']}
+              emptyMessage={inspectionsQuery.isLoading ? 'Carregando…' : 'Não há vistorias com esse filtro.'}
             >
               {inspections.map((inspection) => (
                 <TableRow key={inspection.id}>

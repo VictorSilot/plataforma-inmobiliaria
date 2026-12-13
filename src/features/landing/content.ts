@@ -4,59 +4,59 @@ import type {
 } from '@/features/inmuebles/types';
 
 /**
- * Contenido de la página principal pública (Etapa 17).
+ * Conteúdo da página inicial pública (Etapa 17).
  *
- * Todo el contenido viene del sitio de referencia de Victor
+ * Todo o conteúdo vem do site de referência de Victor
  * (https://corretora-mariel-lopez.vercel.app/, repo
- * Corretora-Mariel-Lopez-public): los textos, los colores y la
- * tipografía se copian de sus componentes de página pública
- * (src/components/home/* y src/components/layout/*). Nada de esto es
- * un dato de negocio del sistema: es el texto de la web pública.
+ * Corretora-Mariel-Lopez-public): os textos, as cores e a
+ * tipografia são copiados de seus componentes de página pública
+ * (src/components/home/* e src/components/layout/*). Nada disso é
+ * um dado de negócio do sistema: é o texto do site público.
  *
- * COLORES EXACTOS DEL SITIO DE REFERENCIA (su index.css):
- *  - Azul marino (primary): hsl(222 47% 15%) = #141f38.
- *  - Dorado (secondary/accent): hsl(45 93% 47%) = #e7b008.
- *  - Dorado claro: hsl(45 100% 70%) = #ffd966.
- *  - Fondo: hsl(220 20% 97%) = #f5f6f8.
- *  - Tipografía display: "Playfair Display", Georgia, serif.
+ * CORES EXATAS DO SITE DE REFERÊNCIA (seu index.css):
+ *  - Azul-marinho (primary): hsl(222 47% 15%) = #141f38.
+ *  - Dourado (secondary/accent): hsl(45 93% 47%) = #e7b008.
+ *  - Dourado claro: hsl(45 100% 70%) = #ffd966.
+ *  - Fundo: hsl(220 20% 97%) = #f5f6f8.
+ *  - Tipografia display: "Playfair Display", Georgia, serif.
  *
- * PENDIENTE DE CONFIRMAR POR VICTOR (ver STAGE_LOG, Etapa 17):
- *  - Las estadísticas del héroe (500+, 1.2k+, 98%) son las del sitio
- *    de referencia; no están verificadas contra datos reales.
- *  - «CRECI/MS 12345» es el sello del sitio de referencia (un
- *    marcador, no un número real). Los textos «Registro CRECI não
- *    configurado» / «Registro CNAI não configurado» son también del
- *    sitio de referencia: hay que sustituirlos por los números reales.
- *  - Los enlaces de Instagram/Facebook del sitio de referencia son
+ * PENDENTE DE CONFIRMAÇÃO DE VICTOR (ver STAGE_LOG, Etapa 17):
+ *  - As estatísticas do hero (500+, 1.2k+, 98%) são as do site
+ *    de referência; não foram verificadas contra dados reais.
+ *  - «CRECI/MS 12345» é o selo do site de referência (um
+ *    marcador, não um número real). Os textos «Registro CRECI não
+ *    configurado» / «Registro CNAI não configurado» também são do
+ *    site de referência: é preciso substituí-los pelos números reais.
+ *  - Os links de Instagram/Facebook do site de referência são
  *    marcadores (instagram.com/seuusuario, facebook.com/suapagina):
- *    NO se copian. Solo el WhatsApp usa el teléfono real de abajo.
- *  - La sección «Conheça Mariel López» no tiene texto en el sitio de
- *    referencia (su about_text está vacío): no se inventa ninguna
- *    biografía; Victor debe aportar el texto, la foto y el texto
- *    secundario.
+ *    NÃO são copiados. Só o WhatsApp usa o telefone real abaixo.
+ *  - A seção «Conheça Mariel López» não tem texto no site de
+ *    referência (seu about_text está vazio): nenhuma biografia é inventada;
+ *    Victor deve fornecer o texto, a foto e o texto
+ *    secundário.
  */
 
-/** Azul marino del sitio de referencia (primary). */
+/** Azul-marinho do site de referência (primary). */
 export const NAVY = '#141f38';
-/** Dorado del sitio de referencia (secondary / accent). */
+/** Dourado do site de referência (secondary / accent). */
 export const GOLD = '#e7b008';
-/** Dorado claro del sitio de referencia (para gradientes). */
+/** Dourado claro do site de referência (para gradientes). */
 export const GOLD_LIGHT = '#ffd966';
-/** Dorado oscuro, legible como texto pequeño sobre blanco. */
+/** Dourado escuro, legível como texto pequeno sobre branco. */
 export const GOLD_DARK = '#a67c08';
-/** Fondo claro del sitio de referencia (background). */
+/** Fundo claro do site de referência (background). */
 export const PAGE_BACKGROUND = '#f5f6f8';
 
-/** Teléfono real de la inmobiliaria (del sitio de referencia). */
+/** Telefone real da imobiliária (do site de referência). */
 export const AGENCY_PHONE_DISPLAY = '(67) 99204-0452';
-/** Solo dígitos, sin código de país (el enlace wa.me añade +55). */
+/** Apenas dígitos, sem código do país (o link wa.me adiciona +55). */
 export const AGENCY_PHONE_DIGITS = '67992040452';
 export const AGENCY_EMAIL = 'mariellopez@creci.org.br';
 export const AGENCY_CITY = 'Campo Grande, MS';
 export const AGENCY_HOURS = 'Seg-Sex: 8h-18h | Sáb: 8h-12h';
 export const AGENCY_NAME = 'Corretora Mariel López';
 
-/** Soporte técnico del pie (del sitio de referencia; es el propio Victor). */
+/** Suporte técnico do rodapé (do site de referência; é o próprio Victor). */
 export const SUPPORT_PHONE_DISPLAY = '(67) 99203-2925';
 export const SUPPORT_PHONE_DIGITS = '67992032925';
 export const SUPPORT_EMAIL = 'contato@vscodex.com.br';
@@ -64,8 +64,8 @@ export const SUPPORT_WEBSITE = 'https://vscodex.com.br';
 export const SUPPORT_COMPANY = 'VSCODEX';
 
 /**
- * Fotos del héroe: las mismas tres fotos de stock públicas que rota
- * el sitio de referencia (Unsplash, URLs estables), en el mismo orden.
+ * Fotos do hero: as mesmas três fotos de stock públicas que o site de
+ * referência alterna (Unsplash, URLs estáveis), na mesma ordem.
  */
 export const HERO_IMAGES: ReadonlyArray<string> = [
   'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920&q=80',
@@ -74,21 +74,21 @@ export const HERO_IMAGES: ReadonlyArray<string> = [
 ];
 
 /**
- * Foto genérica de un inmueble sin foto de portada: la misma que usa
- * como reserva la tarjeta del sitio de referencia. Es un marcador de
- * interfaz, no la foto de un inmueble real.
+ * Foto genérica de um imóvel sem foto de capa: a mesma que o card do
+ * site de referência usa como reserva. É um marcador de
+ * interface, não a foto de um imóvel real.
  */
 export const LISTING_PHOTO_FALLBACK =
   'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80';
 
-/** Estadísticas del héroe (del sitio de referencia; sin verificar). */
+/** Estatísticas do hero (do site de referência; sem verificação). */
 export const HERO_STATS: ReadonlyArray<{ value: string; label: string }> = [
   { value: '500+', label: 'Imóveis' },
   { value: '1.2k+', label: 'Clientes' },
   { value: '98%', label: 'Satisfação' },
 ];
 
-/** Valores de la sección «Conheça Mariel López» (del sitio de referencia). */
+/** Valores da seção «Conheça Mariel López» (do site de referência). */
 export const ABOUT_VALUES: ReadonlyArray<string> = [
   'Transparência',
   'Dedicação',
@@ -101,15 +101,15 @@ export interface AgencyService {
   title: string;
   subtitle: string;
   description: string;
-  /** «Quando contratar:» — texto exacto del sitio de referencia. */
+  /** «Quando contratar:» — texto exato do site de referência. */
   situations: string[];
   registrationLabel: string;
-  /** Texto del sitio de referencia: un marcador, no un número real. */
+  /** Texto do site de referência: um marcador, não um número real. */
   registrationNote: string;
   whatsappMessage: string;
 }
 
-/** Servicios del sitio de referencia, con su texto exacto. */
+/** Serviços do site de referência, com seu texto exato. */
 export const AGENCY_SERVICES: ReadonlyArray<AgencyService> = [
   {
     id: 'corretora',
@@ -145,7 +145,7 @@ export const AGENCY_SERVICES: ReadonlyArray<AgencyService> = [
   },
 ];
 
-/** Etiquetas en portugués para las tarjetas públicas (el panel sigue en español). */
+/** Rótulos em português para os cards públicos. */
 export const PROPERTY_TYPE_LABELS_PT: Record<PropertyType, string> = {
   house: 'Casa',
   apartment: 'Apartamento',
@@ -167,8 +167,8 @@ export const PROPERTY_PURPOSE_LABELS_PT: Record<PropertyPurpose, string> = {
 };
 
 /**
- * Precio de un anuncio público como lo muestra la tarjeta del sitio
- * de referencia: reales brasileños sin decimales («R$ 650.000»).
+ * Preço de um anúncio público como o card do site de referência o mostra:
+ * reais brasileiros sem decimais («R$ 650.000»).
  */
 export function formatListingPrice(value: number): string {
   return new Intl.NumberFormat('pt-BR', {

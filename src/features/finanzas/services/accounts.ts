@@ -5,19 +5,19 @@ import type { Account, AccountWithBalance, FinancialTransaction } from '../types
 import type { AccountFormValues } from '../validation';
 
 /**
- * Servicio de cuentas de caja/banco (Etapa 12, §14.1).
+ * Serviço de contas de caixa/banco (Etapa 12, §14.1).
  *
- * El saldo actual NO se guarda: se calcula como saldo inicial +
- * movimientos 'paid' (ver services/money.ts). Los movimientos
- * pendientes no mueven el saldo. El saldo inicial se considera
- * dinero propio; el dinero de terceros solo entra por movimientos
+ * O saldo atual NÃO se guarda: se calcula como saldo inicial +
+ * movimentações 'paid' (ver services/money.ts). As movimentações
+ * pendentes não movimentam o saldo. O saldo inicial se considera
+ * dinheiro próprio; o dinheiro de terceiros apenas entra por movimentações
  * registrados.
  *
- * Borrado: no hay borrado físico; una cuenta se desactiva cambiando
- * is_active. Los movimientos de una cuenta desactivada se conservan.
+ * Exclusão: não há exclusão física; uma conta se desativa mudando
+ * is_active. As movimentações de uma conta desativada se mantêm.
  */
 
-/** Cuentas de la empresa, ordenadas por nombre. */
+/** Contas da empresa, ordenadas por nome. */
 export async function listAccounts(companyId: string): Promise<Account[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase
@@ -29,13 +29,13 @@ export async function listAccounts(companyId: string): Promise<Account[]> {
   return (data ?? []) as Account[];
 }
 
-/** Cuentas activas de la empresa (para los desplegables). */
+/** Contas ativas da empresa (para os menus suspensos). */
 export async function listActiveAccounts(companyId: string): Promise<Account[]> {
   const accounts = await listAccounts(companyId);
   return accounts.filter((account) => account.is_active);
 }
 
-/** Cuentas con su saldo actual calculado (inicial + movimientos 'paid'). */
+/** Contas com seu saldo atual calculado (inicial + movimentações 'paid'). */
 export async function listAccountsWithBalances(
   companyId: string,
 ): Promise<AccountWithBalance[]> {
@@ -67,7 +67,7 @@ export async function listAccountsWithBalances(
   });
 }
 
-/** Una cuenta de la empresa, o null si no existe en esta empresa. */
+/** Uma conta da empresa, ou null se não existe nesta empresa. */
 export async function getAccount(
   companyId: string,
   accountId: string,
@@ -83,7 +83,7 @@ export async function getAccount(
   return (data as Account | null) ?? null;
 }
 
-/** Crea una cuenta (caja, banco, billetera u otra). Activa por defecto. */
+/** Cria uma conta (caixa, banco, carteira ou outra). Ativa por padrão. */
 export async function createAccount(
   companyId: string,
   input: AccountFormValues,
@@ -105,7 +105,7 @@ export async function createAccount(
   return data as Account;
 }
 
-/** Activa o desactiva una cuenta (sin borrado físico). */
+/** Ativa ou desativa uma conta (sem exclusão física). */
 export async function setAccountActive(
   companyId: string,
   accountId: string,

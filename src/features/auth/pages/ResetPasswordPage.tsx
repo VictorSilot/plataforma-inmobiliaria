@@ -11,11 +11,11 @@ import { errorMessage } from '@/lib/utils';
 
 const resetSchema = z
   .object({
-    password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres.'),
-    confirmPassword: z.string().min(1, 'Confirma tu contraseña.'),
+    password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.'),
+    confirmPassword: z.string().min(1, 'Confirme sua senha.'),
   })
   .refine((values) => values.password === values.confirmPassword, {
-    message: 'Las contraseñas no coinciden.',
+    message: 'As senhas não coincidem.',
     path: ['confirmPassword'],
   });
 
@@ -35,7 +35,7 @@ export function ResetPasswordPage() {
     setFormError(null);
     try {
       await updatePassword(values.password);
-      // Al panel de administración (Etapa 17: '/' es la web pública).
+      // Para o painel de administração (Etapa 17: '/' é o site público).
       navigate('/panel', { replace: true });
     } catch (error) {
       setFormError(errorMessage(error));
@@ -44,24 +44,24 @@ export function ResetPasswordPage() {
 
   if (isLoading) {
     return (
-      <AuthLayout title="Restablecer contraseña">
-        <p className="text-sm text-slate-500">Comprobando el enlace…</p>
+      <AuthLayout title="Redefinir senha">
+        <p className="text-sm text-slate-500">Verificando o link…</p>
       </AuthLayout>
     );
   }
 
-  // Sin sesión de recuperación (enlace caducado o abierto sin el enlace):
-  // no se puede cambiar la contraseña desde aquí.
+  // Sem sessão de recuperação (link expirado ou aberto sem o link):
+  // não é possível trocar a senha por aqui.
   if (!isAuthenticated) {
     return (
-      <AuthLayout title="Enlace no válido" subtitle="El enlace caducó o ya se usó.">
+      <AuthLayout title="Link inválido" subtitle="O link expirou ou já foi usado.">
         <Alert variant="warning">
-          Para restablecer tu contraseña necesitas abrir el enlace que te enviamos por correo. Si
-          caducó, solicita uno nuevo.
+          Para redefinir sua senha, você precisa abrir o link que enviamos por e-mail. Se ele
+          expirou, solicite um novo.
         </Alert>
         <p className="mt-4 text-sm">
           <Link to="/recuperar" className="text-emerald-700 hover:underline">
-            Solicitar un enlace nuevo
+            Solicitar um novo link
           </Link>
         </p>
       </AuthLayout>
@@ -69,21 +69,21 @@ export function ResetPasswordPage() {
   }
 
   return (
-    <AuthLayout title="Crear contraseña nueva" subtitle="Elige una contraseña segura.">
+    <AuthLayout title="Criar nova senha" subtitle="Escolha uma senha segura.">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {formError && (
-          <Alert variant="error" title="No se pudo actualizar la contraseña">
+          <Alert variant="error" title="Não foi possível atualizar a senha">
             {formError}
           </Alert>
         )}
-        <Field label="Contraseña nueva" error={errors.password?.message}>
+        <Field label="Nova senha" error={errors.password?.message}>
           <Input type="password" autoComplete="new-password" {...register('password')} />
         </Field>
-        <Field label="Confirmar contraseña" error={errors.confirmPassword?.message}>
+        <Field label="Confirmar senha" error={errors.confirmPassword?.message}>
           <Input type="password" autoComplete="new-password" {...register('confirmPassword')} />
         </Field>
         <Button type="submit" loading={isSubmitting} className="w-full">
-          Guardar contraseña
+          Salvar senha
         </Button>
       </form>
     </AuthLayout>

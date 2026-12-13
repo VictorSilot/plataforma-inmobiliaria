@@ -23,8 +23,8 @@ const DEMO_ITEM: InspectionItem = {
   id: 'item-1',
   company_id: 'comp-1',
   inspection_id: 'insp-1',
-  room: 'Cocina',
-  element: 'Grifo',
+  room: 'Cozinha',
+  element: 'Torneira',
   condition: 'good',
   description: null,
   photo_storage_paths: [],
@@ -33,7 +33,7 @@ const DEMO_ITEM: InspectionItem = {
   updated_at: '2025-12-01T10:00:00Z',
 };
 
-describe('fotos de ítems de vistoria', () => {
+describe('fotos de itens de vistoria', () => {
   beforeEach(() => {
     mock.calls.length = 0;
     mock.storageCalls.length = 0;
@@ -42,7 +42,7 @@ describe('fotos de ítems de vistoria', () => {
     mock.storageBehavior.signedUrl = 'https://example.invalid/firmado.jpg';
   });
 
-  it('sube la foto al bucket inspection-photos y guarda la ruta real', async () => {
+  it('envia a foto ao bucket inspection-photos e salva o caminho real', async () => {
     const updated = { ...DEMO_ITEM, photo_storage_paths: ['comp-1/inspections/insp-1/123-grifo.jpg'] };
     mock.results.set('inspection_items', { single: { data: updated, error: null } });
     const file = new File(['foto'], 'grifo.jpg', { type: 'image/jpeg' });
@@ -56,8 +56,8 @@ describe('fotos de ítems de vistoria', () => {
     expect(result.item.photo_storage_paths).toEqual(['comp-1/inspections/insp-1/123-grifo.jpg']);
   });
 
-  it('si el bucket no existe, guarda la foto como pendiente sin fallar', async () => {
-    mock.storageBehavior.uploadError = { message: 'bucket inspection-photos no existe' };
+  it('se o bucket não existe, salva a foto como pendente sem falhar', async () => {
+    mock.storageBehavior.uploadError = { message: 'bucket inspection-photos não existe' };
     const updated = { ...DEMO_ITEM, photo_storage_paths: ['pendiente/grifo.jpg'] };
     mock.results.set('inspection_items', { single: { data: updated, error: null } });
     const file = new File(['foto'], 'grifo.jpg', { type: 'image/jpeg' });
@@ -67,7 +67,7 @@ describe('fotos de ítems de vistoria', () => {
     expect(result.item.photo_storage_paths).toEqual(['pendiente/grifo.jpg']);
   });
 
-  it('una foto pendiente no tiene URL firmada', async () => {
+  it('uma foto pendente não tem URL assinada', async () => {
     expect(isPendingPhotoPath('pendiente/grifo.jpg')).toBe(true);
     expect(isPendingPhotoPath('comp-1/inspections/insp-1/grifo.jpg')).toBe(false);
     expect(await getItemPhotoSignedUrl('pendiente/grifo.jpg')).toBeNull();
@@ -76,7 +76,7 @@ describe('fotos de ítems de vistoria', () => {
     );
   });
 
-  it('detecta ítems con fotos pendientes de subir', () => {
+  it('detecta itens com fotos pendentes de envio', () => {
     expect(hasPendingPhotos(DEMO_ITEM)).toBe(false);
     expect(hasPendingPhotos({ ...DEMO_ITEM, photo_storage_paths: ['pendiente/grifo.jpg'] })).toBe(true);
   });

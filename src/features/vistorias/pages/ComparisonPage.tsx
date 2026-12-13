@@ -10,14 +10,14 @@ import { compareInspections, COMPARISON_STATUS_LABELS, type ComparisonRow } from
 import { ITEM_CONDITION_LABELS } from '../types';
 
 /**
- * Comparador entrada/salida (Etapa 8).
+ * Comparador entrada/saída (Etapa 8).
  *
- * Muestra ítem por ítem el estado en la entrada y en la salida y marca
- * las diferencias. La comparación solo registra hechos: no concluye si
- * una diferencia es desgaste normal, daño preexistente o daño posterior
- * y no valora daños en dinero. Cada diferencia se puede anotar con una
- * nota de revisión humana (p. ej. "desgaste normal"), que solo escribe
- * una persona.
+ * Mostra item por item o estado na entrada e na saída e marca
+ * as diferenças. A comparação só registra fatos: não conclui se
+ * uma diferença é desgaste normal, dano preexistente ou dano posterior
+ * e não avalia danos em dinheiro. Cada diferença pode ser anotada com uma
+ * nota de revisão humana (p. ex. "desgaste normal"), que só uma pessoa
+ * escreve.
  */
 
 const rowBadge: Record<ComparisonRow['status'], 'success' | 'danger' | 'warning' | 'info'> = {
@@ -43,15 +43,15 @@ function DifferenceNoteEditor({
   return (
     <div className="mt-2">
       <Field
-        label="Nota de revisión (criterio humano)"
-        hint="P. ej. desgaste normal o daño posterior. La plataforma nunca clasifica una diferencia sola."
+        label="Nota de revisão (critério humano)"
+        hint="P. ex. desgaste normal ou dano posterior. A plataforma nunca classifica uma diferença sozinha."
         error={error ?? undefined}
       >
         <Textarea
           rows={2}
           value={note}
           onChange={(event) => setNote(event.target.value)}
-          placeholder="Clasificación humana de esta diferencia"
+          placeholder="Classificação humana desta diferença"
         />
       </Field>
       <Button
@@ -65,13 +65,13 @@ function DifferenceNoteEditor({
             await updateItemComparisonNote(companyId, row.exitItemId as string, note.trim() || null);
             onSaved();
           } catch (err) {
-            setError(err instanceof Error ? err.message : 'No se pudo guardar la nota.');
+            setError(err instanceof Error ? err.message : 'Não foi possível salvar a nota.');
           } finally {
             setSaving(false);
           }
         }}
       >
-        Guardar nota
+        Salvar nota
       </Button>
     </div>
   );
@@ -106,19 +106,19 @@ export function ComparisonPage() {
   }
 
   if (entryQuery.isLoading || exitQuery.isLoading) {
-    return <p className="text-slate-600">Cargando vistorias…</p>;
+    return <p className="text-slate-600">Carregando vistorias…</p>;
   }
   if (!entry || !exit || !summary) {
     return (
       <Alert variant="error">
-        No se encontraron las dos vistorias (entrada y salida) o no pertenecen a esta empresa.
+        Não se encontraram as duas vistorias (entrada e saída) ou não pertencem a esta empresa.
       </Alert>
     );
   }
   if (entry.type !== 'entry' || exit.type !== 'exit') {
     return (
       <Alert variant="error">
-        La comparación necesita una vistoria de entrada y una de salida, en ese orden.
+        A comparação precisa de uma vistoria de entrada e uma de saída, nessa ordem.
       </Alert>
     );
   }
@@ -128,36 +128,36 @@ export function ComparisonPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Comparación entrada / salida</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Comparação entrada / saída</h1>
             <p className="text-slate-600">
               Entrada: {formatDateTime(entry.inspection_date)} · Salida: {formatDateTime(exit.inspection_date)}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to={`/vistorias/${exit.id}/informe`}>
-              <Button variant="secondary">Informe en PDF</Button>
+              <Button variant="secondary">Relatório em PDF</Button>
             </Link>
             <Link to={`/vistorias/${exit.id}`}>
-              <Button variant="secondary">Ver vistoria de salida</Button>
+              <Button variant="secondary">Ver vistoria de saída</Button>
             </Link>
           </div>
         </div>
 
         <Card>
           <CardHeader
-            title={`${summary.total} ítem(es) comparados — ${summary.changed} diferencia(s)`}
-            subtitle={`Sin cambio: ${summary.same} · Solo en la entrada: ${summary.onlyEntry} · Solo en la salida: ${summary.onlyExit}. La comparación registra hechos; la clasificación de cada diferencia (desgaste normal, daño preexistente o daño posterior) exige revisión humana.`}
+            title={`${summary.total} item(ns) comparados — ${summary.changed} diferença(s)`}
+            subtitle={`Sem alteração: ${summary.same} · Só na entrada: ${summary.onlyEntry} · Só na saída: ${summary.onlyExit}. A comparação registra fatos; a classificação de cada diferença (desgaste normal, dano preexistente ou dano posterior) exige revisão humana.`}
           />
           <CardBody>
             {summary.hasUnreviewedDifferences && (
               <Alert variant="warning">
-                Hay diferencias sin nota de revisión humana. Anota cada una abajo antes de
-                cerrar la vistoria de salida.
+                Há diferenças sem nota de revisão humana. Anote cada uma abaixo antes de
+                fechar a vistoria de saída.
               </Alert>
             )}
             <Table
-              headers={['Ambiente / Elemento', 'Entrada', 'Salida', 'Resultado', '']}
-              emptyMessage="No hay ítems para comparar."
+              headers={['Ambiente / Elemento', 'Entrada', 'Saída', 'Resultado', '']}
+              emptyMessage="Não há itens para comparar."
             >
               {summary.rows.map((row) => (
                 <TableRow key={`${row.room}|||${row.element}`}>

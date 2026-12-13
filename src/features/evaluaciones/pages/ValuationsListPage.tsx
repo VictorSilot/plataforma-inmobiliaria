@@ -36,29 +36,29 @@ export function ValuationsListPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Evaluaciones</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Avaliações</h1>
             <p className="text-slate-600">
-              {company?.trade_name ?? company?.legal_name ?? ''} · {valuations.length} evaluación(es)
+              {company?.trade_name ?? company?.legal_name ?? ''} · {valuations.length} avaliação(ões)
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/evaluaciones/comparables">
-              <Button variant="secondary">Biblioteca de comparables</Button>
+              <Button variant="secondary">Biblioteca de comparáveis</Button>
             </Link>
             <Link to="/evaluaciones/nueva">
-              <Button>Nueva evaluación</Button>
+              <Button>Nova avaliação</Button>
             </Link>
           </div>
         </div>
 
         {valuationsQuery.isError && (
-          <Alert variant="error">No se pudieron cargar las evaluaciones de la empresa.</Alert>
+          <Alert variant="error">Não foi possível carregar as avaliações da empresa.</Alert>
         )}
 
         <Card>
           <CardHeader
-            title="Evaluaciones inmobiliarias"
-            subtitle="Cada evaluación está vinculada a un inmueble y a su solicitante. El PTAM es borrador hasta que un profesional lo aprueba."
+            title="Avaliações imobiliárias"
+            subtitle="Cada avaliação está vinculada a um imóvel e ao seu solicitante. O PTAM é rascunho até que um profissional o aprove."
           />
           <CardBody>
             <div className="mb-4 max-w-xs">
@@ -74,14 +74,14 @@ export function ValuationsListPage() {
               </Field>
             </div>
             <Table
-              headers={['Inmueble', 'Solicitante', 'Evaluador', 'Valor concluido', 'Solicitada', 'Estado', 'PTAM', '']}
-              emptyMessage={valuationsQuery.isLoading ? 'Cargando…' : 'No hay evaluaciones con ese filtro.'}
+              headers={['Imóvel', 'Solicitante', 'Avaliador', 'Valor concluído', 'Solicitada', 'Estado', 'PTAM', '']}
+              emptyMessage={valuationsQuery.isLoading ? 'Carregando…' : 'Não há avaliações com esse filtro.'}
             >
               {valuations.map((valuation) => (
                 <TableRow key={valuation.id}>
                   <TableCell>
                     <span className="font-medium text-slate-900">
-                      {valuation.property_title ?? 'Sin inmueble vinculado'}
+                      {valuation.property_title ?? 'Sem imóvel vinculado'}
                     </span>
                     <span className="block text-xs text-slate-500">
                       {valuation.property_code ?? '—'} · {valuation.property_address}
@@ -89,7 +89,7 @@ export function ValuationsListPage() {
                   </TableCell>
                   <TableCell>{valuation.requester_name}</TableCell>
                   <TableCell>
-                    {valuation.appraiser_name ?? 'Sin asignar'}
+                    {valuation.appraiser_name ?? 'Não atribuído'}
                     {valuation.appraiser_creci && (
                       <span className="block text-xs text-slate-500">CRECI {valuation.appraiser_creci}</span>
                     )}
@@ -105,7 +105,7 @@ export function ValuationsListPage() {
                   </TableCell>
                   <TableCell>
                     <Badge variant={isPtamApproved(valuation) ? 'success' : 'warning'}>
-                      {isPtamApproved(valuation) ? PTAM_STATUS_LABELS.approved : 'Borrador'}
+                      {isPtamApproved(valuation) ? PTAM_STATUS_LABELS.approved : 'Rascunho'}
                     </Badge>
                   </TableCell>
                   <TableCell>

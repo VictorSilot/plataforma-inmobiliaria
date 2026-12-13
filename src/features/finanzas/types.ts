@@ -1,73 +1,73 @@
 /**
- * Tipos de finanzas y administración (Etapa 12).
+ * Tipos de finanças e administração (Etapa 12).
  *
- * Coinciden con las tablas de la migración 012 y con el modelo de
- * datos §14 (accounts, financial_categories, financial_transactions,
- * monthly_results), más la extensión documentada en el encabezado de
- * la 012: rent_payments.financial_transaction_id.
+ * Coincidem com as tabelas da migração 012 e com o modelo de
+ * dados §14 (accounts, financial_categories, financial_transactions,
+ * monthly_results), mais a extensão documentada no cabeçalho de
+ * a 012: rent_payments.financial_transaction_id.
  *
- * Regla central (§1.4 del modelo): financial_transactions es la ÚNICA
- * fuente de verdad de caja. Un cobro de alquiler NO es ingreso propio:
- * es dinero de terceros (money_type = 'third_party') que se transfiere
- * al propietario menos la comisión. La comisión de administración es
- * 'income' propio; el repasse al propietario es 'payable' de terceros.
- * Nunca se crea una segunda transacción para el mismo pago de origen:
- * la deduplicación es por (related_entity_type, related_entity_id)
- * (ver services/reconciliation.ts y el índice único parcial de la 012).
+ * Regra central (§1.4 do modelo): financial_transactions é a ÚNICA
+ * fonte de verdade de caixa. Um recebimento de aluguel NÃO é receita própria:
+ * é dinheiro de terceiros (money_type = 'third_party') que se transfere
+ * ao proprietário menos a comissão. A comissão de administração é
+ * 'income' próprio; o repasse ao proprietário é 'payable' de terceiros.
+ * Nunca se cria uma segunda transação para o mesmo pago de origem:
+ * a deduplicação é por (related_entity_type, related_entity_id)
+ * (ver services/reconciliation.ts e o índice único parcial da 012).
  */
 
-/** Tipos de cuenta (§2, account_type). */
+/** Tipos de conta (§2, account_type). */
 export type AccountType = 'bank' | 'cash' | 'wallet' | 'other';
 
-/** Tipos de movimiento (§2, transaction_type). */
+/** Tipos de movimentação (§2, transaction_type). */
 export type TransactionType = 'receivable' | 'payable' | 'income' | 'expense';
 
-/** Dinero propio o de terceros (§2, money_type). */
+/** Dinheiro próprio ou de terceiros (§2, money_type). */
 export type MoneyType = 'own' | 'third_party';
 
-/** Estados financieros (§2, financial_status; creado en la 011). */
+/** Status financeiros (§2, financial_status; criado na 011). */
 export type FinancialStatus = 'pending' | 'paid' | 'partially_paid' | 'overdue' | 'cancelled';
 
-/** Tipos de categoría (§2, financial_category_type). */
+/** Tipos de categoria (§2, financial_category_type). */
 export type FinancialCategoryType = 'income' | 'expense' | 'transfer';
 
 export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
   bank: 'Banco',
-  cash: 'Caja',
-  wallet: 'Billetera',
-  other: 'Otra',
+  cash: 'Caixa',
+  wallet: 'Carteira',
+  other: 'Outra',
 };
 
 export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
-  receivable: 'Por cobrar',
-  payable: 'Por pagar',
-  income: 'Ingreso',
-  expense: 'Egreso',
+  receivable: 'A receber',
+  payable: 'A pagar',
+  income: 'Receita',
+  expense: 'Despesa',
 };
 
 export const MONEY_TYPE_LABELS: Record<MoneyType, string> = {
-  own: 'Propio',
-  third_party: 'De terceros',
+  own: 'Próprio',
+  third_party: 'De terceiros',
 };
 
 export const FINANCIAL_STATUS_LABELS: Record<FinancialStatus, string> = {
-  pending: 'Pendiente',
-  paid: 'Pagado',
-  partially_paid: 'Pagado parcialmente',
+  pending: 'Pendente',
+  paid: 'Pago',
+  partially_paid: 'Parcialmente pago',
   overdue: 'Vencido',
   cancelled: 'Cancelado',
 };
 
 export const FINANCIAL_CATEGORY_TYPE_LABELS: Record<FinancialCategoryType, string> = {
-  income: 'Ingreso',
-  expense: 'Egreso',
-  transfer: 'Transferencia',
+  income: 'Receita',
+  expense: 'Despesa',
+  transfer: 'Transferência',
 };
 
 /**
- * Claves de deduplicación anti-doble-conteo (§1.4). Cada valor es un
- * related_entity_type; el related_entity_id es el id del origen.
- * Documentadas también en el encabezado de la migración 012 y en el
+ * Chaves de deduplicação anti-doble-conteo (§1.4). Cada valor é um
+ * related_entity_type; o related_entity_id é o id da origem.
+ * Documentadas também no cabeçalho da migração 012 e no
  * índice único parcial idx_financial_transactions_dedup.
  */
 export const DEDUP_ENTITY_TYPES = {
@@ -93,13 +93,13 @@ export interface Account {
   updated_at: string;
 }
 
-/** Cuenta con su saldo actual calculado (inicial + movimientos 'paid'). */
+/** Conta com seu saldo atual calculado (inicial + movimentações 'paid'). */
 export interface AccountWithBalance extends Account {
-  /** Saldo actual: inicial + entradas pagadas − salidas pagadas. */
+  /** Saldo atual: inicial + entradas pagas − saídas pagas. */
   current_balance: number;
-  /** Parte del saldo que es dinero de terceros en tránsito. */
+  /** Parte do saldo que é dinheiro de terceiros em trânsito. */
   third_party_balance: number;
-  /** Parte del saldo que es dinero propio. */
+  /** Parte do saldo que é dinheiro próprio. */
   own_balance: number;
 }
 
@@ -135,7 +135,7 @@ export interface FinancialTransaction {
   updated_at: string;
 }
 
-/** Movimiento con el nombre de su cuenta y su categoría resueltos. */
+/** Movimentação com o nome de sua conta e sua categoria resolvidas. */
 export interface FinancialTransactionWithRelations extends FinancialTransaction {
   account_name: string;
   category_name: string | null;
@@ -157,33 +157,33 @@ export interface MonthlyResult {
 }
 
 /**
- * Flujo de caja de un período, calculado solo desde movimientos con
- * status 'paid' y paid_at dentro del período (ver services/money.ts).
- * Los pendientes no mueven caja.
+ * Fluxo de caixa de um período, calculado apenas a partir de movimentações com
+ * status 'paid' e paid_at dentro do período (ver services/money.ts).
+ * As pendentes não movimentam o caixa.
  */
 export interface CashFlow {
-  /** Inicio y fin del período (fechas ISO, inclusive). */
+  /** Início e fim do período (datas ISO, inclusive). */
   startDate: string;
   endDate: string;
-  /** Ingresos propios pagados. */
+  /** Receitas próprias pagos. */
   ownIncome: number;
-  /** Egresos propios pagados. */
+  /** Despesas próprias pagos. */
   ownExpense: number;
-  /** Entradas de terceros pagadas (p. ej. cobros de alquiler). */
+  /** Entradas de terceiros pagas (p. ex. recebimentos de aluguel). */
   thirdPartyIn: number;
-  /** Salidas a terceros pagadas (p. ej. repasses a propietarios). */
+  /** Saídas para terceiros pagas (p. ex. repasses a proprietários). */
   thirdPartyOut: number;
-  /** Resultado propio = ingresos propios − egresos propios. */
+  /** Resultado próprio = receitas próprias − despesas próprios. */
   netOwn: number;
-  /** Neto de terceros = entradas − salidas de terceros. */
+  /** Líquido de terceiros = entradas − saídas de terceiros. */
   netThirdParty: number;
-  /** Neto total de caja del período. */
+  /** Líquido total de caixa do período. */
   netTotal: number;
-  /** Cantidad de movimientos pagados incluidos. */
+  /** Quantidade de movimentações pagas incluídos. */
   movementCount: number;
 }
 
-/** Opciones de los desplegables de los formularios de finanzas. */
+/** Opções dos menus suspensos dos formulários de finanças. */
 export interface FinanceOptions {
   accounts: Array<{ id: string; name: string; type: AccountType; is_active: boolean }>;
   categories: Array<{ id: string; name: string; type: FinancialCategoryType }>;

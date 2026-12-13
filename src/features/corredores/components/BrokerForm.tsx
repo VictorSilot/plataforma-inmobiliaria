@@ -33,10 +33,10 @@ function defaultValues(
 }
 
 /**
- * Formulario de alta/edición de corredor (Etapa 5).
- * Al editar, el usuario vinculado no cambia: la ficha pertenece a ese
- * usuario. Los documentos son metadatos (tipo, nombre y ruta en
- * Storage); no se sube ningún archivo desde aquí.
+ * Formulário de cadastro/edição de corretor (Etapa 5).
+ * Ao editar, o usuário vinculado não muda: a ficha pertence a esse
+ * usuário. Os documentos são metadados (tipo, nome e caminho no
+ * Storage); nenhum arquivo é enviado daqui.
  */
 export function BrokerForm({
   broker,
@@ -45,7 +45,7 @@ export function BrokerForm({
   onCancel,
 }: {
   broker?: BrokerWithProfile | null;
-  /** Usuarios sin ficha de corredor (para el alta). Al editar se ignora. */
+  /** Usuários sem ficha de corretor (para o cadastro). Ao editar, é ignorado. */
   availableProfiles: Profile[];
   onSubmit: (values: BrokerFormValues) => Promise<void>;
   onCancel: () => void;
@@ -74,14 +74,14 @@ export function BrokerForm({
 
       {isEditing ? (
         <p className="text-sm text-slate-600">
-          Corredor: <span className="font-medium text-slate-900">{broker?.full_name}</span> ·{' '}
+          Corretor: <span className="font-medium text-slate-900">{broker?.full_name}</span> ·{' '}
           {broker?.email}
         </p>
       ) : (
         <Field
-          label="Usuario *"
+          label="Usuário *"
           error={form.formState.errors.user_id?.message}
-          hint="El corredor es un usuario de la empresa con CRECI. Solo aparecen usuarios activos sin ficha de corredor."
+          hint="O corretor é um usuário da empresa com CRECI. Só aparecem usuários ativos sem ficha de corretor."
         >
           <Select {...form.register('user_id')} disabled={availableProfiles.length === 0}>
             {availableProfiles.map((profile) => (
@@ -94,8 +94,8 @@ export function BrokerForm({
       )}
       {availableProfiles.length === 0 && !isEditing && (
         <Alert variant="warning">
-          No hay usuarios disponibles: todos los usuarios activos de la empresa ya tienen ficha de
-          corredor. Crea o activa un usuario en «Usuarios y roles» primero.
+          Não há usuários disponíveis: todos os usuários ativos da empresa já têm ficha de
+          corretor. Crie ou ative um usuário em «Usuários e perfis» primeiro.
         </Alert>
       )}
 
@@ -103,12 +103,12 @@ export function BrokerForm({
         <Field label="CRECI * " error={form.formState.errors.creci?.message}>
           <Input placeholder="012345" {...form.register('creci')} />
         </Field>
-        <Field label="UF del CRECI *" error={form.formState.errors.creci_state?.message}>
+        <Field label="UF do CRECI *" error={form.formState.errors.creci_state?.message}>
           <Input placeholder="MS" maxLength={2} {...form.register('creci_state')} />
         </Field>
       </div>
 
-      <Field label="Especialidades" hint="Marca las áreas en las que trabaja el corredor.">
+      <Field label="Especialidades" hint="Marque as áreas em que o corretor trabalha.">
         <div className="flex flex-wrap gap-3">
           {BROKER_SPECIALTIES.map((specialty) => (
             <label key={specialty.value} className="flex items-center gap-1.5 text-sm text-slate-700">
@@ -130,21 +130,21 @@ export function BrokerForm({
       </Field>
 
       <div className="grid grid-cols-2 gap-4">
-        <Field label="Estado" error={form.formState.errors.status?.message}>
+        <Field label="Status" error={form.formState.errors.status?.message}>
           <Select {...form.register('status')}>
-            <option value="active">Activo</option>
-            <option value="inactive">Inactivo</option>
-            <option value="suspended">Suspendido</option>
+            <option value="active">Ativo</option>
+            <option value="inactive">Inativo</option>
+            <option value="suspended">Suspenso</option>
           </Select>
         </Field>
-        <Field label="Fecha de contratación">
+        <Field label="Data de contratação">
           <Input type="date" {...form.register('hired_at')} />
         </Field>
       </div>
 
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-medium text-slate-700">Documentos profesionales</span>
+          <span className="text-sm font-medium text-slate-700">Documentos profissionais</span>
           <Button
             type="button"
             variant="secondary"
@@ -153,12 +153,12 @@ export function BrokerForm({
               documents.append({ document_type: 'creci_card', file_name: '', storage_path: '' })
             }
           >
-            Añadir documento
+            Adicionar documento
           </Button>
         </div>
         <p className="text-xs text-slate-500">
-          Solo metadatos: tipo, nombre del archivo y su ruta en Supabase Storage. El archivo en sí
-          no se guarda en la base de datos.
+          Apenas metadados: tipo, nome do arquivo e seu caminho no Supabase Storage. O arquivo em si
+          não é salvo no banco de dados.
         </p>
         {documents.fields.map((field, index) => (
           <div
@@ -179,7 +179,7 @@ export function BrokerForm({
                 </Select>
               </Field>
               <Field
-                label="Nombre del archivo"
+                label="Nome do arquivo"
                 error={form.formState.errors.documents?.[index]?.file_name?.message}
               >
                 <Input
@@ -189,9 +189,9 @@ export function BrokerForm({
               </Field>
             </div>
             <Field
-              label="Ruta en Storage"
+              label="Caminho no Storage"
               error={form.formState.errors.documents?.[index]?.storage_path?.message}
-              hint="P. ej. <empresa>/brokers/<id>/creci-frente.pdf"
+              hint="Ex.: <empresa>/brokers/<id>/creci-frente.pdf"
             >
               <Input
                 placeholder="empresa/brokers/creci-frente.pdf"
@@ -200,7 +200,7 @@ export function BrokerForm({
             </Field>
             <div className="flex justify-end">
               <Button type="button" variant="ghost" size="sm" onClick={() => documents.remove(index)}>
-                Quitar documento
+                Remover documento
               </Button>
             </div>
           </div>
@@ -212,7 +212,7 @@ export function BrokerForm({
           Cancelar
         </Button>
         <Button type="submit" loading={form.formState.isSubmitting}>
-          {isEditing ? 'Guardar cambios' : 'Crear corredor'}
+          {isEditing ? 'Salvar alterações' : 'Criar corretor'}
         </Button>
       </div>
     </form>

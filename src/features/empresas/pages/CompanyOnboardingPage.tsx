@@ -9,27 +9,27 @@ import { Alert, Button, Card, CardBody, CardHeader, Field, Input } from '@/compo
 import { errorMessage } from '@/lib/utils';
 
 const createCompanySchema = z.object({
-  legalName: z.string().min(2, 'Introduce la razón social.'),
+  legalName: z.string().min(2, 'Informe a razão social.'),
   tradeName: z.string().optional(),
   cnpj: z.string().optional(),
-  email: z.string().email('Introduce un correo válido.'),
+  email: z.string().email('Informe um e-mail válido.'),
   phone: z.string().optional(),
   addressCity: z.string().optional(),
-  addressState: z.string().max(2, 'Usa la sigla del estado (p. ej. MS).').optional(),
+  addressState: z.string().max(2, 'Use a sigla do estado (ex.: MS).').optional(),
   creciJuridico: z.string().optional(),
 });
 
 const joinCompanySchema = z.object({
-  companyId: z.string().uuid('Introduce el identificador de la empresa (formato UUID).'),
+  companyId: z.string().uuid('Informe o identificador da empresa (formato UUID).'),
 });
 
 type CreateCompanyForm = z.infer<typeof createCompanySchema>;
 type JoinCompanyForm = z.infer<typeof joinCompanySchema>;
 
 /**
- * Alta inicial tras el registro: el usuario crea su empresa (y se
- * convierte en su administrador) o se une a una empresa con invitación.
- * Sin perfil no se puede entrar al resto de la aplicación (RequireAuth).
+ * Cadastro inicial após o registro: o usuário cria sua empresa (e se
+ * torna seu administrador) ou entra em uma empresa com convite.
+ * Sem perfil, não é possível acessar o restante da aplicação (RequireAuth).
  */
 export function CompanyOnboardingPage() {
   const navigate = useNavigate();
@@ -56,7 +56,7 @@ export function CompanyOnboardingPage() {
         addressState: values.addressState,
         creciJuridico: values.creciJuridico,
       });
-      // Al panel de administración (Etapa 17: '/' es la web pública).
+      // Para o painel de administração (Etapa 17: '/' é o site público).
       navigate('/panel', { replace: true });
     } catch (err) {
       setError(errorMessage(err));
@@ -67,7 +67,7 @@ export function CompanyOnboardingPage() {
     setError(null);
     try {
       await joinCompany(values.companyId);
-      // Al panel de administración (Etapa 17: '/' es la web pública).
+      // Para o painel de administração (Etapa 17: '/' é o site público).
       navigate('/panel', { replace: true });
     } catch (err) {
       setError(errorMessage(err));
@@ -76,14 +76,14 @@ export function CompanyOnboardingPage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <h1 className="mb-1 text-2xl font-bold text-slate-900">Bienvenido a la plataforma</h1>
+      <h1 className="mb-1 text-2xl font-bold text-slate-900">Bem-vindo à plataforma</h1>
       <p className="mb-6 text-slate-600">
-        Hola{user?.user_metadata?.full_name ? `, ${String(user.user_metadata.full_name)}` : ''}.
-        Para empezar, crea tu empresa o únete a una con invitación.
+        Olá{user?.user_metadata?.full_name ? `, ${String(user.user_metadata.full_name)}` : ''}. Para
+        começar, crie sua empresa ou entre em uma com convite.
       </p>
 
       {error && (
-        <Alert variant="error" title="No se pudo completar el alta" className="mb-4">
+        <Alert variant="error" title="Não foi possível concluir o cadastro" className="mb-4">
           {error}
         </Alert>
       )}
@@ -93,33 +93,30 @@ export function CompanyOnboardingPage() {
           variant={mode === 'create' ? 'primary' : 'secondary'}
           onClick={() => setMode('create')}
         >
-          Crear una empresa
+          Criar uma empresa
         </Button>
         <Button variant={mode === 'join' ? 'primary' : 'secondary'} onClick={() => setMode('join')}>
-          Unirme con invitación
+          Entrar com convite
         </Button>
       </div>
 
       {mode === 'create' ? (
         <Card>
           <CardHeader
-            title="Registrar mi empresa"
-            subtitle="Serás el administrador de la empresa y podrás invitar a tu equipo después."
+            title="Cadastrar minha empresa"
+            subtitle="Você será o administrador da empresa e poderá convidar sua equipe depois."
           />
           <CardBody>
             <form onSubmit={createForm.handleSubmit(onCreate)} className="space-y-4" noValidate>
-              <Field label="Razón social *" error={createForm.formState.errors.legalName?.message}>
+              <Field label="Razão social *" error={createForm.formState.errors.legalName?.message}>
                 <Input
-                  placeholder="Inmobiliaria Ejemplo LTDA"
+                  placeholder="Imobiliária Exemplo LTDA"
                   {...createForm.register('legalName')}
                 />
               </Field>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field
-                  label="Nombre fantasia"
-                  error={createForm.formState.errors.tradeName?.message}
-                >
-                  <Input placeholder="Inmobiliaria Ejemplo" {...createForm.register('tradeName')} />
+                <Field label="Nome fantasia" error={createForm.formState.errors.tradeName?.message}>
+                  <Input placeholder="Imobiliária Exemplo" {...createForm.register('tradeName')} />
                 </Field>
                 <Field label="CNPJ" error={createForm.formState.errors.cnpj?.message}>
                   <Input placeholder="00.000.000/0001-00" {...createForm.register('cnpj')} />
@@ -127,24 +124,24 @@ export function CompanyOnboardingPage() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field
-                  label="Correo de la empresa *"
+                  label="E-mail da empresa *"
                   error={createForm.formState.errors.email?.message}
                 >
                   <Input
                     type="email"
-                    placeholder="contacto@empresa.com"
+                    placeholder="contato@empresa.com"
                     {...createForm.register('email')}
                   />
                 </Field>
                 <Field
-                  label="Teléfono / WhatsApp"
+                  label="Telefone / WhatsApp"
                   error={createForm.formState.errors.phone?.message}
                 >
                   <Input placeholder="(67) 99999-0000" {...createForm.register('phone')} />
                 </Field>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Ciudad" error={createForm.formState.errors.addressCity?.message}>
+                <Field label="Cidade" error={createForm.formState.errors.addressCity?.message}>
                   <Input {...createForm.register('addressCity')} />
                 </Field>
                 <Field
@@ -161,7 +158,7 @@ export function CompanyOnboardingPage() {
                 <Input placeholder="CRECI-J 000000" {...createForm.register('creciJuridico')} />
               </Field>
               <Button type="submit" loading={createForm.formState.isSubmitting} className="w-full">
-                Crear empresa y entrar
+                Criar empresa e entrar
               </Button>
             </form>
           </CardBody>
@@ -169,15 +166,15 @@ export function CompanyOnboardingPage() {
       ) : (
         <Card>
           <CardHeader
-            title="Unirme a una empresa"
-            subtitle="Tu administrador te envió un enlace de acceso por correo y te compartió el identificador de la empresa."
+            title="Entrar em uma empresa"
+            subtitle="Seu administrador enviou um link de acesso por e-mail e compartilhou o identificador da empresa com você."
           />
           <CardBody>
             <form onSubmit={joinForm.handleSubmit(onJoin)} className="space-y-4" noValidate>
               <Field
-                label="Identificador de la empresa *"
+                label="Identificador da empresa *"
                 error={joinForm.formState.errors.companyId?.message}
-                hint="El administrador lo encuentra en «Mi empresa», en el apartado de invitaciones."
+                hint="O administrador o encontra em «Minha empresa», na seção de convites."
               >
                 <Input
                   placeholder="00000000-0000-0000-0000-000000000000"
@@ -185,11 +182,11 @@ export function CompanyOnboardingPage() {
                 />
               </Field>
               <Alert variant="info">
-                Al unirte, tu perfil se crea en esa empresa sin roles. El administrador te asignará
-                tus roles después, en «Usuarios y roles».
+                Ao entrar, seu perfil é criado nessa empresa sem perfis. O administrador atribuirá
+                seus perfis depois, em «Usuários e perfis».
               </Alert>
               <Button type="submit" loading={joinForm.formState.isSubmitting} className="w-full">
-                Unirme a la empresa
+                Entrar na empresa
               </Button>
             </form>
           </CardBody>

@@ -7,11 +7,11 @@ import { RemindersPage } from './pages/RemindersPage';
 /**
  * Módulo de WhatsApp (Etapa 14).
  *
- * MODO SIMULACIÓN: sin cuenta de WhatsApp Business verificada ni
- * credenciales de Meta, ningún mensaje sale de la plataforma. Los
- * mensajes salientes se guardan con estado SIMULADO y la bandeja lo
- * muestra siempre. El webhook entrante está documentado como stub
- * (services/webhook.ts) y su despliegue real es trabajo de la Etapa 15.
+ * MODO SIMULAÇÃO: sem conta do WhatsApp Business verificada nem
+ * credenciais da Meta, nenhuma mensagem sai da plataforma. As
+ * mensagens de saída são salvas com estado SIMULADO e a caixa de entrada
+ * mostra isso sempre. O webhook de entrada está documentado como stub
+ * (services/webhook.ts) e sua implantação real é trabalho da Etapa 15.
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/whatsapp', element: <InboxPage /> },
@@ -21,6 +21,6 @@ export const featureRoutes: RouteObject[] = [
 
 export const navItems: NavItem[] = [
   { to: '/whatsapp', label: 'WhatsApp' },
-  { to: '/whatsapp/plantillas', label: 'Plantillas WhatsApp' },
-  { to: '/whatsapp/recordatorios', label: 'Recordatorios' },
+  { to: '/whatsapp/plantillas', label: 'Modelos WhatsApp' },
+  { to: '/whatsapp/recordatorios', label: 'Lembretes' },
 ];

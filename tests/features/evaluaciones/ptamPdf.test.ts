@@ -6,13 +6,13 @@ import type { PtamData } from '../../../src/features/evaluaciones/services/ptam'
 import type { Comparable, ValuationWithRelations } from '../../../src/features/evaluaciones/types';
 
 /**
- * Generación del PTAM en PDF (Etapa 10).
+ * Geração do PTAM em PDF (Etapa 10).
  *
- * Las comprobaciones de contenido buscan el texto real del PDF
- * (código del inmueble, barrio, valores formateados, marcas
- * BORRADOR/APROBADO): el ayudante pdfText descomprime los flujos y
- * decodifica las cadenas hexadecimales de pdf-lib, así que las
- * cadenas con acentos también se pueden buscar tal cual.
+ * As verificações de conteúdo buscam o texto real do PDF
+ * (código do imóvel, bairro, valores formatados, marcas
+ * RASCUNHO/APROBADO): o auxiliar pdfText descomprime os fluxos e
+ * decodifica as strings hexadecimais de pdf-lib, assim as
+ * strings com acentos também podem ser buscadas tal como estão.
  */
 
 function makeValuation(overrides: Partial<ValuationWithRelations> = {}): ValuationWithRelations {
@@ -24,9 +24,9 @@ function makeValuation(overrides: Partial<ValuationWithRelations> = {}): Valuati
     appraiser_id: 'broker-1',
     purpose: 'sale',
     method: 'comparative',
-    market_data: { indice_referencia: 'Indice de ejemplo' },
+    market_data: { indice_referencia: 'Índice de exemplo' },
     conclusion_value: 453333.33,
-    conclusion_notes: 'Valor igual al promedio de los comparables ajustados.',
+    conclusion_notes: 'Valor igual à média dos comparáveis ajustados.',
     status: 'done',
     pdf_storage_path: null,
     requested_at: '2026-12-08T10:00:00Z',
@@ -36,15 +36,15 @@ function makeValuation(overrides: Partial<ValuationWithRelations> = {}): Valuati
     created_at: '2026-12-08T10:00:00Z',
     updated_at: '2026-12-08T10:00:00Z',
     property_code: 'APT-0001',
-    property_title: 'Apartamento 2 dormitorios en el Centro',
+    property_title: 'Apartamento 2 quartos no Centro',
     property_address: 'Rua 14 de Julho 1000 · Centro · Campo Grande/MS',
     property_type: 'apartment',
     property_condition: 'good',
     property_total_area_m2: 85,
     property_built_area_m2: 78,
     property_bedrooms: 2,
-    requester_name: 'Propietaria de Prueba Uno',
-    appraiser_name: 'Carlos Corredor',
+    requester_name: 'Proprietária de Teste Um',
+    appraiser_name: 'Carlos Corretor',
     appraiser_creci: '012345/MS',
     approved_by_name: null,
     comparables_count: 3,
@@ -115,7 +115,7 @@ function makePtamData(valuationOverrides: Partial<ValuationWithRelations> = {}):
           company_id: 'comp-1',
           valuation_id: 'val-1',
           comparable_id: comparable.id,
-          description: `Comparable ${index + 1}: valor ajustado.`,
+          description: `Comparável ${index + 1}: valor ajustado.`,
           factor: [1.0233, 0.9681, 1.0109][index],
           adjusted_value: adjusted,
           sort_order: index,
@@ -133,10 +133,10 @@ function makePtamData(valuationOverrides: Partial<ValuationWithRelations> = {}):
 }
 
 /**
- * Convierte bytes a cadena sin pérdidas (un byte = un punto de
- * código U+0000–U+00FF). NO usar TextDecoder('latin1'): en el estándar
- * WHATWG esa etiqueta es windows-1252 y reasigna los bytes 0x80–0x9F
- * (p. ej. 0x9C -> œ), lo que corrompe los flujos comprimidos.
+ * Converte bytes para string sem perdas (um byte = um ponto de
+ * código U+0000–U+00FF). NÃO usar TextDecoder('latin1'): no padrão
+ * WHATWG esse rótulo é windows-1252 e reatribui os bytes 0x80–0x9F
+ * (p. ex. 0x9C -> œ), o que corrompe os fluxos comprimidos.
  */
 function bytesToString(bytes: Uint8Array): string {
   let out = '';
@@ -148,13 +148,13 @@ function bytesToString(bytes: Uint8Array): string {
 }
 
 /**
- * Decodifica las cadenas de texto de un flujo de contenido PDF:
- * pdf-lib escribe el texto como cadenas hexadecimales
- * (`<5054414D...> Tj`) o literales (`(texto) Tj`). Los bytes son
- * WinAnsi: un byte = un punto de código U+0000–U+00FF.
+ * Decodifica as strings de texto de um fluxo de conteúdo PDF:
+ * pdf-lib escreve o texto como strings hexadecimais
+ * (`<5054414D...> Tj`) ou literais (`(texto) Tj`). Os bytes são
+ * WinAnsi: um byte = um ponto de código U+0000–U+00FF.
  */
 function decodeContentStrings(content: string): string {
-  // Cadenas hexadecimales: <4A6F...> -> texto.
+  // Strings hexadecimais: <4A6F...> -> texto.
   const hexDecoded = content.replace(/<([0-9A-Fa-f\s]+)>/g, (_match, hex: string) => {
     const clean = hex.replace(/\s+/g, '');
     let out = '';
@@ -163,7 +163,7 @@ function decodeContentStrings(content: string): string {
     }
     return out;
   });
-  // Cadenas literales: (texto con \(escapes\) y \ddd octales) -> texto.
+  // Strings literais: (texto com \(escapes\) e \ddd octais) -> texto.
   return hexDecoded.replace(/\((?:\\.|[^()\\])*\)/g, (literal) => {
     const inner = literal.slice(1, -1);
     return inner.replace(/\\([()\\nrtbf])|\\([0-7]{1,3})/g, (_m, simple?: string, octal?: string) => {
@@ -187,10 +187,10 @@ function decodeContentStrings(content: string): string {
 }
 
 /**
- * Extrae el texto de los flujos del PDF: pdf-lib comprime los flujos
- * de contenido con FlateDecode, así que buscar en los bytes en bruto
- * no encuentra nada. Se descomprime cada flujo `stream...endstream`
- * con zlib y se decodifican sus cadenas de texto.
+ * Extrai o texto dos fluxos do PDF: pdf-lib comprime os fluxos
+ * de conteúdo com FlateDecode, assim buscar nos bytes brutos
+ * não encontra nada. Descomprime-se cada fluxo `stream...endstream`
+ * com zlib e são decodificadas suas strings de texto.
  */
 function pdfText(bytes: Uint8Array): string {
   const raw = bytesToString(bytes);
@@ -209,7 +209,7 @@ function pdfText(bytes: Uint8Array): string {
 }
 
 describe('generatePtamPdf', () => {
-  it('genera un PDF no vacío con cabecera %PDF', async () => {
+  it('gera um PDF não vazio com cabeçalho %PDF', async () => {
     const bytes = await generatePtamPdf(makePtamData());
     expect(bytes.length).toBeGreaterThan(1000);
     expect(new TextDecoder().decode(bytes.slice(0, 5))).toBe('%PDF-');
@@ -217,30 +217,30 @@ describe('generatePtamPdf', () => {
     expect(loaded.getPageCount()).toBeGreaterThanOrEqual(1);
   });
 
-  it('el PTAM en borrador lleva la marca BORRADOR y no se presenta como final', async () => {
+  it('o PTAM em rascunho leva a marca RASCUNHO e não se apresenta como final', async () => {
     const bytes = await generatePtamPdf(makePtamData());
     const text = pdfText(bytes);
-    expect(text).toContain('BORRADOR');
-    expect(text).toContain('PENDIENTE DE APROBACIÓN');
-    expect(text).not.toContain('PTAM APROBADO');
+    expect(text).toContain('RASCUNHO');
+    expect(text).toContain('PENDENTE DE APROVAÇÃO');
+    expect(text).not.toContain('PTAM APROVADO');
   });
 
-  it('el PTAM en borrador contiene el inmueble, los comparables y el valor', async () => {
+  it('o PTAM em rascunho contém o imóvel, os comparáveis e o valor', async () => {
     const bytes = await generatePtamPdf(makePtamData());
     const text = pdfText(bytes);
-    // Inmueble (código ASCII, sin acentos).
+    // Imóvel (código ASCII, sem acentos).
     expect(text).toContain('APT-0001');
-    // Comparables: barrio y valores formateados.
+    // Comparáveis: bairro e valores formatados.
     expect(text).toContain('Centro');
     expect(text).toContain('430.000,00');
     expect(text).toContain('470.000,00');
     expect(text).toContain('460.000,00');
-    // Memoria de cálculo y valor concluido.
+    // Memória de cálculo e valor concluído.
     expect(text).toContain('453.333,33');
     expect(text).toContain('1.360.000,00');
   });
 
-  it('el PTAM aprobado lleva APROBADO con aprobador y fecha, sin marca de borrador', async () => {
+  it('o PTAM aprovado leva APROVADO com aprovador e data, sem marca de rascunho', async () => {
     const bytes = await generatePtamPdf(
       makePtamData({
         approved_by: 'user-1',
@@ -249,13 +249,13 @@ describe('generatePtamPdf', () => {
       }),
     );
     const text = pdfText(bytes);
-    expect(text).toContain('PTAM APROBADO');
+    expect(text).toContain('PTAM APROVADO');
     expect(text).toContain('Mariel Lopez');
-    expect(text).not.toContain('BORRADOR');
-    expect(text).not.toContain('PENDIENTE DE APROBACIÓN');
+    expect(text).not.toContain('RASCUNHO');
+    expect(text).not.toContain('PENDENTE DE APROVAÇÃO');
   });
 
-  it('sin comparables ni cálculo, el PDF lo dice y no inventa valores', async () => {
+  it('sem comparáveis nem cálculo, o PDF diz isso e não inventa valores', async () => {
     const data = makePtamData({ conclusion_value: null });
     data.rows = [];
     data.totalAdjusted = null;
@@ -263,16 +263,16 @@ describe('generatePtamPdf', () => {
     data.conclusionFormatted = '—';
     const bytes = await generatePtamPdf(data);
     const text = pdfText(bytes);
-    expect(text).toContain('Sin comparables');
-    expect(text).toContain('BORRADOR');
+    expect(text).toContain('Sem comparáveis');
+    expect(text).toContain('RASCUNHO');
     const loaded = await PDFDocument.load(bytes);
     expect(loaded.getPageCount()).toBeGreaterThanOrEqual(1);
   });
 
-  it('pagina un PTAM largo en varias páginas', async () => {
+  it('gera várias páginas para um PTAM longo', async () => {
     const data = makePtamData({
       conclusion_notes:
-        'Fundamentación larga de prueba para comprobar la paginación del documento. '.repeat(40),
+        'Fundamentação longa de teste para verificar a paginação do documento. '.repeat(40),
     });
     const bytes = await generatePtamPdf(data);
     const loaded = await PDFDocument.load(bytes);

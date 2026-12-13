@@ -4,8 +4,8 @@ import { BrokersPage } from './pages/BrokersPage';
 import { BrokerDetailPage } from './pages/BrokerDetailPage';
 
 /**
- * Módulo de corredores (Etapa 5).
- * Todas las rutas van dentro del layout protegido (RequireAuth + menú).
+ * Módulo de corretores (Etapa 5).
+ * Todas as rotas ficam dentro do layout protegido (RequireAuth + menu).
  */
 export const featureRoutes: RouteObject[] = [
   { path: '/corredores', element: <BrokersPage /> },
@@ -13,5 +13,5 @@ export const featureRoutes: RouteObject[] = [
 ];
 
 export const navItems: NavItem[] = [
-  { to: '/corredores', label: 'Corredores', roles: ['admin', 'assistant', 'broker'] },
+  { to: '/corredores', label: 'Corretores', roles: ['admin', 'assistant', 'broker'] },
 ];

@@ -37,30 +37,30 @@ export function RentalsListPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Alquileres</h1>
+            <h1 className="text-2xl font-bold text-slate-900">Locações</h1>
             <p className="text-slate-600">
-              {company?.trade_name ?? company?.legal_name ?? ''} · {rentals.length} alquiler(es)
+              {company?.trade_name ?? company?.legal_name ?? ''} · {rentals.length} locação(ões)
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/alquileres/vencimientos">
-              <Button variant="secondary">Calendario de vencimientos</Button>
+              <Button variant="secondary">Calendário de vencimentos</Button>
             </Link>
             <Link to="/alquileres/liquidaciones">
-              <Button variant="secondary">Liquidaciones</Button>
+              <Button variant="secondary">Repasses</Button>
             </Link>
             <Link to="/alquileres/nuevo">
-              <Button>Nuevo alquiler</Button>
+              <Button>Nova locação</Button>
             </Link>
           </div>
         </div>
 
         {rentalsQuery.isError && (
-          <Alert variant="error">No se pudieron cargar los alquileres de la empresa.</Alert>
+          <Alert variant="error">Não foi possível carregar as locações da empresa.</Alert>
         )}
 
         <Card>
-          <CardHeader title="Alquileres activos y anteriores" subtitle="Cada alquiler está vinculado a su inmueble, propietario, inquilino y corredor." />
+          <CardHeader title="Locações ativas e anteriores" subtitle="Cada locação está vinculada ao seu imóvel, proprietário, locatário e corretor." />
           <CardBody>
             <div className="mb-4 max-w-xs">
               <Field label="Estado">
@@ -75,8 +75,8 @@ export function RentalsListPage() {
               </Field>
             </div>
             <Table
-              headers={['Inmueble', 'Inquilino', 'Propietario', 'Valor mensual', 'Vigencia', 'Estado', '']}
-              emptyMessage={rentalsQuery.isLoading ? 'Cargando…' : 'No hay alquileres con ese filtro.'}
+              headers={['Imóvel', 'Locatário', 'Proprietário', 'Valor mensal', 'Vigência', 'Estado', '']}
+              emptyMessage={rentalsQuery.isLoading ? 'Carregando…' : 'Não há locações com esse filtro.'}
             >
               {rentals.map((rental) => (
                 <TableRow key={rental.id}>

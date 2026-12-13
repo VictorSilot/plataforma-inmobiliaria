@@ -1,31 +1,31 @@
 /**
- * Matemática de alquileres (Etapa 7) — funciones puras, sin Supabase.
+ * Matemática de locações (Etapa 7) — funções puras, sem Supabase.
  *
- * Reglas que se aplican aquí (y solo aquí):
+ * Regras aplicadas aqui (e só aqui):
  *
- * - Dinero con 2 decimales, redondeo "medio hacia arriba" (round half
- *   up). Nunca float sin redondear para exhibir o persistir.
- * - Mora SOLO desde los parámetros del propio contrato de alquiler
- *   (fine_percent e interest_percent_monthly). Si el contrato NO tiene
- *   ninguno de los dos, NO se calcula multa ni interés y
- *   `hasLateRule` es false: la interfaz debe decir "sin regla de mora
- *   configurada". NUNCA se inventa un porcentaje.
- *   - Multa: porcentaje único sobre el valor base, si hay atraso.
- *   - Interés: porcentaje mensual, prorrateado por días (días/30).
- * - Liquidación: neto = pagado por el inquilino − comisión − gastos.
- *   Si no hay porcentaje de comisión configurado, la comisión es 0 y
- *   se informa como "sin comisión configurada".
- * - Comisión de corredor: base × porcentaje de la regla configurada,
- *   con piso (min_value) y techo (max_value) si la regla los define.
- * - Duplicado de pago: mismo alquiler + mismo valor + misma fecha de
- *   pago (día). Es una advertencia, no un bloqueo: el usuario confirma.
+ * - Dinheiro com 2 casas decimais, arredondamento "metade para cima" (round half
+ *   up). Nunca float sem arredondar para exibir ou persistir.
+ * - Mora SÓ a partir dos parâmetros do próprio contrato de locação
+ *   (fine_percent e interest_percent_monthly). Se o contrato NÃO tiver
+ *   nenhum dos dois, NÃO se calcula multa nem juros e
+ *   `hasLateRule` é false: a interface deve dizer "sem regra de mora
+ *   configurada". NUNCA se inventa uma porcentagem.
+ *   - Multa: porcentagem única sobre o valor base, se houver atraso.
+ *   - Juros: porcentagem mensal, proporcional aos dias (dias/30).
+ * - Repasse: líquido = pago pelo locatário − comissão − despesas.
+ *   Se não houver porcentagem de comissão configurada, a comissão é 0 e
+ *   é informada como "sem comissão configurada".
+ * - Comissão de corretor: base × porcentagem da regra configurada,
+ *   com piso (min_value) e teto (max_value) se a regra os definir.
+ * - Duplicidade de pagamento: mesma locação + mesmo valor + mesma data de
+ *   pagamento (dia). É um aviso, não um bloqueio: o usuário confirma.
  */
 
 export function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
-/** Días calendario entre dos fechas (b − a), ignorando la hora. */
+/** Dias corridos entre duas datas (b − a), ignorando a hora. */
 export function daysBetween(a: Date, b: Date): number {
   const start = new Date(a.getFullYear(), a.getMonth(), a.getDate()).getTime();
   const end = new Date(b.getFullYear(), b.getMonth(), b.getDate()).getTime();
@@ -33,9 +33,9 @@ export function daysBetween(a: Date, b: Date): number {
 }
 
 export interface LateRule {
-  /** Multa por atraso (%), o null si el contrato no la define. */
+  /** Multa por atraso (%), ou null se o contrato não a definir. */
   finePercent: number | null;
-  /** Interés moratorio mensual (%), o null si el contrato no lo define. */
+  /** Juros de mora mensais (%), ou null se o contrato não os definir. */
   interestPercentMonthly: number | null;
 }
 
@@ -43,14 +43,14 @@ export interface LateCharges {
   daysLate: number;
   fineValue: number;
   interestValue: number;
-  /** false cuando el contrato no tiene ningún parámetro de mora. */
+  /** false quando o contrato não tem nenhum parâmetro de mora. */
   hasLateRule: boolean;
 }
 
 /**
- * Multa e interés por atraso, SOLO si el contrato define la regla.
- * `paidAt` es la fecha efectiva del pago; si el pago es a tiempo (o
- * antes), días de atraso = 0 y no hay multa ni interés.
+ * Multa e juros por atraso, SÓ se o contrato definir a regra.
+ * `paidAt` é a data efetiva do pagamento; se o pagamento for em dia (ou
+ * antes), dias de atraso = 0 e não há multa nem juros.
  */
 export function computeLateCharges(
   baseValue: number,
@@ -80,7 +80,7 @@ export interface ChargeAmounts {
   paidValue: number;
 }
 
-/** Total a pagar por un cargo: esperado + multa + interés + corrección − descuento. */
+/** Total a pagar por uma cobrança: esperado + multa + juros + correção − desconto. */
 export function computeChargeTotalDue(charge: ChargeAmounts): number {
   return roundMoney(
     charge.expectedValue +
@@ -91,7 +91,7 @@ export function computeChargeTotalDue(charge: ChargeAmounts): number {
   );
 }
 
-/** Saldo pendiente de un cargo: total a pagar − pagado (nunca negativo en exhibición). */
+/** Saldo pendente de uma cobrança: total a pagar − pago (nunca negativo na exibição). */
 export function computeChargePending(charge: ChargeAmounts): number {
   return Math.max(0, roundMoney(computeChargeTotalDue(charge) - charge.paidValue));
 }
@@ -108,13 +108,13 @@ export type ChargeStatusInput = {
 };
 
 /**
- * Estado de exhibición de un cargo en el calendario de vencimientos.
- * - paid: el cargo está pagado (o el saldo pendiente es 0).
- * - partial: pagado en parte.
- * - cancelled: cancelado.
- * - overdue: vencido sin pagar (o vencido con pago parcial).
- * - due_soon: pendiente y con vencimiento en el mes del calendario.
- * `today` se inyecta para poder probar la función con fechas fijas.
+ * Estado de exibição de uma cobrança no calendário de vencimentos.
+ * - paid: a cobrança está paga (ou o saldo pendente é 0).
+ * - partial: paga em parte.
+ * - cancelled: cancelada.
+ * - overdue: vencida sem pagar (ou vencida com pagamento parcial).
+ * - due_soon: pendente e com vencimento no mês do calendário.
+ * `today` é injetado para poder testar a função com datas fixas.
  */
 export function chargeDisplayStatus(
   charge: ChargeStatusInput,
@@ -136,11 +136,11 @@ export function chargeDisplayStatus(
 }
 
 export interface SettlementInput {
-  /** Total pagado por el inquilino en el mes de la liquidación. */
+  /** Total pago pelo locatário no mês do repasse. */
   tenantPaidValue: number;
-  /** % de comisión de administración, o null si no hay regla configurada. */
+  /** % de comissão de administração, ou null se não houver regra configurada. */
   commissionPercent: number | null;
-  /** Gastos autorizados a descontar. */
+  /** Despesas autorizadas a descontar. */
   expensesValue: number;
 }
 
@@ -149,13 +149,13 @@ export interface SettlementResult {
   commissionValue: number;
   expensesValue: number;
   netValue: number;
-  /** false cuando no hay porcentaje de comisión configurado. */
+  /** false quando não há porcentagem de comissão configurada. */
   hasCommissionRule: boolean;
 }
 
 /**
- * Liquidación al propietario: neto = pagado − comisión − gastos.
- * Sin porcentaje de comisión configurado, la comisión es 0.
+ * Repasse ao proprietário: líquido = pago − comissão − despesas.
+ * Sem porcentagem de comissão configurada, a comissão é 0.
  */
 export function computeSettlement(input: SettlementInput): SettlementResult {
   const hasCommissionRule = input.commissionPercent !== null;
@@ -179,9 +179,9 @@ export interface CommissionRuleInput {
 }
 
 /**
- * Comisión de un corredor según la regla configurada: base × %.
- * El piso (min_value) y el techo (max_value) de la regla, si existen,
- * limitan el resultado.
+ * Comissão de um corretor segundo a regra configurada: base × %.
+ * O piso (min_value) e o teto (max_value) da regra, se existirem,
+ * limitam o resultado.
  */
 export function computeCommission(baseValue: number, rule: CommissionRuleInput): number {
   let value = roundMoney((baseValue * rule.percent) / 100);
@@ -192,9 +192,9 @@ export function computeCommission(baseValue: number, rule: CommissionRuleInput):
 
 export interface PaymentCandidate {
   rentalContractId: string;
-  /** Valor del pago. */
+  /** Valor do pagamento. */
   value: number;
-  /** Fecha efectiva del pago (yyyy-MM-dd o ISO). */
+  /** Data efetiva do pagamento (yyyy-MM-dd ou ISO). */
   paidDate: string;
 }
 
@@ -205,9 +205,9 @@ export interface ExistingPayment {
 }
 
 /**
- * Detección de pago duplicado: mismo alquiler + mismo valor + misma
- * fecha de pago (día). Devuelve true si ya existe un pago igual: la
- * interfaz debe avisar y pedir confirmación, no bloquear en silencio.
+ * Detecção de pagamento duplicado: mesma locação + mesmo valor + mesma
+ * data de pagamento (dia). Retorna true se já existir um pagamento igual: a
+ * interface deve avisar e pedir confirmação, não bloquear em silêncio.
  */
 export function isDuplicatePayment(
   existing: ExistingPayment[],
@@ -225,11 +225,11 @@ export function isDuplicatePayment(
 export type PaymentKind = 'full' | 'partial' | 'advance' | 'late';
 
 /**
- * Clasificación de un pago para exhibirlo en el historial:
- * - advance: pagado antes del vencimiento.
- * - late: pagado después del vencimiento.
- * - full: cubre el total a pagar (sin mora).
- * - partial: no cubre el total a pagar.
+ * Classificação de um pagamento para exibi-lo no histórico:
+ * - advance: pago antes do vencimento.
+ * - late: pago depois do vencimento.
+ * - full: cobre o total a pagar (sem mora).
+ * - partial: não cobre o total a pagar.
  */
 export function classifyPayment(
   value: number,
@@ -273,11 +273,11 @@ export interface ReceiptBreakdownInput {
   late: LateCharges;
 }
 
-/** Desglose completo de un recibo, listo para exhibir y para el PDF. */
+/** Detalhamento completo de um recibo, pronto para exibir e para o PDF. */
 export function buildReceiptBreakdown(input: ReceiptBreakdownInput): ReceiptBreakdown {
   const totalDue = computeChargeTotalDue(input.charge);
-  // `charge.paidValue` es el pagado acumulado del cargo (incluye este
-  // pago cuando el recibo se genera después de registrarlo).
+  // `charge.paidValue` é o pago acumulado da cobrança (inclui este
+  // pagamento quando o recibo é gerado depois de registrá-lo).
   const pendingBalance = Math.max(0, roundMoney(totalDue - input.charge.paidValue));
   return {
     receiptNumber: input.receiptNumber,

@@ -11,8 +11,8 @@ import { buildReceiptPdf, downloadPdf } from '../services/receipts';
 import { getCharge, getRental } from '../services/rentals';
 
 /**
- * Recibo de alquiler (Etapa 7): desglose completo y descarga del PDF.
- * El PDF se genera con pdf-lib a partir de los datos reales del pago.
+ * Recibo de aluguel (Etapa 7): detalhamento completo e download do PDF.
+ * O PDF é gerado com pdf-lib a partir dos dados reais do pagamento.
  */
 export function ReceiptPage() {
   const { receiptId } = useParams<{ receiptId: string }>();
@@ -57,10 +57,10 @@ export function ReceiptPage() {
   });
 
   if (receiptQuery.isLoading || paymentQuery.isLoading || chargeQuery.isLoading || rentalQuery.isLoading) {
-    return <p className="text-slate-600">Cargando recibo…</p>;
+    return <p className="text-slate-600">Carregando recibo…</p>;
   }
   if (receiptQuery.isError || !receipt || !payment || !charge || !rental) {
-    return <Alert variant="error">No se pudo cargar el recibo.</Alert>;
+    return <Alert variant="error">Não foi possível carregar o recibo.</Alert>;
   }
 
   const late = computeLateCharges(charge.expected_value, charge.due_date, payment.paid_at, {
@@ -94,11 +94,11 @@ export function ReceiptPage() {
     try {
       const bytes = await buildReceiptPdf(
         breakdown,
-        company?.trade_name ?? company?.legal_name ?? 'Inmobiliaria',
+        company?.trade_name ?? company?.legal_name ?? 'Imobiliária',
       );
       downloadPdf(bytes, `recibo-${receiptNumber}.pdf`);
     } catch (error) {
-      setPdfError(error instanceof Error ? error.message : 'No se pudo generar el PDF.');
+      setPdfError(error instanceof Error ? error.message : 'Não foi possível gerar o PDF.');
     } finally {
       setDownloading(false);
     }
@@ -111,7 +111,7 @@ export function ReceiptPage() {
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Recibo {receipt.receipt_number}</h1>
             <p className="text-slate-600">
-              Emitido el {formatDateTime(receipt.issued_at)} · Mes {charge.reference_month}
+              Emitido em {formatDateTime(receipt.issued_at)} · Mês {charge.reference_month}
             </p>
           </div>
           <Badge variant={receipt.status === 'issued' ? 'success' : 'default'}>
@@ -120,26 +120,26 @@ export function ReceiptPage() {
         </div>
 
         {pdfError && <Alert variant="error">{pdfError}</Alert>}
-        {cancelMutation.isError && <Alert variant="error">No se pudo cancelar el recibo.</Alert>}
+        {cancelMutation.isError && <Alert variant="error">Não foi possível cancelar o recibo.</Alert>}
 
         <Card>
-          <CardHeader title="Desglose del recibo" subtitle={`${rental.tenant_name} · ${rental.property_title}`} />
+          <CardHeader title="Detalhamento do recibo" subtitle={`${rental.tenant_name} · ${rental.property_title}`} />
           <CardBody>
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Valor original del alquiler</dt>
+                <dt className="text-slate-500">Valor original do aluguel</dt>
                 <dd className="font-medium text-slate-900">{formatBRL(breakdown.originalValue)}</dd>
               </div>
               <div className="flex justify-between border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Fecha de vencimiento</dt>
+                <dt className="text-slate-500">Data de vencimento</dt>
                 <dd className="font-medium text-slate-900">{formatDate(breakdown.dueDate)}</dd>
               </div>
               <div className="flex justify-between border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Fecha efectiva de pago</dt>
+                <dt className="text-slate-500">Data efetiva de pagamento</dt>
                 <dd className="font-medium text-slate-900">{formatDate(breakdown.paidAt)}</dd>
               </div>
               <div className="flex justify-between border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Días de atraso</dt>
+                <dt className="text-slate-500">Dias de atraso</dt>
                 <dd className="font-medium text-slate-900">{breakdown.daysLate}</dd>
               </div>
               {breakdown.hasLateRule ? (
@@ -149,25 +149,25 @@ export function ReceiptPage() {
                     <dd className="font-medium text-slate-900">{formatBRL(breakdown.fineValue)}</dd>
                   </div>
                   <div className="flex justify-between border-b border-slate-100 pb-2">
-                    <dt className="text-slate-500">Interés aplicado</dt>
+                    <dt className="text-slate-500">Juros aplicados</dt>
                     <dd className="font-medium text-slate-900">{formatBRL(breakdown.interestValue)}</dd>
                   </div>
                 </>
               ) : (
                 <div className="flex justify-between border-b border-slate-100 pb-2">
-                  <dt className="text-slate-500">Multa / interés</dt>
-                  <dd className="font-medium text-amber-700">Sin regla de mora configurada</dd>
+                  <dt className="text-slate-500">Multa / juros</dt>
+                  <dd className="font-medium text-amber-700">Sem regra de mora configurada</dd>
                 </div>
               )}
               {breakdown.correctionValue !== 0 && (
                 <div className="flex justify-between border-b border-slate-100 pb-2">
-                  <dt className="text-slate-500">Corrección monetaria</dt>
+                  <dt className="text-slate-500">Correção monetária</dt>
                   <dd className="font-medium text-slate-900">{formatBRL(breakdown.correctionValue)}</dd>
                 </div>
               )}
               {breakdown.discountValue !== 0 && (
                 <div className="flex justify-between border-b border-slate-100 pb-2">
-                  <dt className="text-slate-500">Descuento autorizado</dt>
+                  <dt className="text-slate-500">Desconto autorizado</dt>
                   <dd className="font-medium text-slate-900">− {formatBRL(breakdown.discountValue)}</dd>
                 </div>
               )}
@@ -176,18 +176,18 @@ export function ReceiptPage() {
                 <dd className="font-semibold text-slate-900">{formatBRL(breakdown.totalDue)}</dd>
               </div>
               <div className="flex justify-between border-b border-slate-100 pb-2">
-                <dt className="text-slate-500">Total pagado</dt>
+                <dt className="text-slate-500">Total pago</dt>
                 <dd className="font-semibold text-slate-900">{formatBRL(breakdown.totalPaid)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500">Saldo pendiente</dt>
+                <dt className="text-slate-500">Saldo pendente</dt>
                 <dd className="font-semibold text-slate-900">{formatBRL(breakdown.pendingBalance)}</dd>
               </div>
             </dl>
 
             <div className="mt-6 flex flex-wrap gap-2">
               <Button onClick={onDownloadPdf} loading={downloading}>
-                Descargar recibo en PDF
+                Baixar recibo em PDF
               </Button>
               {receipt.status === 'issued' && (
                 <Button
@@ -199,7 +199,7 @@ export function ReceiptPage() {
                 </Button>
               )}
               <Link to={`/alquileres/${rental.id}`}>
-                <Button variant="secondary">Volver al alquiler</Button>
+                <Button variant="secondary">Voltar à locação</Button>
               </Link>
             </div>
           </CardBody>

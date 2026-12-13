@@ -34,22 +34,22 @@ function media(overrides: Partial<PropertyMedia> = {}): PropertyMedia {
 }
 
 describe('isPendingPhoto', () => {
-  it('detecta las rutas pendientes (subida a Storage no completada)', () => {
+  it('detecta os caminhos pendentes (upload ao Storage não concluído)', () => {
     expect(isPendingPhoto(media({ storage_path: 'pendiente/foto.jpg' }))).toBe(true);
     expect(isPendingPhoto(media())).toBe(false);
   });
 });
 
 describe('getPhotoSignedUrl', () => {
-  it('devuelve null para fotos pendientes (sin archivo en Storage)', async () => {
+  it('retorna null para fotos pendentes (sem arquivo no Storage)', async () => {
     const url = await getPhotoSignedUrl(media({ storage_path: 'pendiente/foto.jpg' }));
     expect(url).toBeNull();
     expect(mock.storageCreateSignedUrl).not.toHaveBeenCalled();
   });
 
-  it('pide URL firmada para fotos subidas', async () => {
+  it('pede URL assinada para fotos enviadas', async () => {
     const url = await getPhotoSignedUrl(media());
-    expect(url).toBe('https://firmada.ejemplo/foto.jpg');
+    expect(url).toBe('https://assinada.exemplo/foto.jpg');
     expect(mock.storageCreateSignedUrl).toHaveBeenCalled();
   });
 });
@@ -61,7 +61,7 @@ describe('uploadPhoto', () => {
     vi.clearAllMocks();
   });
 
-  it('sube a Storage y guarda el metadato con la ruta real', async () => {
+  it('envia ao Storage e salva o metadado com o caminho real', async () => {
     const inserted = media();
     mock.results.set('property_media', { single: { data: inserted, error: null } });
     const file = new File(['bytes'], 'fachada.jpg', { type: 'image/jpeg' });
@@ -76,8 +76,8 @@ describe('uploadPhoto', () => {
     expect(payload.media_type).toBe('photo');
   });
 
-  it('si la subida falla, guarda el metadato como pendiente (degradación con gracia)', async () => {
-    mock.storageUpload.mockResolvedValueOnce({ data: null, error: { message: 'bucket no existe' } });
+  it('se o upload falhar, salva o metadado como pendente (degradação com graça)', async () => {
+    mock.storageUpload.mockResolvedValueOnce({ data: null, error: { message: 'bucket não existe' } });
     const inserted = media({ storage_path: 'pendiente/fachada.jpg' });
     mock.results.set('property_media', { single: { data: inserted, error: null } });
     const file = new File(['bytes'], 'fachada.jpg', { type: 'image/jpeg' });

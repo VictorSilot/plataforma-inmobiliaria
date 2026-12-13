@@ -17,12 +17,12 @@ import {
 import type { TemplateCategory, TemplateFieldType, TemplateLanguage } from '../types';
 
 /**
- * Editor básico de plantilla (Etapa 6).
+ * Editor básico de modelo (Etapa 6).
  *
- * Editar una plantilla existente crea una NUEVA versión (la anterior se
- * archiva): los contratos ya generados no cambian. El editor muestra las
- * variables que la plataforma sabe rellenar y las que detecta en el
- * cuerpo; el texto legal lo escribe Victor o su asesor jurídico.
+ * Editar um modelo existente cria uma NOVA versão (a anterior é
+ * arquivada): os contratos já gerados não mudam. O editor mostra as
+ * variáveis que a plataforma sabe preencher e as que detecta no
+ * corpo; o texto legal é escrito por Victor ou seu assessor jurídico.
  */
 export function TemplateFormPage() {
   const { id } = useParams<{ id: string }>();
@@ -65,13 +65,13 @@ export function TemplateFormPage() {
   const error = createMutation.error ?? updateMutation.error;
 
   if (companyLoading || (isEdit && templateLoading)) {
-    return <p className="text-sm text-slate-500">Cargando…</p>;
+    return <p className="text-sm text-slate-500">Carregando…</p>;
   }
   if (!company || !companyId) {
-    return <Alert variant="warning">No tienes empresa todavía. Crea una empresa para gestionar tus plantillas de contrato.</Alert>;
+    return <Alert variant="warning">Você ainda não tem empresa. Crie uma empresa para gerenciar seus modelos de contrato.</Alert>;
   }
   if (isEdit && !template) {
-    return <Alert variant="error">Plantilla no encontrada o no pertenece a tu empresa.</Alert>;
+    return <Alert variant="error">Modelo não encontrado ou não pertence à sua empresa.</Alert>;
   }
 
   const onSubmit = async (values: TemplateForm) => {
@@ -95,31 +95,31 @@ export function TemplateFormPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">
-          {isEdit ? 'Editar plantilla' : 'Nueva plantilla'}
+          {isEdit ? 'Editar modelo' : 'Novo modelo'}
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           {isEdit
-            ? `Al guardar se crea la versión ${template ? template.version + 1 : ''} y la anterior se archiva; los contratos ya generados no cambian.`
-            : 'El cuerpo usa marcadores {{campo}} que la plataforma rellena con datos reales del sistema.'}
+            ? `Ao salvar, é criada a versão ${template ? template.version + 1 : ''} e a anterior é arquivada; os contratos já gerados não mudam.`
+            : 'O corpo usa marcadores {{campo}} que a plataforma preenche com dados reais do sistema.'}
         </p>
       </div>
 
-      <Alert variant="warning" title="El texto legal lo aporta Victor o su asesor jurídico">
-        Esta pantalla solo estructura la plantilla. La plataforma nunca redacta cláusulas: escribe
-        aquí únicamente el texto que tu asesor haya aprobado.
+      <Alert variant="warning" title="O texto legal é fornecido por Victor ou seu assessor jurídico">
+        Esta tela apenas estrutura o modelo. A plataforma nunca redige cláusulas: escreva
+        aqui apenas o texto que seu assessor tiver aprovado.
       </Alert>
 
       {error && <Alert variant="error">{errorMessage(error)}</Alert>}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <Card>
-          <CardHeader title="Datos de la plantilla" />
+          <CardHeader title="Dados do modelo" />
           <CardBody className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Nombre" error={errors.name?.message}>
-                <Input {...register('name')} placeholder="Contrato de alquiler" />
+              <Field label="Nome" error={errors.name?.message}>
+                <Input {...register('name')} placeholder="Contrato de locação" />
               </Field>
-              <Field label="Categoría" error={errors.category?.message}>
+              <Field label="Categoria" error={errors.category?.message}>
                 <Select {...register('category')}>
                   {(Object.keys(TEMPLATE_CATEGORY_LABELS) as TemplateCategory[]).map((category) => (
                     <option key={category} value={category}>
@@ -130,8 +130,8 @@ export function TemplateFormPage() {
               </Field>
             </div>
             <Field
-              label="Idioma del documento"
-              hint="El PDF se genera en este idioma. Victor debe confirmar el idioma de cada plantilla con su asesor jurídico."
+              label="Idioma do documento"
+              hint="O PDF é gerado neste idioma. Victor deve confirmar o idioma de cada modelo com seu assessor jurídico."
               error={errors.language?.message}
             >
               <Select {...register('language')}>
@@ -143,8 +143,8 @@ export function TemplateFormPage() {
               </Select>
             </Field>
             <Field
-              label="Cuerpo de la plantilla"
-              hint="Usa marcadores como {{inquilino_nombre}}, {{inmueble_direccion}} o {{valor_alquiler}}. Solo se rellenan con datos reales del sistema."
+              label="Corpo do modelo"
+              hint="Use marcadores como {{inquilino_nombre}}, {{inmueble_direccion}} ou {{valor_alquiler}}. Eles só são preenchidos com dados reais do sistema."
               error={errors.body?.message}
             >
               <Textarea {...register('body')} rows={14} className="font-mono" />
@@ -154,13 +154,13 @@ export function TemplateFormPage() {
 
         <Card>
           <CardHeader
-            title="Variables detectadas en el cuerpo"
-            subtitle="La plataforma sabe rellenar estas variables con datos reales. Las desconocidas quedarán visibles como marcadores si no se definen como campos editables."
+            title="Variáveis detectadas no corpo"
+            subtitle="A plataforma sabe preencher estas variáveis com dados reais. As desconhecidas ficarão visíveis como marcadores se não forem definidas como campos editáveis."
           />
           <CardBody>
             {detectedVariables.length === 0 ? (
               <p className="text-sm text-slate-500">
-                El cuerpo todavía no usa marcadores. Añade variables como {'{{inquilino_nombre}}'}.
+                O corpo ainda não usa marcadores. Adicione variáveis como {'{{inquilino_nombre}}'}.
               </p>
             ) : (
               <ul className="flex flex-wrap gap-2">
@@ -175,7 +175,7 @@ export function TemplateFormPage() {
                     title={
                       knownVariables.has(key)
                         ? TEMPLATE_VARIABLES.find((v) => v.key === key)?.description
-                        : 'Variable desconocida: defínela como campo editable o el documento la dejará visible.'
+                        : 'Variável desconhecida: defina-a como campo editável ou o documento a deixará visível.'
                     }
                   >
                     {`{{${key}}}`}
@@ -188,8 +188,8 @@ export function TemplateFormPage() {
 
         <Card>
           <CardHeader
-            title="Campos editables"
-            subtitle="Campos que el generador pedirá al usuario (fechas, valores, plazos). Los datos de cliente, propietario e inmueble se rellenan solos."
+            title="Campos editáveis"
+            subtitle="Campos que o gerador pedirá ao usuário (datas, valores, prazos). Os dados de cliente, proprietário e imóvel são preenchidos automaticamente."
             actions={
               <Button
                 type="button"
@@ -197,7 +197,7 @@ export function TemplateFormPage() {
                 size="sm"
                 onClick={() => append({ key: '', label: '', type: 'text', required: false })}
               >
-                Añadir campo
+                Adicionar campo
               </Button>
             }
           />
@@ -207,20 +207,20 @@ export function TemplateFormPage() {
             )}
             {fields.length === 0 && (
               <p className="text-sm text-slate-500">
-                Sin campos editables: el generador solo rellenará los datos del sistema.
+                Sem campos editáveis: o gerador só preencherá os dados do sistema.
               </p>
             )}
             {fields.map((field, index) => (
               <div key={field.id} className="grid gap-3 rounded-lg border border-slate-200 p-3 sm:grid-cols-2 lg:grid-cols-4">
-                <Field label="Clave" error={errors.fields_schema?.[index]?.key?.message}>
+                <Field label="Chave" error={errors.fields_schema?.[index]?.key?.message}>
                   <Input
                     {...register(`fields_schema.${index}.key`)}
                     placeholder="valor_alquiler"
                     className="font-mono"
                   />
                 </Field>
-                <Field label="Etiqueta" error={errors.fields_schema?.[index]?.label?.message}>
-                  <Input {...register(`fields_schema.${index}.label`)} placeholder="Valor del alquiler (R$)" />
+                <Field label="Rótulo" error={errors.fields_schema?.[index]?.label?.message}>
+                  <Input {...register(`fields_schema.${index}.label`)} placeholder="Valor do aluguel (R$)" />
                 </Field>
                 <Field label="Tipo">
                   <Select {...register(`fields_schema.${index}.type`)}>
@@ -231,15 +231,15 @@ export function TemplateFormPage() {
                     ))}
                   </Select>
                 </Field>
-                <Field label="Obligatorio">
+                <Field label="Obrigatório">
                   <label className="flex items-center gap-2 pt-2 text-sm text-slate-700">
                     <input type="checkbox" {...register(`fields_schema.${index}.required`)} />
-                    Campo obligatorio
+                    Campo obrigatório
                   </label>
                 </Field>
                 <div className="sm:col-span-2 lg:col-span-4">
                   <Button type="button" variant="ghost" size="sm" onClick={() => remove(index)}>
-                    Quitar campo
+                    Remover campo
                   </Button>
                 </div>
               </div>
@@ -249,7 +249,7 @@ export function TemplateFormPage() {
 
         <div className="flex flex-wrap gap-2">
           <Button type="submit" loading={isSubmitting || createMutation.isPending || updateMutation.isPending}>
-            {isEdit ? 'Guardar como nueva versión' : 'Crear plantilla'}
+            {isEdit ? 'Salvar como nova versão' : 'Criar modelo'}
           </Button>
           <Button type="button" variant="secondary" onClick={() => navigate('/plantillas')}>
             Cancelar

@@ -5,9 +5,9 @@ import { FINANCIAL_CATEGORY_TYPE_LABELS, type FinancialCategory } from '../types
 import { financialCategorySchema, type FinancialCategoryFormValues } from '../validation';
 
 /**
- * Formulario inline para crear una categoría financiera, con
- * subcategoría opcional. Sin categorías por defecto en el código:
- * cada empresa define las suyas.
+ * Formulário inline para criar uma categoria financeira, com
+ * subcategoria opcional. Sem categorias por padrão no código:
+ * cada empresa define as suas.
  */
 export function CategoryForm({
   categories,
@@ -39,8 +39,8 @@ export function CategoryForm({
       className="space-y-4"
     >
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Nombre de la categoría" error={errors.name?.message}>
-          <Input {...register('name')} placeholder="Alquiler recibido, Servicios…" />
+        <Field label="Nome da categoria" error={errors.name?.message}>
+          <Input {...register('name')} placeholder="Aluguel recebido, Serviços…" />
         </Field>
         <Field label="Tipo" error={errors.type?.message}>
           <Select {...register('type')}>
@@ -51,9 +51,9 @@ export function CategoryForm({
             ))}
           </Select>
         </Field>
-        <Field label="Categoría superior (opcional)" error={errors.parent_id?.message}>
+        <Field label="Categoria superior (opcional)" error={errors.parent_id?.message}>
           <Select {...register('parent_id')}>
-            <option value="">Sin superior</option>
+            <option value="">Sem categoria superior</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -68,7 +68,7 @@ export function CategoryForm({
         </p>
       )}
       <Button type="submit" loading={submitting} size="sm">
-        Crear categoría
+        Criar categoria
       </Button>
     </form>
   );

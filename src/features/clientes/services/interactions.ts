@@ -7,18 +7,18 @@ import type {
 } from '../types';
 
 /**
- * Servicio de historial de interacciones (Etapa 3).
+ * Serviço de histórico de interações (Etapa 3).
  *
- * El seguimiento a 30/60/90 días vive en `next_contact_at`: la fecha se
- * calcula aquí, en la aplicación, al registrar la interacción (ver
- * modelo-de-datos.md §4.4). `nextContactDate()` es pura y está cubierta
- * por pruebas.
+ * O acompanhamento em 30/60/90 dias vive em `next_contact_at`: a data é
+ * calculada aqui, na aplicação, ao registrar a interação (ver
+ * modelo-de-datos.md §4.4). `nextContactDate()` é pura e está coberta
+ * por testes.
  */
 
-/** Días de seguimiento permitidos al registrar una interacción. */
+/** Dias de acompanhamento permitidos ao registrar uma interação. */
 export type FollowUpDays = 30 | 60 | 90;
 
-/** Fecha del próximo contacto: `days` días después de `from` (hoy por defecto). */
+/** Data do próximo contato: `days` dias depois de `from` (hoje por padrão). */
 export function nextContactDate(days: FollowUpDays, from: Date = new Date()): Date {
   const date = new Date(from);
   date.setDate(date.getDate() + days);
@@ -31,12 +31,12 @@ export interface AddInteractionInput {
   subject?: string;
   notes: string;
   occurredAt?: string;
-  /** Próximo contacto en 30, 60 o 90 días (null = sin seguimiento). */
+  /** Próximo contato em 30, 60 ou 90 dias (null = sem acompanhamento). */
   nextContactInDays?: FollowUpDays | null;
   nextContactReason?: string;
 }
 
-/** Historial de un contacto, en orden cronológico inverso (más reciente primero). */
+/** Histórico de um contato, em ordem cronológica inversa (mais recente primeiro). */
 export async function listInteractions(
   companyId: string,
   contactId: string,
@@ -53,7 +53,7 @@ export async function listInteractions(
   return (data ?? []) as ContactInteraction[];
 }
 
-/** Registra una interacción; calcula next_contact_at si se pide seguimiento. */
+/** Registra uma interação; calcula next_contact_at se for pedido acompanhamento. */
 export async function addInteraction(
   companyId: string,
   contactId: string,
@@ -86,7 +86,7 @@ export async function addInteraction(
   return data as ContactInteraction;
 }
 
-/** Interacciones con próximo contacto pendiente (para seguimiento). */
+/** Interações com próximo contato pendente (para acompanhamento). */
 export async function listPendingFollowUps(companyId: string): Promise<ContactInteraction[]> {
   const supabase = requireSupabase();
   const { data, error } = await supabase

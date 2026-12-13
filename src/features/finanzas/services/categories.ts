@@ -4,19 +4,19 @@ import type { FinancialCategory, FinancialCategoryType } from '../types';
 import type { FinancialCategoryFormValues } from '../validation';
 
 /**
- * Servicio de categorías financieras (Etapa 12, §14.2).
+ * Serviço de categorias financeiras (Etapa 12, §14.2).
  *
- * Sin categorías por defecto en el código: cada empresa define las
- * suyas (la decisión de qué categorías usa es de Victor; ver el plan
- * de ejecución, Etapa 12). El seed de prueba solo crea ejemplos
- * marcados como DATOS DE PRUEBA.
+ * Sem categorias por padrão no código: cada empresa define as
+ * suas (a decisão de quais categorias usa é de Victor; ver o plano
+ * de execução, Etapa 12). O seed de teste apenas cria exemplos
+ * marcados como DADOS DE TESTE.
  *
- * Borrado: no hay borrado físico de categorías con movimientos; una
- * categoría se deja de usar simplemente no seleccionándola. La base
- * impide duplicados por (company_id, name, parent_id).
+ * Exclusão: não há exclusão física de categorias com movimentações; uma
+ * categoria deixa de ser usada simplesmente não selecioná-la. A base
+ * impede duplicados por (company_id, name, parent_id).
  */
 
-/** Categorías de la empresa, ordenadas por tipo y nombre. */
+/** Categorias da empresa, ordenadas por tipo e nome. */
 export async function listCategories(
   companyId: string,
   type?: FinancialCategoryType,
@@ -34,7 +34,7 @@ export async function listCategories(
   return (data ?? []) as FinancialCategory[];
 }
 
-/** Crea una categoría (con subcategoría opcional vía parent_id). */
+/** Cria uma categoria (com subcategoria opcional via parent_id). */
 export async function createCategory(
   companyId: string,
   input: FinancialCategoryFormValues,
