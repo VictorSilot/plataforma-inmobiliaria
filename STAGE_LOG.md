@@ -253,3 +253,20 @@
 - Verificación: `verify:db` extendido (admin crea, no-admin rechazado, canje crea perfil + rol, segundo canje/vencido/revocado/correo distinto rechazados, join viejo retirado, anon sin privilegios) y `rls-review` (company_invites en la lista denegada de anon; authenticated sin DELETE). De paso, ambos arneses registran citext como instalada (falsa) igual que pgcrypto: sin eso, el `CREATE EXTENSION citext` de la 001 fallaba en este entorno PGlite aunque existiera el dominio de respaldo.
 
 **Pendiente antes de desplegar:** aplicar la migración 017 en el Supabase real (SQL Editor) ANTES de publicar este frontend; sin ella, crear/canjear convites falla porque las funciones no existen. Sin datos reales cargados.
+
+## Etapa 19 — Evolução Mariel López (2026-12-14)
+
+Especificação de 27 seções de Victor, preservando tudo o que funciona.
+Auditoria em `docs/AUDITORIA-EVOLUCION.md`, informe em
+`docs/INFORME-EVOLUCION.md`, integrações em `docs/INTEGRACIONES.md`.
+Migração **018_evolucao_mariel_lopez.sql** (aditiva: CRM ampliado, funil/
+rodízio, sales_operations, partner_companies, regularização, DIMOB,
+boletos, portal_publications, notification_preferences, legal_bookmarks,
+procedure_runs; RLS por company_id) — **aplicar no Supabase real antes do
+deploy**. Novo: sidebar hierárquica, dashboard gerencial, cartão de visita
+PDF/QR, simulador de reajuste, operações/comissões, associadas,
+regularização, DIMOB, funil/rodízio, biblioteca jurídica + procedimentos +
+checklists, centro de notificações, catálogo CRECI-MS de referência
+(revisar/aprovar antes de uso comercial). Logo oficial de Victor em
+`src/assets/logo-mariel.jpg`. Verificação: **715/715 testes (87 arquivos)**,
+typecheck/lint/build OK, verify:db e rls-review verdes.
