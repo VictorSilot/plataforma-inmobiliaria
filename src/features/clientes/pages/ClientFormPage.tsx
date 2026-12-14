@@ -9,6 +9,7 @@ import { useContact, useCreateContact, useUpdateContact } from '../hooks';
 import type { ContactRole } from '../types';
 import {
   ALL_CONTACT_ROLES,
+  CLIENT_KINDS,
   CONTACT_ORIGIN_LABELS,
   CONTACT_ROLE_LABELS,
   CONTACT_STATUS_LABELS,
@@ -38,6 +39,10 @@ const contactSchema = z.object({
   origin: z.string().optional(),
   status: z.enum(['active', 'prospect', 'inactive', 'archived', 'blocked']),
   notes: z.string().optional(),
+  client_kinds: z.array(z.string()).optional(),
+  budget_max: z.string().optional(),
+  payment_method: z.string().optional(),
+  needs_financing: z.boolean().optional(),
   roles: z.array(
     z.enum(['owner', 'buyer', 'seller', 'tenant', 'future_tenant', 'investor', 'lawyer', 'supplier', 'worker', 'other']),
   ),
@@ -85,12 +90,16 @@ export function ClientFormPage() {
           status: contact.status,
           notes: contact.notes ?? '',
           roles: (contact.contact_profiles ?? []).map((p) => p.role),
+          client_kinds: contact.client_kinds ?? [],
+          budget_max: contact.budget_max ? String(contact.budget_max) : '',
+          payment_method: contact.payment_method ?? '',
+          needs_financing: contact.needs_financing ?? false,
         }
       : {
           type: 'person',
           full_name: '',
           status: 'prospect',
-          roles: [],
+          roles: [], client_kinds: [], budget_max: '', payment_method: '', needs_financing: false,
         },
   });
 
@@ -131,6 +140,10 @@ export function ClientFormPage() {
       status: values.status as ContactStatus,
       notes: values.notes,
       roles: values.roles as ContactRole[],
+      clientKinds: values.client_kinds ?? [],
+      budgetMax: values.budget_max ? Number(values.budget_max) : undefined,
+      paymentMethod: values.payment_method || undefined,
+      needsFinancing: values.needs_financing ?? false,
     };
     try {
       if (isEdit) {
@@ -302,6 +315,24 @@ export function ClientFormPage() {
               </div>
             </Field>
 
+            <Field label="Tipos de cliente (comercial)">
+              <div className="flex flex-wrap gap-3">
+                {CLIENT_KINDS.map(([value, label]) => (
+                  <label key={value} className="flex items-center gap-1.5 text-sm">
+                    <input type="checkbox" value={value} {...register('client_kinds')} className="accent-emerald-700" />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </Field>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <Field label="Orçamento disponível (R$)"><Input type="number" min="0" step="0.01" {...register('budget_max')} /></Field>
+              <Field label="Forma de pagamento"><Input placeholder="À vista, financiamento…" {...register('payment_method')} /></Field>
+              <label className="flex items-end gap-2 pb-2 text-sm">
+                <input type="checkbox" {...register('needs_financing')} className="accent-emerald-700" />
+                Precisa de financiamento
+              </label>
+            </div>
             <Field label="Observações" error={errors.notes?.message}>
               <Textarea {...register('notes')} />
             </Field>

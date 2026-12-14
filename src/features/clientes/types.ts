@@ -70,6 +70,15 @@ export interface Contact {
   consent_lgpd_at: string | null;
   consent_lgpd_source: string | null;
   notes: string | null;
+  client_kinds?: string[];
+  budget_min?: number | null;
+  budget_max?: number | null;
+  payment_method?: string | null;
+  needs_financing?: boolean;
+  last_contact_at?: string | null;
+  next_activity_at?: string | null;
+  funnel_operation?: string | null;
+  funnel_stage?: string | null;
   created_at: string;
   updated_at: string;
   /** Perfis do contato (contact_profiles), quando pedidos com o select. */
@@ -241,3 +250,11 @@ export const DOCUMENT_TYPE_LABELS: Record<DocumentType, string> = {
 export function contactRoles(contact: Contact): ContactRole[] {
   return (contact.contact_profiles ?? []).map((profile) => profile.role);
 }
+
+/** Classificação comercial ampliada (Evolução §4). */
+export const CLIENT_KINDS = [
+  ['comprador','Comprador'],['vendedor','Vendedor'],['proprietario','Proprietário'],
+  ['inquilino','Inquilino'],['fiador','Fiador'],['investidor','Investidor'],
+  ['regularizacao','Cliente de regularização'],['avaliacao','Cliente de avaliação'],
+  ['financiamento','Cliente de financiamento'],
+] as const;

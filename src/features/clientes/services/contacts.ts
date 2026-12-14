@@ -64,6 +64,10 @@ export interface CreateContactInput {
   notes?: string;
   /** Perfis do contato (contact_profiles). */
   roles: ContactRole[];
+  clientKinds?: string[];
+  budgetMax?: number;
+  paymentMethod?: string;
+  needsFinancing?: boolean;
 }
 
 export type UpdateContactInput = Partial<Omit<CreateContactInput, 'roles'>> & {
@@ -104,6 +108,10 @@ function toDbRow(input: CreateContactInput | UpdateContactInput) {
   if (input.origin !== undefined) row.origin = input.origin || null;
   if (input.status !== undefined) row.status = input.status;
   if (input.notes !== undefined) row.notes = input.notes || null;
+  if (input.clientKinds !== undefined) row.client_kinds = input.clientKinds;
+  if (input.budgetMax !== undefined) row.budget_max = input.budgetMax || null;
+  if (input.paymentMethod !== undefined) row.payment_method = input.paymentMethod || null;
+  if (input.needsFinancing !== undefined) row.needs_financing = input.needsFinancing;
   return row;
 }
 

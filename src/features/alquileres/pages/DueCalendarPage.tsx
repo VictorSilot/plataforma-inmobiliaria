@@ -8,6 +8,7 @@ import { RequireRole } from '@/components/guards';
 import { computeChargePending, computeChargeTotalDue } from '../services/money';
 import { getChargeDisplayStatus } from '../services/payments';
 import { listChargesByMonth, listRentals } from '../services/rentals';
+import { OFFICIAL_INDEX_SOURCES, simulateAdjustment } from '../services/adjustment';
 import {
   CHARGE_DISPLAY_STATUS_LABELS, CHARGE_DISPLAY_STATUS_VARIANTS,
   type RentalContractWithRelations,
@@ -21,6 +22,9 @@ import {
 export function DueCalendarPage() {
   const { company, companyId } = useCurrentCompany();
   const [referenceMonth, setReferenceMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [simValue, setSimValue] = useState('');
+  const [simIndex, setSimIndex] = useState('');
+  const simulation = simValue && simIndex ? simulateAdjustment(Number(simValue), Number(simIndex)) : null;
 
   const chargesQuery = useQuery({
     queryKey: ['company', companyId, 'charges', referenceMonth],
@@ -84,6 +88,16 @@ export function DueCalendarPage() {
             <Button variant="secondary">Voltar às locações</Button>
           </Link>
         </div>
+
+        <Card><CardHeader title="Simulação de reajuste (IPCA / IGP-M)" subtitle="Informe o índice acumulado da fonte oficial; nada é aplicado sem sua confirmação no contrato." />
+          <CardBody className="flex flex-wrap items-end gap-3 text-sm">
+            <Field label="Aluguel atual (R$)"><Input type="number" min="0" step="0.01" value={simValue} onChange={(e) => setSimValue(e.target.value)} /></Field>
+            <Field label="Índice acumulado (%)"><Input type="number" step="0.01" value={simIndex} onChange={(e) => setSimIndex(e.target.value)} /></Field>
+            {simulation && <p>Novo valor: <strong>{formatBRL(simulation.newValue)}</strong> (diferença {formatBRL(simulation.difference)})</p>}
+            <p className="w-full text-xs text-slate-500">Fontes oficiais: {OFFICIAL_INDEX_SOURCES.map((s) => (
+              <a key={s.index} className="text-emerald-700 hover:underline" href={s.url} target="_blank" rel="noreferrer">{s.index} ({s.source}) </a>))}
+            </p>
+          </CardBody></Card>
 
         {(chargesQuery.isError || rentalsQuery.isError) && (
           <Alert variant="error">Não foi possível carregar o calendário de vencimentos.</Alert>

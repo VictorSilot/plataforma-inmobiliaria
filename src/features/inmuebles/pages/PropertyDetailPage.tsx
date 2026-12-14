@@ -33,6 +33,7 @@ import {
 } from '../services/properties';
 import { listCapturesForProperty } from '../services/captures';
 import { PhotoGallery } from '../components/PhotoGallery';
+import { downloadPropertyCard, whatsappShareUrl } from '../services/propertyCard';
 
 const HISTORY_EVENT_LABELS: Record<string, string> = {
   price_change: 'Alteração de preço',
@@ -112,6 +113,12 @@ export function PropertyDetailPage() {
           <Link to={`/inmuebles/${property.id}/editar`}>
             <Button variant="secondary">Editar</Button>
           </Link>
+          <Button variant="secondary" onClick={() => void downloadPropertyCard(property, '')}>
+            Cartão de visita (PDF)
+          </Button>
+          <a href={whatsappShareUrl(property)} target="_blank" rel="noreferrer">
+            <Button variant="secondary">Compartilhar no WhatsApp</Button>
+          </a>
           <Link to="/inmuebles">
             <Button variant="secondary">Voltar para a lista</Button>
           </Link>

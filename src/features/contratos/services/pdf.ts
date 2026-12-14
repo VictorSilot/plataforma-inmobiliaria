@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib';
 import { formatDateTime } from '@/lib/utils';
 import type { TemplateLanguage } from '../types';
+import logoMariel from '@/assets/logo-mariel.jpg';
 
 /**
  * Geração de PDF do documento de contrato com pdf-lib (Etapa 6).
@@ -116,6 +117,8 @@ export async function generateContractPdf(input: GenerateContractPdfInput): Prom
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const boldFont = await doc.embedFont(StandardFonts.HelveticaBold);
+  let logo = null;
+  try { logo = await doc.embedJpg(await (await fetch(logoMariel)).arrayBuffer()); } catch { logo = null; }
 
   const bodyLines = layoutBody(input.body, font);
   const headerHeight = 74;
@@ -143,6 +146,10 @@ export async function generateContractPdf(input: GenerateContractPdfInput): Prom
     let y = PAGE_HEIGHT - MARGIN;
 
     if (pageIndex === 0) {
+      if (logo) {
+        const scale = Math.min(150 / logo.width, 52 / logo.height);
+        page.drawImage(logo, { x: PAGE_WIDTH - MARGIN - logo.width * scale, y: y - 18, width: logo.width * scale, height: logo.height * scale });
+      }
       page.drawText(labels.contract, { x: MARGIN, y, size: 10, font: boldFont, color: rgb(0.05, 0.4, 0.29) });
       y -= 20;
       page.drawText(input.title, { x: MARGIN, y, size: 16, font: boldFont, color: rgb(0.1, 0.1, 0.1) });
