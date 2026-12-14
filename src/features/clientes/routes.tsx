@@ -1,9 +1,11 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { ClientsListPage } from './pages/ClientsListPage';
-import { ClientDetailPage } from './pages/ClientDetailPage';
-import { ClientFormPage } from './pages/ClientFormPage';
-import { ConsentsPage } from './pages/ConsentsPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const ClientsListPage = lazyPage(() => import('./pages/ClientsListPage'), 'ClientsListPage');
+const ClientDetailPage = lazyPage(() => import('./pages/ClientDetailPage'), 'ClientDetailPage');
+const ClientFormPage = lazyPage(() => import('./pages/ClientFormPage'), 'ClientFormPage');
+const ConsentsPage = lazyPage(() => import('./pages/ConsentsPage'), 'ConsentsPage');
 
 /**
  * Módulo CRM / clientes (Etapa 3).

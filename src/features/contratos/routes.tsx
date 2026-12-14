@@ -1,10 +1,12 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { ContractsListPage } from './pages/ContractsListPage';
-import { ContractDetailPage } from './pages/ContractDetailPage';
-import { ContractWizardPage } from './pages/ContractWizardPage';
-import { TemplatesListPage } from './pages/TemplatesListPage';
-import { TemplateFormPage } from './pages/TemplateFormPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const ContractsListPage = lazyPage(() => import('./pages/ContractsListPage'), 'ContractsListPage');
+const ContractDetailPage = lazyPage(() => import('./pages/ContractDetailPage'), 'ContractDetailPage');
+const ContractWizardPage = lazyPage(() => import('./pages/ContractWizardPage'), 'ContractWizardPage');
+const TemplatesListPage = lazyPage(() => import('./pages/TemplatesListPage'), 'TemplatesListPage');
+const TemplateFormPage = lazyPage(() => import('./pages/TemplateFormPage'), 'TemplateFormPage');
 
 /**
  * Módulo de contratos e documentos automáticos (Etapa 6).

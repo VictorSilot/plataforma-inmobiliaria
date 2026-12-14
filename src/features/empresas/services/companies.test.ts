@@ -1,28 +1,35 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createCompanyWithAdminProfile } from './companies';
-import type { Company } from '@/types/database';
+import {
+  assignRole,
+  listCompanyMembers,
+  listCompanyRoles,
+  removeRole,
+  updateCompany,
+  updateMemberStatus,
+} from './companies';
 
-const mockRpc = vi.fn();
-const mockAuthGetUser = vi.fn();
+/**
+ * Complemento §28 (uma só imobiliária): a criação de empresas saiu da
+ * interface, das rotas e deste serviço — os testes antigos de
+ * createCompanyWithAdminProfile foram substituídos pela cobertura do
+ * que o serviço continua fazendo (editar a empresa existente, membros
+ * e perfis), que antes não tinha testes.
+ */
+
 const mockFrom = vi.fn();
 
 vi.mock('@/lib/supabase', () => ({
   requireSupabase: () => ({
-    auth: { getUser: (...args: unknown[]) => mockAuthGetUser(...args) },
     from: (table: string) => mockFrom(table),
-    rpc: (...args: unknown[]) => mockRpc(...args),
   }),
 }));
 
 /**
  * Construtor de consultas encadeáveis do Supabase (insert/select/eq/
- * single/maybeSingle...). Cada tabela resolve com o resultado que for
- * configurado em `results`; todas as chamadas ficam registradas em
- * `calls` para verificar a ordem e os dados enviados.
+ * order...). Cada tabela resolve com o resultado configurado em
+ * `results`; todas as chamadas ficam registradas em `calls`.
  */
 interface TableResult {
-  single?: { data: unknown; error: unknown };
-  maybeSingle?: { data: unknown; error: unknown };
   default?: { data: unknown; error: unknown };
 }
 
@@ -33,8 +40,6 @@ interface Chainable {
   delete: (...args: unknown[]) => Chainable;
   eq: (...args: unknown[]) => Chainable;
   order: (...args: unknown[]) => Chainable;
-  single: (...args: unknown[]) => Promise<{ data: unknown; error: unknown }>;
-  maybeSingle: (...args: unknown[]) => Promise<{ data: unknown; error: unknown }>;
   then: (
     resolve: (value: { data: unknown; error: unknown }) => void,
   ) => Promise<{ data: unknown; error: unknown }>;
@@ -44,27 +49,14 @@ const calls: Array<{ table: string; method: string; args: unknown[] }> = [];
 const results = new Map<string, TableResult>();
 
 function makeBuilder(table: string): Chainable {
-  const record = (method: string, args: unknown[]) => {
-    calls.push({ table, method, args });
-  };
   const builder = {} as Chainable;
   for (const method of ['insert', 'select', 'update', 'delete', 'eq', 'order'] as const) {
     builder[method] = (...args: unknown[]) => {
-      record(method, args);
+      calls.push({ table, method, args });
       return builder;
     };
   }
-  builder.single = async (...args: unknown[]) => {
-    record('single', args);
-    return results.get(table)?.single ?? { data: null, error: null };
-  };
-  builder.maybeSingle = async (...args: unknown[]) => {
-    record('maybeSingle', args);
-    return results.get(table)?.maybeSingle ?? { data: null, error: null };
-  };
-  // Como o cliente real do Supabase, o construtor é "thenable": ao
-  // fazer `await builder`, ele resolve com o resultado padrão da
-  // tabela (ex.: um insert sem .select()).
+  // Como o cliente real do Supabase, o construtor é "thenable".
   builder.then = (resolve: (value: { data: unknown; error: unknown }) => void) => {
     const result = results.get(table)?.default ?? { data: null, error: null };
     return Promise.resolve(result).then((value) => {
@@ -75,106 +67,119 @@ function makeBuilder(table: string): Chainable {
   return builder;
 }
 
-const DEMO_COMPANY = {
-  id: 'comp-1',
-  legal_name: 'Imobiliária Demo LTDA',
-  email: 'demo@example.com',
-  status: 'active',
-} as Company;
+beforeEach(() => {
+  calls.length = 0;
+  results.clear();
+  mockFrom.mockImplementation((table: string) => makeBuilder(table));
+});
 
-describe('createCompanyWithAdminProfile (cadastro de empresa, Etapa 2)', () => {
-  beforeEach(() => {
-    calls.length = 0;
-    results.clear();
-    mockRpc.mockReset();
-    mockAuthGetUser.mockReset();
-    mockFrom.mockImplementation((table: string) => makeBuilder(table));
+describe('updateCompany (dados da empresa existente)', () => {
+  it('atualiza só os campos enviados, na empresa indicada', async () => {
+    await updateCompany('comp-1', { trade_name: 'Mariel López', creci_juridico: 'CRECI-J 1' });
 
-    mockAuthGetUser.mockResolvedValue({
-      data: {
-        user: {
-          id: 'user-1',
-          email: 'ana@example.com',
-          user_metadata: { full_name: 'Ana Administradora' },
-        },
-      },
+    expect(calls).toContainEqual({
+      table: 'companies',
+      method: 'update',
+      args: [{ trade_name: 'Mariel López', creci_juridico: 'CRECI-J 1' }],
     });
-    results.set('companies', {
-      default: { data: null, error: null },
-      single: { data: DEMO_COMPANY, error: null },
-    });
-    results.set('profiles', { default: { data: null, error: null } });
-    results.set('roles', { single: { data: { id: 'role-admin' }, error: null } });
-    results.set('user_roles', { default: { data: null, error: null } });
-    mockRpc.mockResolvedValue({ error: null });
+    expect(calls).toContainEqual({ table: 'companies', method: 'eq', args: ['id', 'comp-1'] });
+    // Nunca insere uma empresa nova (§28).
+    expect(calls.some((c) => c.method === 'insert')).toBe(false);
   });
 
-  it('cria empresa, perfil, semeia perfis e atribui administrador, nessa ordem', async () => {
-    const company = await createCompanyWithAdminProfile({
-      legalName: 'Imobiliária Demo LTDA',
-      email: 'demo@example.com',
-    });
-
-    expect(company).toEqual(DEMO_COMPANY);
-
-    // 1. Empresa criada com os dados do formulário.
-    const companyInsert = calls.find((c) => c.table === 'companies' && c.method === 'insert');
-    expect(companyInsert?.args[0]).toMatchObject({
-      legal_name: 'Imobiliária Demo LTDA',
-      email: 'demo@example.com',
-      status: 'active',
-    });
-
-    // 2. Perfil do criador em sua empresa, com status ativo. O id da
-    // empresa é gerado no cliente (INSERT sem RETURNING por RLS).
-    const insertedId = (companyInsert?.args[0] as { id: string }).id;
-    expect(insertedId).toBeTruthy();
-    const profileInsert = calls.find((c) => c.table === 'profiles' && c.method === 'insert');
-    expect(profileInsert?.args[0]).toMatchObject({
-      id: 'user-1',
-      company_id: insertedId,
-      full_name: 'Ana Administradora',
-      email: 'ana@example.com',
-      status: 'active',
-    });
-
-    // 3. Semeadura dos 5 perfis do sistema.
-    expect(mockRpc).toHaveBeenCalledWith('seed_system_roles', { p_company_id: insertedId });
-
-    // 4. Atribuição do perfil administrador ao criador.
-    const roleInsert = calls.find((c) => c.table === 'user_roles' && c.method === 'insert');
-    expect(roleInsert?.args[0]).toMatchObject({
-      company_id: insertedId,
-      user_id: 'user-1',
-      role_id: 'role-admin',
-      assigned_by: 'user-1',
-    });
-  });
-
-  it('falha se não houver sessão autenticada', async () => {
-    mockAuthGetUser.mockResolvedValue({ data: { user: null } });
-    await expect(
-      createCompanyWithAdminProfile({ legalName: 'X', email: 'x@example.com' }),
-    ).rejects.toThrow('Não há sessão autenticada.');
-    expect(mockFrom).not.toHaveBeenCalled();
-  });
-
-  it('propaga o erro se a criação da empresa falhar', async () => {
-    results.set('companies', { default: { data: null, error: { message: 'CNPJ duplicado' } } });
-    await expect(
-      createCompanyWithAdminProfile({ legalName: 'X', email: 'x@example.com' }),
-    ).rejects.toThrow('CNPJ duplicado');
-    // Sem empresa, não se cria perfil nem se semeiam perfis.
-    expect(mockRpc).not.toHaveBeenCalled();
-  });
-
-  it('propaga o erro se a criação do perfil falhar', async () => {
-    results.set('profiles', { default: { data: null, error: { message: 'perfil inválido' } } });
-    await expect(
-      createCompanyWithAdminProfile({ legalName: 'X', email: 'x@example.com' }),
-    ).rejects.toThrow('perfil inválido');
-    // Sem perfil, não se semeiam perfis nem se atribui administrador.
-    expect(mockRpc).not.toHaveBeenCalled();
+  it('propaga o erro do banco', async () => {
+    results.set('companies', { default: { data: null, error: { message: 'sem permissão' } } });
+    await expect(updateCompany('comp-1', { email: 'a@b.com' })).rejects.toThrow('sem permissão');
   });
 });
 
+describe('listCompanyMembers', () => {
+  it('junta perfis e papéis por usuário, ignorando papéis nulos', async () => {
+    results.set('profiles', {
+      default: {
+        data: [
+          { id: 'user-1', company_id: 'comp-1', full_name: 'Ana' },
+          { id: 'user-2', company_id: 'comp-1', full_name: 'Beto' },
+        ],
+        error: null,
+      },
+    });
+    results.set('user_roles', {
+      default: {
+        data: [
+          { user_id: 'user-1', roles: { id: 'role-admin', name: 'administrador' } },
+          { user_id: 'user-1', roles: { id: 'role-broker', name: 'corredor' } },
+          { user_id: 'user-2', roles: null },
+        ],
+        error: null,
+      },
+    });
+
+    const members = await listCompanyMembers('comp-1');
+
+    expect(members).toHaveLength(2);
+    expect(members[0].roles.map((r) => r.name)).toEqual(['administrador', 'corredor']);
+    expect(members[1].roles).toEqual([]);
+    expect(calls).toContainEqual({
+      table: 'profiles',
+      method: 'eq',
+      args: ['company_id', 'comp-1'],
+    });
+  });
+
+  it('propaga o erro ao listar perfis', async () => {
+    results.set('profiles', { default: { data: null, error: { message: 'falha' } } });
+    await expect(listCompanyMembers('comp-1')).rejects.toThrow('falha');
+  });
+});
+
+describe('listCompanyRoles', () => {
+  it('lista os perfis da empresa ordenados por nome', async () => {
+    results.set('roles', {
+      default: { data: [{ id: 'r1', name: 'administrador' }], error: null },
+    });
+    await expect(listCompanyRoles('comp-1')).resolves.toEqual([
+      { id: 'r1', name: 'administrador' },
+    ]);
+    expect(calls).toContainEqual({ table: 'roles', method: 'order', args: ['name'] });
+  });
+});
+
+describe('assignRole / removeRole / updateMemberStatus', () => {
+  it('assignRole insere o vínculo com quem atribuiu', async () => {
+    await assignRole('comp-1', 'user-2', 'role-broker', 'user-1');
+    expect(calls).toContainEqual({
+      table: 'user_roles',
+      method: 'insert',
+      args: [
+        { company_id: 'comp-1', user_id: 'user-2', role_id: 'role-broker', assigned_by: 'user-1' },
+      ],
+    });
+  });
+
+  it('removeRole apaga só o vínculo indicado', async () => {
+    await removeRole('comp-1', 'user-2', 'role-broker');
+    expect(calls.filter((c) => c.method === 'eq').map((c) => c.args)).toEqual([
+      ['company_id', 'comp-1'],
+      ['user_id', 'user-2'],
+      ['role_id', 'role-broker'],
+    ]);
+  });
+
+  it('updateMemberStatus altera o status sem apagar o perfil', async () => {
+    await updateMemberStatus('user-2', 'suspended');
+    expect(calls).toContainEqual({
+      table: 'profiles',
+      method: 'update',
+      args: [{ status: 'suspended' }],
+    });
+    expect(calls.some((c) => c.method === 'delete')).toBe(false);
+  });
+
+  it('propaga erros de escrita', async () => {
+    results.set('user_roles', { default: { data: null, error: { message: 'duplicado' } } });
+    await expect(assignRole('comp-1', 'user-2', 'role-broker', 'user-1')).rejects.toThrow(
+      'duplicado',
+    );
+  });
+});

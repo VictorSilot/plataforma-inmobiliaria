@@ -206,8 +206,18 @@ export async function recordDecision(
 
 /** Papel no CRM do contato criado a partir de um envio aprovado. */
 export function contactRoleForFormType(formType: FormType): ContactRole {
-  if (formType === 'buyer') return 'buyer';
-  return 'future_tenant';
+  switch (formType) {
+    case 'buyer':
+    case 'pre_analise_financiamento':
+      return 'buyer';
+    case 'capture':
+    case 'owner':
+    case 'captacao_imoveis':
+    case 'valuation_request':
+      return 'owner';
+    default:
+      return 'future_tenant';
+  }
 }
 
 export interface CreateContactFromSubmissionResult {
@@ -215,8 +225,9 @@ export interface CreateContactFromSubmissionResult {
 }
 
 /**
- * Cria o contato no CRM a partir de um envio APROVADO do tipo
- * candidato a aluguel ou comprador. É uma OFERTA, não uma obrigação:
+ * Cria o contato no CRM a partir de um envio APROVADO (candidato a
+ * aluguel, comprador, captação/proprietário, pré-análise ou
+ * avaliação — §30/§35). É uma OFERTA, não uma obrigação:
  * a página de revisão mostra o botão somente após a aprovação e a
  * equipe decide se o usa. Falha se o envio não estiver aprovado, se já
  * tiver um contato vinculado, se o tipo de formulário não for um dos
@@ -263,4 +274,49 @@ export async function createContactFromSubmission(
   if (error) throw new Error(errorMessage(error));
 
   return { contactId: contact.id };
+}
+
+/**
+ * Envios vinculados a um contato do CRM (ficha do cliente, §35).
+ * Somente com sessão e dentro da empresa (RLS). A seção de
+ * pré-análise da ficha usa isto para mostrar o histórico do cliente
+ * sem tocar o feature de clientes.
+ */
+export async function listSubmissionsForContact(
+  companyId: string,
+  contactId: string,
+): Promise<SubmissionListItem[]> {
+  const supabase = requireSupabase();
+  const { data, error } = await supabase
+    .from('form_submissions')
+    .select(SUBMISSION_SELECT)
+    .eq('company_id', companyId)
+    .eq('contact_id', contactId)
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(errorMessage(error));
+  const submissions = (data ?? []) as FormSubmission[];
+  if (submissions.length === 0) return [];
+
+  const formIds = [...new Set(submissions.map((sub) => sub.public_form_id))];
+  const { data: formRows, error: formsError } = await supabase
+    .from('public_forms')
+    .select('id, type, title')
+    .eq('company_id', companyId)
+    .in('id', formIds);
+  if (formsError) throw new Error(errorMessage(formsError));
+  const formById = new Map(
+    ((formRows ?? []) as Array<{ id: string; type: FormType; title: string }>).map((f) => [
+      f.id,
+      f,
+    ]),
+  );
+  return submissions.map((submission) => {
+    const form = formById.get(submission.public_form_id);
+    return {
+      submission,
+      form_title: form?.title ?? 'Formulário excluído',
+      form_type: form?.type ?? 'rental_candidate',
+      documents_count: 0,
+    };
+  });
 }

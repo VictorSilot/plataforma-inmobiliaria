@@ -14,11 +14,10 @@ export interface CurrentCompany {
 /**
  * Empresa actual del usuario.
  *
- * En la Etapa 1 el modelo es "un usuario, una empresa": la empresa se
- * obtiene del perfil (profiles.company_id). Cuando en una etapa posterior
- * un usuario pueda pertenecer a varias empresas, este hook es el punto
- * donde vivira el cambio de empresa; las pantallas no deberan leer
- * profiles.company_id directamente.
+ * UMA SÓ IMOBILIÁRIA (Complemento §28): não há seletor nem troca de
+ * empresa. A empresa é a do perfil do usuário (profiles.company_id),
+ * obtida ao resgatar o convite do administrador; as telas não devem
+ * ler profiles.company_id diretamente.
  */
 export function useCurrentCompany(): CurrentCompany {
   const { profile, isLoading: userLoading } = useCurrentUser();

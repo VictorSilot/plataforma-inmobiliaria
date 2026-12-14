@@ -57,7 +57,11 @@ export async function listAuditEntries(
   if (filters.action) query = query.eq('action', filters.action as AuditAction);
   if (filters.from) query = query.gte('created_at', filters.from);
   if (filters.to) query = query.lte('created_at', filters.to);
-  const { data, error } = await query;
+  // Teto de segurança (Complemento §29): o log de auditoria só cresce;
+  // a tela mostra os 200 registros recentes que casam com os filtros
+  // (mesmo padrão do centro de notificações). Refinar os filtros
+  // (ator/tabela/período) alcança registros mais antigos.
+  const { data, error } = await query.limit(200);
   if (error) throw new Error(errorMessage(error));
   return resolveActorNames((data ?? []) as AuditEntry[]);
 }

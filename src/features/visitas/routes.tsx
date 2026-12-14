@@ -1,9 +1,11 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { VisitsPage } from './pages/VisitsPage';
-import { VisitFormPage } from './pages/VisitFormPage';
-import { VisitDetailPage } from './pages/VisitDetailPage';
-import { VisitHistoryPage } from './pages/VisitHistoryPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const VisitsPage = lazyPage(() => import('./pages/VisitsPage'), 'VisitsPage');
+const VisitFormPage = lazyPage(() => import('./pages/VisitFormPage'), 'VisitFormPage');
+const VisitDetailPage = lazyPage(() => import('./pages/VisitDetailPage'), 'VisitDetailPage');
+const VisitHistoryPage = lazyPage(() => import('./pages/VisitHistoryPage'), 'VisitHistoryPage');
 
 /**
  * Módulo de visitas (Etapa 5).

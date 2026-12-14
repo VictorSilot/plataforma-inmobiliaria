@@ -1,10 +1,12 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { InspectionsListPage } from './pages/InspectionsListPage';
-import { InspectionFormPage } from './pages/InspectionFormPage';
-import { InspectionDetailPage } from './pages/InspectionDetailPage';
-import { ComparisonPage } from './pages/ComparisonPage';
-import { ReportPage } from './pages/ReportPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const InspectionsListPage = lazyPage(() => import('./pages/InspectionsListPage'), 'InspectionsListPage');
+const InspectionFormPage = lazyPage(() => import('./pages/InspectionFormPage'), 'InspectionFormPage');
+const InspectionDetailPage = lazyPage(() => import('./pages/InspectionDetailPage'), 'InspectionDetailPage');
+const ComparisonPage = lazyPage(() => import('./pages/ComparisonPage'), 'ComparisonPage');
+const ReportPage = lazyPage(() => import('./pages/ReportPage'), 'ReportPage');
 
 /**
  * Módulo de vistorias (Etapa 8).

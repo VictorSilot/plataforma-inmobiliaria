@@ -37,6 +37,8 @@ export interface Chainable {
   gte: (...args: unknown[]) => Chainable;
   lte: (...args: unknown[]) => Chainable;
   order: (...args: unknown[]) => Chainable;
+  limit: (...args: unknown[]) => Chainable;
+  range: (...args: unknown[]) => Chainable;
   single: (...args: unknown[]) => Promise<{ data: unknown; error: unknown }>;
   maybeSingle: (...args: unknown[]) => Promise<{ data: unknown; error: unknown }>;
   then: (
@@ -53,7 +55,7 @@ export function makeChainableBuilder(
     calls.push({ table, method, args });
   };
   const builder = {} as Chainable;
-  for (const method of ['insert', 'select', 'update', 'delete', 'eq', 'neq', 'in', 'gte', 'lte', 'order'] as const) {
+  for (const method of ['insert', 'select', 'update', 'delete', 'eq', 'neq', 'in', 'gte', 'lte', 'order', 'limit', 'range'] as const) {
     builder[method] = (...args: unknown[]) => {
       record(method, args);
       return builder;

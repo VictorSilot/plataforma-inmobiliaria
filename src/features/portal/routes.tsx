@@ -1,9 +1,11 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { PortalListPage } from './pages/PortalListPage';
-import { PortalDetailPage } from './pages/PortalDetailPage';
-import { PublishControlPage } from './pages/PublishControlPage';
-import { LeadsPage } from './pages/LeadsPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const PortalListPage = lazyPage(() => import('./pages/PortalListPage'), 'PortalListPage');
+const PortalDetailPage = lazyPage(() => import('./pages/PortalDetailPage'), 'PortalDetailPage');
+const PublishControlPage = lazyPage(() => import('./pages/PublishControlPage'), 'PublishControlPage');
+const LeadsPage = lazyPage(() => import('./pages/LeadsPage'), 'LeadsPage');
 
 /**
  * Módulo de portal público (Etapa 13).

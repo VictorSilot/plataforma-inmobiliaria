@@ -320,7 +320,6 @@ async function main() {
   const policyNames = new Set(policies.rows.map((r) => `${r.tablename}.${r.policyname}`));
   for (const expected of [
     'companies.companies_select_own',
-    'companies.companies_insert_authenticated',
     'companies.companies_update_admin',
     'profiles.profiles_select_members',
     'profiles.profiles_insert_self_or_admin',
@@ -568,32 +567,23 @@ async function main() {
   rows = await db.query(`SELECT id FROM public.profiles WHERE id = '${USER_E}'`);
   check('handle_new_user no crea perfil sin company_id', rows.rows.length === 0);
 
-  // Bootstrap completo como lo hace la aplicacion: usuario nuevo crea su
-  // empresa, crea su perfil, siembra roles y se asigna administrador.
+  // §28 UNA SOLA INMOBILIARIA (019): un usuario nuevo ya NO puede crear
+  // su empresa; el acceso es solo por convite a la empresa existente.
   await db.exec(`SET ROLE authenticated`);
   await asUser(USER_E);
-  await db.query(`
-    INSERT INTO public.companies (id, legal_name, email, status)
-    VALUES ('${COMPANY_D}', 'Empresa D (DATOS DE PRUEBA)', 'd@example.invalid', 'active')
-  `);
-  await db.query(`
-    INSERT INTO public.profiles (id, company_id, full_name, email, status)
-    VALUES ('${USER_E}', '${COMPANY_D}', 'Nuevo E', 'sin-empresa@example.invalid', 'active')
-  `);
-  await db.query(`SELECT public.seed_system_roles('${COMPANY_D}')`);
-  let bootstrapOk = true;
+  let createCompanyBlocked = false;
   try {
     await db.query(`
-      INSERT INTO public.user_roles (company_id, user_id, role_id, assigned_by)
-      SELECT '${COMPANY_D}', '${USER_E}', id, '${USER_E}' FROM public.roles
-      WHERE company_id = '${COMPANY_D}' AND name = 'administrador'
+      INSERT INTO public.companies (id, legal_name, email, status)
+      VALUES ('${COMPANY_D}', 'Empresa D (DATOS DE PRUEBA)', 'd@example.invalid', 'active')
     `);
-  } catch {
-    bootstrapOk = false;
+  } catch (error) {
+    createCompanyBlocked = /row-level security/.test(error.message);
   }
-  check('bootstrap: el creador puede asignarse administrador', bootstrapOk);
+  check('§28: crear una empresa nueva está bloqueado por RLS', createCompanyBlocked);
+  await asUser(USER_A);
   rows = await db.query(`SELECT public.is_company_admin() AS is_admin`);
-  check('bootstrap: is_company_admin() es true tras asignarse', rows.rows[0].is_admin === true);
+  check('bootstrap: is_company_admin() es true para el admin existente', rows.rows[0].is_admin === true);
   rows = await db.query(
     `SELECT public.user_has_role('administrador') AS has_role, public.user_has_role('corredor') AS has_not`,
   );
@@ -927,6 +917,357 @@ async function main() {
     portalLead.rows.length === 1,
   );
   await db.exec(`RESET ROLE`);
+
+  // ------------------------------------------------------------------------
+  // 9. Formularios por slug + enlaces únicos (migración 019). Datos de
+  //    prueba con CPFs de ejemplo conocidos (529.982.247-25 y
+  //    111.444.777-35, válidos por dígitos verificadores) y correos
+  //    @example.invalid. Los envíos se hacen como `anon` (sin sesión),
+  //    igual que la página pública.
+  // ------------------------------------------------------------------------
+  console.log('== formularios captação/pré-análise + enlaces únicos (019) ==');
+  await db.exec(`RESET ROLE`);
+  await db.query(`SELECT public.set_auth_uid(NULL)`);
+  // Solo la empresa A mantiene activos los slugs base en esta prueba
+  // (el trigger de 019 los sembró para cada empresa creada arriba).
+  await db.exec(`
+    UPDATE public.public_forms SET is_active = false
+    WHERE slug IN ('captacao-imoveis','pre-analise-financiamento')
+      AND company_id <> '${COMPANY_A}';
+    UPDATE public.public_forms SET is_active = true, allow_generic_link = true
+    WHERE slug IN ('captacao-imoveis','pre-analise-financiamento')
+      AND company_id = '${COMPANY_A}';
+  `);
+  // Seed idempotente: dos llamadas más, siguen siendo 2 formularios.
+  await db.query(`SELECT public.seed_default_public_forms('${COMPANY_A}')`);
+  await db.query(`SELECT public.seed_default_public_forms('${COMPANY_A}')`);
+  rows = await db.query(
+    `SELECT count(*)::int AS n FROM public.public_forms WHERE company_id = '${COMPANY_A}' AND slug IS NOT NULL`,
+  );
+  check('019: seed de formularios base idempotente (2 por empresa)', rows.rows[0].n === 2);
+  for (const table of ['capture_intakes', 'financing_preanalyses', 'form_links']) {
+    check(`019: existe la tabla public.${table}`, tableNames.has(table) ||
+      (await db.query(`SELECT to_regclass('public.${table}') AS r`)).rows[0].r !== null);
+    const r = await db.query(
+      `SELECT relrowsecurity FROM pg_class WHERE relname = '${table}' AND relnamespace = 'public'::regnamespace`,
+    );
+    check(`019: RLS activado en public.${table}`, r.rows[0].relrowsecurity === true);
+    const priv = await db.query(`
+      SELECT has_table_privilege('anon', 'public.${table}', 'SELECT') AS sel,
+             has_table_privilege('anon', 'public.${table}', 'INSERT') AS ins`);
+    check(`019: anon sin acceso directo a public.${table}`,
+      priv.rows[0].sel === false && priv.rows[0].ins === false);
+  }
+  const rpcPrivs = await db.query(`
+    SELECT has_function_privilege('anon', 'public.submit_public_form(text,jsonb,text,text)', 'EXECUTE') AS submit,
+           has_function_privilege('anon', 'public.get_public_form(text)', 'EXECUTE') AS get_form,
+           has_function_privilege('anon', 'public.get_public_form_link(text)', 'EXECUTE') AS get_link,
+           has_function_privilege('anon', 'public.create_form_link(text,uuid,text,text,text,int)', 'EXECUTE') AS create_link`);
+  check('019: anon puede ejecutar las RPC públicas pero no crear enlaces',
+    rpcPrivs.rows[0].submit === true && rpcPrivs.rows[0].get_form === true &&
+    rpcPrivs.rows[0].get_link === true && rpcPrivs.rows[0].create_link === false);
+
+  const consent = { accepted: true, version: 'lgpd-v1-prueba', accepted_at: '2026-12-14T12:00:00-04:00' };
+  const submit = async (slug, payload, honeypot = null, token = null) => {
+    const r = await db.query(
+      `SELECT public.submit_public_form($1, $2::jsonb, $3, $4) AS result`,
+      [slug, JSON.stringify(payload), honeypot, token],
+    );
+    return r.rows[0].result;
+  };
+  const getForm = async (slug) => {
+    const r = await db.query(`SELECT public.get_public_form($1) AS result`, [slug]);
+    return r.rows[0].result;
+  };
+
+  await db.exec(`SET ROLE anon`);
+  let formInfo = await getForm('captacao-imoveis');
+  check('019: get_public_form devuelve slug/nombre del formulario activo',
+    formInfo?.slug === 'captacao-imoveis' && typeof formInfo?.name === 'string' &&
+    formInfo?.is_active === true);
+  check('019: get_public_form de slug inexistente devuelve null',
+    (await getForm('no-existe')) === null);
+
+  // Captação completa.
+  const captacaoPayload = {
+    nome: 'Propietaria Prueba', email: 'propietaria@example.invalid',
+    whatsapp: '67999990001', cpf: '529.982.247-25', consent,
+    tipo_imovel: 'casa', finalidade: 'venda', titulo: 'Casa de prueba',
+    endereco_rua: 'Rua de Prueba', numero: '123', bairro: 'Centro',
+    cidade: 'Campo Grande', uf: 'MS', quartos: 3, banheiros: 2, vagas: 1,
+    area_total: 250, valor_pretendido: 'R$ 320.000,00', valor_minimo: 280000,
+  };
+  let result = await submit('captacao-imoveis', captacaoPayload);
+  check('019: captação completa aceptada con submission/contact/property/intake',
+    result.ok === true && !!result.submission_id && !!result.contact_id &&
+    !!result.property_id && !!result.capture_intake_id, JSON.stringify(result));
+  const captacaoContactId = result.contact_id;
+  const captacaoPropertyId = result.property_id;
+  await db.exec(`RESET ROLE`);
+  rows = await db.query(`
+    SELECT c.client_kinds, p.status AS property_status, ci.status AS intake_status,
+           ci.internal_min_price, ci.desired_price, s.consent_version,
+           s.processed_at, s.processing_error,
+           EXISTS (SELECT 1 FROM public.listings l WHERE l.property_id = p.id) AS has_listing,
+           EXISTS (SELECT 1 FROM public.notifications n WHERE n.related_entity_id = s.id) AS has_notification,
+           EXISTS (SELECT 1 FROM public.contact_tasks t WHERE t.contact_id = c.id) AS has_task
+    FROM public.form_submissions s
+    JOIN public.contacts c ON c.id = s.contact_id
+    JOIN public.properties p ON p.id = s.property_id
+    JOIN public.capture_intakes ci ON ci.id = s.capture_intake_id
+    WHERE s.id = '${result.submission_id}'`);
+  check('019: captação crea contacto propietario + inmueble preliminar no publicado',
+    rows.rows[0].client_kinds.includes('proprietario') &&
+    rows.rows[0].property_status === 'capture' && rows.rows[0].has_listing === false &&
+    rows.rows[0].intake_status === 'pendente_analise');
+  check('019: valor mínimo interno y consentimiento quedan registrados',
+    Number(rows.rows[0].internal_min_price) === 280000 &&
+    Number(rows.rows[0].desired_price) === 320000 &&
+    rows.rows[0].consent_version === 'lgpd-v1-prueba' &&
+    rows.rows[0].processed_at !== null && rows.rows[0].processing_error === null);
+  check('019: captação genera notificación interna y tarea de seguimiento',
+    rows.rows[0].has_notification === true && rows.rows[0].has_task === true);
+
+  // Dedupe: reenvío idéntico no duplica contacto ni inmueble preliminar.
+  await db.exec(`SET ROLE anon`);
+  result = await submit('captacao-imoveis', captacaoPayload);
+  check('019: reenvío dedupe reusa contacto e inmueble preliminar',
+    result.ok === true && result.contact_id === captacaoContactId &&
+    result.property_id === captacaoPropertyId, JSON.stringify(result));
+  await db.exec(`RESET ROLE`);
+  rows = await db.query(
+    `SELECT count(*)::int AS n FROM public.contacts WHERE company_id = '${COMPANY_A}' AND cpf = '52998224725'`,
+  );
+  check('019: dedupe por CPF no duplica el contacto', rows.rows[0].n === 1);
+
+  // CPF inválido: rechazado, envío guardado con processing_error.
+  await db.exec(`SET ROLE anon`);
+  result = await submit('captacao-imoveis', {
+    nome: 'Cpf Invalido', email: 'cpf-invalido@example.invalid',
+    cpf: '529.982.247-24', consent, tipo_imovel: 'casa',
+  });
+  check('019: CPF inválido rechazado con error invalid_cpf',
+    result.ok === false && result.error === 'invalid_cpf' && !!result.submission_id);
+  await db.exec(`RESET ROLE`);
+  rows = await db.query(`
+    SELECT s.processing_error,
+           EXISTS (SELECT 1 FROM public.contacts c WHERE c.email = 'cpf-invalido@example.invalid') AS contact_created
+    FROM public.form_submissions s WHERE s.id = '${result.submission_id}'`);
+  check('019: envío con CPF inválido queda guardado sin crear contacto',
+    /invalid_cpf/.test(rows.rows[0].processing_error) &&
+    rows.rows[0].contact_created === false);
+
+  // Honeypot: bloquea en silencio y no graba envío.
+  rows = await db.query(`SELECT count(*)::int AS n FROM public.form_submissions WHERE company_id = '${COMPANY_A}'`);
+  const submissionsBefore = rows.rows[0].n;
+  await db.exec(`SET ROLE anon`);
+  result = await submit('captacao-imoveis', captacaoPayload, 'spam-bot');
+  check('019: honeypot bloquea sin detalle', result.ok === false && !result.error);
+  await db.exec(`RESET ROLE`);
+  rows = await db.query(`SELECT count(*)::int AS n FROM public.form_submissions WHERE company_id = '${COMPANY_A}'`);
+  check('019: honeypot no graba envío', rows.rows[0].n === submissionsBefore);
+
+  // Pré-análise completa con cónyuge y simulación.
+  await db.exec(`SET ROLE anon`);
+  result = await submit('pre-analise-financiamento', {
+    nome: 'Comprador Prueba', email: 'comprador@example.invalid',
+    whatsapp: '67999990002', cpf: '111.444.777-35', consent,
+    conjuge: { nome: 'Conyuge Prueba', email: 'conyuge@example.invalid', whatsapp: '67999990003' },
+    renda_declarada: 8000, renda_conjuge: 4000, compromissos_mensais: 600,
+    entrada: 60000, valor_imovel: 300000, prazo_meses: 360,
+  });
+  check('019: pré-análise aceptada con preanalysis vinculada',
+    result.ok === true && !!result.financing_preanalysis_id, JSON.stringify(result));
+  const preanalysisId = result.financing_preanalysis_id;
+  await db.exec(`RESET ROLE`);
+  rows = await db.query(`
+    SELECT c.client_kinds, c.funnel_operation, c.funnel_stage, c.needs_financing,
+           c.budget_max, f.spouse_contact_id, f.total_declared_income,
+           f.estimated_max_installment, f.is_declared_not_verified, f.simulation,
+           sp.full_name AS spouse_name
+    FROM public.financing_preanalyses f
+    JOIN public.contacts c ON c.id = f.contact_id
+    LEFT JOIN public.contacts sp ON sp.id = f.spouse_contact_id
+    WHERE f.id = '${preanalysisId}'`);
+  check('019: pré-análise crea comprador en funil de venda + cónyuge relacionado',
+    rows.rows[0].client_kinds.includes('comprador') &&
+    rows.rows[0].funnel_operation === 'venda' &&
+    rows.rows[0].funnel_stage === 'novo_contato' &&
+    rows.rows[0].needs_financing === true &&
+    rows.rows[0].spouse_name === 'Conyuge Prueba');
+  check('019: simulación = 30% de la renda declarada menos compromisos, marcada no comprobada',
+    Number(rows.rows[0].total_declared_income) === 12000 &&
+    Number(rows.rows[0].estimated_max_installment) === 3000 &&
+    rows.rows[0].is_declared_not_verified === true &&
+    /Não é aprovação/.test(rows.rows[0].simulation.aviso));
+
+  // Formulario inactivo: get null y submit rechazado.
+  await db.exec(`
+    UPDATE public.public_forms SET is_active = false
+    WHERE company_id = '${COMPANY_A}' AND slug = 'pre-analise-financiamento'`);
+  await db.exec(`SET ROLE anon`);
+  check('019: get_public_form inactivo devuelve null',
+    (await getForm('pre-analise-financiamento')) === null);
+  result = await submit('pre-analise-financiamento', {
+    nome: 'Tarde Prueba', email: 'tarde@example.invalid', consent, renda_declarada: 5000,
+  });
+  check('019: formulario inactivo rechaza el envío',
+    result.ok === false && result.error === 'form_inactive');
+  await db.exec(`RESET ROLE`);
+  await db.exec(`
+    UPDATE public.public_forms SET is_active = true
+    WHERE company_id = '${COMPANY_A}' AND slug = 'pre-analise-financiamento'`);
+
+  // Rate-limit: 5 envíos/hora por email; el sexto se rechaza.
+  await db.exec(`SET ROLE anon`);
+  let rateResults = [];
+  for (let i = 0; i < 6; i += 1) {
+    rateResults.push(await submit('pre-analise-financiamento', {
+      nome: 'Repetido Prueba', email: 'repetido@example.invalid', consent,
+      renda_declarada: 5000,
+    }));
+  }
+  check('019: rate-limit acepta 5 y rechaza el sexto envío por email',
+    rateResults.slice(0, 5).every((r) => r.ok === true) &&
+    rateResults[5].ok === false && rateResults[5].error === 'rate_limited',
+    JSON.stringify(rateResults.map((r) => r.error ?? 'ok')));
+  await db.exec(`RESET ROLE`);
+
+  // --- Enlaces únicos por cliente ---
+  const LINK_CONTACT = 'a9999999-9999-9999-9999-999999999999';
+  await db.exec(`
+    INSERT INTO public.contacts (id, company_id, full_name, status)
+    VALUES ('${LINK_CONTACT}', '${COMPANY_A}', 'Cliente Enlace (PRUEBA)', 'prospect')
+    ON CONFLICT (id) DO NOTHING`);
+  await db.exec(`SET ROLE authenticated`);
+  await asUser(USER_A);
+  const createLink = async (slug, contactId = null, days = 7) => {
+    const r = await db.query(
+      `SELECT public.create_form_link($1, $2, NULL, NULL, NULL, $3) AS result`,
+      [slug, contactId, days],
+    );
+    return r.rows[0].result;
+  };
+  const link1 = await createLink('captacao-imoveis', LINK_CONTACT);
+  const link2 = await createLink('captacao-imoveis', LINK_CONTACT);
+  check('019: cada enlace generado tiene un token único y opaco',
+    link1.token !== link2.token && /^[0-9a-f]{64}$/.test(link1.token) &&
+    link1.form_link_id !== link2.form_link_id);
+  await db.exec(`RESET ROLE`);
+  rows = await db.query(
+    `SELECT token_hash, recipient_name, created_by, status FROM public.form_links WHERE id = '${link1.form_link_id}'`,
+  );
+  check('019: en la tabla solo queda el hash SHA-256, nunca el token',
+    rows.rows[0].token_hash.length === 64 && rows.rows[0].token_hash !== link1.token &&
+    rows.rows[0].recipient_name === 'Cliente Enlace (PRUEBA)' &&
+    rows.rows[0].created_by === USER_A && rows.rows[0].status === 'pendente');
+
+  await db.exec(`SET ROLE anon`);
+  let linkInfo = (await db.query(
+    `SELECT public.get_public_form_link($1) AS result`, [link1.token])).rows[0].result;
+  check('019: get_public_form_link muestra formulario y prefill mínimo',
+    linkInfo?.slug === 'captacao-imoveis' && linkInfo?.status === 'pendente' &&
+    linkInfo?.recipient_name === 'Cliente Enlace (PRUEBA)');
+  check('019: token inexistente devuelve null sin filtrar datos',
+    (await db.query(`SELECT public.get_public_form_link($1) AS result`,
+      ['0'.repeat(64)])).rows[0].result === null);
+
+  // Envío con token: queda en el contacto pre-vinculado y completa el enlace.
+  result = await submit('captacao-imoveis', {
+    nome: 'Cliente Enlace (PRUEBA)', email: 'enlace@example.invalid',
+    whatsapp: '67999990004', consent, tipo_imovel: 'apartamento',
+    finalidade: 'venda', endereco_rua: 'Rua Enlace', numero: '77',
+    bairro: 'Centro', valor_pretendido: 250000,
+  }, null, link1.token);
+  check('019: envío con enlace guarda en el contacto pre-vinculado',
+    result.ok === true && result.contact_id === LINK_CONTACT, JSON.stringify(result));
+  const linkSubmissionId = result.submission_id;
+  result = await submit('captacao-imoveis', {
+    nome: 'Cliente Enlace (PRUEBA)', email: 'enlace@example.invalid', consent,
+    tipo_imovel: 'casa',
+  }, null, link1.token);
+  check('019: enlace completado es de un solo uso',
+    result.ok === false && result.error === 'link_completed');
+  await db.exec(`RESET ROLE`);
+  rows = await db.query(`
+    SELECT l.status, l.completed_at, l.submission_id, l.contact_id, l.created_at,
+           s.form_link_id, s.contact_id AS submission_contact_id
+    FROM public.form_links l
+    JOIN public.form_submissions s ON s.id = l.submission_id
+    WHERE l.id = '${link1.form_link_id}'`);
+  check('019: trazabilidad completa del enlace (generado/completado/envío/contacto)',
+    rows.rows[0].status === 'completado' && rows.rows[0].completed_at !== null &&
+    rows.rows[0].submission_id === linkSubmissionId &&
+    rows.rows[0].contact_id === LINK_CONTACT &&
+    rows.rows[0].form_link_id === link1.form_link_id &&
+    rows.rows[0].submission_contact_id === LINK_CONTACT);
+
+  // Enlace expirado y revocado rechazan con error claro.
+  await db.exec(`UPDATE public.form_links SET expires_at = now() - interval '1 day' WHERE id = '${link2.form_link_id}'`);
+  await db.exec(`SET ROLE anon`);
+  linkInfo = (await db.query(
+    `SELECT public.get_public_form_link($1) AS result`, [link2.token])).rows[0].result;
+  check('019: enlace expirado se muestra expirado y sin prefill',
+    linkInfo?.status === 'expirado' && linkInfo?.recipient_name === null);
+  result = await submit('captacao-imoveis', {
+    nome: 'Cliente Enlace (PRUEBA)', email: 'enlace2@example.invalid', consent,
+    tipo_imovel: 'casa',
+  }, null, link2.token);
+  check('019: enlace expirado rechaza el envío',
+    result.ok === false && result.error === 'link_expired');
+  await db.exec(`RESET ROLE`);
+  await db.exec(`SET ROLE authenticated`);
+  await asUser(USER_A);
+  const link3 = await createLink('captacao-imoveis', LINK_CONTACT);
+  const revoked = (await db.query(
+    `SELECT public.revoke_form_link($1) AS result`, [link3.form_link_id])).rows[0].result;
+  check('019: revocar un enlace pendiente lo marca revogado',
+    revoked.status === 'revogado');
+  await db.exec(`RESET ROLE`);
+  await db.exec(`SET ROLE anon`);
+  result = await submit('captacao-imoveis', {
+    nome: 'Cliente Enlace (PRUEBA)', email: 'enlace3@example.invalid', consent,
+    tipo_imovel: 'casa',
+  }, null, link3.token);
+  check('019: enlace revocado rechaza el envío',
+    result.ok === false && result.error === 'link_revoked');
+  result = await submit('captacao-imoveis', {
+    nome: 'Token Falso', email: 'falso@example.invalid', consent, tipo_imovel: 'casa',
+  }, null, 'f'.repeat(64));
+  check('019: token inválido rechaza sin filtrar datos',
+    result.ok === false && result.error === 'invalid_link');
+  await db.exec(`RESET ROLE`);
+
+  // Sin enlace genérico: slug solo no basta, con token sí.
+  await db.exec(`
+    UPDATE public.public_forms SET allow_generic_link = false
+    WHERE company_id = '${COMPANY_A}' AND slug = 'captacao-imoveis'`);
+  await db.exec(`SET ROLE anon`);
+  check('019: sin enlace genérico, get_public_form devuelve null',
+    (await getForm('captacao-imoveis')) === null);
+  result = await submit('captacao-imoveis', {
+    nome: 'Sin Enlace', email: 'sin-enlace@example.invalid', consent, tipo_imovel: 'casa',
+  });
+  check('019: allow_generic_link=false rechaza envío sin token',
+    result.ok === false && result.error === 'link_required');
+  await db.exec(`RESET ROLE`);
+  await db.exec(`SET ROLE authenticated`);
+  await asUser(USER_A);
+  const link4 = await createLink('captacao-imoveis', LINK_CONTACT);
+  await db.exec(`RESET ROLE`);
+  await db.exec(`SET ROLE anon`);
+  result = await submit('captacao-imoveis', {
+    nome: 'Cliente Enlace (PRUEBA)', email: 'enlace4@example.invalid', consent,
+    tipo_imovel: 'terreno', endereco_rua: 'Rua Enlace', numero: '78',
+    bairro: 'Centro', valor_pretendido: 150000,
+  }, null, link4.token);
+  check('019: con token sí se puede enviar aunque el genérico esté cerrado',
+    result.ok === true && result.contact_id === LINK_CONTACT, JSON.stringify(result));
+  await db.exec(`RESET ROLE`);
+  await db.exec(`
+    UPDATE public.public_forms SET allow_generic_link = true
+    WHERE company_id = '${COMPANY_A}' AND slug = 'captacao-imoveis'`);
+  await db.query(`SELECT public.set_auth_uid(NULL)`);
 
   await db.close();
 

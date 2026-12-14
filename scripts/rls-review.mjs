@@ -44,7 +44,8 @@ const SEED_LOCAL = path.join(ROOT, 'supabase', 'seed', 'seed.local.sql');
 
 // Tablas del inventario del modelo §19 creadas por la migración 016
 // (Etapa 16). Se verifican como el resto: RLS activado y ≥ 1 política.
-const FORM_TABLES = ['public_forms', 'form_submissions', 'form_documents'];
+const FORM_TABLES = ['public_forms', 'form_submissions', 'form_documents',
+  'capture_intakes', 'financing_preanalyses', 'form_links'];
 
 // Allow-list del portal para `anon` (migración 013) + formularios (016).
 const ANON_SELECT = ['listings', 'properties', 'property_media', 'public_forms'];
@@ -62,6 +63,9 @@ const ANON_DENIED = [
   'valuations',
   'judicial_cases',
   'company_invites',
+  'capture_intakes',
+  'financing_preanalyses',
+  'form_links',
 ];
 
 let failures = 0;
@@ -226,7 +230,7 @@ async function main() {
   console.log(`  info  ${tableNames.length} tablas públicas revisadas`);
   for (const formTable of FORM_TABLES) {
     check(
-      `tabla ${formTable} existe (migración 016, Etapa 16)`,
+      `tabla ${formTable} existe (formularios 016/019)`,
       tableNames.includes(formTable),
     );
   }
@@ -283,6 +287,30 @@ async function main() {
       invitePrivs.upd === true &&
       invitePrivs.del === false,
     JSON.stringify(invitePrivs),
+  );
+
+  const linkPrivs = byTable.get('form_links');
+  check(
+    'form_links: authenticated SELECT/UPDATE, sin INSERT/DELETE (crear = RPC, historial)',
+    linkPrivs.sel === true && linkPrivs.ins === false &&
+      linkPrivs.upd === true && linkPrivs.del === false,
+    JSON.stringify(linkPrivs),
+  );
+  const rpcPrivs = await db.query(`
+    SELECT has_function_privilege('anon', 'public.submit_public_form(text,jsonb,text,text)', 'EXECUTE') AS anon_submit,
+           has_function_privilege('anon', 'public.get_public_form(text)', 'EXECUTE') AS anon_get,
+           has_function_privilege('anon', 'public.get_public_form_link(text)', 'EXECUTE') AS anon_get_link,
+           has_function_privilege('anon', 'public.create_form_link(text,uuid,text,text,text,int)', 'EXECUTE') AS anon_create_link,
+           has_function_privilege('authenticated', 'public.create_form_link(text,uuid,text,text,text,int)', 'EXECUTE') AS auth_create_link,
+           has_function_privilege('authenticated', 'public.revoke_form_link(uuid)', 'EXECUTE') AS auth_revoke_link`);
+  check(
+    'RPCs 019: anon solo envía/consulta; crear/revocar enlaces es de authenticated',
+    rpcPrivs.rows[0].anon_submit === true && rpcPrivs.rows[0].anon_get === true &&
+      rpcPrivs.rows[0].anon_get_link === true &&
+      rpcPrivs.rows[0].anon_create_link === false &&
+      rpcPrivs.rows[0].auth_create_link === true &&
+      rpcPrivs.rows[0].auth_revoke_link === true,
+    JSON.stringify(rpcPrivs.rows[0]),
   );
 
   // -- 5. GRANTs de anon: EXACTAMENTE la allow-list del portal (013) + formularios (016). ----------

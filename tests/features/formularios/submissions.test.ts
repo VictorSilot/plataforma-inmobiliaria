@@ -260,12 +260,17 @@ describe('createContactFromSubmission', () => {
     expect(mockCreateContact).not.toHaveBeenCalled();
   });
 
-  it('um formulário de proprietário NÃO cria contato a partir do envio', async () => {
+  it('um formulário de proprietário/captação cria o contato com o papel owner (§30)', async () => {
     const ownerForm: PublicForm = { ...RENTAL_FORM, type: 'owner' };
-    await expect(
-      createContactFromSubmission(COMPANY_ID, makeSubmission({ status: 'approved' }), ownerForm),
-    ).rejects.toThrow(/não cria contatos/);
-    expect(mockCreateContact).not.toHaveBeenCalled();
+    await createContactFromSubmission(
+      COMPANY_ID,
+      makeSubmission({ status: 'approved' }),
+      ownerForm,
+    );
+    expect(mockCreateContact).toHaveBeenCalledWith(
+      COMPANY_ID,
+      expect.objectContaining({ roles: ['owner'] }),
+    );
   });
 });
 

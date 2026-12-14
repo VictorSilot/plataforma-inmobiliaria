@@ -122,6 +122,8 @@ export function PhotoGallery({ companyId, propertyId, canEdit }: PhotoGalleryPro
                     src={urls[item.id]}
                     alt={item.caption ?? item.file_name ?? 'Foto do imóvel'}
                     className="h-32 w-full rounded-lg object-cover"
+                    loading="lazy"
+                    decoding="async"
                   />
                 ) : (
                   <div className="flex h-32 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-500">

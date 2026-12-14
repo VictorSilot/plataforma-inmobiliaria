@@ -1,7 +1,10 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { LandingPage } from './pages/LandingPage';
-import { PrivacyPage, TermsPage } from './pages/LegalPages';
+import { lazyPage } from '@/lib/lazyPage';
+
+const LandingPage = lazyPage(() => import('./pages/LandingPage'), 'LandingPage');
+const PrivacyPage = lazyPage(() => import('./pages/LegalPages'), 'PrivacyPage');
+const TermsPage = lazyPage(() => import('./pages/LegalPages'), 'TermsPage');
 
 /**
  * Página inicial pública (Etapa 17).

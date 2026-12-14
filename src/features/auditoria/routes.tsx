@@ -1,8 +1,10 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { AuditPage } from './pages/AuditPage';
-import { BackupsPage } from './pages/BackupsPage';
-import { LgpdPage } from './pages/LgpdPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const AuditPage = lazyPage(() => import('./pages/AuditPage'), 'AuditPage');
+const BackupsPage = lazyPage(() => import('./pages/BackupsPage'), 'BackupsPage');
+const LgpdPage = lazyPage(() => import('./pages/LgpdPage'), 'LgpdPage');
 
 /**
  * Módulo de auditoria, backups e LGPD (Etapa 15).

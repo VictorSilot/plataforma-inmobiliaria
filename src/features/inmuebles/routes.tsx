@@ -1,9 +1,11 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { PropertyListPage } from './pages/PropertyListPage';
-import { PropertyDetailPage } from './pages/PropertyDetailPage';
-import { PropertyFormPage } from './pages/PropertyFormPage';
-import { CapturesPage } from './pages/CapturesPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const PropertyListPage = lazyPage(() => import('./pages/PropertyListPage'), 'PropertyListPage');
+const PropertyDetailPage = lazyPage(() => import('./pages/PropertyDetailPage'), 'PropertyDetailPage');
+const PropertyFormPage = lazyPage(() => import('./pages/PropertyFormPage'), 'PropertyFormPage');
+const CapturesPage = lazyPage(() => import('./pages/CapturesPage'), 'CapturesPage');
 
 /**
  * Módulo de imóveis e captações (Etapa 4).

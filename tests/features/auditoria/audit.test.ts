@@ -58,6 +58,8 @@ describe('auditoria: visualizador', () => {
     expect(
       calls.some((c) => c.table === 'audit_log' && c.method === 'eq' && c.args[0] === 'company_id'),
     ).toBe(true);
+    // Teto de segurança §29: no máximo os 200 registros recentes.
+    expect(calls).toContainEqual({ table: 'audit_log', method: 'limit', args: [200] });
   });
 
   it('aplica os filtros de usuário, tabela, ação e data', async () => {

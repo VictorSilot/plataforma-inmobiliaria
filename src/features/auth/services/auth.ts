@@ -23,8 +23,8 @@ export async function signUpWithPassword(
     password,
     options: {
       data: { full_name: fullName },
-      // O link de confirmação volta para a aplicação, que conclui
-      // o cadastro da empresa, se necessário.
+      // O link de confirmação volta para a aplicação; sem convite
+      // resgatado, o usuário cai em /convite (acesso só por convite).
       emailRedirectTo: `${window.location.origin}/auth/callback`,
     },
   });

@@ -17,6 +17,20 @@ import { formFieldDefinitionSchema, publicFormSchema, type PublicFormFormValues 
 const FORM_SELECT =
   'id, company_id, type, title, description, secure_token, property_id, contact_id, expires_at, status, is_active, fields_schema, created_by, created_at, updated_at';
 
+/**
+ * Select estendido com slug/category dos formulários fixos (§30–§33).
+ * Se a migração 019 ainda não tiver sido aplicada (coluna
+ * inexistente), a consulta cai para FORM_SELECT: o admin continua
+ * funcionando e os formulários por slug são reconhecidos pelo
+ * tipo+título (services/adminForms.ts).
+ */
+const FORM_SELECT_EXTENDED = `${FORM_SELECT}, slug, category, allow_generic_link`;
+
+function isMissingColumnError(error: { message?: string } | null): boolean {
+  const message = error?.message ?? '';
+  return /column|slug|category|schema cache/i.test(message);
+}
+
 export interface FormFilters {
   type?: FormType | '';
   isActive?: boolean | '';
@@ -41,30 +55,41 @@ export async function listPublicForms(
   filters: FormFilters = {},
 ): Promise<PublicForm[]> {
   const supabase = requireSupabase();
-  let query = supabase
-    .from('public_forms')
-    .select(FORM_SELECT)
-    .eq('company_id', companyId)
-    .order('created_at', { ascending: false });
-  if (filters.type) query = query.eq('type', filters.type);
-  if (filters.isActive !== '' && filters.isActive !== undefined) {
-    query = query.eq('is_active', filters.isActive);
+  const run = (select: string) => {
+    let query = supabase
+      .from('public_forms')
+      .select(select)
+      .eq('company_id', companyId)
+      .order('created_at', { ascending: false });
+    if (filters.type) query = query.eq('type', filters.type);
+    if (filters.isActive !== '' && filters.isActive !== undefined) {
+      query = query.eq('is_active', filters.isActive);
+    }
+    return query;
+  };
+  let { data, error } = await run(FORM_SELECT_EXTENDED);
+  if (error && isMissingColumnError(error)) {
+    ({ data, error } = await run(FORM_SELECT));
   }
-  const { data, error } = await query;
   if (error) throw new Error(errorMessage(error));
-  return ((data ?? []) as Record<string, unknown>[]).map(toPublicForm);
+  return ((data ?? []) as unknown as Record<string, unknown>[]).map(toPublicForm);
 }
 
 export async function getPublicForm(companyId: string, formId: string): Promise<PublicForm> {
   const supabase = requireSupabase();
-  const { data, error } = await supabase
-    .from('public_forms')
-    .select(FORM_SELECT)
-    .eq('company_id', companyId)
-    .eq('id', formId)
-    .single();
+  const run = (select: string) =>
+    supabase
+      .from('public_forms')
+      .select(select)
+      .eq('company_id', companyId)
+      .eq('id', formId)
+      .single();
+  let { data, error } = await run(FORM_SELECT_EXTENDED);
+  if (error && isMissingColumnError(error)) {
+    ({ data, error } = await run(FORM_SELECT));
+  }
   if (error) throw new Error(errorMessage(error));
-  return toPublicForm(data as Record<string, unknown>);
+  return toPublicForm(data as unknown as Record<string, unknown>);
 }
 
 export async function createPublicForm(

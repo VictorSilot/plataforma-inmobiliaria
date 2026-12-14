@@ -1,8 +1,10 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { RepairsListPage } from './pages/RepairsListPage';
-import { RepairFormPage } from './pages/RepairFormPage';
-import { RepairDetailPage } from './pages/RepairDetailPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const RepairsListPage = lazyPage(() => import('./pages/RepairsListPage'), 'RepairsListPage');
+const RepairFormPage = lazyPage(() => import('./pages/RepairFormPage'), 'RepairFormPage');
+const RepairDetailPage = lazyPage(() => import('./pages/RepairDetailPage'), 'RepairDetailPage');
 
 /**
  * Módulo de reparações, investimentos e reembolsos (Etapa 9).

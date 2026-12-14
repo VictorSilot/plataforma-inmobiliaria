@@ -244,6 +244,8 @@ export function LandingPage() {
             src={src}
             alt=""
             aria-hidden="true"
+            loading={index === 0 ? 'eager' : 'lazy'}
+            decoding="async"
             className={`absolute inset-0 h-full w-full object-cover transition-all duration-1000 ${
               index === heroIndex ? 'scale-100 opacity-100' : 'scale-105 opacity-0'
             }`}

@@ -1,13 +1,15 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { RentalsListPage } from './pages/RentalsListPage';
-import { RentalFormPage } from './pages/RentalFormPage';
-import { RentalDetailPage } from './pages/RentalDetailPage';
-import { DueCalendarPage } from './pages/DueCalendarPage';
-import { PaymentFormPage } from './pages/PaymentFormPage';
-import { ReceiptPage } from './pages/ReceiptPage';
-import { SettlementsPage } from './pages/SettlementsPage';
-import { CommissionRulesPage } from './pages/CommissionRulesPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const RentalsListPage = lazyPage(() => import('./pages/RentalsListPage'), 'RentalsListPage');
+const RentalFormPage = lazyPage(() => import('./pages/RentalFormPage'), 'RentalFormPage');
+const RentalDetailPage = lazyPage(() => import('./pages/RentalDetailPage'), 'RentalDetailPage');
+const DueCalendarPage = lazyPage(() => import('./pages/DueCalendarPage'), 'DueCalendarPage');
+const PaymentFormPage = lazyPage(() => import('./pages/PaymentFormPage'), 'PaymentFormPage');
+const ReceiptPage = lazyPage(() => import('./pages/ReceiptPage'), 'ReceiptPage');
+const SettlementsPage = lazyPage(() => import('./pages/SettlementsPage'), 'SettlementsPage');
+const CommissionRulesPage = lazyPage(() => import('./pages/CommissionRulesPage'), 'CommissionRulesPage');
 
 /**
  * Módulo de locações (Etapa 7).

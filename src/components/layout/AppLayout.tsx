@@ -17,7 +17,8 @@ import type { NavItem } from '@/types';
 const CATEGORIES: Array<{ id: string; label: string; icon: string; prefixes: string[] }> = [
   { id: 'painel', label: 'Painel principal', icon: '⌂', prefixes: ['/panel', '/notificacoes'] },
   { id: 'imoveis', label: 'Imóveis', icon: '▦', prefixes: ['/inmuebles', '/captaciones', '/portal-admin', '/associadas'] },
-  { id: 'crm', label: 'Clientes e CRM', icon: '◉', prefixes: ['/clientes', '/funil', '/corredores', '/visitas', '/formularios'] },
+  { id: 'crm', label: 'Clientes e CRM', icon: '◉', prefixes: ['/clientes', '/funil', '/corredores', '/visitas'] },
+  { id: 'formularios', label: 'Formulários', icon: '▤', prefixes: ['/formularios'] },
   { id: 'vendas', label: 'Vendas e comissões', icon: '⬢', prefixes: ['/operacoes'] },
   { id: 'locacao', label: 'Locação', icon: '⚿', prefixes: ['/alquileres', '/vistorias', '/reparaciones'] },
   { id: 'regularizacao', label: 'Regularização', icon: '§', prefixes: ['/regularizacao'] },
@@ -30,7 +31,8 @@ const CATEGORIES: Array<{ id: string; label: string; icon: string; prefixes: str
 ];
 
 function categoryOf(item: NavItem): string {
-  return CATEGORIES.find((c) => c.prefixes.some((p) => item.to === p || item.to.startsWith(`${p}/`)))?.id ?? 'config';
+  const path = item.to.split('?')[0];
+  return CATEGORIES.find((c) => c.prefixes.some((p) => path === p || path.startsWith(`${p}/`)))?.id ?? 'config';
 }
 
 export function AppLayout() {

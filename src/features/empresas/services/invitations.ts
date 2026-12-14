@@ -105,7 +105,7 @@ export function inviteErrorMessage(error: unknown): string {
     return 'Este convite foi gerado para outro e-mail. Entre com o e-mail convidado ou peça um novo convite.';
   }
   if (raw.includes('invite_already_member')) {
-    return 'Você já pertence a uma empresa. Para trocar de empresa, fale com o administrador.';
+    return 'Você já faz parte da empresa. Se precisar de ajuda, fale com o administrador.';
   }
   if (raw.includes('invite_company_inactive')) {
     return 'A empresa deste convite não está ativa. Fale com o administrador.';

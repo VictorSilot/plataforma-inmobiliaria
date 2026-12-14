@@ -24,7 +24,12 @@ export type FormType =
   | 'buyer'
   | 'owner'
   | 'capture'
-  | 'valuation_request';
+  | 'valuation_request'
+  // Tipos de leitura dos formulários fixos por slug (§31/§33), caso a
+  // migração 019 os semeie com estes tipos. O construtor continua
+  // oferecendo só os cinco tipos da Etapa 16 (services/schemas.ts).
+  | 'captacao_imoveis'
+  | 'pre_analise_financiamento';
 
 export type FormStatus = 'open' | 'submitted' | 'under_review' | 'approved' | 'rejected' | 'expired';
 
@@ -65,6 +70,12 @@ export interface PublicForm {
   status: FormStatus;
   is_active: boolean;
   fields_schema: FormFieldDefinition[];
+  /** Slug público fixo (§31/§33), quando a linha o expõe (migração 019). */
+  slug?: string | null;
+  /** Categoria do admin (§30), quando a linha a expõe. */
+  category?: string | null;
+  /** Enlace genérico por slug permitido? (019; ausente = permitido) */
+  allow_generic_link?: boolean | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -119,7 +130,14 @@ export const FORM_TYPE_LABELS: Record<FormType, string> = {
   owner: 'Proprietário',
   capture: 'Captação',
   valuation_request: 'Solicitação de avaliação',
+  captacao_imoveis: 'Captação de imóveis',
+  pre_analise_financiamento: 'Pré-análise de financiamento',
 };
+
+/** Rótulo do tipo tolerante a tipos futuros vindos da DB. */
+export function formTypeLabel(type: string): string {
+  return FORM_TYPE_LABELS[type as FormType] ?? type;
+}
 
 export const FORM_STATUS_LABELS: Record<FormStatus, string> = {
   open: 'Aberto',
@@ -173,7 +191,15 @@ export const TRIAGE_STATUSES: SubmissionStatus[] = [
 ];
 
 /** Somente estes tipos de formulário podem gerar um contato no CRM ao serem aprovados. */
-export const CONTACT_CREATING_FORM_TYPES: FormType[] = ['rental_candidate', 'buyer'];
+export const CONTACT_CREATING_FORM_TYPES: FormType[] = [
+  'rental_candidate',
+  'buyer',
+  'capture',
+  'owner',
+  'captacao_imoveis',
+  'pre_analise_financiamento',
+  'valuation_request',
+];
 
 /**
  * Campos do tipo file obrigatórios do formulário que NÃO têm nenhum
@@ -199,19 +225,35 @@ export function extractContactCandidate(payload: Record<string, unknown>): {
   email: string | null;
   phone: string | null;
 } | null {
-  const findString = (keys: string[]): string | null => {
+  const findString = (source: Record<string, unknown>, keys: string[]): string | null => {
     for (const key of keys) {
-      const value = payload[key];
+      const value = source[key];
       if (typeof value === 'string' && value.trim().length > 0) return value.trim();
     }
     return null;
   };
-  const fullName = findString(['full_name', 'name', 'nome', 'nome_completo', 'nombre', 'nombre_completo']);
+  // Payloads planos da Etapa 16 e payloads aninhados por seção dos
+  // formulários por slug (§31 proprietario.*, §33 titular.*).
+  const nested = ['proprietario', 'titular']
+    .map((key) => payload[key])
+    .filter(
+      (value): value is Record<string, unknown> =>
+        value !== null && typeof value === 'object' && !Array.isArray(value),
+    );
+  const sources = [payload, ...nested];
+  const pick = (keys: string[]): string | null => {
+    for (const source of sources) {
+      const found = findString(source, keys);
+      if (found) return found;
+    }
+    return null;
+  };
+  const fullName = pick(['full_name', 'name', 'nome', 'nome_completo', 'nombre', 'nombre_completo']);
   if (!fullName) return null;
   return {
     fullName,
-    email: findString(['email', 'correo', 'e_mail']),
-    phone: findString(['phone', 'telefono', 'telefone', 'whatsapp']),
+    email: pick(['email', 'correo', 'e_mail']),
+    phone: pick(['phone', 'telefono', 'telefone', 'whatsapp', 'whatsapp_principal']),
   };
 }
 

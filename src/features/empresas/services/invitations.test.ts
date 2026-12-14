@@ -120,7 +120,7 @@ describe('convites únicos (migração 017)', () => {
     ['invite_revoked: fue', 'foi revogado'],
     ['invite_expired: venció', 'venceu'],
     ['invite_email_mismatch: otro', 'outro e-mail'],
-    ['invite_already_member: ya', 'já pertence a uma empresa'],
+    ['invite_already_member: ya', 'já faz parte da empresa'],
   ])('redeemCompanyInvite traduz %s', async (sqlMessage, expected) => {
     mockRpc.mockResolvedValue({ data: null, error: { message: sqlMessage } });
     await expect(redeemCompanyInvite('XXXX-XXXX-XXXX')).rejects.toThrow(expected);

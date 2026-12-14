@@ -8,13 +8,12 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Field, Select, Textarea } from '@/components/ui';
 import {
   CONTACT_CREATING_FORM_TYPES,
-  FORM_TYPE_LABELS,
   SUBMISSION_STATUS_BADGE,
   SUBMISSION_STATUS_LABELS,
   TRIAGE_STATUSES,
   fieldLabel,
+  formTypeLabel,
   missingDocuments,
-  payloadValueText,
   type SubmissionStatus,
 } from '../types';
 import {
@@ -32,6 +31,133 @@ const decisionSchema = z.object({
 
 type DecisionFormValues = z.infer<typeof decisionSchema>;
 
+/** Rótulos pt-BR das seções/chaves dos payloads por slug (§31/§33). */
+const PAYLOAD_LABELS: Record<string, string> = {
+  form_slug: 'Formulário',
+  versao: 'Versão',
+  proprietario: '1. Dados do proprietário',
+  objetivo: '2. Objetivo',
+  imovel: '3. Dados do imóvel',
+  caracteristicas: '4. Características',
+  diferenciais: '5. Diferenciais',
+  documentacao: '6. Documentação',
+  comercial: '7. Condições comerciais',
+  mercado: '8. Situação no mercado',
+  visitas: '9. Visitas',
+  marketing: '10. Marketing',
+  estrategico: '11. Informações estratégicas',
+  autorizacao: '12. Autorização',
+  titular: 'Titular',
+  trabalho_renda: 'Trabalho e renda',
+  situacao_financeira: 'Situação financeira',
+  conjuge: 'Cônjuge',
+  imovel_pretendido: 'Imóvel pretendido',
+  simulacao_preliminar: 'Simulação preliminar (não é aprovação de crédito)',
+  anexos: 'Anexos declarados (metadados)',
+  valor_minimo_interno: 'Valor mínimo — USO INTERNO (não publicar)',
+  valor_pretendido: 'Valor pretendido',
+  lgpd_aviso_versao: 'Versão do aviso LGPD',
+  lgpd_consentido_em: 'Consentimento LGPD em',
+  consentimento_lgpd: 'Consentimento LGPD',
+  parcela_maxima_estimada: 'Parcela máxima estimada',
+  renda_familiar: 'Renda familiar',
+  renda_considerada: 'Renda considerada',
+  compromissos_mensais: 'Compromissos mensais',
+  valor_a_financiar: 'Valor a financiar (estimado)',
+  entrada_disponivel: 'Entrada disponível',
+};
+
+function payloadLabel(key: string): string {
+  return (
+    PAYLOAD_LABELS[key] ??
+    key.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
+  );
+}
+
+function payloadLeafText(key: string, value: unknown): string {
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
+  if (typeof value === 'number') {
+    return /valor|renda|parcela|compromissos|entrada/.test(key)
+      ? value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+      : String(value);
+  }
+  return String(value);
+}
+
+/**
+ * Respostas aninhadas por seção (captação 12 seções, pré-análise 6
+ * passos) e também payloads planos da Etapa 16. O valor mínimo é
+ * destacado como uso interno: nunca deve ser publicado (§31).
+ */
+function PayloadView({
+  payload,
+  form,
+}: {
+  payload: Record<string, unknown>;
+  form: Parameters<typeof fieldLabel>[0];
+}) {
+  const entries = Object.entries(payload);
+  if (entries.length === 0) return <p className="text-slate-500">O envio não traz respostas.</p>;
+  return (
+    <div className="space-y-5 text-sm">
+      {entries.map(([key, value]) => {
+        if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
+          return (
+            <section key={key}>
+              <h3 className="mb-2 font-semibold text-slate-900">{payloadLabel(key)}</h3>
+              <dl className="space-y-2">
+                {Object.entries(value as Record<string, unknown>).map(([subKey, subValue]) => (
+                  <div
+                    key={subKey}
+                    className={
+                      subKey === 'valor_minimo_interno'
+                        ? 'flex flex-col gap-0.5 rounded-lg bg-amber-50 px-3 py-2'
+                        : 'flex flex-col gap-0.5 border-b border-slate-100 pb-2'
+                    }
+                  >
+                    <dt className="font-medium text-slate-700">{payloadLabel(subKey)}</dt>
+                    <dd className="text-slate-900">{payloadLeafText(subKey, subValue)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          );
+        }
+        if (Array.isArray(value)) {
+          return (
+            <section key={key}>
+              <h3 className="mb-2 font-semibold text-slate-900">{payloadLabel(key)}</h3>
+              {value.length === 0 ? (
+                <p className="text-slate-500">Nenhum anexo declarado.</p>
+              ) : (
+                <ul className="space-y-1 text-slate-900">
+                  {value.map((item, index) => (
+                    <li key={index}>
+                      {item !== null && typeof item === 'object'
+                        ? Object.entries(item as Record<string, unknown>)
+                            .map(([k, v]) => `${payloadLabel(k)}: ${payloadLeafText(k, v)}`)
+                            .join(' · ')
+                        : payloadLeafText(key, item)}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          );
+        }
+        return (
+          <div key={key} className="flex flex-col gap-0.5 border-b border-slate-100 pb-2">
+            <dt className="font-medium text-slate-700">{fieldLabel(form, key)}</dt>
+            <dd className="text-slate-900">{payloadLeafText(key, value)}</dd>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+
 /**
  * Revisão de um envio (Etapa 16, com sessão).
  *
@@ -40,7 +166,7 @@ type DecisionFormValues = z.infer<typeof decisionSchema>;
  * A equipe move o envio entre estados de triagem e registra a
  * decisão — aprovado ou rejeitado — com motivo. A DECISÃO É
  * SEMPRE HUMANA: nenhum código deste módulo aprova ou rejeita
- * sozinho. Após aprovar um envio de candidato a aluguel ou comprador,
+ * sozinho. Após aprovar um envio (candidato, comprador, captação, pré-análise…),
  * OFERECE-SE criar o contato no CRM (nunca é forçado).
  */
 export function SubmissionReviewPage() {
@@ -116,7 +242,7 @@ export function SubmissionReviewPage() {
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Revisão do envio</h1>
           <p className="text-slate-600">
-            {form.title} · {FORM_TYPE_LABELS[form.type]} · Recebido em{' '}
+            {form.title} · {formTypeLabel(form.type)} · Recebido em{' '}
             {new Date(submission.created_at).toLocaleDateString()}{' '}
             {new Date(submission.created_at).toLocaleTimeString([], {
               hour: '2-digit',
@@ -142,17 +268,7 @@ export function SubmissionReviewPage() {
       <Card>
         <CardHeader title="Respostas do formulário" />
         <CardBody>
-          <dl className="space-y-3 text-sm">
-            {Object.entries(submission.payload).map(([key, value]) => (
-              <div key={key} className="flex flex-col gap-0.5 border-b border-slate-100 pb-2">
-                <dt className="font-medium text-slate-700">{fieldLabel(form, key)}</dt>
-                <dd className="text-slate-900">{payloadValueText(value)}</dd>
-              </div>
-            ))}
-            {Object.keys(submission.payload).length === 0 && (
-              <p className="text-slate-500">O envio não traz respostas.</p>
-            )}
-          </dl>
+          <PayloadView payload={submission.payload} form={form} />
         </CardBody>
       </Card>
 
@@ -178,6 +294,44 @@ export function SubmissionReviewPage() {
               ))}
             </ul>
           )}
+        </CardBody>
+      </Card>
+
+      <Card>
+        <CardHeader title="Histórico" subtitle="Rastreabilidade deste envio." />
+        <CardBody>
+          <dl className="space-y-2 text-sm">
+            <div className="flex flex-col gap-0.5 border-b border-slate-100 pb-2">
+              <dt className="font-medium text-slate-700">Recebido em</dt>
+              <dd className="text-slate-900">
+                {new Date(submission.created_at).toLocaleDateString()}{' '}
+                {new Date(submission.created_at).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </dd>
+            </div>
+            <div className="flex flex-col gap-0.5 border-b border-slate-100 pb-2">
+              <dt className="font-medium text-slate-700">Última atualização</dt>
+              <dd className="text-slate-900">
+                {new Date(submission.updated_at).toLocaleDateString()}{' '}
+                {new Date(submission.updated_at).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })}
+              </dd>
+            </div>
+            <div className="flex flex-col gap-0.5 border-b border-slate-100 pb-2">
+              <dt className="font-medium text-slate-700">Estado atual</dt>
+              <dd className="text-slate-900">{SUBMISSION_STATUS_LABELS[submission.status]}</dd>
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <dt className="font-medium text-slate-700">Contato no CRM</dt>
+              <dd className="text-slate-900">
+                {submission.contact_id ? 'Vinculado' : 'Ainda não vinculado'}
+              </dd>
+            </div>
+          </dl>
         </CardBody>
       </Card>
 

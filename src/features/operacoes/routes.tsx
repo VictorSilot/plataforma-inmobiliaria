@@ -1,10 +1,12 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { OperacoesPage } from './pages/OperacoesPage';
-import { AssociadasPage } from './pages/AssociadasPage';
-import { RegularizacaoPage } from './pages/RegularizacaoPage';
-import { DimobPage } from './pages/DimobPage';
-import { FunilPage } from './pages/FunilPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const OperacoesPage = lazyPage(() => import('./pages/OperacoesPage'), 'OperacoesPage');
+const AssociadasPage = lazyPage(() => import('./pages/AssociadasPage'), 'AssociadasPage');
+const RegularizacaoPage = lazyPage(() => import('./pages/RegularizacaoPage'), 'RegularizacaoPage');
+const DimobPage = lazyPage(() => import('./pages/DimobPage'), 'DimobPage');
+const FunilPage = lazyPage(() => import('./pages/FunilPage'), 'FunilPage');
 
 /**
  * Módulo de operações (migração 018): vendas/comissões, empresas

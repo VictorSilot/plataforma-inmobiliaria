@@ -5,8 +5,9 @@ import { useCurrentUser } from '@/hooks/useCurrentUser';
 /**
  * Exige sessão. Sem sessão, redireciona para /login (guardando a rota que
  * se queria acessar). Se o usuário entrou mas ainda não tem perfil,
- * envia para o cadastro da empresa (/empresas/nueva), salvo se já
- * estiver lá.
+ * envia para /convite: a plataforma é de uma só imobiliária
+ * (Complemento §28) e o acesso é somente com o código de convite do
+ * administrador — não há cadastro de novas empresas.
  */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
@@ -24,8 +25,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
-  if (needsOnboarding && location.pathname !== '/empresas/nueva') {
-    return <Navigate to="/empresas/nueva" replace />;
+  if (needsOnboarding && location.pathname !== '/convite') {
+    return <Navigate to="/convite" replace />;
   }
 
   return <>{children}</>;

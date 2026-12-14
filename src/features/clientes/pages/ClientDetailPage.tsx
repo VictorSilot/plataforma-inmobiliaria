@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useCurrentCompany } from '@/hooks/useCurrentCompany';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { PreAnaliseClienteSection } from '@/features/formularios/components/PreAnaliseClienteSection';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Modal, Select } from '@/components/ui';
 import { errorMessage, formatDate, formatDateTime } from '@/lib/utils';
 import {
@@ -60,6 +62,7 @@ function formatFileSize(bytes: number | null): string {
 export function ClientDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { company, companyId, isLoading: companyLoading } = useCurrentCompany();
+  const { user } = useCurrentUser();
   const { data: contact, isLoading: contactLoading } = useContact(companyId, id);
   const { data: interactions, isLoading: interactionsLoading } = useInteractions(companyId, id);
   const { data: tasks } = useContactTasks(companyId, id);
@@ -434,6 +437,12 @@ export function ClientDetailPage() {
           )}
         </CardBody>
       </Card>
+
+      <PreAnaliseClienteSection
+        companyId={companyId}
+        userId={user?.id ?? null}
+        contact={{ id: contact.id, full_name: contact.full_name, email: contact.email, whatsapp: contact.whatsapp }}
+      />
 
       <Modal
         open={confirmAnonymize}

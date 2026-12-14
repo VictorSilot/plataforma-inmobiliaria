@@ -1,6 +1,8 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { NotificationsPage } from './pages/NotificationsPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const NotificationsPage = lazyPage(() => import('./pages/NotificationsPage'), 'NotificationsPage');
 
 /**
  * Módulo do centro de notificações (seção 18).

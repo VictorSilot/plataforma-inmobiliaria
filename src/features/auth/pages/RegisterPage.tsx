@@ -39,7 +39,7 @@ export function RegisterPage() {
       if (result.needsConfirmation) {
         setNeedsConfirmation(true);
       } else {
-        navigate('/empresas/nueva', { replace: true });
+        navigate('/convite', { replace: true });
       }
     } catch (error) {
       setFormError(errorMessage(error));
@@ -51,7 +51,7 @@ export function RegisterPage() {
       <AuthLayout title="Confirme seu e-mail" subtitle="Você já está quase lá.">
         <Alert variant="success" title="Conta criada">
           Enviamos um e-mail de confirmação. Abra-o e siga o link para ativar sua conta; depois você
-          poderá criar sua empresa ou entrar em uma com convite.
+          poderá entrar com o código de convite do administrador.
         </Alert>
         <p className="mt-4 text-sm">
           <Link to="/login" className="text-emerald-700 hover:underline">
@@ -65,7 +65,7 @@ export function RegisterPage() {
   return (
     <AuthLayout
       title="Criar conta"
-      subtitle="Crie seu usuário; depois você cadastrará sua empresa ou entrará em uma com convite."
+      subtitle="Crie seu usuário; depois você entrará com o código de convite do administrador."
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {formError && (

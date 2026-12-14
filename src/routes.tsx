@@ -2,7 +2,9 @@ import type { RouteObject } from 'react-router-dom';
 import { AppLayout } from '@/components/layout';
 import { RequireAuth } from '@/components/guards';
 import type { FeatureModule, NavItem } from '@/types';
-import { HomePage } from '@/features/home/HomePage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const HomePage = lazyPage(() => import('@/features/home/HomePage'), 'HomePage');
 
 /**
  * Descoberta automática de módulos.
@@ -11,6 +13,18 @@ import { HomePage } from '@/features/home/HomePage';
  * (RouteObject[]) e `navItems` (NavItem[]). Adicionar um módulo novo em
  * uma etapa posterior é só criar sua pasta com seu routes.tsx: este
  * arquivo NÃO é editado para conectá-lo.
+ *
+ * CODE-SPLITTING (Complemento §29): o glob continua eager apenas para
+ * descobrir rotas e navItems (sidebar) de forma síncrona; as PÁGINAS
+ * são preguiçosas. Padrão obrigatório em cada routes.tsx de módulo:
+ *
+ *   import { lazyPage } from '@/lib/lazyPage';
+ *   const MinhaPage = lazyPage(() => import('./pages/MinhaPage'), 'MinhaPage');
+ *   // ... { path: '/minha-rota', element: <MinhaPage /> }
+ *
+ * Assim cada página vira um chunk próprio (Suspense com fallback leve
+ * já vem no lazyPage) e dependências pesadas de uma página só
+ * (pdf-lib, qrcode) não entram no bundle inicial.
  *
  * As rotas de autenticação (/login, /registro, ...) e do portal
  * público (/portal, /portal/:listingId) são públicas e vivem fora do
@@ -25,7 +39,19 @@ const featureModules = import.meta.glob<FeatureModule>('./features/*/routes.tsx'
   eager: true,
 });
 
-const AUTH_PATHS = new Set([
+/**
+ * Rotas públicas (sem sessão, fora do AppLayout). Para tornar pública
+ * uma rota nova de um módulo, basta adicionar o caminho exato aqui —
+ * ex.: as próximas rotas públicas de formulários entram com uma linha
+ * cada, sem tocar no resto deste arquivo:
+ *
+ *   '/formularios/captacao-imoveis',
+ *   '/formularios/pre-analise-financiamento',
+ *
+ * (a página em si deve ser declarada com lazyPage no routes.tsx do
+ * módulo, como todas as outras.)
+ */
+export const AUTH_PATHS = new Set([
   '/',
   '/privacidade',
   '/termos',
@@ -37,6 +63,9 @@ const AUTH_PATHS = new Set([
   '/portal',
   '/portal/:listingId',
   '/formularios/:token',
+  '/formularios/captacao-imoveis',
+  '/formularios/pre-analise-financiamento',
+  '/formularios/link/:token',
 ]);
 
 const publicRoutes: RouteObject[] = [];

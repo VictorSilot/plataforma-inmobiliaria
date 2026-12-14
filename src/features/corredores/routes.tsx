@@ -1,7 +1,9 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { BrokersPage } from './pages/BrokersPage';
-import { BrokerDetailPage } from './pages/BrokerDetailPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const BrokersPage = lazyPage(() => import('./pages/BrokersPage'), 'BrokersPage');
+const BrokerDetailPage = lazyPage(() => import('./pages/BrokerDetailPage'), 'BrokerDetailPage');
 
 /**
  * Módulo de corretores (Etapa 5).

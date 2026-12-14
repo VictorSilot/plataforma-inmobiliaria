@@ -1,8 +1,10 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { InboxPage } from './pages/InboxPage';
-import { TemplatesPage } from './pages/TemplatesPage';
-import { RemindersPage } from './pages/RemindersPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const InboxPage = lazyPage(() => import('./pages/InboxPage'), 'InboxPage');
+const TemplatesPage = lazyPage(() => import('./pages/TemplatesPage'), 'TemplatesPage');
+const RemindersPage = lazyPage(() => import('./pages/RemindersPage'), 'RemindersPage');
 
 /**
  * Módulo de WhatsApp (Etapa 14).

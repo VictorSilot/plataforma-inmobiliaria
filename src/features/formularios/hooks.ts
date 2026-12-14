@@ -17,6 +17,7 @@ import {
   createContactFromSubmission,
   getSubmission,
   listSubmissions,
+  listSubmissionsForContact,
   recordDecision,
   setSubmissionStatus,
   type SubmissionDecision,
@@ -24,6 +25,18 @@ import {
 } from './services/submissions';
 import type { FormSubmission, PublicForm } from './types';
 import type { PublicFormFormValues } from './services/schemas';
+import {
+  getPublicFormLink,
+  getPublicSlugForm,
+  submitPublicSlugForm,
+  type PublicFormSlug,
+} from './services/publicSubmit';
+import {
+  createFormLink,
+  listFormLinks,
+  revokeFormLink,
+  type CreateFormLinkInput,
+} from './services/formLinks';
 
 /**
  * Hooks de dados do módulo de formulários públicos (Etapa 16).
@@ -179,5 +192,83 @@ export function useCreateContactFromSubmission(companyId: string | null) {
         queryKey: ['formularios', 'submission', companyId, submission.id],
       });
     },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Formulários fixos por slug (§31/§33, sem sessão) e ficha do cliente (§35)
+// ---------------------------------------------------------------------------
+
+export function usePublicSlugForm(slug: PublicFormSlug) {
+  return useQuery({
+    queryKey: ['formularios-public', 'slug-form', slug],
+    queryFn: () => getPublicSlugForm(slug),
+    retry: 1,
+  });
+}
+
+export function useSubmitPublicSlugForm(slug: PublicFormSlug) {
+  return useMutation({
+    mutationFn: ({
+      payload,
+      honeypot,
+      linkToken,
+    }: {
+      payload: Record<string, unknown>;
+      honeypot: string;
+      linkToken?: string | null;
+    }) => submitPublicSlugForm(slug, payload, honeypot, linkToken),
+  });
+}
+
+/** Enlace único por cliente, pelo token da URL (sem sessão). */
+export function usePublicFormLink(token: string | undefined) {
+  return useQuery({
+    queryKey: ['formularios-public', 'form-link', token],
+    queryFn: () => getPublicFormLink(token as string),
+    enabled: Boolean(token),
+    retry: 1,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Enlaces únicos por cliente — administração (com sessão)
+// ---------------------------------------------------------------------------
+
+export function useFormLinks(companyId: string | null, slug?: PublicFormSlug) {
+  return useQuery({
+    queryKey: ['formularios', 'form-links', companyId, slug ?? 'all'],
+    queryFn: () => listFormLinks(companyId as string, slug),
+    enabled: Boolean(companyId),
+  });
+}
+
+export function useCreateFormLink(companyId: string | null, userId: string | null) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateFormLinkInput) =>
+      createFormLink(companyId as string, userId, input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['formularios', 'form-links'] });
+    },
+  });
+}
+
+export function useRevokeFormLink(companyId: string | null) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (linkId: string) => revokeFormLink(companyId as string, linkId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['formularios', 'form-links'] });
+    },
+  });
+}
+
+/** Envios vinculados a um contato (seção de pré-análise da ficha, §35). */
+export function useSubmissionsForContact(companyId: string | null, contactId: string | undefined) {
+  return useQuery({
+    queryKey: ['formularios', 'submissions-for-contact', companyId, contactId],
+    queryFn: () => listSubmissionsForContact(companyId as string, contactId as string),
+    enabled: Boolean(companyId && contactId),
   });
 }

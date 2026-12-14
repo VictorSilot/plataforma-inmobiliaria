@@ -1,10 +1,12 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { ValuationsListPage } from './pages/ValuationsListPage';
-import { ValuationFormPage } from './pages/ValuationFormPage';
-import { ValuationDetailPage } from './pages/ValuationDetailPage';
-import { ComparablesPage } from './pages/ComparablesPage';
-import { PtamPage } from './pages/PtamPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const ValuationsListPage = lazyPage(() => import('./pages/ValuationsListPage'), 'ValuationsListPage');
+const ValuationFormPage = lazyPage(() => import('./pages/ValuationFormPage'), 'ValuationFormPage');
+const ValuationDetailPage = lazyPage(() => import('./pages/ValuationDetailPage'), 'ValuationDetailPage');
+const ComparablesPage = lazyPage(() => import('./pages/ComparablesPage'), 'ComparablesPage');
+const PtamPage = lazyPage(() => import('./pages/PtamPage'), 'PtamPage');
 
 /**
  * Módulo de avaliações imobiliárias e PTAM (Etapa 10).

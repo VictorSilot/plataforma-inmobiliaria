@@ -1,6 +1,8 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { AssistantPage } from './pages/AssistantPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const AssistantPage = lazyPage(() => import('./pages/AssistantPage'), 'AssistantPage');
 
 /**
  * Módulo de IA (Etapa 14).

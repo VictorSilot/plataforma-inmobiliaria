@@ -270,3 +270,27 @@ checklists, centro de notificações, catálogo CRECI-MS de referência
 (revisar/aprovar antes de uso comercial). Logo oficial de Victor em
 `src/assets/logo-mariel.jpg`. Verificação: **715/715 testes (87 arquivos)**,
 typecheck/lint/build OK, verify:db e rls-review verdes.
+
+## Etapa 20 — Complemento: sistema exclusivo + formulários (2026-12-14)
+
+Especificação §28–39 de Victor + requisito de links únicos por cliente.
+Informe em `docs/INFORME-COMPLEMENTO.md`, detalhe §28/§29 em
+`docs/COMPLEMENTO-28-29.md`. §28: criação de empresas eliminada da UI
+(`/convite`, acesso só por convite) e bloqueada em BD (019 retira
+`companies_insert_authenticated`); company_id/RLS/associadas intactos.
+§29: lazy por rota (156 chunks), carga inicial ≈563,5 → ≈194 kB gzip
+(−66 %). Formulários: categoria própria na sidebar, captação pública
+12 seções (`/formularios/captacao-imoveis`, imóvel preliminar nunca
+publicado, valor mínimo interno), pré-análise 6 passos
+(`/formularios/pre-analise-financiamento`, cônjuge condicional, estimativa
+30 % − compromissos, não é aprovação), links únicos por cliente
+(`/formularios/link/:token`, token opaco com hash SHA-256, um só uso,
+expiração configurável, rastreabilidade), envio só via RPC SECURITY
+DEFINER com honeypot/rate-limit/consentimento LGPD. Migração
+**019_formularios_captacao_preanalise.sql** (aditiva + retirada da policy
+de criação de empresas; capture_intakes, financing_preanalyses, form_links
+com RLS) — **aplicar no Supabase real antes do deploy**. Verificação:
+**767/767 testes (93 arquivos)**, typecheck/lint/build OK, verify:db
+160 checks e rls-review 287 checks verdes. Pendente: upload público seguro
+de anexos (bucket form-documents), revogar GRANTs anon da 016 quando a UI
+migrar 100 % a RPC.

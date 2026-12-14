@@ -1,11 +1,13 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { FinanceDashboardPage } from './pages/FinanceDashboardPage';
-import { MovementsListPage } from './pages/MovementsListPage';
-import { TransactionFormPage } from './pages/TransactionFormPage';
-import { PayablesReceivablesPage } from './pages/PayablesReceivablesPage';
-import { ReconciliationPage } from './pages/ReconciliationPage';
-import { ReportsPage } from './pages/ReportsPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const FinanceDashboardPage = lazyPage(() => import('./pages/FinanceDashboardPage'), 'FinanceDashboardPage');
+const MovementsListPage = lazyPage(() => import('./pages/MovementsListPage'), 'MovementsListPage');
+const TransactionFormPage = lazyPage(() => import('./pages/TransactionFormPage'), 'TransactionFormPage');
+const PayablesReceivablesPage = lazyPage(() => import('./pages/PayablesReceivablesPage'), 'PayablesReceivablesPage');
+const ReconciliationPage = lazyPage(() => import('./pages/ReconciliationPage'), 'ReconciliationPage');
+const ReportsPage = lazyPage(() => import('./pages/ReportsPage'), 'ReportsPage');
 
 /**
  * Módulo de finanças e administração (Etapa 12).

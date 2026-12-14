@@ -1,28 +1,37 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useCurrentCompany } from '@/hooks/useCurrentCompany';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Select, Table, TableCell, TableRow } from '@/components/ui';
 import {
-  FORM_TYPE_LABELS,
   SUBMISSION_STATUS_BADGE,
   SUBMISSION_STATUS_LABELS,
   extractContactCandidate,
+  formTypeLabel,
   type SubmissionStatus,
 } from '../types';
 import { usePublicForms, useSubmissions } from '../hooks';
+import {
+  downloadTextFile,
+  exportFileName,
+  submissionsToCsv,
+  submissionsToJson,
+} from '../services/adminForms';
 
 /**
  * Lista de envios recebidos (Etapa 16, com sessão).
  *
  * Todos os envios dos formulários públicos da empresa, com
  * filtro por estado (pendente, recebido, em revisão, documentos
- * incompletos, aprovado, rejeitado, cancelado) e por formulário.
- * O nome mostrado vem das respostas do envio.
+ * incompletos, aprovado, rejeitado, cancelado) e por formulário
+ * (aceita ?formulario=<id> vindo da lista de formulários).
+ * O nome mostrado vem das respostas do envio. As respostas filtradas
+ * podem ser baixadas em CSV/JSON (§30/§35) — só com sessão, via RLS.
  */
 export function SubmissionsListPage() {
   const { company, companyId } = useCurrentCompany();
+  const [searchParams] = useSearchParams();
   const [statusFilter, setStatusFilter] = useState<SubmissionStatus | ''>('');
-  const [formFilter, setFormFilter] = useState('');
+  const [formFilter, setFormFilter] = useState(searchParams.get('formulario') ?? '');
   const submissionsQuery = useSubmissions(companyId, {
     status: statusFilter,
     formId: formFilter,
@@ -41,9 +50,33 @@ export function SubmissionsListPage() {
             públicos. Nenhuma decisão é automática: a revisão é feita por uma pessoa.
           </p>
         </div>
-        <Link to="/formularios">
-          <Button variant="secondary">Formulários</Button>
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            disabled={items.length === 0}
+            onClick={() =>
+              downloadTextFile(exportFileName('csv'), submissionsToCsv(items), 'text/csv')
+            }
+          >
+            Baixar CSV
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={items.length === 0}
+            onClick={() =>
+              downloadTextFile(
+                exportFileName('json'),
+                submissionsToJson(items),
+                'application/json',
+              )
+            }
+          >
+            Baixar JSON
+          </Button>
+          <Link to="/formularios">
+            <Button variant="secondary">Formulários</Button>
+          </Link>
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3">
@@ -101,7 +134,7 @@ export function SubmissionsListPage() {
                     </TableCell>
                     <TableCell>
                       <span className="font-medium">{item.form_title}</span>
-                      <p className="text-xs text-slate-500">{FORM_TYPE_LABELS[item.form_type]}</p>
+                      <p className="text-xs text-slate-500">{formTypeLabel(item.form_type)}</p>
                     </TableCell>
                     <TableCell>{candidate?.fullName ?? '—'}</TableCell>
                     <TableCell>

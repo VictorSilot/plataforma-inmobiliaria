@@ -1,9 +1,11 @@
 import type { RouteObject } from 'react-router-dom';
 import type { NavItem } from '@/types';
-import { CasesListPage } from './pages/CasesListPage';
-import { CaseDetailPage } from './pages/CaseDetailPage';
-import { CaseFormPage } from './pages/CaseFormPage';
-import { LaudoPage } from './pages/LaudoPage';
+import { lazyPage } from '@/lib/lazyPage';
+
+const CasesListPage = lazyPage(() => import('./pages/CasesListPage'), 'CasesListPage');
+const CaseDetailPage = lazyPage(() => import('./pages/CaseDetailPage'), 'CaseDetailPage');
+const CaseFormPage = lazyPage(() => import('./pages/CaseFormPage'), 'CaseFormPage');
+const LaudoPage = lazyPage(() => import('./pages/LaudoPage'), 'LaudoPage');
 
 /**
  * Módulo de perícias judiciais (Etapa 11).

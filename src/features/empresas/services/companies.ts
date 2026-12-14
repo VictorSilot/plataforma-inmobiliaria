@@ -3,100 +3,19 @@ import { errorMessage } from '@/lib/utils';
 import type { Company, CompanyMember, Profile, Role } from '@/types/database';
 
 /**
- * Serviço de empresas e membros (Etapa 2).
+ * Serviço da empresa e de seus membros (Etapa 2; Complemento §28).
  *
- * Fluxo de cadastro de empresa (executado pelo usuário que se cadastra):
- *   1. INSERT em companies (a política RLS permite a qualquer
- *      usuário autenticado).
- *   2. INSERT do próprio perfil (política RLS: id = auth.uid()).
- *   3. SELECT public.seed_system_roles(company_id): cria os 5 perfis
- *      do sistema (função SECURITY DEFINER, migração 002).
- *   4. INSERT em user_roles com o perfil 'administrador' (a política RLS
- *      permite o "bootstrap": atribuir-se administrador quando a empresa
- *      ainda não tem nenhum).
+ * UMA SÓ IMOBILIÁRIA (Mariel López – Corretora de Imóveis): este
+ * serviço NÃO cria empresas. O cadastro de novas empresas e o registro
+ * empresarial foram removidos da interface e das rotas; a entrada de
+ * novos usuários é somente pelo código de convite único do
+ * administrador (services/invitations.ts, migração 017).
  *
- * Tudo passa por RLS: um usuário não pode criar perfis nem atribuir perfis
- * em uma empresa que não é a dele.
+ * O que fica aqui é a gestão da empresa existente: editar seus dados
+ * (página "Minha empresa"), listar membros/perfis e atribuir ou
+ * remover perfis. Tudo passa por RLS (company_id continua no modelo;
+ * nada de tabelas/colunas foi apagado).
  */
-
-export interface CreateCompanyInput {
-  legalName: string;
-  tradeName?: string;
-  cnpj?: string;
-  email: string;
-  phone?: string;
-  addressCity?: string;
-  addressState?: string;
-  creciJuridico?: string;
-}
-
-export async function createCompanyWithAdminProfile(input: CreateCompanyInput): Promise<Company> {
-  const supabase = requireSupabase();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error('Não há sessão autenticada.');
-
-  // O id é gerado no cliente e o INSERT vai SEM .select(): a
-  // política de SELECT de companies exige ser membro da empresa
-  // (current_company_id()), e o criador ainda não tem perfil, então
-  // um INSERT ... RETURNING viola o RLS ("new row violates row-level
-  // security policy for table companies"). Mesmo padrão do lead
-  // público do portal (Etapa 13).
-  const companyId = crypto.randomUUID();
-  const { error: companyError } = await supabase.from('companies').insert({
-    id: companyId,
-    legal_name: input.legalName,
-    trade_name: input.tradeName || null,
-    cnpj: input.cnpj || null,
-    email: input.email,
-    phone: input.phone || null,
-    address_city: input.addressCity || 'Campo Grande',
-    address_state: input.addressState || 'MS',
-    creci_juridico: input.creciJuridico || null,
-    status: 'active',
-  });
-  if (companyError) throw new Error(errorMessage(companyError));
-
-  const { error: profileError } = await supabase.from('profiles').insert({
-    id: user.id,
-    company_id: companyId,
-    full_name: (user.user_metadata?.full_name as string | undefined) || user.email || 'Usuário',
-    email: user.email,
-    status: 'active',
-  });
-  if (profileError) throw new Error(errorMessage(profileError));
-
-  const { error: seedError } = await supabase.rpc('seed_system_roles', {
-    p_company_id: companyId,
-  });
-  if (seedError) throw new Error(errorMessage(seedError));
-
-  const { data: adminRole, error: roleError } = await supabase
-    .from('roles')
-    .select('id')
-    .eq('company_id', companyId)
-    .eq('name', 'administrador')
-    .single();
-  if (roleError) throw new Error(errorMessage(roleError));
-
-  const { error: userRoleError } = await supabase.from('user_roles').insert({
-    company_id: companyId,
-    user_id: user.id,
-    role_id: (adminRole as { id: string }).id,
-    assigned_by: user.id,
-  });
-  if (userRoleError) throw new Error(errorMessage(userRoleError));
-
-  // Já com perfil, a política de SELECT permite ler a empresa criada.
-  const { data: company, error: readError } = await supabase
-    .from('companies')
-    .select('*')
-    .eq('id', companyId)
-    .single();
-  if (readError) throw new Error(errorMessage(readError));
-  return company as Company;
-}
 
 export async function updateCompany(
   companyId: string,
