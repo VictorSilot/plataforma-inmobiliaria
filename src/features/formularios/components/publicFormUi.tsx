@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, Button, Card, CardBody, Field, Input, Select, Textarea } from '@/components/ui';
-import logoMariel from '@/assets/logo-mariel.jpg';
+import logoMariel from '@/assets/logo-mariel-dorado.jpg';
 import {
   ATTACHMENT_MAX_FILES,
   attachmentError,
@@ -62,7 +62,7 @@ export function PublicFormShell({
           <img
             src={logoMariel}
             alt="Mariel López Imóveis"
-            className="h-14 w-14 rounded-xl object-cover shadow-sm"
+            className="h-16 w-auto rounded-xl object-cover shadow-md ring-1 ring-amber-400/70"
           />
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-emerald-700">
