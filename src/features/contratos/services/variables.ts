@@ -111,6 +111,9 @@ export interface BuildContractDataInput {
   owner?: ContractParty | null;
   property?: ContractProperty | null;
   broker?: ContractBroker | null;
+  guarantor?: ContractParty | null;
+  /** Data de assinatura (padrão: hoje; o usuário pode escolher outra). */
+  signingDate?: string | null;
   /** Valores que o usuário escreve no gerador (datas, prazo, valores). */
   extra?: ContractData;
 }
@@ -126,7 +129,7 @@ export interface BuildContractDataInput {
  * aritmética de calendário, não uma regra de negócio).
  */
 export function buildContractData(input: BuildContractDataInput): ContractData {
-  const { company, client, owner, property, broker, extra } = input;
+  const { company, client, owner, property, broker, guarantor, signingDate, extra } = input;
   const data: ContractData = {
     empresa_nombre: company ? (company.trade_name ?? company.legal_name) : null,
     empresa_email: company?.email ?? null,
@@ -195,11 +198,73 @@ export function buildContractData(input: BuildContractDataInput): ContractData {
     dia_vencimiento: null,
   };
 
+  // Aliases pt-BR (modelos CRECI-MS, Etapa 21): mesmos dados reais.
+  const empresaNome = company ? (company.trade_name ?? company.legal_name) : null;
+  const empresaEndereco = company
+    ? formatAddress({
+        street: company.address_street, number: company.address_number,
+        complement: company.address_complement, neighborhood: company.address_neighborhood,
+        city: company.address_city, state: company.address_state, zipCode: company.address_zip_code,
+      })
+    : null;
+  Object.assign(data, {
+    empresa_nome: empresaNome,
+    administradora_nome: empresaNome,
+    empresa_cnpj: company?.cnpj ?? null,
+    empresa_creci: company?.creci_juridico ?? null,
+    empresa_endereco: empresaEndereco,
+    empresa_email: company?.email ?? null,
+    empresa_telefone: company?.phone ?? null,
+    cliente_nome: client?.full_name ?? null,
+    comprador_nome: client?.full_name ?? null,
+    locatario_nome: client?.full_name ?? null,
+    contratante_nome: client?.full_name ?? null,
+    proponente_nome: client?.full_name ?? null,
+    visitante_nome: client?.full_name ?? null,
+    cliente_documento: client?.cpf ?? client?.cnpj ?? null,
+    locatario_documento: client?.cpf ?? client?.cnpj ?? null,
+    proprietario_nome: owner?.full_name ?? null,
+    vendedor_nome: owner?.full_name ?? null,
+    locador_nome: owner?.full_name ?? null,
+    proprietario_documento: owner?.cpf ?? owner?.cnpj ?? null,
+    fiador_nome: guarantor?.full_name ?? null,
+    fiador_documento: guarantor?.cpf ?? guarantor?.cnpj ?? null,
+    parceiro_1_nome: empresaNome,
+    parceiro_2_nome: client?.full_name ?? null,
+    construtora_nome: owner?.full_name ?? null,
+    corretor_nome: broker?.full_name ?? null,
+    corretor_creci: broker ? `${broker.creci} ${broker.creci_state}` : null,
+    imovel_endereco: data.inmueble_direccion,
+    imovel_codigo: property?.commercial_code ?? property?.code ?? null,
+    imovel_cidade: property?.address_city ?? null,
+    imovel_bairro: property?.address_neighborhood ?? null,
+    imovel_tipo: property?.type ?? null,
+    imovel_quartos: property?.bedrooms ?? null,
+    imovel_banheiros: property?.bathrooms ?? null,
+    imovel_suites: property?.suites ?? null,
+    imovel_vagas: property?.garages ?? null,
+    imovel_area_total: property?.total_area_m2 ?? null,
+    imovel_area_construida: property?.built_area_m2 ?? null,
+    valor_aluguel: property?.rent_price ?? null,
+    valor_venda: property?.sale_price ?? null,
+    valor_anunciado: property?.sale_price ?? null,
+    valor_aluguel_pretendido: property?.rent_price ?? null,
+    cidade: property?.address_city ?? company?.address_city ?? null,
+    data_assinatura: signingDate ?? new Date().toISOString().slice(0, 10),
+    data_inicio: null,
+    prazo_meses: null,
+    dia_vencimento: null,
+  });
+
   if (extra) {
     for (const [key, value] of Object.entries(extra)) {
       data[key] = value;
     }
   }
+
+  if (!data.data_inicio && data.fecha_inicio) data.data_inicio = data.fecha_inicio;
+  if (!data.prazo_meses && data.plazo_meses) data.prazo_meses = data.plazo_meses;
+  if (!data.dia_vencimento && data.dia_vencimiento) data.dia_vencimento = data.dia_vencimiento;
 
   // fecha_fin derivado só se o usuário informou início e prazo.
   if (!data.fecha_fin && typeof data.fecha_inicio === 'string' && typeof data.plazo_meses === 'number') {

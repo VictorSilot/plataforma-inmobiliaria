@@ -11,6 +11,7 @@ import {
   listContracts,
   listContractVersions,
   markPendingSignature,
+  registerSignedContract,
   terminateContract,
 } from './services/contracts';
 import type { CreateTemplateInput, TemplateFilters, UpdateTemplateInput } from './services/templates';
@@ -18,6 +19,7 @@ import {
   archiveTemplate,
   createTemplate,
   getTemplate,
+  importCreciTemplates,
   listTemplates,
   updateTemplate,
 } from './services/templates';
@@ -261,5 +263,27 @@ export function useApproverName(
     queryKey: ['contratos-aprobador', companyId, profileId],
     queryFn: () => getProfileName(companyId as string, profileId as string),
     enabled: Boolean(companyId && profileId),
+  });
+}
+
+
+/** Importa os modelos de referência do CRECI-MS (idempotente). */
+export function useImportCreciTemplates(companyId: string) {
+  const queryClient = useQueryClient();
+  const userId = useCurrentUserId();
+  return useMutation({
+    mutationFn: () => importCreciTemplates(companyId, userId),
+    onSuccess: () => invalidateContractQueries(queryClient),
+  });
+}
+
+/** Registra o PDF assinado externamente (gov.br) como versão final. */
+export function useRegisterSignedContract(companyId: string, contractId: string) {
+  const queryClient = useQueryClient();
+  const userId = useCurrentUserId();
+  return useMutation({
+    mutationFn: (input: { signedPdfStoragePath: string; provider: string }) =>
+      registerSignedContract(companyId, contractId, input, userId),
+    onSuccess: () => invalidateContractQueries(queryClient),
   });
 }

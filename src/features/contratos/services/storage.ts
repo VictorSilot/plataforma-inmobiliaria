@@ -79,3 +79,29 @@ export async function getContractPdfSignedUrl(storagePath: string | null): Promi
   if (error) throw new Error(errorMessage(error));
   return data.signedUrl;
 }
+
+
+/** Envia o PDF já assinado externamente (gov.br); mesma degradação elegante. */
+export async function uploadSignedContractPdf(
+  companyId: string,
+  contractId: string,
+  file: File,
+): Promise<UploadContractPdfResult> {
+  const safeName = file.name.replace(/[^A-Za-z0-9._-]/g, '_') || 'contrato-assinado.pdf';
+  const storagePath = `${companyId}/contracts/${contractId}/assinado-${Date.now()}-${safeName}`;
+  let uploaded = false;
+  try {
+    const supabase = requireSupabase();
+    const { error } = await supabase.storage
+      .from(CONTRACT_DOCUMENTS_BUCKET)
+      .upload(storagePath, file, { contentType: 'application/pdf', upsert: false });
+    if (error) throw error;
+    uploaded = true;
+  } catch {
+    // Degradação com elegância, como no PDF gerado.
+  }
+  return {
+    storagePath: uploaded ? storagePath : `${PENDING_CONTRACT_PREFIX}${safeName}`,
+    uploaded,
+  };
+}

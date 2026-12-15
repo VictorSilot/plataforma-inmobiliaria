@@ -80,6 +80,13 @@ export async function generateContractDocument(
     language: template.language,
     body: text,
     version: versionNumber,
+    footerLine: [
+      finalData.empresa_nome ?? finalData.empresa_nombre,
+      finalData.empresa_creci ? `CRECI ${finalData.empresa_creci}` : null,
+      finalData.corretor_nome
+        ? `${finalData.corretor_nome}${finalData.corretor_creci ? ` · CRECI ${finalData.corretor_creci}` : ''}`
+        : null,
+    ].filter(Boolean).join('  ·  ') || undefined,
   });
   const { storagePath, uploaded } = await uploadContractPdf(
     companyId,

@@ -21,6 +21,13 @@ import type { Contract, ContractData, ContractStatus, ContractVersion } from '..
 export interface ContractFilters {
   status?: ContractStatus | '';
   search?: string;
+  clientId?: string;
+  ownerId?: string;
+  guarantorId?: string;
+  propertyId?: string;
+  brokerId?: string;
+  /** Contratos onde o contato é cliente, proprietário ou fiador. */
+  contactId?: string;
 }
 
 export interface CreateContractInput {
@@ -30,6 +37,7 @@ export interface CreateContractInput {
   ownerId?: string | null;
   clientId?: string | null;
   brokerId?: string | null;
+  guarantorId?: string | null;
   title: string;
   data: ContractData;
 }
@@ -52,6 +60,16 @@ export async function listContracts(
     query = query.or(`title.ilike.${pattern}`);
   }
   if (filters.status) query = query.eq('status', filters.status);
+  if (filters.clientId) query = query.eq('client_id', filters.clientId);
+  if (filters.ownerId) query = query.eq('owner_id', filters.ownerId);
+  if (filters.guarantorId) query = query.eq('guarantor_id', filters.guarantorId);
+  if (filters.propertyId) query = query.eq('property_id', filters.propertyId);
+  if (filters.brokerId) query = query.eq('broker_id', filters.brokerId);
+  if (filters.contactId) {
+    query = query.or(
+      `client_id.eq.${filters.contactId},owner_id.eq.${filters.contactId},guarantor_id.eq.${filters.contactId}`,
+    );
+  }
 
   const { data, error } = await query;
   if (error) throw new Error(errorMessage(error));
@@ -91,6 +109,7 @@ export async function createContract(
       owner_id: input.ownerId ?? null,
       client_id: input.clientId ?? null,
       broker_id: input.brokerId ?? null,
+      guarantor_id: input.guarantorId ?? null,
       title: input.title.trim(),
       data: input.data,
       status: 'draft',
@@ -256,4 +275,35 @@ export async function getContractVersion(
     .maybeSingle();
   if (error) throw new Error(errorMessage(error));
   return data as ContractVersion | null;
+}
+
+
+/**
+ * Registra a versão assinada externamente (ex.: assinatura gov.br).
+ * A plataforma NÃO assina nem simula assinatura: guarda o PDF que o
+ * usuário subiu, quem subiu e quando. Não ativa o contrato sozinha.
+ */
+export async function registerSignedContract(
+  companyId: string,
+  contractId: string,
+  input: { signedPdfStoragePath: string; provider: string },
+  userId: string | null,
+): Promise<Contract> {
+  const supabase = requireSupabase();
+  const now = new Date().toISOString();
+  const { data, error } = await supabase
+    .from('contracts')
+    .update({
+      signed_pdf_storage_path: input.signedPdfStoragePath,
+      signed_at: now,
+      signature_provider: input.provider,
+      signed_uploaded_at: now,
+      signed_uploaded_by: userId,
+    })
+    .eq('company_id', companyId)
+    .eq('id', contractId)
+    .select()
+    .single();
+  if (error) throw new Error(errorMessage(error));
+  return data as Contract;
 }

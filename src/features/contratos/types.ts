@@ -43,6 +43,9 @@ export interface ContractTemplate {
   version: number;
   status: TemplateStatus;
   language: TemplateLanguage;
+  source: string | null;
+  catalog_id: string | null;
+  review_status: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -60,6 +63,10 @@ export interface Contract {
   owner_id: string | null;
   client_id: string | null;
   broker_id: string | null;
+  guarantor_id: string | null;
+  signature_provider: string | null;
+  signed_uploaded_at: string | null;
+  signed_uploaded_by: string | null;
   rental_contract_id: string | null;
   title: string;
   data: ContractData;
@@ -128,7 +135,11 @@ export interface ContractProperty {
   address_zip_code: string | null;
   bedrooms: number;
   bathrooms: number;
+  suites: number;
+  garages: number;
   total_area_m2: number | null;
+  built_area_m2: number | null;
+  commercial_code: string | null;
   sale_price: number | null;
   rent_price: number | null;
   condo_fee: number | null;
@@ -145,8 +156,17 @@ export interface ContractCompany {
   id: string;
   legal_name: string;
   trade_name: string | null;
+  cnpj: string | null;
+  creci_juridico: string | null;
   email: string | null;
   phone: string | null;
+  address_street: string | null;
+  address_number: string | null;
+  address_complement: string | null;
+  address_neighborhood: string | null;
+  address_city: string | null;
+  address_state: string | null;
+  address_zip_code: string | null;
 }
 
 /** Rótulos em português para a interface. */
@@ -246,5 +266,5 @@ export const TEMPLATE_VARIABLES: TemplateVariable[] = [
 ];
 
 /** Variáveis de valor e de data (para formatá-las ao preencher). */
-export const MONEY_VARIABLES = new Set(['valor_alquiler', 'valor_venta', 'valor_condominio']);
-export const DATE_VARIABLES = new Set(['fecha_hoy', 'fecha_inicio', 'fecha_fin']);
+export const MONEY_VARIABLES = new Set(['valor_alquiler', 'valor_venta', 'valor_condominio', 'valor_aluguel', 'valor_venda', 'comissao', 'remuneracao']);
+export const DATE_VARIABLES = new Set(['fecha_hoy', 'fecha_inicio', 'fecha_fin', 'data_assinatura', 'data_inicio']);

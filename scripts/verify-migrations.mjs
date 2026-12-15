@@ -1269,6 +1269,24 @@ async function main() {
     WHERE company_id = '${COMPANY_A}' AND slug = 'captacao-imoveis'`);
   await db.query(`SELECT public.set_auth_uid(NULL)`);
 
+  // --- 020: contratos CRECI-MS (fiador, firma externa, origen) ---
+  const cols020 = await db.query(
+    `SELECT table_name, column_name FROM information_schema.columns
+     WHERE table_schema = 'public' AND (
+       (table_name = 'contracts' AND column_name IN
+         ('guarantor_id','signature_provider','signed_uploaded_at','signed_uploaded_by'))
+       OR (table_name = 'contract_templates' AND column_name IN
+         ('source','catalog_id','review_status')))`,
+  );
+  check('020: columnas de fiador/firma/origen existen', cols020.rows.length === 7,
+    JSON.stringify(cols020.rows));
+  const fk020 = await db.query(
+    `SELECT 1 FROM information_schema.table_constraints
+     WHERE table_schema = 'public' AND table_name = 'contracts'
+       AND constraint_type = 'FOREIGN KEY'`,
+  );
+  check('020: contracts mantiene FKs (incl. guarantor)', fk020.rows.length >= 5);
+
   await db.close();
 
   console.log(

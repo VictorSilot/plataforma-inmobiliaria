@@ -294,3 +294,24 @@ com RLS) — **aplicar no Supabase real antes do deploy**. Verificação:
 160 checks e rls-review 287 checks verdes. Pendente: upload público seguro
 de anexos (bucket form-documents), revogar GRANTs anon da 016 quando a UI
 migrar 100 % a RPC.
+
+## Etapa 21 — Contratos CRECI-MS completos (2026-12-14)
+
+Autorización de Victor. Informe en `docs/INFORME-CONTRATOS-CRECI.md`.
+Catálogo CRECI-MS ampliado a **42/42 modelos** del portal (URLs
+individuales verificadas, todos PDF extraíbles), estructuras editables
+marcadas revisar/aprovar, importación idempotente a `contract_templates`
+(botón en Modelos y en el wizard, `source/catalog_id/review_status`).
+Autocompletado pt-BR: empresa (CNPJ/CRECI jurídico/dirección), cliente/
+comprador/locatário, proprietário/vendedor/locador, fiador, corretor
+(CRECI) e imóvel completo al escogerlo (propietario preseleccionado);
+fecha de assinatura hoy por defecto, editable; prefill por query params
+desde fichas. PDF y previa premium azul marino/dorado con logo dorado y
+pie institucional. Flujo gov.br en la ficha: descargar PDF final, firmar
+en gov.br, subir firmado como versión final registrada (sin simular
+firma). Anclajes client/owner/guarantor/property/broker visibles en
+fichas de cliente e inmueble (sección Contratos). Migración
+**020_contratos_creci_ms.sql** aditiva (guarantor_id, signature_provider/
+signed_uploaded_*, source/catalog_id/review_status) — **aplicar en el
+Supabase real antes del deploy**. Pendiente: revisión jurídica de
+cláusulas antes de uso comercial; bucket contract-documents.

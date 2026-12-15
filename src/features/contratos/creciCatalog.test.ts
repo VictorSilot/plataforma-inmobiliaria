@@ -37,10 +37,18 @@ function marcadoresDoTexto(texto: string): string[] {
 }
 
 describe('catálogo CRECI-MS', () => {
-  it('tem os 17 modelos da seção 12, com ids únicos', () => {
-    expect(CRECI_CATALOGO).toHaveLength(17);
-    expect(CRECI_CATALOGO.map((entry) => entry.id)).toEqual(IDS_ESPERADOS);
-    expect(new Set(CRECI_CATALOGO.map((entry) => entry.id)).size).toBe(17);
+  it('tem os 42 modelos do portal (17 da seção 12 + 25 da Etapa 21), com ids únicos', () => {
+    expect(CRECI_CATALOGO).toHaveLength(42);
+    expect(new Set(CRECI_CATALOGO.map((entry) => entry.id)).size).toBe(42);
+    for (const id of IDS_ESPERADOS) {
+      expect(CRECI_CATALOGO.some((entry) => entry.id === id)).toBe(true);
+    }
+    for (const entry of CRECI_CATALOGO) {
+      expect(entry.fonteArquivoUrl).toMatch(
+        /^https:\/\/crecims\.gov\.br\/docs\/modelosdecontratos\/[a-z0-9_]+\.pdf$/,
+      );
+      expect(entry.modelo).toContain(entry.fonteArquivoUrl);
+    }
   });
 
   it('todo item é referência para revisão, com fonte no portal do CRECI-MS', () => {
@@ -129,5 +137,20 @@ describe('instanciarModeloCreci', () => {
     expect(() => instanciarModeloCreci('modelo-inexistente', {})).toThrow(
       /não encontrado no catálogo/,
     );
+  });
+});
+
+describe('fields_schema de importação CRECI-MS (Etapa 21)', () => {
+  it('exclui variáveis automáticas e tipa os campos digitados', async () => {
+    const { creciFieldsSchema, buscarModeloCreci: buscar } = await import('./creciCatalog');
+    const locacao = buscar('locacao-residencial-com-fiador');
+    expect(locacao).not.toBeNull();
+    const schema = creciFieldsSchema(locacao as NonNullable<typeof locacao>);
+    const keys = schema.map((f) => f.key);
+    expect(keys).not.toContain('locador_nome');
+    expect(keys).not.toContain('fiador_nome');
+    expect(keys).not.toContain('data_assinatura');
+    expect(schema.find((f) => f.key === 'prazo_meses')?.type).toBe('number');
+    expect(schema.find((f) => f.key === 'data_inicio')?.type).toBe('date');
   });
 });

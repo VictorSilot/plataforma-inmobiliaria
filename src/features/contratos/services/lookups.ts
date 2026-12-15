@@ -20,7 +20,7 @@ const PARTY_SELECT =
   'id, full_name, cpf, cnpj, rg, email, phone, whatsapp, address_street, address_number, address_complement, address_neighborhood, address_city, address_state, address_zip_code';
 
 const PROPERTY_SELECT =
-  'id, code, title, type, purpose, status, owner_id, address_street, address_number, address_complement, address_neighborhood, address_city, address_state, address_zip_code, bedrooms, bathrooms, total_area_m2, sale_price, rent_price, condo_fee';
+  'id, code, title, type, purpose, status, owner_id, address_street, address_number, address_complement, address_neighborhood, address_city, address_state, address_zip_code, bedrooms, bathrooms, suites, garages, total_area_m2, built_area_m2, commercial_code, sale_price, rent_price, condo_fee';
 
 /** Contatos da empresa para os seletores de cliente e proprietário. */
 export async function listContractParties(companyId: string): Promise<ContractParty[]> {
@@ -116,7 +116,7 @@ export async function getContractCompany(companyId: string): Promise<ContractCom
   const supabase = requireSupabase();
   const { data, error } = await supabase
     .from('companies')
-    .select('id, legal_name, trade_name, email, phone')
+    .select('id, legal_name, trade_name, cnpj, creci_juridico, email, phone, address_street, address_number, address_complement, address_neighborhood, address_city, address_state, address_zip_code')
     .eq('id', companyId)
     .maybeSingle();
   if (error) throw new Error(errorMessage(error));

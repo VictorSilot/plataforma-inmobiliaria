@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useCurrentCompany } from '@/hooks/useCurrentCompany';
 import { Alert, Badge, Button, Card, CardBody, Field, Input, Modal, Select, Table, TableCell, TableRow } from '@/components/ui';
-import { useArchiveTemplate, useTemplates } from '../hooks';
+import { useArchiveTemplate, useImportCreciTemplates, useTemplates } from '../hooks';
 import type { TemplateCategory, TemplateStatus } from '../types';
 import { TEMPLATE_CATEGORY_LABELS, TEMPLATE_LANGUAGE_LABELS, TEMPLATE_STATUS_LABELS } from '../types';
 import type { TemplateFilters } from '../services/templates';
@@ -20,6 +20,8 @@ export function TemplatesListPage() {
 
   const { data: templates, isLoading, isError, error } = useTemplates(companyId, filters);
   const archiveMutation = useArchiveTemplate(companyId ?? '');
+  const importCreciMutation = useImportCreciTemplates(companyId ?? '');
+  const [importResult, setImportResult] = useState<string | null>(null);
 
   if (companyLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
@@ -47,11 +49,30 @@ export function TemplatesListPage() {
             texto legal é fornecido por Victor ou seu assessor jurídico.
           </p>
         </div>
-        <Link to="/plantillas/nueva">
-          <Button>Novo modelo</Button>
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            loading={importCreciMutation.isPending}
+            onClick={() =>
+              void importCreciMutation
+                .mutateAsync()
+                .then((r) =>
+                  setImportResult(
+                    `Modelos CRECI-MS: ${r.created} importados, ${r.skipped} já existiam.`,
+                  ),
+                )
+                .catch(() => setImportResult('Não foi possível importar agora. Tente de novo.'))
+            }
+          >
+            Importar modelos CRECI-MS (42)
+          </Button>
+          <Link to="/plantillas/nueva">
+            <Button>Novo modelo</Button>
+          </Link>
+        </div>
       </div>
 
+      {importResult && <Alert variant="success">{importResult}</Alert>}
       <Alert variant="warning" title="Sem validade legal até que um assessor o revise">
         Os modelos apenas estruturam o documento e preenchem dados. A plataforma nunca redige
         nem inventa cláusulas legais: antes de usar um modelo com clientes, Victor ou seu assessor

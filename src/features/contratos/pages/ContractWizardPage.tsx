@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useCurrentCompany } from '@/hooks/useCurrentCompany';
 import { Alert, Button, Card, CardBody, CardHeader, Field, Input, Select } from '@/components/ui';
 import { errorMessage } from '@/lib/utils';
@@ -13,6 +13,7 @@ import {
   useCreateContract,
   useCurrentUserId,
   useGenerateContractDocument,
+  useImportCreciTemplates,
   useTemplate,
   useTemplates,
 } from '../hooks';
@@ -51,15 +52,18 @@ const STANDARD_CONTRACT_FIELDS: TemplateField[] = [
  */
 export function ContractWizardPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { company, companyId, isLoading: companyLoading } = useCurrentCompany();
   const userId = useCurrentUserId();
 
   const [step, setStep] = useState(0);
-  const [clientId, setClientId] = useState('');
-  const [ownerId, setOwnerId] = useState('');
-  const [propertyId, setPropertyId] = useState('');
+  const [clientId, setClientId] = useState(searchParams.get('cliente') ?? '');
+  const [ownerId, setOwnerId] = useState(searchParams.get('proprietario') ?? '');
+  const [propertyId, setPropertyId] = useState(searchParams.get('imovel') ?? '');
   const [templateId, setTemplateId] = useState('');
   const [brokerId, setBrokerId] = useState('');
+  const [guarantorId, setGuarantorId] = useState('');
+  const [signingDate, setSigningDate] = useState(new Date().toISOString().slice(0, 10));
   const [title, setTitle] = useState('');
   const [titleTouched, setTitleTouched] = useState(false);
   /** Valores que o usuário escreve ou corrige (têm prioridade sobre o preenchido automaticamente). */
@@ -74,6 +78,8 @@ export function ContractWizardPage() {
   const { data: client } = useContractParty(companyId, clientId || undefined);
   const { data: owner } = useContractParty(companyId, ownerId || undefined);
   const { data: property } = useContractProperty(companyId, propertyId || undefined);
+  const { data: guarantor } = useContractParty(companyId, guarantorId || undefined);
+  const importCreciMutation = useImportCreciTemplates(companyId ?? '');
   const { data: template } = useTemplate(companyId, templateId || undefined);
 
   const createMutation = useCreateContract(companyId ?? '');
@@ -93,9 +99,11 @@ export function ContractWizardPage() {
       owner: owner ?? null,
       property: property ?? null,
       broker,
+      guarantor: guarantor ?? null,
+      signingDate,
       extra: overrides,
     });
-  }, [template, companyData, client, owner, property, broker, overrides]);
+  }, [template, companyData, client, owner, property, broker, guarantor, signingDate, overrides]);
 
   const suggestedTitle = useMemo(() => {
     if (!template || !property || !client) return '';
@@ -159,6 +167,7 @@ export function ContractWizardPage() {
         ownerId: ownerId || null,
         clientId: clientId || null,
         brokerId: brokerId || null,
+        guarantorId: guarantorId || null,
         title: displayTitle.trim(),
         data: effectiveData,
       });
@@ -285,7 +294,14 @@ export function ContractWizardPage() {
           <CardHeader title="Imóvel" subtitle="Sobre qual imóvel é o contrato?" />
           <CardBody>
             <Field label="Imóvel">
-              <Select value={propertyId} onChange={(event) => setPropertyId(event.target.value)}>
+              <Select
+                value={propertyId}
+                onChange={(event) => {
+                  setPropertyId(event.target.value);
+                  const chosen = (properties ?? []).find((item) => item.id === event.target.value);
+                  if (chosen?.owner_id) setOwnerId(chosen.owner_id);
+                }}
+              >
                 <option value="">Selecione um imóvel…</option>
                 {(properties ?? []).map((item) => (
                   <option key={item.id} value={item.id}>
@@ -318,13 +334,18 @@ export function ContractWizardPage() {
           <CardHeader title="Modelo" subtitle="O texto legal do modelo é fornecido por Victor ou seu assessor jurídico." />
           <CardBody>
             {(templates ?? []).length === 0 ? (
-              <Alert variant="warning">
-                Não há modelos ativos.{' '}
-                <Link to="/plantillas/nueva" className="text-emerald-700 hover:underline">
-                  Crie o primeiro modelo
-                </Link>{' '}
-                antes de gerar um contrato.
-              </Alert>
+              <div className="space-y-3">
+                <Alert variant="warning">
+                  Não há modelos ativos. Importe os 42 modelos de referência do CRECI-MS
+                  (editáveis, marcados para revisão) ou crie um modelo próprio.
+                </Alert>
+                <Button
+                  loading={importCreciMutation.isPending}
+                  onClick={() => void importCreciMutation.mutateAsync()}
+                >
+                  Importar modelos CRECI-MS
+                </Button>
+              </div>
             ) : (
               <Field label="Modelo">
                 <Select value={templateId} onChange={(event) => setTemplateId(event.target.value)}>
@@ -374,6 +395,26 @@ export function ContractWizardPage() {
                 ))}
               </Select>
             </Field>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Fiador (opcional)">
+                <Select value={guarantorId} onChange={(event) => setGuarantorId(event.target.value)}>
+                  <option value="">Sem fiador</option>
+                  {(parties ?? []).map((party) => (
+                    <option key={party.id} value={party.id}>
+                      {party.full_name}
+                      {party.cpf ? ` — CPF ${party.cpf}` : ''}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Data de assinatura" hint="Por padrão, hoje. Escolha outro dia se precisar.">
+                <Input
+                  type="date"
+                  value={signingDate}
+                  onChange={(event) => setSigningDate(event.target.value)}
+                />
+              </Field>
+            </div>
             <div className="grid gap-4 sm:grid-cols-2">
               {editableFields.map((field) => (
                 <Field

@@ -94,7 +94,11 @@ describe('buildContractData', () => {
     address_zip_code: '79000-000',
     bedrooms: 2,
     bathrooms: 1,
+    suites: 1,
+    garages: 1,
     total_area_m2: 75,
+    built_area_m2: 60,
+    commercial_code: 'APT-9001',
     sale_price: 350000,
     rent_price: 1800,
     condo_fee: 350,
@@ -106,8 +110,17 @@ describe('buildContractData', () => {
         id: 'comp-1',
         legal_name: 'Inmobiliaria Demo LTDA',
         trade_name: 'Inmobiliaria Demo',
+        cnpj: '00.000.000/0001-00',
+        creci_juridico: 'CRECI-00000',
         email: 'demo@exemplo.invalid',
         phone: '+55 67 99999-0000',
+        address_street: 'Rua Brasil',
+        address_number: '616',
+        address_complement: null,
+        address_neighborhood: 'Centro',
+        address_city: 'Campo Grande',
+        address_state: 'MS',
+        address_zip_code: '79000-000',
       },
       client,
       owner,
@@ -187,5 +200,49 @@ describe('formatAddress', () => {
         zipCode: null,
       }),
     ).toBeNull();
+  });
+});
+
+describe('aliases pt-BR CRECI-MS (Etapa 21)', () => {
+  it('preenche empresa, partes, fiador, imóvel e data de assinatura de hoje', () => {
+    const party = (id: string, name: string) => ({
+      id, full_name: name, cpf: '111.111.111-11', cnpj: null, rg: null,
+      email: null, phone: null, whatsapp: null, address_street: null,
+      address_number: null, address_complement: null, address_neighborhood: null,
+      address_city: null, address_state: null, address_zip_code: null,
+    });
+    const data = buildContractData({
+      company: {
+        id: 'c1', legal_name: 'Mariel López Imóveis LTDA', trade_name: 'Mariel López',
+        cnpj: '00.000.000/0001-00', creci_juridico: 'CRECI-14471',
+        email: null, phone: null, address_street: 'Rua A', address_number: '1',
+        address_complement: null, address_neighborhood: 'Centro',
+        address_city: 'Campo Grande', address_state: 'MS', address_zip_code: '79000-000',
+      },
+      client: party('cli', 'Cliente Teste'),
+      owner: party('own', 'Proprietário Teste'),
+      guarantor: party('gua', 'Fiador Teste'),
+      broker: { id: 'b1', creci: '12345', creci_state: 'MS', full_name: 'Corretora Teste' },
+      property: {
+        id: 'p1', code: 'IM-1', title: 'Casa', type: 'house', purpose: 'rent',
+        status: 'available', owner_id: 'own', address_street: 'Rua B', address_number: '2',
+        address_complement: null, address_neighborhood: 'Bairro', address_city: 'Campo Grande',
+        address_state: 'MS', address_zip_code: '79000-000', bedrooms: 3, bathrooms: 2,
+        suites: 1, garages: 2, total_area_m2: 200, built_area_m2: 120,
+        commercial_code: 'ML-001', sale_price: 500000, rent_price: 2500, condo_fee: null,
+      },
+    });
+    expect(data.empresa_nome).toBe('Mariel López');
+    expect(data.empresa_creci).toBe('CRECI-14471');
+    expect(data.locador_nome).toBe('Proprietário Teste');
+    expect(data.locatario_nome).toBe('Cliente Teste');
+    expect(data.fiador_nome).toBe('Fiador Teste');
+    expect(data.corretor_creci).toBe('12345 MS');
+    expect(data.imovel_codigo).toBe('ML-001');
+    expect(data.valor_aluguel).toBe(2500);
+    expect(data.cidade).toBe('Campo Grande');
+    expect(data.data_assinatura).toBe(new Date().toISOString().slice(0, 10));
+    const outra = buildContractData({ signingDate: '2026-12-20' });
+    expect(outra.data_assinatura).toBe('2026-12-20');
   });
 });

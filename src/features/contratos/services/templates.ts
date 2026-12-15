@@ -1,5 +1,6 @@
 import { requireSupabase } from '@/lib/supabase';
 import { errorMessage } from '@/lib/utils';
+import { CRECI_CATALOGO, creciFieldsSchema } from '../creciCatalog';
 import type {
   ContractTemplate,
   TemplateCategory,
@@ -31,6 +32,9 @@ export interface CreateTemplateInput {
   body: string;
   fieldsSchema: TemplateField[];
   language: TemplateLanguage;
+  source?: string | null;
+  catalogId?: string | null;
+  reviewStatus?: string | null;
 }
 
 export type UpdateTemplateInput = CreateTemplateInput;
@@ -42,6 +46,9 @@ function toDbRow(input: CreateTemplateInput) {
     body: input.body,
     fields_schema: input.fieldsSchema,
     language: input.language,
+    source: input.source ?? null,
+    catalog_id: input.catalogId ?? null,
+    review_status: input.reviewStatus ?? null,
   };
 }
 
@@ -154,4 +161,44 @@ export async function archiveTemplate(companyId: string, templateId: string): Pr
     .eq('company_id', companyId)
     .eq('id', templateId);
   if (error) throw new Error(errorMessage(error));
+}
+
+
+/**
+ * Importa os 42 modelos de referência do CRECI-MS como modelos editáveis
+ * da empresa (Etapa 21). Idempotente: pula os já importados (catalog_id
+ * ou nome igual). Nascem em pt-BR, marcados referencia_para_revisao:
+ * importar NÃO aprova juridicamente nenhum modelo.
+ */
+export async function importCreciTemplates(
+  companyId: string,
+  userId: string | null,
+): Promise<{ created: number; skipped: number }> {
+  const existing = await listTemplates(companyId, {});
+  const knownCatalog = new Set(existing.map((t) => t.catalog_id).filter(Boolean));
+  const knownNames = new Set(existing.map((t) => t.name.trim().toLowerCase()));
+  let created = 0;
+  let skipped = 0;
+  for (const entry of CRECI_CATALOGO) {
+    if (knownCatalog.has(entry.id) || knownNames.has(entry.titulo.trim().toLowerCase())) {
+      skipped += 1;
+      continue;
+    }
+    await createTemplate(
+      companyId,
+      {
+        name: entry.titulo,
+        category: entry.categoria,
+        body: entry.modelo,
+        fieldsSchema: creciFieldsSchema(entry),
+        language: 'pt',
+        source: entry.fonteArquivoUrl,
+        catalogId: entry.id,
+        reviewStatus: entry.status,
+      },
+      userId,
+    );
+    created += 1;
+  }
+  return { created, skipped };
 }

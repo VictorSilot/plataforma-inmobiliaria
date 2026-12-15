@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont } from 'pdf-lib';
 import { formatDateTime } from '@/lib/utils';
 import type { TemplateLanguage } from '../types';
-import logoMariel from '@/assets/logo-mariel.jpg';
+import logoMariel from '@/assets/logo-mariel-dorado.jpg';
 
 /**
  * Geração de PDF do documento de contrato com pdf-lib (Etapa 6).
@@ -32,6 +32,8 @@ export interface GenerateContractPdfInput {
   version: number;
   /** Data de geração (por padrão, agora). */
   generatedAt?: Date;
+  /** Linha institucional do rodapé (empresa · CRECI · contato). */
+  footerLine?: string;
 }
 
 const PDF_LABELS: Record<
@@ -121,7 +123,7 @@ export async function generateContractPdf(input: GenerateContractPdfInput): Prom
   try { logo = await doc.embedJpg(await (await fetch(logoMariel)).arrayBuffer()); } catch { logo = null; }
 
   const bodyLines = layoutBody(input.body, font);
-  const headerHeight = 74;
+  const headerHeight = 150;
   const footerHeight = 36;
   const firstPageCapacity = Math.floor((PAGE_HEIGHT - MARGIN * 2 - headerHeight - footerHeight) / BODY_LEADING);
   const pageCapacity = Math.floor((PAGE_HEIGHT - MARGIN * 2 - footerHeight) / BODY_LEADING);
@@ -146,29 +148,35 @@ export async function generateContractPdf(input: GenerateContractPdfInput): Prom
     let y = PAGE_HEIGHT - MARGIN;
 
     if (pageIndex === 0) {
+      // Cabeçalho premium: faixa azul-marinho com logo dourado (Etapa 21).
+      const navy = rgb(0.078, 0.122, 0.22);
+      const gold = rgb(0.83, 0.65, 0.16);
+      page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 108, width: PAGE_WIDTH, height: 108, color: navy });
+      page.drawRectangle({ x: 0, y: PAGE_HEIGHT - 112, width: PAGE_WIDTH, height: 4, color: gold });
       if (logo) {
-        const scale = Math.min(150 / logo.width, 52 / logo.height);
-        page.drawImage(logo, { x: PAGE_WIDTH - MARGIN - logo.width * scale, y: y - 18, width: logo.width * scale, height: logo.height * scale });
+        const scale = Math.min(190 / logo.width, 84 / logo.height);
+        page.drawImage(logo, {
+          x: MARGIN, y: PAGE_HEIGHT - 96,
+          width: logo.width * scale, height: logo.height * scale,
+        });
       }
-      page.drawText(labels.contract, { x: MARGIN, y, size: 10, font: boldFont, color: rgb(0.05, 0.4, 0.29) });
-      y -= 20;
-      page.drawText(input.title, { x: MARGIN, y, size: 16, font: boldFont, color: rgb(0.1, 0.1, 0.1) });
-      y -= 16;
-      page.drawText(`${labels.template}: ${input.templateName}  ·  ${labels.version} ${input.version}`, {
-        x: MARGIN,
-        y,
-        size: 10,
-        font,
-        color: rgb(0.4, 0.4, 0.4),
+      page.drawText(labels.contract.toUpperCase(), {
+        x: PAGE_WIDTH - MARGIN - 160, y: PAGE_HEIGHT - 52, size: 10, font: boldFont, color: gold,
       });
-      y -= 8;
+      page.drawText(`${labels.template}: ${input.templateName} · ${labels.version} ${input.version}`, {
+        x: PAGE_WIDTH - MARGIN - 160, y: PAGE_HEIGHT - 70, size: 8.5, font, color: rgb(0.85, 0.87, 0.92),
+      });
+      y = PAGE_HEIGHT - 148;
+      const titleLines = wrapParagraph(input.title, boldFont, 16, CONTENT_WIDTH);
+      for (const line of titleLines) {
+        page.drawText(line, { x: MARGIN, y, size: 16, font: boldFont, color: navy });
+        y -= 20;
+      }
       page.drawLine({
-        start: { x: MARGIN, y },
-        end: { x: PAGE_WIDTH - MARGIN, y },
-        thickness: 1,
-        color: rgb(0.05, 0.4, 0.29),
+        start: { x: MARGIN, y: y + 6 }, end: { x: MARGIN + 72, y: y + 6 },
+        thickness: 2.5, color: gold,
       });
-      y -= 22;
+      y -= 14;
     }
 
     for (const line of lines) {
@@ -184,10 +192,15 @@ export async function generateContractPdf(input: GenerateContractPdfInput): Prom
       font,
       color: rgb(0.45, 0.45, 0.45),
     });
+    if (input.footerLine) {
+      page.drawText(input.footerLine, {
+        x: MARGIN, y: footerY - 14, size: 8, font: boldFont, color: rgb(0.078, 0.122, 0.22),
+      });
+    }
     if (pageIndex === totalPages - 1) {
       page.drawText(labels.notice, {
         x: MARGIN,
-        y: footerY - 14,
+        y: footerY - 26,
         size: 8,
         font,
         color: rgb(0.45, 0.45, 0.45),

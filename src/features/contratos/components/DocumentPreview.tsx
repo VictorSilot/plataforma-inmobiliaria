@@ -1,11 +1,10 @@
 import { Alert } from '@/components/ui';
+import logoMarielDorado from '@/assets/logo-mariel-dorado.jpg';
 
 /**
- * Prévia do documento preenchido (Etapa 6).
- *
- * Mostra o texto como ficará no PDF. Se faltarem variáveis, elas são
- * marcadas em âmbar: o documento pode ser gerado mesmo assim, mas o marcador
- * {{chave}} fica visível e nunca se inventa um valor para ocultá-lo.
+ * Prévia premium do documento preenchido (Etapa 21).
+ * Folha branca com cabeçalho azul-marinho e logo dourado, como o PDF.
+ * Variáveis faltantes ficam listadas em âmbar e visíveis no texto.
  */
 export function DocumentPreview({
   text,
@@ -27,12 +26,22 @@ export function DocumentPreview({
           documento às partes.
         </Alert>
       )}
-      <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
-        <p className="text-xs font-medium text-slate-500">
-          Modelo: {templateName} · Idioma do documento:{' '}
-          {language === 'pt' ? 'português' : 'espanhol'}
-        </p>
-        <pre className="mt-2 overflow-x-auto font-mono text-sm whitespace-pre-wrap text-slate-800">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
+        <div className="flex items-center justify-between gap-4 bg-[#141f38] px-5 py-3">
+          <img
+            src={logoMarielDorado}
+            alt="Mariel López – Corretora de Imóveis"
+            className="h-14 w-auto rounded-lg object-cover ring-1 ring-amber-400/70"
+          />
+          <div className="text-right">
+            <p className="text-xs font-bold uppercase tracking-widest text-amber-400">Contrato</p>
+            <p className="mt-1 text-xs text-slate-300">
+              Modelo: {templateName} · {language === 'pt' ? 'português' : 'espanhol'}
+            </p>
+          </div>
+        </div>
+        <div className="h-1 bg-gradient-to-r from-amber-500 to-yellow-400" />
+        <pre className="max-h-[36rem] overflow-auto whitespace-pre-wrap px-6 py-5 font-serif text-sm leading-relaxed text-slate-800">
           {text}
         </pre>
       </div>

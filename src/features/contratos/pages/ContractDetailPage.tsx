@@ -12,14 +12,17 @@ import {
   useContractProperty,
   useContractVersions,
   useGenerateContractDocument,
+  useContractBrokers,
+  useContractParty as usePartyById,
   useMarkPendingSignature,
+  useRegisterSignedContract,
   useTemplate,
   useTerminateContract,
 } from '../hooks';
 import { DocumentPreview } from '../components/DocumentPreview';
 import { fillTemplate } from '../services/variables';
 import { downloadPdfBytes, generateContractPdf } from '../services/pdf';
-import { getContractPdfSignedUrl, isPendingContractPdf } from '../services/storage';
+import { getContractPdfSignedUrl, isPendingContractPdf, uploadSignedContractPdf } from '../services/storage';
 import { CONTRACT_STATUS_LABELS, SIGNATURE_STATUS_LABELS } from '../types';
 import type { ContractStatus, ContractVersion } from '../types';
 
@@ -66,6 +69,13 @@ export function ContractDetailPage() {
   const terminateMutation = useTerminateContract(companyId ?? '', id ?? '');
   const cancelMutation = useCancelContract(companyId ?? '', id ?? '');
   const generateMutation = useGenerateContractDocument(companyId ?? '');
+  const registerSignedMutation = useRegisterSignedContract(companyId ?? '', id ?? '');
+  const { data: guarantor } = usePartyById(companyId, contract?.guarantor_id ?? undefined);
+  const { data: brokers } = useContractBrokers(companyId);
+  const broker = (brokers ?? []).find((b) => b.id === contract?.broker_id) ?? null;
+  const [signedFile, setSignedFile] = useState<File | null>(null);
+  const [signedError, setSignedError] = useState<string | null>(null);
+  const [uploadingSigned, setUploadingSigned] = useState(false);
 
   if (companyLoading || isLoading) return <p className="text-sm text-slate-500">Carregando…</p>;
   if (!company || !companyId) {
@@ -232,6 +242,24 @@ export function ContractDetailPage() {
                 </dd>
               </div>
               <div className="flex justify-between gap-4">
+                <dt className="text-slate-500">Fiador</dt>
+                <dd className="text-right font-medium text-slate-900">
+                  {guarantor ? (
+                    <Link to={`/clientes/${guarantor.id}`} className="text-emerald-700 hover:underline">
+                      {guarantor.full_name}
+                    </Link>
+                  ) : (
+                    '—'
+                  )}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-slate-500">Corretor</dt>
+                <dd className="text-right font-medium text-slate-900">
+                  {broker ? `${broker.full_name} · CRECI ${broker.creci} ${broker.creci_state}` : '—'}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
                 <dt className="text-slate-500">Modelo</dt>
                 <dd className="text-right font-medium text-slate-900">
                   {template ? (
@@ -296,6 +324,85 @@ export function ContractDetailPage() {
           </CardBody>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader
+          title="Assinatura gov.br"
+          subtitle="Baixe o PDF final, assine no gov.br e suba aqui a versão assinada. A plataforma não simula assinatura."
+        />
+        <CardBody className="space-y-3">
+          {contract.signed_pdf_storage_path ? (
+            <Alert variant="success">
+              Versão assinada registrada
+              {contract.signature_provider ? ` via ${contract.signature_provider}` : ''}
+              {contract.signed_at ? ` em ${formatDateTime(contract.signed_at)}` : ''}.
+              {isPendingContractPdf(contract.signed_pdf_storage_path)
+                ? ' O arquivo ficou pendente de envio ao Storage; suba-o de novo quando o bucket estiver disponível.'
+                : ''}
+            </Alert>
+          ) : (
+            <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-700">
+              <li>Baixe o PDF final deste contrato (botão acima).</li>
+              <li>
+                Assine em{' '}
+                <a
+                  href="https://www.gov.br/governodigital/pt-br/assinatura-eletronica"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-medium text-emerald-700 hover:underline"
+                >
+                  assinatura eletrônica gov.br
+                </a>{' '}
+                com a conta gov.br de cada parte.
+              </li>
+              <li>Suba abaixo o PDF já assinado: ele fica como versão final deste contrato.</li>
+            </ol>
+          )}
+          {signedError && <Alert variant="error">{signedError}</Alert>}
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="file"
+              accept="application/pdf"
+              aria-label="PDF assinado no gov.br"
+              onChange={(event) => setSignedFile(event.target.files?.[0] ?? null)}
+              className="text-sm text-slate-600"
+            />
+            <Button
+              loading={uploadingSigned || registerSignedMutation.isPending}
+              disabled={!signedFile}
+              onClick={() => {
+                if (!signedFile || !companyId) return;
+                setSignedError(null);
+                setUploadingSigned(true);
+                void uploadSignedContractPdf(companyId, contract.id, signedFile)
+                  .then((result) =>
+                    registerSignedMutation.mutateAsync({
+                      signedPdfStoragePath: result.storagePath,
+                      provider: 'gov.br',
+                    }),
+                  )
+                  .then(() => setSignedFile(null))
+                  .catch((err: unknown) => setSignedError(errorMessage(err)))
+                  .finally(() => setUploadingSigned(false));
+              }}
+            >
+              Registrar versão assinada
+            </Button>
+            {contract.signed_pdf_storage_path && !isPendingContractPdf(contract.signed_pdf_storage_path) && (
+              <Button
+                variant="secondary"
+                onClick={() =>
+                  void getContractPdfSignedUrl(contract.signed_pdf_storage_path).then((url) => {
+                    if (url) window.open(url, '_blank', 'noopener');
+                  })
+                }
+              >
+                Baixar PDF assinado
+              </Button>
+            )}
+          </div>
+        </CardBody>
+      </Card>
 
       {filled && (
         <Card>

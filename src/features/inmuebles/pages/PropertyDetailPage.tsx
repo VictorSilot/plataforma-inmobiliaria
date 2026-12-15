@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCurrentCompany } from '@/hooks/useCurrentCompany';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { ContractsSection } from '@/features/contratos/components/ContractsSection';
 import {
   Alert,
   Badge,
@@ -261,6 +262,12 @@ export function PropertyDetailPage() {
           </Table>
         </CardBody>
       </Card>
+
+      <ContractsSection
+        companyId={companyId}
+        filters={{ propertyId: property.id }}
+        newContractQuery={`imovel=${property.id}${property.owner_id ? `&proprietario=${property.owner_id}` : ''}`}
+      />
 
       <Card>
         <CardHeader title="Histórico de alterações" subtitle="Preço, status e proprietário." />

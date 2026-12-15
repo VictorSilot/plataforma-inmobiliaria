@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useCurrentCompany } from '@/hooks/useCurrentCompany';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { PreAnaliseClienteSection } from '@/features/formularios/components/PreAnaliseClienteSection';
+import { ContractsSection } from '@/features/contratos/components/ContractsSection';
 import { Alert, Badge, Button, Card, CardBody, CardHeader, Modal, Select } from '@/components/ui';
 import { errorMessage, formatDate, formatDateTime } from '@/lib/utils';
 import {
@@ -437,6 +438,12 @@ export function ClientDetailPage() {
           )}
         </CardBody>
       </Card>
+
+      <ContractsSection
+        companyId={companyId}
+        filters={{ contactId: contact.id }}
+        newContractQuery={`cliente=${contact.id}`}
+      />
 
       <PreAnaliseClienteSection
         companyId={companyId}
