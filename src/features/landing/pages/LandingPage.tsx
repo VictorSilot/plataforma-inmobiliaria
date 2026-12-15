@@ -20,7 +20,7 @@ import {
   SUPPORT_WEBSITE,
   type AgencyService,
 } from '../content';
-import logoMarielDorado from '@/assets/logo-mariel-dorado.jpg';
+import logoMarielIcone from '@/assets/logo-mariel-icone.png';
 import { useFavorites } from '../hooks';
 import { FeaturedListingCard } from '../components/FeaturedListingCard';
 import { ServiceRequestDialog } from '../components/ServiceRequestDialog';
@@ -141,10 +141,18 @@ export function LandingPage() {
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <a href="#inicio" className="flex items-center gap-3" aria-label={AGENCY_NAME}>
             <img
-              src={logoMarielDorado}
+              src={logoMarielIcone}
               alt="Mariel López – Corretora de Imóveis"
-              className="h-16 w-auto rounded-xl object-cover shadow-md ring-1 ring-amber-400/70"
+              className="h-14 w-auto object-contain"
             />
+            <div>
+              <div className="font-display text-lg font-bold leading-none text-[#141f38]">
+                Mariel López
+              </div>
+              <div className="text-xs font-medium uppercase tracking-widest text-[#a67c08]">
+                Corretora de Imóveis
+              </div>
+            </div>
             <span className="hidden rounded-full bg-[#e7b008]/10 px-2 py-1 text-xs font-medium text-[#141f38] lg:inline-block">
               CRECI/MS 12345
             </span>
@@ -505,11 +513,17 @@ export function LandingPage() {
           <div className="relative mx-auto w-full max-w-md">
             <div className="absolute -bottom-4 -right-4 h-24 w-24 rounded-2xl bg-[#e7b008]/20" />
             <div className="absolute -left-4 -top-4 h-24 w-24 rounded-2xl bg-[#141f38]/10" />
-            <img
-              src={logoMarielDorado}
-              alt="Mariel López – Corretora de Imóveis"
-              className="relative aspect-square w-full rounded-2xl object-cover shadow-xl ring-1 ring-amber-400/60"
-            />
+            <div className="relative flex aspect-square flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#141f38] to-slate-800 p-10 text-white shadow-xl">
+              <img
+                src={logoMarielIcone}
+                alt="Mariel López – Corretora de Imóveis"
+                className="w-3/4 max-w-xs object-contain"
+              />
+              <div className="mt-6 font-display text-2xl font-bold">Mariel López</div>
+              <div className="text-xs font-medium uppercase tracking-widest text-amber-400">
+                Corretora de Imóveis
+              </div>
+            </div>
           </div>
 
           <div>
@@ -585,11 +599,19 @@ export function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
             <div>
-              <img
-                src={logoMarielDorado}
-                alt="Mariel López – Corretora de Imóveis"
-                className="h-24 w-auto rounded-xl object-cover shadow-md ring-1 ring-amber-400/60"
-              />
+              <div className="flex items-center gap-3">
+                <img
+                  src={logoMarielIcone}
+                  alt="Mariel López – Corretora de Imóveis"
+                  className="h-16 w-auto object-contain"
+                />
+                <div>
+                  <div className="font-display text-lg font-bold leading-none">Mariel López</div>
+                  <div className="text-xs font-medium uppercase tracking-widest text-amber-400">
+                    Corretora de Imóveis
+                  </div>
+                </div>
+              </div>
               <p className="mt-4 text-sm text-white/70">
                 Transformando sonhos em endereços desde 2010. Especialista em
                 imóveis de alto padrão.
